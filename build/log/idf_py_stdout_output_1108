@@ -1,0 +1,84 @@
+[1/11] Performing build step for 'bootloader'
+[1/1] cmd.exe /C "cd /D D:\esp-idf\examples\protocols\mqtt\onem2m\build\bootloader\esp-idf\esptool_py && D:\ESP_tools\Espressif\python_env\idf5.2_py3.11_env\Scripts\python.exe D:/ESP/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 D:/esp-idf/examples/protocols/mqtt/onem2m/build/bootloader/bootloader.bin"
+Bootloader binary size 0x6860 bytes. 0x7a0 bytes (7%) free.
+[2/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/wifi.c.obj
+[3/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/app_main.c.obj
+[4/9] Linking C static library esp-idf\main\libmain.a
+[5/9] Generating ld/sections.ld
+[6/9] Linking CXX executable mqtt_ssl.elf
+[7/9] Generating binary image from built executable
+esptool.py v4.7.0
+Creating esp32 image...
+Merged 2 ELF sections
+Successfully created esp32 image.
+Generated D:/esp-idf/examples/protocols/mqtt/onem2m/build/mqtt_ssl.bin
+[8/9] cmd.exe /C "cd /D D:\esp-idf\examples\protocols\mqtt\onem2m\build\esp-idf\esptool_py && D:\ESP_tools\Espressif\python_env\idf5.2_py3.11_env\Scripts\python.exe D:/ESP/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/esp-idf/examples/protocols/mqtt/onem2m/build/partition_table/partition-table.bin D:/esp-idf/examples/protocols/mqtt/onem2m/build/mqtt_ssl.bin"
+mqtt_ssl.bin binary size 0xe09b0 bytes. Smallest app partition is 0x100000 bytes. 0x1f650 bytes (12%) free.
+[8/9] cmd.exe /C "cd /D D:\ESP\components\esptool_py && D:\ESP_tools\Espressif\tooesptool.py --chip esp32 -p COM4 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 2MB 0x1000 bootloader/bootloader.bin 0x10000 mqtt_ssl.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.7.0
+Serial port COM4
+Connecting.........
+Chip is ESP32-D0WD-V3 (revision v3.0)
+Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+Crystal is 40MHz
+MAC: c0:49:ef:eb:e4:f0
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00001000 to 0x00007fff...
+Flash will be erased from 0x00010000 to 0x000f0fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Compressed 26720 bytes to 16351...
+Writing at 0x00001000... (100 %)
+Wrote 26720 bytes (16351 compressed) at 0x00001000 in 0.9 seconds (effective 233.5 kbit/s)...
+Hash of data verified.
+Compressed 919984 bytes to 581364...
+Writing at 0x00010000... (2 %)
+Writing at 0x0001db3c... (5 %)
+Writing at 0x000262cc... (8 %)
+Writing at 0x0002b0e7... (11 %)
+Writing at 0x000334d9... (13 %)
+Writing at 0x0003c6ab... (16 %)
+Writing at 0x000423b7... (19 %)
+Writing at 0x00047cc3... (22 %)
+Writing at 0x0004d69f... (25 %)
+Writing at 0x00053494... (27 %)
+Writing at 0x00059066... (30 %)
+Writing at 0x0005edf5... (33 %)
+Writing at 0x000656d8... (36 %)
+Writing at 0x0006b30c... (38 %)
+Writing at 0x00070eda... (41 %)
+Writing at 0x00076595... (44 %)
+Writing at 0x0007b77f... (47 %)
+Writing at 0x00080d80... (50 %)
+Writing at 0x00085fbd... (52 %)
+Writing at 0x0008b75d... (55 %)
+Writing at 0x00090e0c... (58 %)
+Writing at 0x00096a8d... (61 %)
+Writing at 0x0009c62c... (63 %)
+Writing at 0x000a1fc7... (66 %)
+Writing at 0x000a7b9c... (69 %)
+Writing at 0x000ad95c... (72 %)
+Writing at 0x000b31f9... (75 %)
+Writing at 0x000b8e62... (77 %)
+Writing at 0x000be9d2... (80 %)
+Writing at 0x000c4182... (83 %)
+Writing at 0x000ca9ae... (86 %)
+Writing at 0x000d46c0... (88 %)
+Writing at 0x000dc503... (91 %)
+Writing at 0x000e24cc... (94 %)
+Writing at 0x000e8948... (97 %)
+Writing at 0x000edd39... (100 %)
+Wrote 919984 bytes (581364 compressed) at 0x00010000 in 13.6 seconds (effective 541.3 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 103...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (103 compressed) at 0x00008000 in 0.1 seconds (effective 224.7 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+ls\cmake\3.24.0\bin\cmake.exe -D IDF_PATH=D:/ESP -D SERIAL_TOOL=D:/ESP_tools/Espressif/python_env/idf5.2_py3.11_env/Scripts/python.exe;;D:/ESP/components/esptool_py/esptool/esptool.py;--chip;esp32 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args -D WORKING_DIRECTORY=D:/esp-idf/examples/protocols/mqtt/onem2m/build -P D:/ESP/components/esptool_py/run_serial_tool.cmake"
