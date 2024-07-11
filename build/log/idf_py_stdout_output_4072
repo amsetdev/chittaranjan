@@ -1,0 +1,18 @@
+[1/10] Performing build step for 'bootloader'
+[1/1] cmd.exe /C "cd /D D:\esp-idf\examples\protocols\mqtt\onem2m\build\bootloader\esp-idf\esptool_py && D:\ESP_tools\Espressif\python_env\idf5.2_py3.11_env\Scripts\python.exe D:/ESP/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 D:/esp-idf/examples/protocols/mqtt/onem2m/build/bootloader/bootloader.bin"
+Bootloader binary size 0x6860 bytes. 0x7a0 bytes (7%) free.
+[2/8] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/mqtt.c.obj
+In file included from D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:3:
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'mqtt_event_handler':
+D:/ESP/components/log/include/esp_log.h:435:51: warning: this statement may fall through [-Wimplicit-fallthrough=]
+  435 | #define ESP_LOG_LEVEL(level, tag, format, ...) do {                     \
+      |                                                   ^
+D:/ESP/components/log/include/esp_log.h:464:41: note: in expansion of macro 'ESP_LOG_LEVEL'
+  464 |         if ( LOG_LOCAL_LEVEL >= level ) ESP_LOG_LEVEL(level, tag, format, ##__VA_ARGS__); \
+      |                                         ^~~~~~~~~~~~~
+D:/ESP/components/log/include/esp_log.h:368:38: note: in expansion of macro 'ESP_LOG_LEVEL_LOCAL'
+  368 | #define ESP_LOGI( tag, format, ... ) ESP_LOG_LEVEL_LOCAL(ESP_LOG_INFO,    tag, format, ##__VA_ARGS__)
+      |                                      ^~~~~~~~~~~~~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:73:9: note: in expansion of macro 'ESP_LOGI'
+   73 |         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+      |         ^~~~~~~~
