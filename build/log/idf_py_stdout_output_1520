@@ -1,0 +1,146 @@
+�[0m
+[0;32mI ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:7172
+load:0x40078000,len:15540
+load:0x40080400,len:4
+ho 8 tail 4 room 4
+load:0x40080404,len:3904
+entry 0x40080640
+[0;32mI (31) boot: ESP-IDF v5.2.2-dirty 2nd stage bootloader[0m
+[0;32mI (31) boot: compile time Jul 17 2024 11:37:14[0m
+[0;32mI (31) boot: Multicore bootloader[0m
+[0;32mI (36) boot: chip revision: v3.0[0m
+[0;32mI (40) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (44) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (49) boot.esp32: SPI Flash Size : 2MB[0m
+[0;32mI (53) boot: Enabling RNG early entropy source...[0m
+[0;32mI (59) boot: Partition Table:[0m
+[0;32mI (62) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (70) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (77) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (85) boot:  2 factory          factory app      00 00 00010000 00100000[0m
+[0;32mI (92) boot: End of partition table[0m
+[0;32mI (96) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=25c6ch (154732) map[0m
+[0;32mI (158) esp_image: segment 1: paddr=00035c94 vaddr=3ffb0000 size=03ba4h ( 15268) load[0m
+[0;32mI (164) esp_image: segment 2: paddr=00039840 vaddr=40080000 size=067d8h ( 26584) load[0m
+[0;32mI (174) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=a1f84h (663428) map[0m
+[0;32mI (402) esp_image: segment 4: paddr=000e1fac vaddr=400867d8 size=101b4h ( 65972) load[0m
+[0;32mI (439) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (439) boot: Disabling RNG early entropy source...[0m
+[0;32mI (451) cpu_start: Multicore app[0m
+[0;32mI (460) cpu_start: Pro cpu start user code[0m
+[0;32mI (460) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (460) cpu_start: Application information:[0m
+[0;32mI (463) cpu_start: Project name:     mqtt_ssl[0m
+[0;32mI (468) cpu_start: App version:      v5.4-dev-1030-g0479494e7a[0m
+[0;32mI (474) cpu_start: Compile time:     Jul 17 2024 11:37:03[0m
+[0;32mI (480) cpu_start: ELF file SHA256:  f5198447c...[0m
+[0;32mI (486) cpu_start: ESP-IDF:          v5.2.2-dirty[0m
+[0;32mI (491) cpu_start: Min chip rev:     v0.0[0m
+[0;32mI (496) cpu_start: Max chip rev:     v3.99 [0m
+[0;32mI (501) cpu_start: Chip rev:         v3.0[0m
+[0;32mI (506) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (513) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (519) heap_init: At 3FFB8268 len 00027D98 (159 KiB): DRAM[0m
+[0;32mI (525) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (531) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (538) heap_init: At 4009698C len 00009674 (37 KiB): IRAM[0m
+[0;32mI (545) spi_flash: detected chip: generic[0m
+[0;32mI (549) spi_flash: flash io: dio[0m
+[0;33mW (552) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.[0m
+[0;32mI (567) main_task: Started on CPU0[0m
+[0;32mI (577) main_task: Calling app_main()[0m
+[0;32mI (577) main: [APP] Startup..[0m
+[0;32mI (577) main: [APP] Free memory: 278364 bytes[0m
+[0;32mI (577) main: [APP] IDF version: v5.2.2-dirty[0m
+[0;32mI (617) main: ESP_WIFI_MODE_STA[0m
+I (627) wifi:wifi driver task: 3ffc0250, prio:23, stack:6656, core=0
+I (647) wifi:wifi firmware version: 3e0076f
+I (647) wifi:wifi certification version: v7.0
+I (647) wifi:config NVS flash: enabled
+I (647) wifi:config nano formating: disabled
+I (647) wifi:Init data frame dynamic rx buffer num: 32
+I (657) wifi:Init static rx mgmt buffer num: 5
+I (657) wifi:Init management short buffer num: 32
+I (657) wifi:Init dynamic tx buffer num: 32
+I (667) wifi:Init static rx buffer size: 1600
+I (667) wifi:Init static rx buffer num: 10
+I (677) wifi:Init dynamic rx buffer num: 32
+[0;32mI (677) wifi_init: rx ba win: 6[0m
+[0;32mI (677) wifi_init: tcpip mbox: 32[0m
+[0;32mI (687) wifi_init: udp mbox: 6[0m
+[0;32mI (687) wifi_init: tcp mbox: 6[0m
+[0;32mI (687) wifi_init: tcp tx win: 5760[0m
+[0;32mI (697) wifi_init: tcp rx win: 5760[0m
+[0;32mI (697) wifi_init: tcp mss: 1440[0m
+[0;32mI (707) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (707) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (717) phy_init: phy_version 4791,2c4672b,Dec 20 2023,16:06:06[0m
+I (797) wifi:mode : sta (c0:49:ef:eb:e4:f0)
+I (797) wifi:enable tsf
+[0;32mI (807) wifi: wifi_init_sta finished.[0m
+I (817) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1
+I (817) wifi:state: init -> auth (b0)
+I (817) wifi:state: auth -> assoc (0)
+I (827) wifi:state: assoc -> run (10)
+I (847) wifi:connected with Laptop, aid = 2, channel 11, BW20, bssid = e6:1b:81:5a:a7:f5
+I (847) wifi:security: WPA2-PSK, phy: bgn, rssi: -26
+I (857) wifi:pm start, type: 1
+
+I (857) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (867) wifi:<ba-add>idx:0 (ifx:0, e6:1b:81:5a:a7:f5), tid:0, ssn:0, winSize:64
+I (947) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+[0;32mI (1867) esp_netif_handlers: sta ip: 192.168.137.86, mask: 255.255.255.0, gw: 192.168.137.1[0m
+[0;32mI (1867) wifi: got ip:192.168.137.86[0m
+[0;32mI (1867) wifi: connected to ap SSID:Laptop password:Rohit123[0m
+[0;32mI (1877) mqtt: [APP] Free memory: 231332 bytes[0m
+[0;32mI (1877) mqtt: Other event id:7[0m
+I (1887) wifi:<ba-add>idx:1 (ifx:0, e6:1b:81:5a:a7:f5), tid:6, ssn:2, winSize:64
+[0;32mI (3927) mqtt: MQTT_EVENT_CONNECTED[0m
+[0;32mI (3927) mqtt: sent subscribe successful, msg_id=22340[0m
+[0;32mI (3937) mqtt: sent subscribe successful, msg_id=25778[0m
+[0;32mI (3937) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3937) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (3937) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3947) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (3947) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3957) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (3967) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3967) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (3977) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3977) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (3987) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3987) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (3997) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (3997) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (4007) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (4007) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (4017) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=0[0m
+[0;32mI (4017) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (4127) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=22340[0m
+[0;32mI (4137) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (4147) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=25778[0m
+[0;32mI (4157) mqtt: sent publish successful, msg_id=0[0m
+[0;32mI (4337) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/topic/qos0
+DATA=data
+[0;31mE (4337) json: Error before: [data���wr	���{�T�,����Kmj�>)4��W��J H�4�2�=x�}-"�Xn�?�`>tc��:]�2�=���d�m�M��b��LN~��(L㠯^���xmQ�x��k���0�k.S˵]
+[0m
+[0;32mI (4537) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/topic/qos0
+DATA=data
+[0;31mE (4537) json: Error before: [data���wr	���{�T�,����Kmj�>)4��W��J H�4�2�=x�}-"�Xn�?�`>tc��:]�2�=���d�m�M��b��LN~��(L㠯^���xmQ�x��k���0�k.S˵]
+[0m
+[0;32mI (36087) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/test
+DATA={    "op": 1,    "to": "<container-Resourceld>",    "fr": "<DEVICE-AE-ID>",    "rqi": "cunique-Request-Identifier>",    "tc": 4,    "ct": "20141003T112032",    "pc": {       "mim:cin": {          "lbl": ["ACKCNT"],          "con": {             "devID": "0362200001",             "astID": "0360400001",             "pstID": "0360100001",             "vndID": "11",             "appID": "01",             "msgTy": "07",             "astTy": "04",             "dgt": "26102022075135",             "ruleID": "1",             "astIDA": "0360100001",             "acval": 100,             "ruCut": "1",             "act": "1"          }       }    },    "rvi": "3" }
+devID: 0362200001
+[0;32mI (59937) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/test
+DATA={    "op": 1,    "to": "<container-Resourceld>",    "fr": "<DEVICE-AE-ID>",    "rqi": "cunique-Request-Identifier>",    "tc": 4,    "ct": "20141003T112032",    "pc": {       "mim:cin": {          "lbl": ["ACKCNT"],          "con": {             "devID": "0362200001",             "astID": "0360400001",             "pstID": "0360100001",             "vndID": "11",             "appID": "01",             "msgTy": "07",             "astTy": "04",             "dgt": "26102022075135",             "ruleID": "1",             "astIDA": "0360100001",             "acval": 100,             "ruCut": "1",             "act": "1"          }       }    },    "rvi": "3" }
+devID: 0362200001
