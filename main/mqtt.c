@@ -8,6 +8,8 @@
 
 static const char *TAG = "mqtt";
 
+esp_mqtt_client_handle_t client; //= event->client;
+
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
 -----BEGIN CERTIFICATE-----
 MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
@@ -46,6 +48,7 @@ char* cnt_name[4] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT"};
 char* sub_name[3] = {"MNTSUB", "ALTSUB", "ACKSUB"};
 bool cs_flag = 0;
 char *cnt_json;
+char *rec_json;
 
 static void send_binary(esp_mqtt_client_handle_t client)
 {
@@ -62,30 +65,16 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
     esp_mqtt_event_handle_t event = event_data;
-    esp_mqtt_client_handle_t client = event->client;
     int msg_id;
-
-    // char *json_string = create_json();
-    // if (json_string == NULL) {
-    //     ESP_LOGE(TAG, "Failed to create JSON string");
-    //     return;
-    // }
     
     switch ((esp_mqtt_event_id_t)event_id) {
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         msg_id = esp_mqtt_client_subscribe(client, "/topic/qos0", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
-        break;
 
-    case MQTT_EVENT_DISCONNECTED:
-        ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
-        break;
-
-    case MQTT_EVENT_SUBSCRIBED:
-        ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-        msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
+        msg_id = esp_mqtt_client_subscribe(client, "/test", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
         if(cs_flag == 0) {
             for(int i = 0; i < 4; i++) {
@@ -119,6 +108,25 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
             }
         }
+
+        cnt_json = connect_timesync_payload();
+        if (cnt_json == NULL) {
+            ESP_LOGE(TAG, "Failed to create JSON string");
+            return;
+        }
+        ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+        msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
+        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
+        break;
+
+    case MQTT_EVENT_DISCONNECTED:
+        ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
+        break;
+
+    case MQTT_EVENT_SUBSCRIBED:
+        ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+        msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
+        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_UNSUBSCRIBED:
@@ -133,10 +141,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
         printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
         printf("DATA=%.*s\r\n", event->data_len, event->data);
+
+        rec_json = event->data;
         if (strncmp(event->data, "send binary please", event->data_len) == 0) {
             ESP_LOGI(TAG, "Sending the binary");
             send_binary(client);
         }
+        process_json(rec_json);
         break;
 
     case MQTT_EVENT_ERROR:
@@ -179,7 +190,22 @@ void mqtt_app_start(void)
 
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
 
-    esp_mqtt_client_handle_t client = esp_mqtt_client_init(&mqtt_cfg);
+    client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
+}
+
+void publish_data(void) {
+    char *pub_json1, *pub_json2, *pub_json3;
+    int msg_id;
+    pub_json1 = monitoring();
+    pub_json2 = ext_monitoring();
+    pub_json3 = sensor_values();
+    if (pub_json == NULL) {
+    ESP_LOGE(TAG, "Failed to create JSON string");
+        return;
+    }
+    msg_id = esp_mqtt_client_publish(client, "/json", pub_json1, 0, 0, 0);
+    msg_id = esp_mqtt_client_publish(client, "/json", pub_json2, 0, 0, 0);
+    msg_id = esp_mqtt_client_publish(client, "/json", pub_json3, 0, 0, 0);
 }
