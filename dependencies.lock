@@ -1,15 +1,26 @@
 dependencies:
+  espressif/esp-modbus:
+    component_hash: ec567c912fbd8b08648ba72b5562df012482584918fb4af670e57025fc30ea42
+    source:
+      type: service
+    version: 1.0.15
   idf:
     component_hash: null
     source:
       type: idf
     version: 5.2.2
+  mb_example_common:
+    component_hash: null
+    source:
+      path: D:\ESP\examples\protocols\modbus\mb_example_common
+      type: local
+    version: '*'
   protocol_examples_common:
     component_hash: null
     source:
       path: D:\ESP\examples\common_components\protocol_examples_common
       type: local
     version: '*'
-manifest_hash: cbff03486f8a16cbd0d07db45956c213fe87f6320effd8a31b89328320ed58e9
+manifest_hash: 70d06a7f37779d27885033816a0df435db4edccc18becb848a122ece6d536670
 target: esp32
 version: 1.0.0
