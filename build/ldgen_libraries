@@ -61,5 +61,7 @@ D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/nvs_sec_provider/libnvs_
 D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/perfmon/libperfmon.a
 D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/spiffs/libspiffs.a
 D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/wifi_provisioning/libwifi_provisioning.a
+D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/espressif__esp-modbus/libespressif__esp-modbus.a
+D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/mb_example_common/libmb_example_common.a
 D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/protocol_examples_common/libprotocol_examples_common.a
 D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/main/libmain.a

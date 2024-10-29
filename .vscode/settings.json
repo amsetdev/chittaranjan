@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "json.h": "c",
+        "mqtt.h": "c",
+        "cjson.h": "c"
+    }
+}
