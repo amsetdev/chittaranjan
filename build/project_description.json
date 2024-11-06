@@ -1,7 +1,7 @@
 {
     "version":            "1.1",
     "project_name":       "mqtt_ssl",
-    "project_version":    "v5.4-dev-1030-g0479494e7a-dirty",
+    "project_version":    "b738039-dirty",
     "project_path":       "D:/esp-idf/examples/protocols/mqtt/onem2m",
     "idf_path":           "D:/ESP",
     "build_dir":          "D:/esp-idf/examples/protocols/mqtt/onem2m/build",

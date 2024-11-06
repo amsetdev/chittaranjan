@@ -564,7 +564,7 @@ char* control_ack(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* 
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
     cJSON_AddStringToObject(root, "rgi", "<unique-Request-Identifier");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);

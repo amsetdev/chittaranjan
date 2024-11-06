@@ -71,7 +71,7 @@ cJSON *con, *msgTy, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *schID, *wkdy, *tmpS,
 cJSON *ruleID, *valH, *valL, *astDH, *actH, *astDL, *actL, *devID, *astID, *pstID, *vndID, *appID, *dgt, *sts;
 
 char *label, *msg_type, *ctl_type, *ser_time, *ast_ID, *ctl_Val, *dev_ID, *pst_ID, *app_ID;
-char *status, *weekday, *time_start, *time_end, *ast_type, *tmstp;
+char *status, *weekday, *time_start, *time_end, *ast_type, *tmstp, *rule_ID, *val_H, *val_L, *ast_DH, *act_H, *ast_DL, *act_L;
 char *json_resp;
 
 char *ot_tmp = "26102022075135";
@@ -189,7 +189,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         else if(strcmp(label, "CTRLCNT") == 0) {
-            ESP_LOGI(TAG, "label: %s\n", label);
+            ESP_LOGI(TAG, "label: %s\n", label); //testing
             con =  cJSON_GetObjectItem(m2m_cin, "con");
             devID = cJSON_GetObjectItem(con, "devID");
             dev_ID = devID->valuestring;
@@ -236,6 +236,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             else if(strcmp(ctl_type, "08") == 0) {
                 //reset rule
                 //rest rules via modbus
+                json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+                publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "09") == 0) {
                 //get existing asset frequency
@@ -294,14 +296,35 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         else if(strcmp(label, "RULECNT") == 0) {
             con =  cJSON_GetObjectItem(m2m_cin, "con");
+            devID = cJSON_GetObjectItem(con, "devID");
+            dev_ID = devID->valuestring;
+            astID = cJSON_GetObjectItem(con, "astID");
+            ast_ID = astID->valuestring;
+            pstID = cJSON_GetObjectItem(con, "pstID");
+            pst_ID = pstID->valuestring;
+            appID = cJSON_GetObjectItem(con, "appID");
+            app_ID = appID->valuestring;
+            ctlTy = cJSON_GetObjectItem(con, "ctlTy");
+            ctl_type = ctlTy->valuestring;
+            astTy = cJSON_GetObjectItem(con, "astTy");
+            ast_type = astTy->valuestring;
             ruleID = cJSON_GetObjectItem(con, "ruleID");
+            rule_ID = ruleID->valuestring;
             valH = cJSON_GetObjectItem(con, "valH");
+            val_H = valH->valuestring;
             valL = cJSON_GetObjectItem(con, "valL");
+            val_L = valL->valuestring;
             astDH = cJSON_GetObjectItem(con, "astDH");
+            ast_DH = astDH->valuestring;
             actH = cJSON_GetObjectItem(con, "actH");
+            act_H = actH->valuestring;
             astDL = cJSON_GetObjectItem(con, "astDL");
+            ast_DL = astDL->valuestring;
             actL = cJSON_GetObjectItem(con, "actL");
+            act_L = actL->valuestring;
             //send rule via modbus
+            json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+            publish_json(json_resp);
         }
         cJSON_Delete(root);
 
