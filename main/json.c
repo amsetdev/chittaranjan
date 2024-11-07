@@ -986,3 +986,37 @@ void split_date_time(const char *input) {
     printf("Part 6: %s\n", sec);
     printf("Part 7: %s\n", hr);
 }
+
+void wkdy_parse(char *week) {
+    uint8_t len = strlen(week);
+    for(int i = 0; i < len; i++) {
+        if(week[i] == '1') {
+            switch (i) {
+            case 0:
+            case 1:
+                //code for enabling Sunday
+                break;
+            case 2:
+                //code for enabling Monday
+                break;
+            case 3:
+                //code for enabling Tuesday
+                break;
+            case 4:
+                //code for enabling Wednesday
+                break;
+            case 5:
+                //code for enabling Thursday
+                break;
+            case 6:
+                //code for enabling Friday
+                break;
+            case 7:
+                //code for enabling Saturday
+                break;
+            default:
+                break;
+            }
+        }
+    }
+}
