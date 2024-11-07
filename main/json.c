@@ -1020,3 +1020,14 @@ void wkdy_parse(char *week) {
         }
     }
 }
+
+char* dgt_stamp(void) {
+    //Read timestamp from PLC and convert to string if required
+    char* hh, mm, ss, dd, mm, yyyy;
+    strcat(yyyy, mm);
+    strcat(yyyy,dd);
+    strcat(yyyy,hh);
+    strcat(yyyy,mm);
+    strcat(yyyy,ss);
+    return yyyy;
+}

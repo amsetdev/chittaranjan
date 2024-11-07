@@ -21,5 +21,6 @@ char* rule_executed_resp();
 void process_json(char *rec_data);
 void split_date_time(const char *input);
 void wkdy_parse(char *week);
+char* dgt_stamp(void);
 
 #endif // JSON_H
