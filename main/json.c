@@ -385,7 +385,12 @@ char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, u
         return NULL;
     }
 
-    cin = cJSON_AddNumberToObject(pc, "m2m:cin", 1);
+    cin = cJSON_AddObjectToObject(pc, "m2m:cin");
+    if (!cin) {
+        ESP_LOGE(TAG, "Error adding object 'm2m:cin'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
 
     lbl = cJSON_AddArrayToObject(cin, "lbl");
     if (!lbl) {
@@ -394,7 +399,8 @@ char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, u
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("MNTCNT"));
-    cJSON_AddStringToObject(lbl, "cnf", "irn:exMnt");
+    cJSON_AddStringToObject(cin, "cnf", "irn:exMnt");
+
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {

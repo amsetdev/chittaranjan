@@ -14,6 +14,8 @@ void publish_json(char *json_resp);
 void monitoring1(void *pvParameter);
 void ext_monitoring1(void *pvParameter);
 void sensor(void *pvParameter);
-void check(void *pvParameter);
+void alert_check(void *pvParameter);
+void sch_check(void *pvParameter);
+void rule_check(void *pvParameter);
 
 #endif // MQTT_H

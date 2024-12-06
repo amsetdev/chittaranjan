@@ -70,27 +70,11 @@ char *rec_json;
 char *alert_type = "01";
 char *ack_val;
 
-uint32_t sensor_tp = 2000;
-uint32_t ext_monitoring1_tp = 2000;
-uint32_t monitoring1_tp = 2000;
-uint32_t check_tp = 5000;
+uint32_t sensor_tp = 30000;
+uint32_t ext_monitoring1_tp = 30000;
+uint32_t monitoring1_tp = 30000;
+uint32_t check_tp = 30000;
 uint32_t json_len;
-
-//testing
-char *ast_ID = "1";
-char *dev_ID = "1";
-char *pst_ID = "1";
-char *app_ID = "1";
-char *ast_type = "1";
-char *sch_type = "1";
-char *status = "1";
-char *atl_type = "1";
-char *atl_val = "1";
-char *rule_id = "1";
-char *ast_IDA = "1";
-int acVal = 100;
-char *ruOut = "1";
-char *act = "1";
 
 cJSON *devID, *astID, *pstID, *vndID, *appID, *dgt, *msgTy;
 cJSON *con, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *min, *max, *unt, *cmdID;
@@ -406,7 +390,7 @@ void mqtt_app_start(void) {
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
             .last_will.msg = "offline",
-            .last_will.qos = 2,
+            .last_will.qos = 1,
             .last_will.retain = 0
         }
     };
@@ -420,6 +404,20 @@ void mqtt_app_start(void) {
 
 void monitoring1(void *pvParameter) {
     char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
     // int msg_id;
     while (1) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID);
@@ -432,6 +430,20 @@ void monitoring1(void *pvParameter) {
 
 void ext_monitoring1(void *pvParameter) {
     char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
     // int msg_id;
     char* ty_values[2] = {"a","b"};
     char* val_values[2] = {"one", "two"};
@@ -446,6 +458,20 @@ void ext_monitoring1(void *pvParameter) {
 
 void sensor(void *pvParameter) {
     char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
     //int msg_id;
     char* ty_values[2] = {"p","q"};
     float val_values[2] = {1.5, 12.6};
@@ -458,21 +484,83 @@ void sensor(void *pvParameter) {
     }
 }
 
-void check(void *pvParameter) {
+void alert_check(void *pvParameter) {
     char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
     //int msg_id;
+
     while(1) {
-        //check for alerts, scheduled completed and rule completed
         if(alert_flag == 1) {
             //take alert type and alert values via mobdus
             json_send = alert(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
             esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
         }
+
+        vTaskDelay(pdMS_TO_TICKS(check_tp));
+    }
+}
+
+void sch_check(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    //int msg_id;
+
+    while(1) {
         if(sch_flag == 1) {
             //read schedule done or not via modbus
             json_send = schedule_done(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
             esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
         }
+
+        vTaskDelay(pdMS_TO_TICKS(check_tp));
+    }
+}
+
+void rule_check(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    //int msg_id;
+
+    while(1) {
         if(rule_flag == 1) {
             //read rule done or not via modbus
             json_send = rule_executed_resp(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);

@@ -1,0 +1,239 @@
+[1/12] Performing build step for 'bootloader'
+[1/1] cmd.exe /C "cd /D D:\esp-idf\examples\protocols\mqtt\onem2m\build\bootloader\esp-idf\esptool_py && D:\ESP_tools\Espressif\python_env\idf5.2_py3.11_env\Scripts\python.exe D:/ESP/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 D:/esp-idf/examples/protocols/mqtt/onem2m/build/bootloader/bootloader.bin"
+Bootloader binary size 0x6860 bytes. 0x7a0 bytes (7%) free.
+[2/10] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/json.c.obj
+[3/10] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/app_main.c.obj
+[4/10] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/mqtt.c.obj
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'monitoring1':
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:420:11: warning: unused variable 'act' [-Wunused-variable]
+  420 |     char *act = "1";
+      |           ^~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:419:11: warning: unused variable 'ruOut' [-Wunused-variable]
+  419 |     char *ruOut = "1";
+      |           ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:418:9: warning: unused variable 'acVal' [-Wunused-variable]
+  418 |     int acVal = 100;
+      |         ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:417:11: warning: unused variable 'ast_IDA' [-Wunused-variable]
+  417 |     char *ast_IDA = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:416:11: warning: unused variable 'rule_id' [-Wunused-variable]
+  416 |     char *rule_id = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:415:11: warning: unused variable 'atl_val' [-Wunused-variable]
+  415 |     char *atl_val = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:414:11: warning: unused variable 'atl_type' [-Wunused-variable]
+  414 |     char *atl_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:413:11: warning: unused variable 'status' [-Wunused-variable]
+  413 |     char *status = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:412:11: warning: unused variable 'sch_type' [-Wunused-variable]
+  412 |     char *sch_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:411:11: warning: unused variable 'ast_type' [-Wunused-variable]
+  411 |     char *ast_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:410:11: warning: unused variable 'app_ID' [-Wunused-variable]
+  410 |     char *app_ID = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'ext_monitoring1':
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:446:11: warning: unused variable 'act' [-Wunused-variable]
+  446 |     char *act = "1";
+      |           ^~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:445:11: warning: unused variable 'ruOut' [-Wunused-variable]
+  445 |     char *ruOut = "1";
+      |           ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:444:9: warning: unused variable 'acVal' [-Wunused-variable]
+  444 |     int acVal = 100;
+      |         ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:443:11: warning: unused variable 'ast_IDA' [-Wunused-variable]
+  443 |     char *ast_IDA = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:442:11: warning: unused variable 'rule_id' [-Wunused-variable]
+  442 |     char *rule_id = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:441:11: warning: unused variable 'atl_val' [-Wunused-variable]
+  441 |     char *atl_val = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:440:11: warning: unused variable 'atl_type' [-Wunused-variable]
+  440 |     char *atl_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:439:11: warning: unused variable 'status' [-Wunused-variable]
+  439 |     char *status = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:438:11: warning: unused variable 'sch_type' [-Wunused-variable]
+  438 |     char *sch_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:436:11: warning: unused variable 'app_ID' [-Wunused-variable]
+  436 |     char *app_ID = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'sensor':
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:474:11: warning: unused variable 'act' [-Wunused-variable]
+  474 |     char *act = "1";
+      |           ^~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:473:11: warning: unused variable 'ruOut' [-Wunused-variable]
+  473 |     char *ruOut = "1";
+      |           ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:472:9: warning: unused variable 'acVal' [-Wunused-variable]
+  472 |     int acVal = 100;
+      |         ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:471:11: warning: unused variable 'ast_IDA' [-Wunused-variable]
+  471 |     char *ast_IDA = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:470:11: warning: unused variable 'rule_id' [-Wunused-variable]
+  470 |     char *rule_id = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:469:11: warning: unused variable 'atl_val' [-Wunused-variable]
+  469 |     char *atl_val = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:468:11: warning: unused variable 'atl_type' [-Wunused-variable]
+  468 |     char *atl_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:467:11: warning: unused variable 'status' [-Wunused-variable]
+  467 |     char *status = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:466:11: warning: unused variable 'sch_type' [-Wunused-variable]
+  466 |     char *sch_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:464:11: warning: unused variable 'app_ID' [-Wunused-variable]
+  464 |     char *app_ID = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'alert_check':
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:502:11: warning: unused variable 'act' [-Wunused-variable]
+  502 |     char *act = "1";
+      |           ^~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:501:11: warning: unused variable 'ruOut' [-Wunused-variable]
+  501 |     char *ruOut = "1";
+      |           ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:500:9: warning: unused variable 'acVal' [-Wunused-variable]
+  500 |     int acVal = 100;
+      |         ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:499:11: warning: unused variable 'ast_IDA' [-Wunused-variable]
+  499 |     char *ast_IDA = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:498:11: warning: unused variable 'rule_id' [-Wunused-variable]
+  498 |     char *rule_id = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:495:11: warning: unused variable 'status' [-Wunused-variable]
+  495 |     char *status = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:494:11: warning: unused variable 'sch_type' [-Wunused-variable]
+  494 |     char *sch_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'sch_check':
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:529:11: warning: unused variable 'act' [-Wunused-variable]
+  529 |     char *act = "1";
+      |           ^~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:528:11: warning: unused variable 'ruOut' [-Wunused-variable]
+  528 |     char *ruOut = "1";
+      |           ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:527:9: warning: unused variable 'acVal' [-Wunused-variable]
+  527 |     int acVal = 100;
+      |         ^~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:526:11: warning: unused variable 'ast_IDA' [-Wunused-variable]
+  526 |     char *ast_IDA = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:525:11: warning: unused variable 'rule_id' [-Wunused-variable]
+  525 |     char *rule_id = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:522:11: warning: unused variable 'status' [-Wunused-variable]
+  522 |     char *status = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:521:11: warning: unused variable 'sch_type' [-Wunused-variable]
+  521 |     char *sch_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c: In function 'rule_check':
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:551:11: warning: unused variable 'atl_val' [-Wunused-variable]
+  551 |     char *atl_val = "1";
+      |           ^~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:550:11: warning: unused variable 'atl_type' [-Wunused-variable]
+  550 |     char *atl_type = "1";
+      |           ^~~~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:549:11: warning: unused variable 'status' [-Wunused-variable]
+  549 |     char *status = "1";
+      |           ^~~~~~
+D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt.c:548:11: warning: unused variable 'sch_type' [-Wunused-variable]
+  548 |     char *sch_type = "1";
+      |           ^~~~~~~~
+[5/10] Linking C static library esp-idf\main\libmain.a
+[6/10] Generating ld/sections.ld
+[7/10] Linking CXX executable mqtt_ssl.elf
+[8/10] Generating binary image from built executable
+esptool.py v4.7.0
+Creating esp32 image...
+Merged 2 ELF sections
+Successfully created esp32 image.
+Generated D:/esp-idf/examples/protocols/mqtt/onem2m/build/mqtt_ssl.bin
+[9/10] cmd.exe /C "cd /D D:\esp-idf\examples\protocols\mqtt\onem2m\build\esp-idf\esptool_py && D:\ESP_tools\Espressif\python_env\idf5.2_py3.11_env\Scripts\python.exe D:/ESP/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/esp-idf/examples/protocols/mqtt/onem2m/build/partition_table/partition-table.bin D:/esp-idf/examples/protocols/mqtt/onem2m/build/mqtt_ssl.bin"
+mqtt_ssl.bin binary size 0xe4640 bytes. Smallest app partition is 0x100000 bytes. 0x1b9cesptool.py --chip esp32 -p COM6 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 2MB 0x1000 bootloader/bootloader.bin 0x10000 mqtt_ssl.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.7.0
+Serial port COM6
+Connecting....
+Chip is ESP32-D0WD-V3 (revision v3.1)
+Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+Crystal is 40MHz
+MAC: 08:d1:f9:a2:9c:dc
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00001000 to 0x00007fff...
+Flash will be erased from 0x00010000 to 0x000f4fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Compressed 26720 bytes to 16348...
+Writing at 0x00001000... (100 %)
+Wrote 26720 bytes (16348 compressed) at 0x00001000 in 0.7 seconds (effective 290.5 kbit/s)...
+Hash of data verified.
+Compressed 935488 bytes to 590610...
+Writing at 0x00010000... (2 %)
+Writing at 0x0001d98c... (5 %)
+Writing at 0x0002683a... (8 %)
+Writing at 0x0002b67e... (10 %)
+Writing at 0x00033299... (13 %)
+Writing at 0x0003cb99... (16 %)
+Writing at 0x000429a2... (18 %)
+Writing at 0x00048473... (21 %)
+Writing at 0x0004e050... (24 %)
+Writing at 0x00053c46... (27 %)
+Writing at 0x00059954... (29 %)
+Writing at 0x0005f4c4... (32 %)
+Writing at 0x000653ef... (35 %)
+Writing at 0x0006b960... (37 %)
+Writing at 0x00071690... (40 %)
+Writing at 0x000770d8... (43 %)
+Writing at 0x0007c1f8... (45 %)
+Writing at 0x000817b6... (48 %)
+Writing at 0x00086bf8... (51 %)
+Writing at 0x0008c0da... (54 %)
+Writing at 0x0009170c... (56 %)
+Writing at 0x00096e97... (59 %)
+Writing at 0x0009cd39... (62 %)
+Writing at 0x000a2918... (64 %)
+Writing at 0x000a8529... (67 %)
+Writing at 0x000ae1bc... (70 %)
+Writing at 0x000b3ae6... (72 %)
+Writing at 0x000b9569... (75 %)
+Writing at 0x000bf36f... (78 %)
+Writing at 0x000c4c09... (81 %)
+Writing at 0x000ca5ef... (83 %)
+Writing at 0x000d44d7... (86 %)
+Writing at 0x000dd007... (89 %)
+Writing at 0x000e2caa... (91 %)
+Writing at 0x000e8977... (94 %)
+Writing at 0x000eea3d... (97 %)
+Writing at 0x000f41e3... (100 %)
+Wrote 935488 bytes (590610 compressed) at 0x00010000 in 14.0 seconds (effective 533.5 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 103...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (103 compressed) at 0x00008000 in 0.1 seconds (effective 392.6 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+0 bytes (11%) free.
+[9/10] cmd.exe /C "cd /D D:\ESP\components\esptool_py && D:\ESP_tools\Espressif\tools\cmake\3.24.0\bin\cmake.exe -D IDF_PATH=D:/ESP -D SERIAL_TOOL=D:/ESP_tools/Espressif/python_env/idf5.2_py3.11_env/Scripts/python.exe;;D:/ESP/components/esptool_py/esptool/esptool.py;--chip;esp32 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args -D WORKING_DIRECTORY=D:/esp-idf/examples/protocols/mqtt/onem2m/build -P D:/ESP/components/esptool_py/run_serial_tool.cmake"
