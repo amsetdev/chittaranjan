@@ -50,8 +50,17 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 
 void publish_json (char *json_resp);
 
-char* cnt_name[4] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT"};
-char* sub_name[3] = {"MNTSUB", "ALTSUB", "ACKSUB"};
+char* cnt_name[7] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT", "MNTBUFCNT", "ALTBUFCNT", "ACKBUFCNT"};
+char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALTBUFSUB", "ACKBUFSUB"};
+char* nu[7] = {
+    "<registrarUrl>/oneM2M/req/irn/conn/json",
+    "<registrarUrl>/oneM2M/req/irn/json",
+    "<registrarUrl>/oneM2M/req/irn/alt/json",
+    "<registrarUrl>/oneM2M/req/irn/ack/json",
+    "<registrarUrl>/oneM2M/req/irnbuf/mnt/json",
+    "<registrarUrl>/oneM2M/req/irnbuf/alt/json",
+    "<registrarUrl>/oneM2M/req/irnbuf/ack/json"
+};
 bool cs_flag = 0;
 bool alert_flag = 1;
 bool sch_flag = 1;
@@ -61,36 +70,43 @@ char *rec_json;
 char *alert_type = "01";
 char *ack_val;
 
-uint32_t sensor_tp = 2000;
-uint32_t ext_monitoring1_tp = 2000;
-uint32_t monitoring1_tp = 2000;
-uint32_t check_tp = 5000;
+uint32_t sensor_tp = 30000;
+uint32_t ext_monitoring1_tp = 30000;
+uint32_t monitoring1_tp = 30000;
+uint32_t check_tp = 30000;
 uint32_t json_len;
 
-cJSON *con, *msgTy, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *schID, *wkdy, *tmpS, *tmpE, *min, *max, *unt;
-cJSON *ruleID, *valH, *valL, *astDH, *actH, *astDL, *actL, *devID, *astID, *pstID, *vndID, *appID, *dgt, *sts;
+cJSON *devID, *astID, *pstID, *vndID, *appID, *dgt, *msgTy;
+cJSON *con, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *min, *max, *unt, *cmdID;
+//schedule
+cJSON *schID, *wkdy, *tmpS, *tmpE;
+//rule
+cJSON *ruleID, *valH, *valL, *astDH, *actH, *astDL, *actL, *sts;
 
-char *label, *msg_type, *ctl_type, *ser_time, *ast_ID, *ctl_Val, *dev_ID, *pst_ID, *app_ID;
-char *status, *weekday, *time_start, *time_end, *ast_type, *tmstp, *rule_ID, *val_H, *val_L, *ast_DH, *act_H, *ast_DL, *act_L;
+char *dev_ID, *pst_ID, *ast_ID, *app_ID, *msg_type, *tmstp;
+char *label, *ctl_type, *ser_time, *ctl_Val, *ast_type, *cmd_ID;
+//schedule
+char *weekday, *time_start, *time_end;
+char *sch_id = "1-2-3";
+char *sch_no = "3";
+//rule
+char *status, *rule_ID, *val_H, *val_L, *ast_DH, *act_H, *ast_DL, *act_L;
+
 char *json_resp;
 
 char *ot_tmp = "26102022075135";
-char *sch_no = "3";
-char *sch_id = "1-2-3";
 
-static void send_binary(esp_mqtt_client_handle_t client)
-{
-    esp_partition_mmap_handle_t out_handle;
-    const void *binary_address;
-    const esp_partition_t *partition = esp_ota_get_running_partition();
-    esp_partition_mmap(partition, 0, partition->size, ESP_PARTITION_MMAP_DATA, &binary_address, &out_handle);
-    int binary_size = MIN(CONFIG_BROKER_BIN_SIZE_TO_SEND, partition->size);
-    int msg_id = esp_mqtt_client_publish(client, "/topic/binary", binary_address, binary_size, 0, 0);
-    ESP_LOGI(TAG, "binary sent with msg_id=%d", msg_id);
-}
+// static void send_binary(esp_mqtt_client_handle_t client) {
+//     esp_partition_mmap_handle_t out_handle;
+//     const void *binary_address;
+//     const esp_partition_t *partition = esp_ota_get_running_partition();
+//     esp_partition_mmap(partition, 0, partition->size, ESP_PARTITION_MMAP_DATA, &binary_address, &out_handle);
+//     int binary_size = MIN(CONFIG_BROKER_BIN_SIZE_TO_SEND, partition->size);
+//     int msg_id = esp_mqtt_client_publish(client, "/topic/binary", binary_address, binary_size, 0, 0);
+//     ESP_LOGI(TAG, "binary sent with msg_id=%d", msg_id);
+// }
 
-static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
-{
+static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data) {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
     esp_mqtt_event_handle_t event = event_data;
     int msg_id;
@@ -105,7 +121,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
         if(cs_flag == 0) {
-            for(int i = 0; i < 4; i++) {
+            for(int i = 0; i < 7; i++) {
                 cnt_json = create_cnt(cnt_name[i]);
                 if (cnt_json == NULL) {
                     ESP_LOGE(TAG, "Failed to create JSON string");
@@ -117,11 +133,11 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             }
 
             //publish_json(create_devcnt_sub);
-            cnt_json = create_devcnt_sub();
-            msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
+            // cnt_json = create_devcnt_sub();
+            // msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
 
-            for(int i = 0; i < 3; i++) {
-                cnt_json = create_cnt_sub(sub_name[i]);
+            for(int i = 0; i < 7; i++) {
+                cnt_json = create_cnt_sub(sub_name[i], nu[i]);
                 if (cnt_json == NULL) {
                     ESP_LOGE(TAG, "Failed to create JSON string");
                     return;
@@ -134,7 +150,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             cs_flag = 1;
         }
 
-        cnt_json = connect_timesync_payload();
+        cnt_json = connect_timesync_payload(dev_ID);
         msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
         break;
 
@@ -179,11 +195,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             msgTy = cJSON_GetObjectItem(con, "msgTy");
             msg_type = msgTy->valuestring;
             if(strcmp(msg_type, "04") == 0) {
+                devID = cJSON_GetObjectItem(con, "devID");
+                dev_ID = devID->valuestring;
                 serTm = cJSON_GetObjectItem(con, "serTm");
                 ser_time = serTm->valuestring;
                 split_date_time(ser_time);
                 //set date and time via modbus or on board rtc
-                json_resp = connect_timesync_ack_response();
+                json_resp = connect_timesync_ack_response(dev_ID, "1");
                 publish_json(json_resp);
             }
         }
@@ -191,6 +209,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         else if(strcmp(label, "CTRLCNT") == 0) {
             ESP_LOGI(TAG, "label: %s\n", label); //testing
             con =  cJSON_GetObjectItem(m2m_cin, "con");
+            cmdID = cJSON_GetObjectItem(con, "cmdID");
+            cmd_ID = cmdID->valuestring;
             devID = cJSON_GetObjectItem(con, "devID");
             dev_ID = devID->valuestring;
             astID = cJSON_GetObjectItem(con, "astID");
@@ -211,7 +231,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 ast_ID = astID->valuestring;
                 ctl_Val = ctlVal->valuestring;
                 //send modbus command
-                json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "02") == 0) {
@@ -223,27 +243,27 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             else if(strcmp(ctl_type, "05") == 0) {
                 //reset schedule via modbus
                 //send reset modbus command
-                json_resp = sch_reset_resp(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
+                json_resp = sch_reset_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "06") == 0) {
                 //get existing schedule list
                 //retrieve number of schedules and schedule Ids via modbus, store in variables sch_no, sch_id
                 //concat all ids in form 1-2-3 in sch_id
-                json_resp = sch_list_resp(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_no, sch_id);
+                json_resp = sch_list_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_no, sch_id);
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "08") == 0) {
                 //reset rule
                 //rest rules via modbus
-                json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "09") == 0) {
                 //get existing asset frequency
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "10") == 0) {
@@ -254,14 +274,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 monitoring1_tp = 5000;
                 ext_monitoring1_tp = 5000;
                 sensor_tp = 5000;
-                json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "11") == 0) {
                 //change asset scan time
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
                 publish_json(json_resp);
             }
         }
@@ -290,7 +310,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             tmpE = cJSON_GetObjectItem(con, "tmpE");
             time_end = tmpE->valuestring;
             //set schedule via modbus
-            json_resp = schedule_resp(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
+            json_resp = schedule_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
             publish_json(json_resp);
         }
 
@@ -323,7 +343,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             actL = cJSON_GetObjectItem(con, "actL");
             act_L = actL->valuestring;
             //send rule via modbus
-            json_resp = control_ack(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+            json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
             publish_json(json_resp);
         }
         cJSON_Delete(root);
@@ -357,8 +377,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     }
 }
 
-void mqtt_app_start(void)
-{
+void mqtt_app_start(void) {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
             .address.uri = "mqtts://ec393076e59344abb53d83ea55537d06.s1.eu.hivemq.cloud:8883",
@@ -371,7 +390,7 @@ void mqtt_app_start(void)
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
             .last_will.msg = "offline",
-            .last_will.qos = 2,
+            .last_will.qos = 1,
             .last_will.retain = 0
         }
     };
@@ -385,50 +404,11 @@ void mqtt_app_start(void)
 
 void monitoring1(void *pvParameter) {
     char *json_send;
-    // int msg_id;
-    while (1) {
-        json_send = monitoring();
-        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
-        
-        // Delay for the next occurrence
-        vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
-    }
-}
-
-void ext_monitoring1(void *pvParameter) {
-    char *json_send;
-    // int msg_id;
-    while (1) {
-        json_send = monitoring();
-        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
-        
-        // Delay for the next occurrence
-        vTaskDelay(pdMS_TO_TICKS(ext_monitoring1_tp));
-    }
-}
-
-void sensor(void *pvParameter) {
-    char *json_send;
-    //int msg_id;
-    while (1) {
-        json_send = monitoring();
-        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
-        
-        // Delay for the next occurrence
-        vTaskDelay(pdMS_TO_TICKS(sensor_tp));
-    }
-}
-
-void check(void *pvParameter) {
-    char *json_send;
-    //int msg_id;
-    char *ot_tmp = "1";
-    char *dev_ID = "1";
     char *ast_ID = "1";
+    char *dev_ID = "1";
     char *pst_ID = "1";
     char *app_ID = "1";
     char *ast_type = "1";
-    char *sch_id = "1";
     char *sch_type = "1";
     char *status = "1";
     char *atl_type = "1";
@@ -438,18 +418,149 @@ void check(void *pvParameter) {
     int acVal = 100;
     char *ruOut = "1";
     char *act = "1";
+    // int msg_id;
+    while (1) {
+        json_send = monitoring(dev_ID, ast_ID, pst_ID);
+        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
+        
+        // Delay for the next occurrence
+        vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
+    }
+}
+
+void ext_monitoring1(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    // int msg_id;
+    char* ty_values[2] = {"a","b"};
+    char* val_values[2] = {"one", "two"};
+    while (1) {
+        json_send = ext_monitoring(dev_ID, ast_ID, pst_ID, ast_type, 2, ty_values, val_values);
+        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
+        
+        // Delay for the next occurrence
+        vTaskDelay(pdMS_TO_TICKS(ext_monitoring1_tp));
+    }
+}
+
+void sensor(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    //int msg_id;
+    char* ty_values[2] = {"p","q"};
+    float val_values[2] = {1.5, 12.6};
+    while (1) {
+        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type, 2, ty_values, val_values);
+        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
+        
+        // Delay for the next occurrence
+        vTaskDelay(pdMS_TO_TICKS(sensor_tp));
+    }
+}
+
+void alert_check(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    //int msg_id;
+
     while(1) {
-        //check for alerts, scheduled completed and rule completed
         if(alert_flag == 1) {
             //take alert type and alert values via mobdus
-            json_send = alert(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
+            json_send = alert(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
             esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
         }
+
+        vTaskDelay(pdMS_TO_TICKS(check_tp));
+    }
+}
+
+void sch_check(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    //int msg_id;
+
+    while(1) {
         if(sch_flag == 1) {
             //read schedule done or not via modbus
             json_send = schedule_done(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
             esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
         }
+
+        vTaskDelay(pdMS_TO_TICKS(check_tp));
+    }
+}
+
+void rule_check(void *pvParameter) {
+    char *json_send;
+    char *ast_ID = "1";
+    char *dev_ID = "1";
+    char *pst_ID = "1";
+    char *app_ID = "1";
+    char *ast_type = "1";
+    char *sch_type = "1";
+    char *status = "1";
+    char *atl_type = "1";
+    char *atl_val = "1";
+    char *rule_id = "1";
+    char *ast_IDA = "1";
+    int acVal = 100;
+    char *ruOut = "1";
+    char *act = "1";
+    //int msg_id;
+
+    while(1) {
         if(rule_flag == 1) {
             //read rule done or not via modbus
             json_send = rule_executed_resp(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);

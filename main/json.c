@@ -15,7 +15,7 @@ char* create_cnt(char *cnt_type) {
 
     root = cJSON_CreateObject();
     if (!root) {
-        ESP_LOGE(TAG, "Error creating cJSON object.\n");
+        ESP_LOGE(TAG, "Failed to create root JSON object");
         return NULL;
     }
 
@@ -27,34 +27,37 @@ char* create_cnt(char *cnt_type) {
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
-        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
+        ESP_LOGE(TAG, "Failed to add 'pc' object");
         cJSON_Delete(root);
         return NULL;
     }
 
     cnt = cJSON_AddObjectToObject(pc, "m2m:cnt");
     if (!cnt) {
-        ESP_LOGE(TAG, "Error adding object 'm2m:cnt'.\n");
+        ESP_LOGE(TAG, "Failed to add 'm2m:cnt' object");
         cJSON_Delete(root);
         return NULL;
     }
+
     cJSON_AddStringToObject(cnt, "rn", cnt_type);
-
-    cJSON_AddStringToObject(pc, "rvi", "3");
+    cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
+    if (!json_string) {
+        ESP_LOGE(TAG, "Failed to print JSON string");
+    }
     cJSON_Delete(root);
 
     return json_string;
 }
 
-char* create_devcnt_sub() {
-    cJSON *root, *pc, *sub, *nu;
+char* create_cnt_sub(char* sub_type, char* nu) {
+    cJSON *root, *pc, *sub, *enc, *net_array, *chty_array, *nu_array;
     char *json_string = NULL;
 
     root = cJSON_CreateObject();
     if (!root) {
-        ESP_LOGE(TAG, "Error creating cJSON object.\n");
+        ESP_LOGE(TAG, "Failed to create root JSON object");
         return NULL;
     }
 
@@ -66,62 +69,14 @@ char* create_devcnt_sub() {
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
-        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
+        ESP_LOGE(TAG, "Failed to add 'pc' object");
         cJSON_Delete(root);
         return NULL;
     }
 
     sub = cJSON_AddObjectToObject(pc, "m2m:sub");
     if (!sub) {
-        ESP_LOGE(TAG, "Error adding object 'm2m:sub'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    nu = cJSON_AddArrayToObject(sub, "nu");
-    if (!nu) {
-        ESP_LOGE(TAG, "Error adding array 'nu'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-    cJSON_AddItemToArray(nu, cJSON_CreateString("<registrarUrl>/oneM2M/req/irn/conn/json"));
-
-    cJSON_AddNumberToObject(sub, "nct", 1);
-
-    cJSON_AddStringToObject(pc, "rvi", "3");
-
-    json_string = cJSON_Print(root);
-    cJSON_Delete(root);
-
-    return json_string;
-}
-
-char* create_cnt_sub(char* sub_type) {
-    cJSON *root, *pc, *sub, *enc, *net, *nu;
-    char *json_string = NULL;
-
-    root = cJSON_CreateObject();
-    if (!root) {
-        ESP_LOGE(TAG, "Error creating cJSON object.\n");
-        return NULL;
-    }
-
-    cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
-    cJSON_AddNumberToObject(root, "ty", 23);
-
-    pc = cJSON_AddObjectToObject(root, "pc");
-    if (!pc) {
-        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    sub = cJSON_AddObjectToObject(pc, "m2m:sub");
-    if (!sub) {
-        ESP_LOGE(TAG, "Error adding object 'm2m:sub'.\n");
+        ESP_LOGE(TAG, "Failed to add 'm2m:sub' object");
         cJSON_Delete(root);
         return NULL;
     }
@@ -130,38 +85,52 @@ char* create_cnt_sub(char* sub_type) {
 
     enc = cJSON_AddObjectToObject(sub, "enc");
     if (!enc) {
-        ESP_LOGE(TAG, "Error adding object 'enc'.\n");
+        ESP_LOGE(TAG, "Failed to add 'enc' object");
         cJSON_Delete(root);
         return NULL;
     }
 
-    net = cJSON_AddArrayToObject(enc, "net");
-    if (!net) {
-        ESP_LOGE(TAG, "Error adding array 'net'.\n");
+    net_array = cJSON_AddArrayToObject(enc, "net");
+    if (!net_array) {
+        ESP_LOGE(TAG, "Failed to add 'net' array");
         cJSON_Delete(root);
         return NULL;
     }
-    cJSON_AddItemToArray(net, cJSON_CreateNumber(3));
+    cJSON_AddItemToArray(net_array, cJSON_CreateNumber(3));
 
-    nu = cJSON_AddArrayToObject(sub, "nu");
-    if (!nu) {
-        ESP_LOGE(TAG, "Error adding array 'nu'.\n");
+    chty_array = cJSON_AddArrayToObject(enc, "chty");
+    if (!chty_array) {
+        ESP_LOGE(TAG, "Failed to add 'chty' array");
         cJSON_Delete(root);
         return NULL;
     }
-    cJSON_AddItemToArray(nu, cJSON_CreateString("<registrarUrl>/oneM2M/req/irn/json"));
+    cJSON_AddItemToArray(chty_array, cJSON_CreateNumber(4));
+
+    cJSON_AddBoolToObject(sub, "eeno", true);
+
+    nu_array = cJSON_AddArrayToObject(sub, "nu");
+    if (!nu_array) {
+        ESP_LOGE(TAG, "Failed to add 'nu' array");
+        cJSON_Delete(root);
+        return NULL;
+    }
+    cJSON_AddItemToArray(nu_array, cJSON_CreateString(nu));
 
     cJSON_AddNumberToObject(sub, "nct", 1);
 
-    cJSON_AddStringToObject(pc, "rvi", "3");
+    cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
+    if (!json_string) {
+        ESP_LOGE(TAG, "Failed to print JSON string");
+    }
+
     cJSON_Delete(root);
 
     return json_string;
 }
 
-char* connect_timesync_payload() {
+char* connect_timesync_payload(char* dev_ID) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -193,13 +162,14 @@ char* connect_timesync_payload() {
         return NULL;
     }
 
-    lbl = cJSON_AddArrayToObject(cin, "1b1");
+    lbl = cJSON_AddArrayToObject(cin, "lbl");
     if (!lbl) {
-        ESP_LOGE(TAG, "Error adding array '1b1'.\n");
+        ESP_LOGE(TAG, "Error adding array 'lbl'.\n");
         cJSON_Delete(root);
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("DEVTMCNT"));
+    cJSON_AddStringToObject(lbl, "cnf", "irn:tsyn");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -208,17 +178,17 @@ char* connect_timesync_payload() {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "<String value>");
+    cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "vndID", "<String value>");
-    cJSON_AddStringToObject(con, "msgTy", "<String value>");
-    cJSON_AddStringToObject(con, "imei", "<String value>");
-    cJSON_AddStringToObject(con, "cidFg", "<String value>");
+    cJSON_AddStringToObject(con, "msgTy", "04");
+    cJSON_AddStringToObject(con, "imei", "");
+    cJSON_AddStringToObject(con, "cidFg", "M");
     cJSON_AddStringToObject(con, "cid", "<String value>");
-    cJSON_AddStringToObject(con, "fwVer", "<String value>");
+    cJSON_AddStringToObject(con, "fwVer", "1.1");
     cJSON_AddStringToObject(con, "lat", "<decimal value>");
     cJSON_AddStringToObject(con, "lng", "<decimal value>");
 
-    cJSON_AddStringToObject(pc, "rvi", "3");
+    cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
     cJSON_Delete(root);
@@ -226,8 +196,8 @@ char* connect_timesync_payload() {
     return json_string;
 }
 
-char* connect_timesync_ack_response() {
-    cJSON *root, *pc, *cin, *con, *b1b;
+char* connect_timesync_ack_response(char* dev_ID, char* acVal) {
+    cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
     root = cJSON_CreateObject();
@@ -257,13 +227,14 @@ char* connect_timesync_ack_response() {
         return NULL;
     }
 
-    b1b = cJSON_AddArrayToObject(cin, "lbl");
-    if (!b1b) {
+    lbl = cJSON_AddArrayToObject(cin, "lbl");
+    if (!lbl) {
         ESP_LOGE(TAG, "Error adding array 'lbl'.\n");
         cJSON_Delete(root);
         return NULL;
     }
-    cJSON_AddItemToArray(b1b, cJSON_CreateString("ACKCNT"));
+    cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(lbl, "cnf", "irn:tsynR");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -272,14 +243,14 @@ char* connect_timesync_ack_response() {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "<String Value>");
+    cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "vndID", "<String Value>");
-    cJSON_AddStringToObject(con, "msgTy", "<String Value>");
-    cJSON_AddStringToObject(con, "ctlTy", "<String Value>");
+    cJSON_AddStringToObject(con, "msgTy", "08");
+    cJSON_AddStringToObject(con, "ctlTy", "03");
     cJSON_AddStringToObject(con, "dgt", "<String Value>");
-    cJSON_AddStringToObject(con, "ackval", "<String Value>");
+    cJSON_AddStringToObject(con, "ackval", acVal);
 
-    cJSON_AddStringToObject(pc, "rvi", "3");
+    cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
     cJSON_Delete(root);
@@ -287,7 +258,7 @@ char* connect_timesync_ack_response() {
     return json_string;
 }
 
-char* monitoring() {
+char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -325,6 +296,7 @@ char* monitoring() {
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("MNTCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:mnt");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -333,9 +305,9 @@ char* monitoring() {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0362200001");
-    cJSON_AddStringToObject(con, "astID", "0360400001");
-    cJSON_AddStringToObject(con, "pstID", "0360100001");
+    cJSON_AddStringToObject(con, "devID", dev_ID);
+    cJSON_AddStringToObject(con, "astID", ast_ID);
+    cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "11");
     cJSON_AddStringToObject(con, "appID", "01");
     cJSON_AddStringToObject(con, "msgTy", "01");
@@ -356,8 +328,32 @@ char* monitoring() {
     cJSON_AddNumberToObject(con, "eneCn", 123);
     cJSON_AddNumberToObject(con, "power", 22);
     cJSON_AddNumberToObject(con, "freqY", 50);
+    cJSON_AddNumberToObject(con, "eneEx", 123);
+    cJSON_AddNumberToObject(con, "currN", 10.23);
+    cJSON_AddNumberToObject(con, "powFT", 0.4);
+    cJSON_AddNumberToObject(con, "kwR", 123);
+    cJSON_AddNumberToObject(con, "kwY", 22);
+    cJSON_AddNumberToObject(con, "kwB", 50);
+    cJSON_AddNumberToObject(con, "kvaR", 123);
+    cJSON_AddNumberToObject(con, "kvaY", 10.23);
+    cJSON_AddNumberToObject(con, "kvaB", 0.4);
+    cJSON_AddNumberToObject(con, "kvaT", 0.4);
+    cJSON_AddNumberToObject(con, "kvarR", 123);
+    cJSON_AddNumberToObject(con, "kvarY", 10.23);
+    cJSON_AddNumberToObject(con, "kvarB", 0.4);
+    cJSON_AddNumberToObject(con, "kvarT", 0.4);
+    cJSON_AddNumberToObject(con, "iKVAh", 0.4);
+    cJSON_AddNumberToObject(con, "eKVAh", 0.4);
+    cJSON_AddNumberToObject(con, "rpLg", 123);
+    cJSON_AddNumberToObject(con, "rpLd", 10.23);
+    cJSON_AddNumberToObject(con, "thdVR", 0.4);
+    cJSON_AddNumberToObject(con, "thdVY", 0.4);
+    cJSON_AddNumberToObject(con, "thdVB", 0.4);
+    cJSON_AddNumberToObject(con, "thdCR", 0.4);
+    cJSON_AddNumberToObject(con, "thdCY", 0.4);
+    cJSON_AddNumberToObject(con, "thdCB", 0.4);
 
-    cJSON_AddStringToObject(pc, "rvi", "3");
+    cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
     cJSON_Delete(root);
@@ -365,8 +361,8 @@ char* monitoring() {
     return json_string;
 }
 
-char* ext_monitoring() {
-    cJSON *root, *pc, *cin, *con, *lbl;
+char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count, char* ty_values[], char* val_values[]) {
+    cJSON *root, *pc, *cin, *con, *lbl, *extObj, *extObj_item;
     char *json_string = NULL;
 
     root = cJSON_CreateObject();
@@ -389,7 +385,12 @@ char* ext_monitoring() {
         return NULL;
     }
 
-    cin = cJSON_AddNumberToObject(pc, "m2m:cin", 1);
+    cin = cJSON_AddObjectToObject(pc, "m2m:cin");
+    if (!cin) {
+        ESP_LOGE(TAG, "Error adding object 'm2m:cin'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
 
     lbl = cJSON_AddArrayToObject(cin, "lbl");
     if (!lbl) {
@@ -398,6 +399,8 @@ char* ext_monitoring() {
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("MNTCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:exMnt");
+
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -406,14 +409,33 @@ char* ext_monitoring() {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0362200001");
-    cJSON_AddStringToObject(con, "astID", "0360400001");
-    cJSON_AddStringToObject(con, "pstID", "0360100001");
+    cJSON_AddStringToObject(con, "devID", dev_ID);
+    cJSON_AddStringToObject(con, "astID", ast_ID);
+    cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "11");
     cJSON_AddStringToObject(con, "appID", "01");
     cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "04");
+    cJSON_AddStringToObject(con, "astTy", ast_type);
     cJSON_AddStringToObject(con, "dgt", "26102022075135");
+
+    extObj = cJSON_AddArrayToObject(con, "extObj");
+    if (!extObj) {
+        ESP_LOGE(TAG, "Failed to add 'extObj' array");
+        cJSON_Delete(con);
+        return NULL;
+    }
+
+    for (uint8_t i = 0; i < count; ++i) {
+        extObj_item = cJSON_CreateObject();
+        if (!extObj_item) {
+            ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
+            cJSON_Delete(con);
+            return NULL;
+        }
+        cJSON_AddStringToObject(extObj_item, "ty", ty_values[i]);
+        cJSON_AddStringToObject(extObj_item, "val", val_values[i]);
+        cJSON_AddItemToArray(extObj, extObj_item);
+    }
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -423,8 +445,8 @@ char* ext_monitoring() {
     return json_string;
 }
 
-char* sensor_values() {
-    cJSON *root, *pc, *cin, *con, *lbl;
+char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count, char* ty_values[], float val_values[]) {
+    cJSON *root, *pc, *cin, *con, *lbl, *senObj_item, *senObj;
     char *json_string = NULL;
 
     root = cJSON_CreateObject();
@@ -461,6 +483,7 @@ char* sensor_values() {
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("MNTCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:smnt");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -469,15 +492,33 @@ char* sensor_values() {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0362200001");
-    cJSON_AddStringToObject(con, "astID", "0360400001");
-    cJSON_AddStringToObject(con, "pstID", "0360100001");
+    cJSON_AddStringToObject(con, "devID", dev_ID);
+    cJSON_AddStringToObject(con, "astID", ast_ID);
+    cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "11");
     cJSON_AddStringToObject(con, "appID", "01");
     cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "D4");
+    cJSON_AddStringToObject(con, "astTy", ast_type);
     cJSON_AddStringToObject(con, "dgt", "26102022075135");
-    cJSON_AddNumberToObject(con, "senVal", 4);
+
+    senObj = cJSON_AddArrayToObject(con, "senObj");
+    if (!senObj) {
+        ESP_LOGE(TAG, "Failed to add 'extObj' array");
+        cJSON_Delete(con);
+        return NULL;
+    }
+
+    for (uint8_t i = 0; i < count; ++i) {
+        senObj_item = cJSON_CreateObject();
+        if (!senObj_item) {
+            ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
+            cJSON_Delete(con);
+            return NULL;
+        }
+        cJSON_AddStringToObject(senObj_item, "ty", ty_values[i]);
+        cJSON_AddNumberToObject(senObj_item, "val", val_values[i]);
+        cJSON_AddItemToArray(senObj, senObj_item);
+    }
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -525,6 +566,7 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ALTCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:alert");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -538,7 +580,7 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
     cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "11");
     cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "01");
+    cJSON_AddStringToObject(con, "msgTy", "02");
     cJSON_AddStringToObject(con, "astTy", ast_type);
     cJSON_AddStringToObject(con, "altTy", atl_type);
     cJSON_AddStringToObject(con, "dgt", ot_tmp);
@@ -552,7 +594,7 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
     return json_string;
 }
 
-char* control_ack(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val) {
+char* control_ack(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -590,6 +632,7 @@ char* control_ack(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* 
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:ctrlA");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -598,12 +641,12 @@ char* control_ack(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* 
         return NULL;
     }
 
+    cJSON_AddStringToObject(con, "cmdID", cmd_ID);
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "11");
     cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "03");
     cJSON_AddStringToObject(con, "astTy", ast_type);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     cJSON_AddStringToObject(con, "dgt", ot_tmp);
@@ -617,7 +660,7 @@ char* control_ack(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* 
     return json_string;
 }
 
-char* schedule_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
+char* schedule_resp(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -654,6 +697,7 @@ char* schedule_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:schR");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -662,6 +706,7 @@ char* schedule_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
         return NULL;
     }
 
+    cJSON_AddStringToObject(con, "cmdID", cmd_ID);
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
@@ -719,6 +764,7 @@ char* schedule_done(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:schEx");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -747,7 +793,7 @@ char* schedule_done(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
     return json_string;
 }
 
-char* sch_reset_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
+char* sch_reset_resp(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -785,6 +831,7 @@ char* sch_reset_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, cha
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:reSchA");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -793,6 +840,7 @@ char* sch_reset_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, cha
         return NULL;
     }
 
+    cJSON_AddStringToObject(con, "cmdID", cmd_ID);
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
@@ -812,7 +860,7 @@ char* sch_reset_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, cha
     return json_string;
 }
 
-char* sch_list_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_no, char* sch_id) {
+char* sch_list_resp(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_no, char* sch_id) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -850,6 +898,7 @@ char* sch_list_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "exSchA");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -858,6 +907,7 @@ char* sch_list_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
         return NULL;
     }
 
+    cJSON_AddStringToObject(con, "cmdID", cmd_ID);
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
@@ -892,7 +942,7 @@ char* rule_executed_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID,
     cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
     cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
-    cJSON_AddNumberToObject(root, "tc", 4);
+    cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
 
     pc = cJSON_AddObjectToObject(root, "pc");
@@ -916,6 +966,7 @@ char* rule_executed_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID,
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
+    cJSON_AddStringToObject(cin, "cnf", "irn:ruleER");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -1023,11 +1074,20 @@ void wkdy_parse(char *week) {
 
 char* dgt_stamp(void) {
     //Read timestamp from PLC and convert to string if required
-    char* hh, mm, ss, dd, mm, yyyy;
-    strcat(yyyy, mm);
-    strcat(yyyy,dd);
-    strcat(yyyy,hh);
-    strcat(yyyy,mm);
-    strcat(yyyy,ss);
-    return yyyy;
+    char* hh = "11";
+    char* mm = "11";
+    char* ss = "11";
+    char* dd = "15";
+    char* mo = "10";
+    char* yyyy = "2024";
+
+    char* result = (char*)malloc(20);
+    result[0] = '\0';
+    strcat(result, yyyy);
+    strcat(result,mm);
+    strcat(result,dd);
+    strcat(result,hh);
+    strcat(result,mo);
+    strcat(result,ss);
+    return result;
 }

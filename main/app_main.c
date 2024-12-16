@@ -55,15 +55,18 @@ void app_main(void)
     xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
     xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
     xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
-    xTaskCreate(&check, "check", 4096, NULL, 5, NULL);
-    ESP_ERROR_CHECK(master_init());
+    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
+
+    //ESP_ERROR_CHECK(master_init());
     
-    float test1 = master_read_input_register(0);
-    ESP_LOGI(TAG, "Test inp reg value read = %f", test1);
-    float test = master_read_holding_register(1);
-    ESP_LOGI(TAG, "Test hold reg value read = %f", test);
-    bool st = master_read_coil(3);
-    ESP_LOGI(TAG, "Test coil value read = %d", st);
-    master_write_holding_register(1, 400);
-    master_write_coil(3, 0);
+    // float test1 = master_read_input_register(0);
+    // ESP_LOGI(TAG, "Test inp reg value read = %f", test1);
+    // float test = master_read_holding_register(1);
+    // ESP_LOGI(TAG, "Test hold reg value read = %f", test);
+    // bool st = master_read_coil(3);
+    // ESP_LOGI(TAG, "Test coil value read = %d", st);
+    // master_write_holding_register(1, 400);
+    // master_write_coil(3, 0);
 }

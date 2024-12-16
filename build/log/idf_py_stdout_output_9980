@@ -1,3 +1,4 @@
+-- Existing sdkconfig 'D:/esp-idf/examples/protocols/mqtt/onem2m/sdkconfig' renamed to 'D:/esp-idf/examples/protocols/mqtt/onem2m/sdkconfig.old'.
 -- Found Git: D:/ESP_tools/Espressif/tools/idf-git/2.44.0/cmd/git.exe (found version "2.44.0.windows.1") 
 -- ccache will be used for faster recompilation
 -- The C compiler identification is GNU 13.2.0
@@ -37,7 +38,7 @@ Processing 4 dependencies:
 -- Found Threads: TRUE  
 -- Performing Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS
 -- Performing Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS - Success
--- App "mqtt_ssl" version: b738039-dirty
+-- App "mqtt_ssl" version: 6c40e1c-dirty
 -- Adding linker script D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/esp_system/ld/memory.ld
 -- Adding linker script D:/esp-idf/examples/protocols/mqtt/onem2m/build/esp-idf/esp_system/ld/sections.ld.in
 -- Adding linker script D:/ESP/components/esp_rom/esp32/ld/esp32.rom.ld
