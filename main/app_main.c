@@ -18,11 +18,14 @@
 #include "esp_tls.h"
 #include "esp_ota_ops.h"
 #include <sys/param.h>
+#include <i2cdev.h>
+#include <ds3231.h>
 
 #include "mqtt.h"
 #include "json.h"
 #include "wifi.h"
 #include "modbus.h"
+#include "rtc_ds3231.h" 
 
 static const char *TAG = "main";
 
@@ -50,14 +53,14 @@ void app_main(void)
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     wifi_init_sta();
 
-    mqtt_app_start();
+    // mqtt_app_start();
 
-    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
-    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
+    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
+    // xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
+    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    // xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
+    // xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
 
     //ESP_ERROR_CHECK(master_init());
     
@@ -68,5 +71,13 @@ void app_main(void)
     // bool st = master_read_coil(3);
     // ESP_LOGI(TAG, "Test coil value read = %d", st);
     // master_write_holding_register(1, 400);
-    // master_write_coil(3, 0);
+    // master_write_coil(3, 0); 
+    // printf("time before get_time_from_ds3231 %s\n", time_str);
+    // get_time_from_ds3231();
+
+    char *time = get_time_str();
+    printf("time after get_time_str %s\n", time);
+    free(time);
+    // printf("time after get_time_from_ds3231 %s\n", time_str);
+
 }
