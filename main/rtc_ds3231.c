@@ -21,7 +21,7 @@
 #define sntp_setservername esp_sntp_setservername
 #define sntp_init esp_sntp_init
 #endif
-
+static bool i2c_driver_initialized = false;
 #if CONFIG_SET_CLOCK
 #define NTP_SERVER CONFIG_NTP_SERVER
 #endif
@@ -49,7 +49,7 @@ static void initialize_sntp(void)
 {
     ESP_LOGI(TAG, "Initializing SNTP");
     sntp_setoperatingmode(SNTP_OPMODE_POLL);
-    // sntp_setservername(0, "pool.ntp.org");
+    sntp_setservername(0, "pool.ntp.org");
     ESP_LOGI(TAG, "Your NTP Server is %s", NTP_SERVER);
     sntp_setservername(0, NTP_SERVER);
     sntp_set_time_sync_notification_cb(time_sync_notification_cb);
@@ -58,15 +58,6 @@ static void initialize_sntp(void)
 
 static bool obtain_time(void)
 {
-    // ESP_ERROR_CHECK( nvs_flash_init() );
-    // ESP_ERROR_CHECK( esp_netif_init() );
-    // ESP_ERROR_CHECK( esp_event_loop_create_default() );
-
-    /* This helper function configures Wi-Fi or Ethernet, as selected in menuconfig.
-     * Read "Establishing Wi-Fi or Ethernet Connection" section in
-     * examples/protocols/README.md for more information about this function.
-     */
-    // ESP_ERROR_CHECK(example_connect());
 
     initialize_sntp();
 
@@ -80,13 +71,12 @@ static bool obtain_time(void)
     }
 
     ESP_LOGI("WIFI", "WiFi closing down..");
-    ESP_ERROR_CHECK(example_disconnect());
-    if (retry == retry_count)
-        return false;
+    // if (retry == retry_count)
+    //     return false;
     return true;
 }
 
-void setClock(void *pvParameters)
+void setClock()
 {
     // obtain time over NTP
     ESP_LOGI(pcTaskGetName(0), "Connecting to WiFi and getting time over NTP.");
@@ -152,19 +142,29 @@ void setClock(void *pvParameters)
     esp_deep_sleep(1000000LL * deep_sleep_sec);
 }
 
-struct tm getClock(i2c_dev_t *dev)
+
+
+struct tm getClock()
 {
-
-    // Initialise the xLastWakeTime variable with the current time.
+    static i2c_dev_t dev;
+    if(!i2c_driver_initialized){
+        if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
+        {
+            ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
+            while (1)
+            {
+                vTaskDelay(1);
+            }
+        }
+        i2c_driver_initialized = true;
+    }
     TickType_t xLastWakeTime = xTaskGetTickCount();
-
     // Get RTC date and time
 
-    // while (1) {
     float temp;
     struct tm rtcinfo;
 
-    if (ds3231_get_temp_float(dev, &temp) != ESP_OK)
+    if (ds3231_get_temp_float(&dev, &temp) != ESP_OK)
     {
         ESP_LOGE(pcTaskGetName(0), "Could not get temperature.");
         while (1)
@@ -173,7 +173,7 @@ struct tm getClock(i2c_dev_t *dev)
         }
     }
 
-    if (ds3231_get_time(dev, &rtcinfo) != ESP_OK)
+    if (ds3231_get_time(&dev, &rtcinfo) != ESP_OK)
     {
         ESP_LOGE(pcTaskGetName(0), "Could not get time.");
         while (1)
@@ -182,14 +182,14 @@ struct tm getClock(i2c_dev_t *dev)
         }
     }
 
-    ESP_LOGI(pcTaskGetName(0), "%04d-%02d-%02d %02d:%02d:%02d, %.2f deg Cel",
-             rtcinfo.tm_year, rtcinfo.tm_mon + 1,
-             rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec, temp);
+    ESP_LOGI("RTC time is : ", "%04d-%02d-%02d% 02d:%02d:%02d, %.2f deg Cel",
+            rtcinfo.tm_year, rtcinfo.tm_mon + 1,
+            rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec, temp);
 
-    // Adjust for IST (UTC + 5 hours 30 minutes)
-    rtcinfo.tm_hour += 5;
-    rtcinfo.tm_min += 30;
-    // rtcinfo.tm_year = rtcinfo.tm_year - 1900;
+    rtcinfo.tm_year = rtcinfo.tm_year - 1900;
+
+    // rtcinfo.tm_hour = rtcinfo.tm_hour + 5;
+    // rtcinfo.tm_min = rtcinfo.tm_min + 30;
 
     // Handle overflow of minutes to hours and hours to day
     if (rtcinfo.tm_min >= 60)
@@ -209,83 +209,8 @@ struct tm getClock(i2c_dev_t *dev)
              rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
 
     vTaskDelayUntil(&xLastWakeTime, 100);
-
     return rtcinfo;
 }
-
-
-// void getClock(void *pvParameters)
-// {
-//     // Initialize RTC
-//     i2c_dev_t dev;
-//     if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
-
-//     // Initialise the xLastWakeTime variable with the current time.
-//     TickType_t xLastWakeTime = xTaskGetTickCount();
-
-//     // Get RTC date and time
-//     while (1)
-//     {
-//         float temp;
-//         struct tm rtcinfo;
-
-//         if (ds3231_get_temp_float(&dev, &temp) != ESP_OK)
-//         {
-//             ESP_LOGE(pcTaskGetName(0), "Could not get temperature.");
-//             while (1)
-//             {
-//                 vTaskDelay(1);
-//             }
-//         }
-
-//         if (ds3231_get_time(&dev, &rtcinfo) != ESP_OK)
-//         {
-//             ESP_LOGE(pcTaskGetName(0), "Could not get time.");
-//             while (1)
-//             {
-//                 vTaskDelay(1);
-//             }
-//         }
-
-//         ESP_LOGI(pcTaskGetName(0), "%04d-%02d-%02d% 02d:%02d:%02d, %.2f deg Cel",
-//                  rtcinfo.tm_year, rtcinfo.tm_mon + 1,
-//                  rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec, temp);
-
-//         // Adjust for IST (UTC + 5 hours 30 minutes)
-//         rtcinfo.tm_hour += 5;
-//         rtcinfo.tm_min += 30;
-//         // rtcinfo.tm_year = rtcinfo.tm_year - 1900;
-
-//         // Handle overflow of minutes to hours and hours to day
-//         if (rtcinfo.tm_min >= 60)
-//         {
-//             rtcinfo.tm_min -= 60;
-//             rtcinfo.tm_hour += 1;
-//         }
-
-//         if (rtcinfo.tm_hour >= 24)
-//         {
-//             rtcinfo.tm_hour -= 24;
-//             rtcinfo.tm_mday += 1;
-//         }
-
-//         ESP_LOGI(TAG, "Converted IST time: %04d-%02d-%02d %02d:%02d:%02d",
-//                  rtcinfo.tm_year, rtcinfo.tm_mon + 1, rtcinfo.tm_mday,
-//                  rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
-
-//         time_str = (char *)malloc(25);
-//         sprintf(time_str, "%02d%02d%04d%02d%02d%02d", rtcinfo.tm_mday, rtcinfo.tm_mon + 1, rtcinfo.tm_year, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
-
-//         vTaskDelayUntil(&xLastWakeTime, 100);
-//     }
-// }
 
 void diffClock(void *pvParameters)
 {
@@ -353,26 +278,21 @@ void diffClock(void *pvParameters)
     }
 }
 
-char *get_time_str()
-{   
-     i2c_dev_t dev;
-     char* time_str = (char *)malloc(25); 
-    if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK) {
-        ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
-        while (1) { vTaskDelay(1); }
-    }
-    struct tm rtcinfo = getClock(&dev);
+// struct tm get_time()
+// {
+//     i2c_dev_t dev;
 
-    ESP_LOGI("get_time_str", "Converted IST time: %04d-%02d-%02d %02d:%02d:%02d", 
-        rtcinfo.tm_year, rtcinfo.tm_mon + 1, rtcinfo.tm_mday, 
-        rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
+//     if (!i2c_driver_initialized) {
+//         // Initialize the I2C driver if not already done
+//         if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK) {
+//             ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor");
+//             while (1) { vTaskDelay(1); }
+//         }
+//         i2c_driver_initialized = true; // Set flag to prevent reinitialization
+//     }
 
-    sprintf(time_str, "%02d%02d%04d%02d%02d%02d", rtcinfo.tm_mday, rtcinfo.tm_mon + 1, rtcinfo.tm_year, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
-
-    ESP_LOGI("get_time_str", "time_str: %s", time_str);
-
-    return time_str;
-}
+//     return getClock(&dev);
+// }
 
 void get_time_from_ds3231()
 {
@@ -391,11 +311,11 @@ void get_time_from_ds3231()
         xTaskCreate(setClock, "setClock", 1024 * 4, NULL, 2, NULL);
         // setClock(NULL);
     }
-    else
-    {
-        xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
-        // getClock(NULL);
-    }
+    // else
+    // {
+    //     xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
+    //     // getClock(NULL);
+    // }
 #endif
 
 #if CONFIG_GET_CLOCK
