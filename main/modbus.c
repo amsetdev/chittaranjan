@@ -4,57 +4,45 @@
 #include "modbus_params.h"  // for modbus parameters structures
 #include "mbcontroller.h"
 #include "sdkconfig.h"
+#include <time.h>
+#include "mqtt.h"
+#include "modbus.h"
+#include "wifi.h"
+#include "cJSON.h"
+#include "json.h"
+#include <inttypes.h>  // Include for PRIu32
+holding_reg_params_t1 holding_reg_params1;
+// input_reg_params_t input_reg_params;
 
 #define MB_PORT_NUM     1   // Assuming UART1 is being used for Modbus
-#define MB_DEV_SPEED    19200  // The communication speed of the UART
-
-#define MASTER_MAX_CIDS num_device_parameters 
-
-#define OPTS_NO_LIMIT OPTS(0, 65535, 1)
-
-// Number of reading attempts of parameters from slave
-#define MASTER_MAX_RETRY 30
-
-// Timeout to update CID over Modbus
-#define UPDATE_CIDS_TIMEOUT_MS          (400)
-#define UPDATE_CIDS_TIMEOUT_TICS        (UPDATE_CIDS_TIMEOUT_MS / portTICK_PERIOD_MS)
-
-// Timeout between polls
-#define POLL_TIMEOUT_MS                 (1)
-#define POLL_TIMEOUT_TICS               (POLL_TIMEOUT_MS / portTICK_PERIOD_MS)
-
-#define HOLD_OFFSET(field) ((uint16_t)(offsetof(holding_reg_params_t, field) + 1))
-#define INPUT_OFFSET(field) ((uint16_t)(offsetof(input_reg_params_t, field) + 1))
-#define COIL_OFFSET(field) ((uint16_t)(offsetof(coil_reg_params_t, field) + 1))
-
-#define STR(fieldname) ((const char*)( fieldname ))
-#define OPTS(min_val, max_val, step_val) { .opt1 = min_val, .opt2 = max_val, .opt3 = step_val }
-// #define OPTS_NO_LIMIT { .opt1 = 0, .opt2 = 0, .opt3 = 0 }
+#define MB_DEV_SPEED    9600 // The communication speed of the UART
 
 static const char *TAG = "MASTER_TEST";
+// modbus.c (actual definition)
+volatile bool  is_disconnected = false;
+volatile bool is_connected = false;
 
-// Enumeration of all supported CIDs for device (used in parameter definition table)
-enum {
-    CID_INPUT_DATA_0 = 0,
-    CID_HOLD_DATA_0,  
-    CID_HOLD_DATA_1,    
-    CID_COIL_0,     
-    CID_COUNT
-};
-
-const mb_parameter_descriptor_t device_parameters[] = {
-    { CID_INPUT_DATA_0, STR("Length"), STR("cm"), 1, MB_PARAM_INPUT, 770, 2,
-      INPUT_OFFSET(input_data0), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER },
-    { CID_HOLD_DATA_0, STR("Len"), STR("cm"), 1, MB_PARAM_HOLDING, 775, 2,
-      HOLD_OFFSET(holding_data0), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER },
-    { CID_HOLD_DATA_1, STR("sending data"), STR("words.."), 1, MB_PARAM_HOLDING, 780, 2,  
-      HOLD_OFFSET(holding_data1), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER },
-    { CID_COIL_0, STR("Coil_0"), STR("state"), 1, MB_PARAM_COIL, 522, 1,  
-      0, PARAM_TYPE_U8, 1, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER }
-};
-
-// Calculate number of parameters in the table
-const uint16_t num_device_parameters = (sizeof(device_parameters)/sizeof(device_parameters[0]));
+time_t start_time = 0;
+time_t current_time = 0;
+static inline float IEEE(uint32_t data){
+    printf("IN Ieee\n");
+    union{
+    uint32_t raw;  // 32-bit raw IEEE 754 binary representation
+    float value;   // Corresponding float value
+    }IEEE754Converter;
+    // onverter converter;  // Instantiate the union
+    IEEE754Converter.raw = data;        // Assign raw binary data
+    printf("data in float: %f \n",IEEE754Converter.value);
+    return IEEE754Converter.value;      // Return the float representation
+}
+typedef union sw {
+    float f; // Interpret as float
+    uint32_t u32; // Interpret as 32-bit unsigned integer
+    struct {
+        uint16_t u161; // Upper 16 bits
+        uint16_t u162; // Lower 16 bits
+    };
+} sw;
 
 // The function to get a pointer to parameter storage (instance) according to the parameter description table
 static void* master_get_param_data(const mb_parameter_descriptor_t* param_descriptor)
@@ -64,11 +52,11 @@ static void* master_get_param_data(const mb_parameter_descriptor_t* param_descri
     if (param_descriptor->param_offset != 0 || param_descriptor->mb_param_type == MB_PARAM_COIL) {
         switch(param_descriptor->mb_param_type) {
             case MB_PARAM_HOLDING:
-                instance_ptr = ((void*)&holding_reg_params + param_descriptor->param_offset - 1);
+                instance_ptr = ((void*)&holding_reg_params1 + param_descriptor->param_offset - 1);
                 break;
-            case MB_PARAM_INPUT:
-                instance_ptr = ((void*)&input_reg_params + param_descriptor->param_offset - 1);
-                break;
+            // case MB_PARAM_INPUT:
+            //     instance_ptr = ((void*)&input_reg_params + param_descriptor->param_offset - 1);
+            //     break;
             case MB_PARAM_COIL:
                 instance_ptr = malloc(1);  // Allocate 1 byte for the coil
                 break;
@@ -83,7 +71,7 @@ static void* master_get_param_data(const mb_parameter_descriptor_t* param_descri
     return instance_ptr;
 }
 
-bool master_read_coil(uint16_t cid) {
+float master_read_coil(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     bool coil_value = false;  // Default to false, representing either 0 or an error state
@@ -126,7 +114,7 @@ float master_read_holding_register(uint16_t cid) {
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     float value = NAN;  // Default to NAN to indicate an error if read fails
 
-    ESP_LOGI(TAG, "Start reading holding register for CID: %u...", cid);
+    // ESP_LOGI(TAG, "Start reading holding register for CID: %u...", cid);
 
     // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);
@@ -169,6 +157,114 @@ float master_read_holding_register(uint16_t cid) {
     return value;
 }
 
+float master_read_holding_register_float(uint16_t cid) {
+    
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+    float value = 0;  // Default to NAN to indicate an error if read fails
+
+    // Get parameter descriptor for the provided CID
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        // Ensure enough space for two registers (32-bit float)
+        uint16_t temp_data[2] = {0};
+        void* temp_data_ptr = (void*)temp_data;
+
+        ESP_LOGI(TAG, "Start reading holding register for CID: %u (%s)...", cid, param_descriptor->param_key);
+        uint8_t type = 0;
+        err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key, (uint8_t*)temp_data_ptr, &type);
+        printf("before error\n");
+        if (err == ESP_OK) {
+            // Combine two 16-bit registers into a single 32-bit float
+            // uint32_t raw_value = ((uint32_t)temp_data[0] << 16) | temp_data[1];
+            uint32_t raw_value = ((uint32_t)temp_data[0] << 16) | temp_data[1];
+            value = IEEE(raw_value);  // Interpret as float
+
+            ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = %f read successfully.",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     param_descriptor->param_units,
+                     value);
+
+            // Check if value is within the expected range
+            if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
+                ESP_LOGW(TAG, "Value is out of range: %f", value);
+                return NAN;  // Return NAN if the value is out of range
+            }
+        } else { 
+            printf("In error\n");
+            ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     (int)err,
+                     (char*)esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
+    }
+    printf("value at fun: %f\n",value);
+    return value;
+}
+
+float master_read_holding_register_float_test(uint16_t cid) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+    float value = NAN;  // Default to NaN to indicate an error
+
+    // Get parameter descriptor for the provided CID
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+
+    if ((err == ESP_OK) && param_descriptor != NULL && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        uint16_t temp_data[2] = {0};  // Array to hold two 16-bit registers
+        void* temp_data_ptr = (void*)temp_data;
+
+        ESP_LOGI(TAG, "Reading holding register for CID: %u (%s)...", cid, param_descriptor->param_key);
+
+        uint8_t type = 0;
+        err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key, (uint8_t*)temp_data_ptr, &type);
+
+        if (err == ESP_OK) {
+            // Use union for byte and word swapping
+            sw v32;
+            v32.u32 = ((uint32_t)temp_data[1] << 16) | temp_data[0];
+            printf("Raw data: temp_data[0] = 0x%04X, temp_data[1] = 0x%04X\n", temp_data[0], temp_data[1]);
+            printf("value v32 .f : %f",v32.f);
+            value = v32.f;
+            // v32.u32=(v32.u32>>16) | (v32.u32<<16);
+            // v32.u161 = (v32.u161>>8) | (v32.u161<<8);
+            // v32.u162 = (v32.u162>>8) | (v32.u162<<8);
+            // // Recombine swapped words for Little-Endian devices
+            // v32.u32 = (v32.u32 >> 16) | (v32.u32 << 16);
+            // float vlu1 = v32.f;
+            // printf("value vlu1: %f",vlu1);
+
+            ESP_LOGI(TAG, "Characteristic #%u %s (%s): value = %f read successfully.",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     param_descriptor->param_units,
+                     value);
+
+            // Check if value is within the expected range
+            if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
+                ESP_LOGW(TAG, "Value out of range: %f (expected: [%f, %f])",
+                    value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
+                return NAN;
+            }
+        } else {
+            ESP_LOGE(TAG, "Failed to read characteristic #%u (%s), err = 0x%x (%s).",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     (int)err,
+                     esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid or missing parameter descriptor for CID: %u", cid);
+    }
+
+    ESP_LOGI(TAG, "Final value for CID: %u is %f", cid, value);
+    return value;
+}   
 void master_write_holding_register(uint16_t cid, uint32_t value) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
@@ -231,7 +327,7 @@ void master_write_coil(uint16_t cid, uint8_t value) {
             // Write the value to the coil
             err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key, &coil_value, &type);
             if (err == ESP_OK) {
-                ESP_LOGI(TAG, "Successfully wrote value %u to coil CID #%u.", coil_value, cid);
+                // ESP_LOGI(TAG, "Successfully wrote value %u to coil CID #%u.", coil_value, cid);
             } else {
                 ESP_LOGE(TAG, "Failed to write value to coil CID #%u, err = 0x%x (%s).",
                          cid, (int)err, esp_err_to_name(err));
@@ -245,58 +341,58 @@ void master_write_coil(uint16_t cid, uint8_t value) {
     }
 }
 
-float master_read_input_register(uint16_t cid) {
-    esp_err_t err = ESP_OK;
-    float value = NAN;  // Default to NAN to indicate an error if read fails
-    const mb_parameter_descriptor_t* param_descriptor = NULL;
-    bool alarm_state = false;
+// float master_read_input_register(uint16_t cid) {
+//     esp_err_t err = ESP_OK;
+//     float value = NAN;  // Default to NAN to indicate an error if read fails
+//     const mb_parameter_descriptor_t* param_descriptor = NULL;
+//     bool alarm_state = false;
 
-    ESP_LOGI(TAG, "Start reading input register for CID: %u...", cid);
+//     ESP_LOGI(TAG, "Start reading input register for CID: %u...", cid);
 
-    // Get parameter descriptor for the provided CID
-    err = mbc_master_get_cid_info(cid, &param_descriptor);
+//     // Get parameter descriptor for the provided CID
+//     err = mbc_master_get_cid_info(cid, &param_descriptor);
 
-    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_INPUT) {
-        void* temp_data_ptr = master_get_param_data(param_descriptor);
-        assert(temp_data_ptr);
+//     if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_INPUT) {
+//         void* temp_data_ptr = master_get_param_data(param_descriptor);
+//         assert(temp_data_ptr);
 
-        uint8_t type = 0;
-        err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key,
-                                       (uint8_t*)temp_data_ptr, &type);
+//         uint8_t type = 0;
+//         err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key,
+//                                        (uint8_t*)temp_data_ptr, &type);
 
-        if (err == ESP_OK) {
-            uint16_t raw_value = *(uint16_t*)temp_data_ptr;
-            ESP_LOGI(TAG, "Raw value = %u", raw_value);
-            value = (float)raw_value;  // Convert raw value to float
-            ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = %f read successfully.",
-                     param_descriptor->cid,
-                     param_descriptor->param_key,
-                     param_descriptor->param_units,
-                     value);
+//         if (err == ESP_OK) {
+//             uint16_t raw_value = *(uint16_t*)temp_data_ptr;
+//             ESP_LOGI(TAG, "Raw value = %u", raw_value);
+//             value = (float)raw_value;  // Convert raw value to float
+//             ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = %f read successfully.",
+//                      param_descriptor->cid,
+//                      param_descriptor->param_key,
+//                      param_descriptor->param_units,
+//                      value);
 
-            // Check if value is within the expected range
-            if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
-                ESP_LOGW(TAG, "Value is out of range: %f", value);
-                alarm_state = true;  // Set alarm if value is out of range
-                return NAN;  // Return NAN if the value is out of range
-            }
-        } else {
-            ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
-                     param_descriptor->cid,
-                     param_descriptor->param_key,
-                     (int)err,
-                     (char*)esp_err_to_name(err));
-        }
-    } else {
-        ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
-    }
+//             // Check if value is within the expected range
+//             if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
+//                 ESP_LOGW(TAG, "Value is out of range: %f", value);
+//                 alarm_state = true;  // Set alarm if value is out of range
+//                 return NAN;  // Return NAN if the value is out of range
+//             }
+//         } else {
+//             ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
+//                      param_descriptor->cid,
+//                      param_descriptor->param_key,
+//                      (int)err,
+//                      (char*)esp_err_to_name(err));
+//         }
+//     } else {
+//         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
+//     }
 
-    if (alarm_state) {
-        ESP_LOGI(TAG, "Alarm triggered by CID #%u.", param_descriptor->cid);
-    }
+//     if (alarm_state) {
+//         ESP_LOGI(TAG, "Alarm triggered by CID #%u.", param_descriptor->cid);
+//     }
 
-    return value;
-}
+//     return value;
+// }
 
 esp_err_t master_init(void) {
     mb_communication_info_t comm = {
