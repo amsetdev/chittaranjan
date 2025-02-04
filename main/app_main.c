@@ -53,9 +53,9 @@ void app_main(void)
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     wifi_init_sta();
 
-    // mqtt_app_start();
+    mqtt_app_start();
 
-    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
     // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
     // xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
     // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
@@ -75,9 +75,9 @@ void app_main(void)
     // printf("time before get_time_from_ds3231 %s\n", time_str);
     // get_time_from_ds3231();
 
-    char *time = get_time_str();
-    printf("time after get_time_str %s\n", time);
-    free(time);
+    // char *time = get_time_str();
+    // printf("time after get_time_str %s\n", time);
+    // free(time);
     // printf("time after get_time_from_ds3231 %s\n", time_str);
 
 }

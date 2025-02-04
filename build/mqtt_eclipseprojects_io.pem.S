@@ -1,10 +1,8 @@
-/* * Data converted from C:/Users/Admin/Desktop/onem2m/main/mqtt_eclipseprojects_io.pem
+/* * Data converted from D:/esp-idf/examples/protocols/mqtt/onem2m/main/mqtt_eclipseprojects_io.pem
  * (null byte appended)
  */
 .data
-#if !defined (__APPLE__) && !defined (__linux__)
 .section .rodata.embedded
-#endif
 
 .global mqtt_eclipseprojects_io_pem
 mqtt_eclipseprojects_io_pem:
@@ -135,4 +133,4 @@ _binary_mqtt_eclipseprojects_io_pem_end: /* for objcopy compatibility */
 
 .global mqtt_eclipseprojects_io_pem_length
 mqtt_eclipseprojects_io_pem_length: /* not including null byte */
-.long 1856
+.word 1856

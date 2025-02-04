@@ -16,35 +16,121 @@ esp_mqtt_client_handle_t client; //= event->client;
 
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
 -----BEGIN CERTIFICATE-----
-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
+MIIDzDCCArSgAwIBAgIQF62g8y0BZ/JzFyuNkgI9LTANBgkqhkiG9w0BAQsFADAb
+MRkwFwYDVQQDDBBDUklTLU0yTS1DQS1TVUIxMB4XDTI1MDEyODA2MjgyN1oXDTMy
+MDEyNzA2MjgyN1owVTELMAkGA1UEBhMCSU4xFDASBgNVBAgMC01haGFyYXNodHJh
+MQ0wCwYDVQQHDARQdW5lMQ4wDAYDVQQKDAVBbXNldDERMA8GA1UEAwwIU0lSNjgy
+YjkwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDl0S8zaApDBPIhuHbS
+MOO7DR/wffk9+dc6syh0cMfUYja5beQy8gfxQJkUd5Va40J3ZYEgR1ijd1hgRA3T
+pByRWu6S7HHUpHuyu1bS0xeV015kbNhyrTTyTysu10sFx1rOa/AgRQim47odZaT7
++mrkPE0ksuCtjb069oK+3k0dgKAbxzs1wnKKuL1EclPdZSvCCC/kuR8zyfp8BIaH
+qcjkiYM9CeA61bLJgOX4TiCF/SsAhdnsqsS0YpyUa3DXYm/C26DFkHLSx9zeQnv8
+faWpf1owPMZg9JkqhD33o/odAgHihHCz/289YLWw8i6/7QoY3n6M8yXvlZ5X+kT+
+fY3jAgMBAAGjgdEwgc4wCQYDVR0TBAIwADAdBgNVHQ4EFgQU/Ewx+a+uMEStQBNC
+8gOnActfqGwwTQYDVR0jBEYwRIAUjKztyVeguk3nOT70fG1+M4ox0W6hGqQYMBYx
+FDASBgNVBAMMC0NSSVMtTTJNLUNBghAGJcK/ysVT8CUdHJWieRr6MBMGA1UdJQQM
+MAoGCCsGAQUFBwMCMAsGA1UdDwQEAwIHgDAxBgNVHREEKjAohiZtcXR0czovL2Nj
+c3AucmFpbHNhdmVyLmdvdi5pbi9TSVI2ODJiOTANBgkqhkiG9w0BAQsFAAOCAQEA
+TCw7YQmy+85eHkbtP8wLxs6/AR3fvr743jCCSevMyhj+xxmlre0Kd2FtMvLw4zGv
+kJnksYuZu+WcAGGTMbEAL7JPwdALEXOFZyIziyu2BzmhZwEDEtjFCbejU85uzqc8
+LMY4ECPIwsuUgQservp0LiCMxEZH8SSIFwVOA03TrCng9ZVgQGA98dlz+vjUdaM5
+tA3omtU4zjt0OANMx9hzSWOjrEjx+5JZzArJetvoOYn12sWipAjjnXanLeb+LT9Y
+fe1JevEEjnlkM9YZivVhTqhd283fe/ZYVc4QSkNmSNP8+COFsJo4QycxNDhXb/Oj
+etrwr2qlW061IAkWmZRtcw==
+-----END CERTIFICATE-----
+)EOF";
+
+static const uint8_t client_key_pem[] = R"EOF(
+-----BEGIN PRIVATE KEY-----
+MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDl0S8zaApDBPIh
+uHbSMOO7DR/wffk9+dc6syh0cMfUYja5beQy8gfxQJkUd5Va40J3ZYEgR1ijd1hg
+RA3TpByRWu6S7HHUpHuyu1bS0xeV015kbNhyrTTyTysu10sFx1rOa/AgRQim47od
+ZaT7+mrkPE0ksuCtjb069oK+3k0dgKAbxzs1wnKKuL1EclPdZSvCCC/kuR8zyfp8
+BIaHqcjkiYM9CeA61bLJgOX4TiCF/SsAhdnsqsS0YpyUa3DXYm/C26DFkHLSx9ze
+Qnv8faWpf1owPMZg9JkqhD33o/odAgHihHCz/289YLWw8i6/7QoY3n6M8yXvlZ5X
++kT+fY3jAgMBAAECggEAG3/WaA5Q/AgBeSt7fFdBSMafRcWtJ09YA7wgYR6FqtI9
+vh56KeZwMNwL9TkB9CgxcdwBgX1IC/dh6dL63JJMoNACsC3+yPUNoCtujjeYIONz
+7gxgMgirxzrV7frxDTX3la+wwgvAp0eko5PgFA6476qPiI6m9914ATAyIOi0zYy2
+iqY2BgBmTrZycnB29aLKS4V4ziDP6/VPPk4+rjIrkuqCdtRP/0uTXqvqbfJ3Npa9
+1K7KTKRdzpRH5UwWyHN2RgGSaq7O8m9f7aAzJbxqAoSAbW8mbqpWEXb5rRDCagF0
+839Tq1/WO/YUUvh53FZ9SKSJgwcIjY4PaA7a5xxN4QKBgQD43KzoaQvaoWWAqJ4d
+koQnH7po0+eOwYNDLTsvA0UFUImbYzHY0XX3i0ftnjC3iLKzBR3poHW9KpNtkOOb
+QYBqW7nCl2PBNY7lkH+USgDtFRvv8HyOSxZLIVIy+CyfK21YmKjx4K7kTfsmdm9o
+9iwZFN7Lr6uK6snHfRyatYhaGwKBgQDsaKrq6sxCaUSS9S4zWedaer76l5ar6Hmq
++wlshqamCCWZEXH0XCJWbZSqd1XY/eFGDe2N3BVZchs6+bzYxFxqSt3z+o5QStEU
+IQisnMKWy2khMTSBBRBbn2R5d2OGNKMf0rHu55IKc7ptLbAfJI9VdYsFeEJUrso9
+rpdRKn5X2QKBgH1op3HPTfv1DXOShWudpB8bLBMbhjs4ZW964bJFUYjmFxJJIJuE
+opAGjk6+QwqaRoNUdsh+5hZX2EeElk5s6cuvQaNAKzL4THR/JuuRh3nyA0wcwofq
+auedeRDaY5IqjkXxWGHbugavDXtKf8ZDF+Hj1IqMkkPFIb333GxSQs41AoGAIPEE
+v+8vvyFD+OZJJcalQipQakKtMA8YxQZt7b1lg0UnWAjiRBaCgmCKkqZGRBI8TbKr
+I1VDdE8+FB2wftP9vKHqA5EqO23xbEieGM9PHgwB/ioJEuFNwjaXnYVRTOYQxOJr
+AMsrwmEV3Ri8rdo+Tr4uPPjg5UPl0mp9k0XEjSECgYAHLLx6S/R1spo1T7LoBSh3
+nC3TmD3nIpwwRPubGTgivL+oMvCo7yoP3nKe6Gz7OuPJpRJygv6abqNrJ46oGVLY
+nucnMaCtts2siheGMdHhtjc/5nidrKqpwwi7Y6DtGNqno/m4Ci2VS2PbTHAVvU6Q
+1r0GX9OPb/NVnXMJmqJd3g==
+-----END PRIVATE KEY-----
+)EOF";
+
+static const uint8_t ca_cert[] = R"EOF(
+-----BEGIN CERTIFICATE-----
+MIIDSzCCAjOgAwIBAgIULn+wwPN+1Nhfgm6NARMNI3oAQ4YwDQYJKoZIhvcNAQEL
+BQAwFjEUMBIGA1UEAwwLQ1JJUy1NMk0tQ0EwHhcNMjMwOTE1MDcxNjIyWhcNMzMw
+OTEyMDcxNjIyWjAWMRQwEgYDVQQDDAtDUklTLU0yTS1DQTCCASIwDQYJKoZIhvcN
+AQEBBQADggEPADCCAQoCggEBAOll3oZWj6wGVA0lXgWvWxrUp4fCtH1hcVCwTaj8
+nEf4GZ8xdck7u3fCucY9jY5esBMPDieSu5R+3YRrTxKMnF+kEooQTSosqKiEkaJB
+FW3FlU/cb6NFsTssDgf2e9JopJ6ZTMgiGim2mpnQK6sap2XNA2KQtX5rKX5FjFZD
+bN2CoggVlDSpGTJayte83o7H33Fbgb6jKDEkdWniZpPQ+nzNW9tW1E21eOAMAy04
+K9V5o6AjiTmctV79N9CQYar2/s1vCVYq911qSU1Bg7HAQnF6UP6VymO8qfkeBJ70
+GFxvfBRm7pu3FqG7NfE3M6l6OX1DIfqTTM9MQKGwMADMrCsCAwEAAaOBkDCBjTAd
+BgNVHQ4EFgQUBiJZn6URd9wVILAZ5nGf/VgsoYIwUQYDVR0jBEowSIAUBiJZn6UR
+d9wVILAZ5nGf/VgsoYKhGqQYMBYxFDASBgNVBAMMC0NSSVMtTTJNLUNBghQuf7DA
+837U2F+Cbo0BEw0jegBDhjAMBgNVHRMEBTADAQH/MAsGA1UdDwQEAwIBBjANBgkq
+hkiG9w0BAQsFAAOCAQEADaVc6Ic20gg+GhyN+tzAWYZZXRUGb8dLi7reXfD1b4Co
+A8dTxCwkAIcDtPH6WU1WQM3yJp2yJUujjjoD+D22uvwYMaaaKJDSKoO6Vjx1YBmS
+RyjpN8Ms9vmps8SZmoWgH2aGAuqp+OLAcD3sGrrrgApBlOSJYCf2cNX/qnaE2DIO
+8WBjmDTig0EwmH1ZJOkJLfXuydPgfxRhmgSayP0cXQvn4lzBD65WcyEcor6ix5BD
+PNuavWdlu2Cc/4nGSHbiVWY9tQ5XmCllHL1eCPbVYVnvz4oC2xw8A8I7mAbRA8Nn
+vCUM/SOVQjHOPqrkkemuZgRsKzq689itqTitfPK8kA==
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIDTDCCAjSgAwIBAgIQBiXCv8rFU/AlHRyVonka+jANBgkqhkiG9w0BAQsFADAW
+MRQwEgYDVQQDDAtDUklTLU0yTS1DQTAeFw0yNDEwMjgwOTU2MjlaFw0zOTEwMjUw
+OTU2MjlaMBsxGTAXBgNVBAMMEENSSVMtTTJNLUNBLVNVQjEwggEiMA0GCSqGSIb3
+DQEBAQUAA4IBDwAwggEKAoIBAQCVy2+ZFL2pmIVythTm2wWOGCbmVTrl5CEhBQL+
+XLDV/tH4BufXN+hTRZ3qitYGSE1s7J61qEc9Z5W8tsAiIOLtFpga/mhNhWNINdHL
+l7Niuna8+e6USipqaoo55/cp2yoP/Zh00bZHPpR922hCYRyDvfujEELZRoa6nl68
+YhBhBByEt7fx1PUxgT0ZXcFq2vlhVpWKmj7GmUs0Hxvzte6VXlrLQLXqJRThWt2i
++NOS5ga/vzm0v5IZhb8D86kLyzqDHy5jxOI+lcV2FkCAV6fnK2SSXpV6inQsuiHr
+no9qVBpeUpfrph1eY3p0pPK90X7qMxxl7rIMzDRMcIhD6PnBAgMBAAGjgZAwgY0w
+DAYDVR0TBAUwAwEB/zAdBgNVHQ4EFgQUjKztyVeguk3nOT70fG1+M4ox0W4wUQYD
+VR0jBEowSIAUNjHkGSlRmUcIvF0lxytugKUMUq2hGqQYMBYxFDASBgNVBAMMC0NS
+SVMtTTJNLUNBghQaEBoTK4fIMXZqvvemUCM60ErKrzALBgNVHQ8EBAMCAQYwDQYJ
+KoZIhvcNAQELBQADggEBAAAVFGFnGIHs/NaJlFCEASZpOLHsa+SF9P9lSk+dvUg+
+/WoHW2W+ULBJEUetfzILknjqd734Cq/mP/tHnZmpPALosh5xtLO8IrwFjgHBC5R6
+WoTZtDBF+/CfxYKL/47tUe7o+qM0Zot/Qzs4JMgEsd2ke1jkXopO7KdD6UnZG0hc
+oEGWOiEt0CCqckPPf1i3zcc4Tg8HeEoPd7KpCzdagWTvHT+/StoPuOjUOyjPoE1m
+UnvzW0h0ZdI619XmAvY7Yb+XpTdrwLmvOV2SQLaTq9nZXy91PnNokQj0jJI6mexI
+jwfOcEZjCJ8W8LKmaZUNBUYRZv991Y0QQ/5rg5QHil4=
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIDSzCCAjOgAwIBAgIUGhAaEyuHyDF2ar73plAjOtBKyq8wDQYJKoZIhvcNAQEL
+BQAwFjEUMBIGA1UEAwwLQ1JJUy1NMk0tQ0EwHhcNMjQxMDI4MDUyNjUzWhcNNDkx
+MDIyMDUyNjUzWjAWMRQwEgYDVQQDDAtDUklTLU0yTS1DQTCCASIwDQYJKoZIhvcN
+AQEBBQADggEPADCCAQoCggEBAMcnheRcvicHMgu5oNIqlV409qqC+xlZHsnoMbCc
+E9MTHlfuIEvT68cR9A7Xc6gabOlbuVPiN7Kj+nWqVLUyFeqXK+O0p78JF4oagT7l
+yIsGTJzmov5fx6HIO8e/fKO8eM62AVrLXQIOMsvETbAJl5MTinHQY9bOyJXrN049
+tx0K6KA1uNXAGoQT6fl1ZHmrFUqiASz72Wn/sqOPz4QdorYoFVzMuB+IbU1IA74b
+Ip16gEBBz9AI1+yxxXdVTnECxcup2Zhb1tjNgauPnDd/+rrcJTtNAknIZBHcB2J1
+RBe4mtcTCZhepMazr9xAnsEH9v21VkcTSfbTadH5M48jQRECAwEAAaOBkDCBjTAd
+BgNVHQ4EFgQUNjHkGSlRmUcIvF0lxytugKUMUq0wUQYDVR0jBEowSIAUNjHkGSlR
+mUcIvF0lxytugKUMUq2hGqQYMBYxFDASBgNVBAMMC0NSSVMtTTJNLUNBghQaEBoT
+K4fIMXZqvvemUCM60ErKrzAMBgNVHRMEBTADAQH/MAsGA1UdDwQEAwIBBjANBgkq
+hkiG9w0BAQsFAAOCAQEAZRYk5Kwm3BNB3iFxiEK8d+O50M2LO0gbOZ99E4Ays3Xk
+y22mkUVNcbd8qgw3adzS38JZZ1f9Ahl4NjbcWeupgjkIND4QgfQaWR5WsQln/1A2
+40+V5cdNjVRgnYDDqu2A2xg/NlgF3bxRmNH0RYs5d/8r40p6bNUwmw2HZWCHuZ1E
+1GHMqIFXBlp3WbG7u63QP1nuI/aTyJ/cO+czCo9TQyoWEpfh01IL2fBsYVOFwBtZ
+EeT+5WFG8kcpgugIiRrTtgbUnSuEAnY+cd0TXtNhejssFN7BWgKmhATYKs6zxz6C
+b4pAjqg9q21H7Zlscd1pEyGKA83hnw353ZZCwctZzA==
 -----END CERTIFICATE-----
 )EOF";
 
@@ -53,13 +139,13 @@ void publish_json (char *json_resp);
 char* cnt_name[7] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT", "MNTBUFCNT", "ALTBUFCNT", "ACKBUFCNT"};
 char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALTBUFSUB", "ACKBUFSUB"};
 char* nu[7] = {
-    "<registrarUrl>/oneM2M/req/irn/conn/json",
-    "<registrarUrl>/oneM2M/req/irn/json",
-    "<registrarUrl>/oneM2M/req/irn/alt/json",
-    "<registrarUrl>/oneM2M/req/irn/ack/json",
-    "<registrarUrl>/oneM2M/req/irnbuf/mnt/json",
-    "<registrarUrl>/oneM2M/req/irnbuf/alt/json",
-    "<registrarUrl>/oneM2M/req/irnbuf/ack/json"
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json",
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/json",
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/alt/json",
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/ack/json",
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/mnt/json",
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/alt/json",
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/ack/json"
 };
 bool cs_flag = 0;
 bool alert_flag = 1;
@@ -114,11 +200,12 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     switch ((esp_mqtt_event_id_t)event_id) {
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
-        msg_id = esp_mqtt_client_subscribe(client, "/topic/qos0", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/resp/0422500003/CSE001/json", 0);
+        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/resp/CSE001/0422500003/json", 0);
+        // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-        msg_id = esp_mqtt_client_subscribe(client, "/test", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+        // msg_id = esp_mqtt_client_subscribe(client, "/test", 0);
+        // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
         if(cs_flag == 0) {
             for(int i = 0; i < 7; i++) {
@@ -128,8 +215,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     return;
                 }
                 ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-                msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
-                ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
+                publish_json(cnt_json);
+                // msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
+                // ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
             }
 
             //publish_json(create_devcnt_sub);
@@ -143,15 +231,17 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     return;
                 }
                 ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-                msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
-                ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
+                publish_json(cnt_json);
+                // msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
+                // ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
             }
 
             cs_flag = 1;
         }
 
         cnt_json = connect_timesync_payload(dev_ID);
-        msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
+        publish_json(cnt_json);
+        // msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -159,9 +249,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         break;
 
     case MQTT_EVENT_SUBSCRIBED:
-        ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-        msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
+        // ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+        // msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
+        // ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_UNSUBSCRIBED:
@@ -380,12 +470,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 void mqtt_app_start(void) {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://ec393076e59344abb53d83ea55537d06.s1.eu.hivemq.cloud:8883",
-            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
+            .address.uri = "mqtts://ccsp.railsaver.gov.in",
+            .verification.certificate = (const char *)ca_cert
         },
         .credentials = {
-            .username = "test1",
-            .authentication.password = "Test1234"
+            .authentication.certificate = (const char *)mqtt_eclipseprojects_io_pem_start,
+            .authentication.key = (const char *)client_key_pem
+            // .username = "urn:dev:ops:042004-IDF-0422500003",
+            //.authentication.password = "Test1234"
         },
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
@@ -572,5 +664,9 @@ void rule_check(void *pvParameter) {
 }
 
 void publish_json(char *json_resp) {
-    esp_mqtt_client_publish(client, "/json", json_resp, 0, 0, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnconn/SIR682b9/CSE001/json", json_resp, 0, 0, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/SIR682b9/CSE001/json", json_resp, 0, 0, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnaltack/SIR682b9/CSE001/json", json_resp, 0, 0, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufmnt/SIR682b9/CSE001/json", json_resp, 0, 0, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufaltack/SIR682b9/CSE001/json", json_resp, 0, 0, 0);
 }

@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "json.h"
 #include "mqtt.h"
 #include "esp_log.h"
+#include "rtc_ds3231.h"
 
 static const char *TAG = "json";
 
@@ -20,9 +22,9 @@ char* create_cnt(char *cnt_type) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
+    cJSON_AddStringToObject(root, "rqi", "m_cntcreate2543");
     cJSON_AddNumberToObject(root, "ty", 3);
 
     pc = cJSON_AddObjectToObject(root, "pc");
@@ -62,9 +64,9 @@ char* create_cnt_sub(char* sub_type, char* nu) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
+    cJSON_AddStringToObject(root, "rqi", "m_createsub3436");
     cJSON_AddNumberToObject(root, "ty", 23);
 
     pc = cJSON_AddObjectToObject(root, "pc");
@@ -141,12 +143,13 @@ char* connect_timesync_payload(char* dev_ID) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
+    cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
-    cJSON_AddStringToObject(root, "msgTy", "<String value>");
-    cJSON_AddStringToObject(root, "ot", "");
+    cJSON_AddStringToObject(root, "msgTy", "04");
+    char* ot = ot_stamp();
+    cJSON_AddStringToObject(root, "ot", ot);
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
@@ -178,15 +181,15 @@ char* connect_timesync_payload(char* dev_ID) {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "vndID", "<String value>");
+    cJSON_AddStringToObject(con, "devID", "0422500003");
+    cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "imei", "");
     cJSON_AddStringToObject(con, "cidFg", "M");
-    cJSON_AddStringToObject(con, "cid", "<String value>");
+    cJSON_AddStringToObject(con, "cid", "08:D1:F9:A1:9C:90");
     cJSON_AddStringToObject(con, "fwVer", "1.1");
-    cJSON_AddStringToObject(con, "lat", "<decimal value>");
-    cJSON_AddStringToObject(con, "lng", "<decimal value>");
+    cJSON_AddStringToObject(con, "lat", "18.703747");
+    cJSON_AddStringToObject(con, "lng", "73.785453");
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -207,11 +210,12 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
+    cJSON_AddStringToObject(root, "rqi", "m_timeresp7633");
     cJSON_AddNumberToObject(root, "ty", 4);
-    cJSON_AddStringToObject(root, "ot", "<devTm>");
+    char* ot = ot_stamp();
+    cJSON_AddStringToObject(root, "ot", ot);
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
@@ -243,11 +247,12 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "vndID", "<String Value>");
+    cJSON_AddStringToObject(con, "devID", "0422500003");
+    cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "msgTy", "08");
     cJSON_AddStringToObject(con, "ctlTy", "03");
-    cJSON_AddStringToObject(con, "dgt", "<String Value>");
+    char* dgt = dgt_stamp();
+    cJSON_AddStringToObject(con, "dgt", dgt);
     cJSON_AddStringToObject(con, "ackval", acVal);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -269,11 +274,12 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
+    cJSON_AddStringToObject(root, "rqi", "m_mntSIR682b9");
     cJSON_AddNumberToObject(root, "ty", 4);
-    cJSON_AddStringToObject(root, "ot", "<devTm>");
+    char* ot = ot_stamp();
+    cJSON_AddStringToObject(root, "ot", ot);
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
@@ -305,14 +311,15 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "11");
+    cJSON_AddStringToObject(con, "devID", "0422500003");
+    cJSON_AddStringToObject(con, "astID", "0421300001");
+    cJSON_AddStringToObject(con, "pstID", "0420700003");
+    cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "appID", "01");
     cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "04");
-    cJSON_AddStringToObject(con, "dgt", "26102022075135");
+    cJSON_AddStringToObject(con, "astTy", "13");
+    char* dgt = dgt_stamp();
+    cJSON_AddStringToObject(con, "dgt", dgt);
     cJSON_AddNumberToObject(con, "voltR", 238.45);
     cJSON_AddNumberToObject(con, "voltY", 240.34);
     cJSON_AddNumberToObject(con, "voltB", 238.52);
@@ -372,11 +379,12 @@ char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, u
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
+    cJSON_AddStringToObject(root, "rqi", "m_extmntSIR682b9");
     cJSON_AddNumberToObject(root, "ty", 4);
-    cJSON_AddStringToObject(root, "ot", "20141003T112032");
+    char* ot = dgt_stamp();
+    cJSON_AddStringToObject(root, "ot", ot);
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
@@ -409,14 +417,15 @@ char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, u
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "11");
+    cJSON_AddStringToObject(con, "devID", "0422500003");
+    cJSON_AddStringToObject(con, "astID", "0421300001");
+    cJSON_AddStringToObject(con, "pstID", "0420700003");
+    cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "appID", "01");
     cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
-    cJSON_AddStringToObject(con, "dgt", "26102022075135");
+    cJSON_AddStringToObject(con, "astTy", "13");
+    char* dgt = dgt_stamp();
+    cJSON_AddStringToObject(con, "dgt", dgt);
 
     extObj = cJSON_AddArrayToObject(con, "extObj");
     if (!extObj) {
@@ -456,8 +465,8 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
     }
 
     cJSON_AddNumberToObject(root, "op", 2);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<anique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", "20141003T112032");
@@ -539,8 +548,8 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
@@ -605,8 +614,8 @@ char* control_ack(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char* 
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rgi", "<unique-Request-Identifier");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
@@ -671,8 +680,8 @@ char* schedule_resp(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddStringToObject(root, "ot", ot_tmp);
 
@@ -737,8 +746,8 @@ char* schedule_done(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
@@ -804,8 +813,8 @@ char* sch_reset_resp(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, cha
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
@@ -871,8 +880,8 @@ char* sch_list_resp(char* ot_tmp, char* cmd_ID, char* dev_ID, char* ast_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
@@ -939,8 +948,8 @@ char* rule_executed_resp(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID,
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "<container-Resourceld>");
-    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", ot_tmp);
@@ -1073,21 +1082,37 @@ void wkdy_parse(char *week) {
 }
 
 char* dgt_stamp(void) {
-    //Read timestamp from PLC and convert to string if required
-    char* hh = "11";
-    char* mm = "11";
-    char* ss = "11";
-    char* dd = "15";
-    char* mo = "10";
-    char* yyyy = "2024";
+    struct tm raw_ts = getClock();
+    // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
+    char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
 
-    char* result = (char*)malloc(20);
-    result[0] = '\0';
-    strcat(result, yyyy);
-    strcat(result,mm);
-    strcat(result,dd);
-    strcat(result,hh);
-    strcat(result,mo);
-    strcat(result,ss);
-    return result;
+    // if (timestamp == NULL) {
+    //     printf("Memory allocation failed\n");
+    //     return 1;
+    // }
+
+    // Format the timestamp as DDMMYYYYHH24MISS
+    sprintf(timestamp, "%02d%02d%04d%02d%02d%02d", 
+            raw_ts.tm_mday, raw_ts.tm_mon + 1, raw_ts.tm_year, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);
+
+    //printf("Timestamp: %s\n", timestamp);
+    return timestamp;
+}
+
+char* ot_stamp(void) {
+    struct tm raw_ts = getClock();
+    // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
+    char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
+
+    // if (timestamp == NULL) {
+    //     printf("Memory allocation failed\n");
+    //     return 1;
+    // }
+
+    // Format the timestamp as DDMMYYYYHH24MISS
+    sprintf(timestamp, "%04d%02d%02dT%02d%02d%02d", 
+            raw_ts.tm_year, raw_ts.tm_mon + 1, raw_ts.tm_mday, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);
+
+    //printf("Timestamp: %s\n", timestamp);
+    return timestamp;
 }
