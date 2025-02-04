@@ -3,6 +3,7 @@
         "json.h": "c",
         "mqtt.h": "c",
         "cjson.h": "c",
-        "rtc_ds3231.h": "c"
+        "rtc_ds3231.h": "c",
+        "ds3231.h": "c"
     }
 }
