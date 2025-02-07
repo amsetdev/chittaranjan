@@ -79,5 +79,4 @@ void app_main(void)
     // printf("time after get_time_str %s\n", time);
     // free(time);
     // printf("time after get_time_from_ds3231 %s\n", time_str);
-
 }
