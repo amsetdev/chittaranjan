@@ -1,0 +1,21 @@
+{
+    "files.associations": {
+        "json.h": "c",
+        "mqtt.h": "c",
+        "cjson.h": "c",
+        "sdkconfig.h": "c",
+        "stdio.h": "c",
+        "uart.h": "c",
+        "modbus_params.h": "c",
+        "type_traits": "c",
+        "xtr1common": "c",
+        "modbus.h": "c",
+        "string.h": "c",
+        "mbcontroller.h": "c",
+        "esp_modbus_master.h": "c",
+        "ds3231.h": "c",
+        "corecrt.h": "c",
+        "time.h": "c"
+    },
+    "idf.adapterTargetName": "esp32"
+}

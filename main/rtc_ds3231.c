@@ -1,0 +1,330 @@
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <sys/time.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/event_groups.h"
+#include "esp_system.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "esp_attr.h"
+#include "esp_sleep.h"
+#include "nvs_flash.h"
+#include "protocol_examples_common.h"
+#include "esp_sntp.h"
+#include "esp_nan.h" // to remove this error -> E (23090) wifi:NAN WiFi stop
+#include "ds3231.h"
+
+#if (ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0))
+#define sntp_setoperatingmode esp_sntp_setoperatingmode
+#define sntp_setservername esp_sntp_setservername
+#define sntp_init esp_sntp_init
+#endif
+static bool i2c_driver_initialized = false;
+#if CONFIG_SET_CLOCK
+#define NTP_SERVER CONFIG_NTP_SERVER
+#endif
+#if CONFIG_GET_CLOCK
+#define NTP_SERVER " "
+#endif
+#if CONFIG_DIFF_CLOCK
+#define NTP_SERVER CONFIG_NTP_SERVER
+#endif
+
+static const char *TAG = "DS3213";
+
+RTC_DATA_ATTR static int boot_count = 0;
+
+
+
+// Initialize DS3231 device
+
+// void time_sync_notification_cb(struct timeval *tv)
+// {
+//     ESP_LOGI(TAG, "Notification of a time synchronization event");
+// }
+
+// static void initialize_sntp(void)
+// {
+//     ESP_LOGI(TAG, "Initializing SNTP");
+//     sntp_setoperatingmode(SNTP_OPMODE_POLL);
+//     sntp_setservername(0, "pool.ntp.org");
+//     ESP_LOGI(TAG, "Your NTP Server is %s", NTP_SERVER);
+//     sntp_setservername(0, NTP_SERVER);
+//     sntp_set_time_sync_notification_cb(time_sync_notification_cb);
+//     sntp_init();
+// }
+
+// static bool obtain_time(void)
+// {
+
+//     initialize_sntp();
+
+//     // wait for time to be set
+//     int retry = 0;
+//     const int retry_count = 10;
+//     while (sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET && ++retry < retry_count)
+//     {
+//         ESP_LOGI(TAG, "Waiting for system time to be set... (%d/%d)", retry, retry_count);
+//         vTaskDelay(2000 / portTICK_PERIOD_MS);
+//     }
+
+//     ESP_LOGI("WIFI", "WiFi closing down..");
+//     // if (retry == retry_count)
+//     //     return false;
+//     return true;
+// }
+
+// void setClock()
+// {
+//     // obtain time over NTP
+//     ESP_LOGI(pcTaskGetName(0), "Connecting to WiFi and getting time over NTP.");
+//     // if (!obtain_time())
+//     // {
+//     //     ESP_LOGE(pcTaskGetName(0), "Fail to getting time over NTP.");
+//     //     while (1)
+//     //     {
+//     //         vTaskDelay(1);
+//     //     }
+//     // }
+
+//     // update 'now' variable with current time
+//     time_t now;
+//     struct tm timeinfo;
+//     char strftime_buf[64];
+//     time(&now);
+//     now = now + (CONFIG_TIMEZONE * 60 * 60);
+//     localtime_r(&now, &timeinfo);
+//     strftime(strftime_buf, sizeof(strftime_buf), "%c", &timeinfo);
+//     ESP_LOGI(pcTaskGetName(0), "The current date/time is: %s", strftime_buf);
+
+//     // Initialize RTC
+//     i2c_dev_t dev;
+//     if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
+//     {
+//         ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
+//         while (1)
+//         {
+//             vTaskDelay(1);
+//         }
+//     }
+
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_sec=%d", timeinfo.tm_sec);
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_min=%d", timeinfo.tm_min);
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_hour=%d", timeinfo.tm_hour);
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_wday=%d", timeinfo.tm_wday);
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_mday=%d", timeinfo.tm_mday);
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_mon=%d", timeinfo.tm_mon);
+//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_year=%d", timeinfo.tm_year);
+
+//     struct tm time = {
+//         .tm_year = timeinfo.tm_year + 1900,
+//         .tm_mon = timeinfo.tm_mon, // 0-based
+//         .tm_mday = timeinfo.tm_mday,
+//         .tm_hour = timeinfo.tm_hour,
+//         .tm_min = timeinfo.tm_min,
+//         .tm_sec = timeinfo.tm_sec};
+
+//     if (ds3231_set_time(&dev, &time) != ESP_OK)
+//     {
+//         ESP_LOGE(pcTaskGetName(0), "Could not set time.");
+//         while (1)
+//         {
+//             vTaskDelay(1);
+//         }
+//     }
+//     ESP_LOGI(pcTaskGetName(0), "Set initial date time done");
+
+//     // goto deep sleep
+//     const int deep_sleep_sec = 10;
+//     ESP_LOGI(pcTaskGetName(0), "Entering deep sleep for %d seconds", deep_sleep_sec);
+//     esp_deep_sleep(1000000LL * deep_sleep_sec);
+// }
+
+
+
+struct tm getClock()
+{
+    static i2c_dev_t dev;
+    if(!i2c_driver_initialized){
+        if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
+        {
+            ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
+            while (1)
+            {
+                vTaskDelay(1);
+            }
+        }
+        i2c_driver_initialized = true;
+    }
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+    // Get RTC date and time
+
+    float temp;
+    struct tm rtcinfo;
+
+    if (ds3231_get_temp_float(&dev, &temp) != ESP_OK)
+    {
+        ESP_LOGE(pcTaskGetName(0), "Could not get temperature.");
+        while (1)
+        {
+            vTaskDelay(1);
+        }
+    }
+
+    if (ds3231_get_time(&dev, &rtcinfo) != ESP_OK)
+    {
+        ESP_LOGE(pcTaskGetName(0), "Could not get time.");
+        while (1)
+        {
+            vTaskDelay(1);
+        }
+    }
+
+    ESP_LOGI("RTC time is : ", "%04d-%02d-%02d% 02d:%02d:%02d, %.2f deg Cel",
+            rtcinfo.tm_year, rtcinfo.tm_mon + 1,
+            rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec, temp);
+
+    rtcinfo.tm_year = rtcinfo.tm_year - 1900;
+
+    // rtcinfo.tm_hour = rtcinfo.tm_hour + 5;
+    // rtcinfo.tm_min = rtcinfo.tm_min + 30;
+
+    // Handle overflow of minutes to hours and hours to day
+    if (rtcinfo.tm_min >= 60)
+    {
+        rtcinfo.tm_min -= 60;
+        rtcinfo.tm_hour += 1;
+    }
+
+    if (rtcinfo.tm_hour >= 24)
+    {
+        rtcinfo.tm_hour -= 24;
+        rtcinfo.tm_mday += 1;
+    }
+
+    // ESP_LOGI(TAG, "Converted IST time: %04d-%02d-%02d %02d:%02d:%02d",
+    //          rtcinfo.tm_year, rtcinfo.tm_mon + 1, rtcinfo.tm_mday,
+    //          rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
+
+    vTaskDelayUntil(&xLastWakeTime, 100);
+    return rtcinfo;
+}
+
+// void diffClock(void *pvParameters)
+// {
+//     // obtain time over NTP
+//     ESP_LOGI(pcTaskGetName(0), "Connecting to WiFi and getting time over NTP.");
+//     if (!obtain_time())
+//     {
+//         ESP_LOGE(pcTaskGetName(0), "Fail to getting time over NTP.");
+//         while (1)
+//         {
+//             vTaskDelay(1);
+//         }
+//     }
+
+//     // update 'now' variable with current time
+//     time_t now;
+//     struct tm timeinfo;
+//     char strftime_buf[64];
+//     time(&now);
+//     now = now + (CONFIG_TIMEZONE * 60 * 60);
+//     localtime_r(&now, &timeinfo);
+//     strftime(strftime_buf, sizeof(strftime_buf), "%m-%d-%y %H:%M:%S", &timeinfo);
+//     ESP_LOGI(pcTaskGetName(0), "NTP date/time is: %s", strftime_buf);
+
+//     // Initialize RTC
+//     i2c_dev_t dev;
+//     if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
+//     {
+//         ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
+//         while (1)
+//         {
+//             vTaskDelay(1);
+//         }
+//     }
+
+//     // Get RTC date and time
+//     struct tm rtcinfo;
+//     if (ds3231_get_time(&dev, &rtcinfo) != ESP_OK)
+//     {
+//         ESP_LOGE(pcTaskGetName(0), "Could not get time.");
+//         while (1)
+//         {
+//             vTaskDelay(1);
+//         }
+//     }
+//     rtcinfo.tm_year = rtcinfo.tm_year - 1900;
+//     rtcinfo.tm_isdst = -1;
+//     ESP_LOGD(pcTaskGetName(0), "%04d-%02d-%02d %02d:%02d:%02d",
+//              rtcinfo.tm_year, rtcinfo.tm_mon + 1,
+//              rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
+
+//     // update 'rtcnow' variable with current time
+//     time_t rtcnow = mktime(&rtcinfo);
+//     localtime_r(&rtcnow, &timeinfo);
+//     strftime(strftime_buf, sizeof(strftime_buf), "%m-%d-%y %H:%M:%S", &timeinfo);
+//     ESP_LOGI(pcTaskGetName(0), "RTC date/time is: %s", strftime_buf);
+
+//     // Get the time difference
+//     double x = difftime(rtcnow, now);
+//     ESP_LOGI(pcTaskGetName(0), "Time difference is: %f", x);
+
+//     while (1)
+//     {
+//         vTaskDelay(1000);
+//     }
+// }
+
+// struct tm get_time()
+// {
+//     i2c_dev_t dev;
+
+//     if (!i2c_driver_initialized) {
+//         // Initialize the I2C driver if not already done
+//         if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK) {
+//             ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor");
+//             while (1) { vTaskDelay(1); }
+//         }
+//         i2c_driver_initialized = true; // Set flag to prevent reinitialization
+//     }
+
+//     return getClock(&dev);
+// }
+
+// void get_time_from_ds3231()
+// {
+//     ++boot_count;
+//     ESP_LOGI(TAG, "CONFIG_SCL_GPIO = %d", CONFIG_SCL_GPIO);
+//     ESP_LOGI(TAG, "CONFIG_SDA_GPIO = %d", CONFIG_SDA_GPIO);
+//     ESP_LOGI(TAG, "CONFIG_TIMEZONE= %d", CONFIG_TIMEZONE);
+//     ESP_LOGI(TAG, "Boot count: %d", boot_count);
+
+//     printf("CONFIG_NTP_SERVER = %s\n", CONFIG_NTP_SERVER);
+
+// #if CONFIG_SET_CLOCK
+//     // Set clock & Get clock
+//     if (boot_count == 1)
+//     {
+//         // xTaskCreate(setClock, "setClock", 1024 * 4, NULL, 2, NULL);
+//         // setClock(NULL);
+//     }
+//     // else
+//     // {
+//     //     xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
+//     //     // getClock(NULL);
+//     // }
+// #endif
+
+// #if CONFIG_GET_CLOCK
+//     // Get clock
+//     // xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
+// #endif
+
+// #if CONFIG_DIFF_CLOCK
+//     // Diff clock
+//     // xTaskCreate(diffClock, "diffClock", 1024 * 4, NULL, 2, NULL);
+// #endif
+// }
