@@ -107,40 +107,38 @@ void nvs_task(void *arg);
 void start_webserver(void);
 static int count = 0;
 static bool is_task_running = false;
-void sent_to_sd(){
-        ESP_LOGI(TAG, "Entered in sent to sd");
-        struct tm timeinfo = getClock();
-        int minutes = timeinfo.tm_min;
-        int seconds = timeinfo.tm_sec;
-        // float temp = master_read_holding_register_float_test(74);
-        // printf("temp data is %f \n",temp);
+// void sent_to_sd(){
+//         ESP_LOGI(TAG, "Entered in sent to sd");
+//         struct tm timeinfo = getClock();
+//         int minutes = timeinfo.tm_min;
+//         int seconds = timeinfo.tm_sec;
+//         // float temp = master_read_holding_register_float_test(74);
+//         // printf("temp data is %f \n",temp);
 
-        if (is_fault || (minutes % time_interval == 0 && seconds == 0)) {
-            printf("Time interval: %" PRIu32 "\n", time_interval);
-            printf("is_fault %d\n", is_fault);
-            if (!is_wifi || !is_connected)
-            {   
-                printf("In wifi not connected\n");
-                printf("count %d\n", count);
-                count++;
-                char *telemetry_data = telemetry_json(timeinfo);
-                char *attribute_data = attribute_json(timeinfo);
-                esp_err_t err = append_json_to_file("/sdcard/data.json", telemetry_data, "telemetry");
-                if (err != ESP_OK)
-                {
-                    printf("Error appending data to SD card\r\n");
-                }
-                free(telemetry_data); // Free the allocated memory
-                err = append_json_to_file("/sdcard/data.json", attribute_data, "attribute");
-                if (err != ESP_OK)
-                {
-                    printf("Error appending data to SD card\r\n");
-                }
-                free(attribute_data); // Free the allocated memory
-                printf("Data appended and count %d\n", count);
-            }
-        }
-}
+//         if (is_fault || (minutes % time_interval == 0 && seconds == 0)) {
+//             printf("Time interval: %" PRIu32 "\n", time_interval);
+//             printf("is_fault %d\n", is_fault);
+//             if (!is_wifi || !is_connected)
+//             {   
+//                 printf("In wifi not connected\n");
+//                 printf("count %d\n", count);
+//                 count++;
+//                 telemetry_json(timeinfo);
+//                 attribute_json(timeinfo);
+//                 esp_err_t err = append_json_to_file("/sdcard/data.json", telemetry_data, "telemetry");
+//                 if (err != ESP_OK)
+//                 {
+//                     printf("Error appending data to SD card\r\n");
+//                 }
+//                 err = append_json_to_file("/sdcard/data.json", attribute_data, "attribute");
+//                 if (err != ESP_OK)
+//                 {
+//                     printf("Error appending data to SD card\r\n");
+//                 }
+//                 printf("Data appended and count %d\n", count);
+//             }
+//         }
+// }
 // void sent_to_sd_task(void *arg)
 // {
 //     while(1){

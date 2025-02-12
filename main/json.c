@@ -26,7 +26,7 @@ static uint8_t telemetry_size = 0;
 volatile int isP1On = 0;
 volatile int isP2On = 0;
 volatile int isP3On = 0;
-char *telemetry_json(struct tm rtcinfo)
+void telemetry_json(struct tm rtcinfo)
 {
     // modbus param and timestamp read here
     // create arrays keys and values after reading the data
@@ -39,7 +39,7 @@ char *telemetry_json(struct tm rtcinfo)
     if (!root)
     {
         ESP_LOGE(TAG, "Failed to create JSON object");
-        return NULL;
+        return;
     }
 
     // Convert the rtcinfo to time_t (seconds since epoch)
@@ -58,7 +58,7 @@ char *telemetry_json(struct tm rtcinfo)
     if (!values_object)
     {
         cJSON_Delete(root);
-        return NULL;
+        return;
     }
     cJSON_AddItemToObject(root, "values", values_object);
 
@@ -218,7 +218,6 @@ char *telemetry_json(struct tm rtcinfo)
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string);
         ESP_LOGI(TAG, "JSON string created successfully");
-        // free(json_string); // Free allocated memory here
         ESP_LOGI(TAG, "Memory freed");
     }
     else
@@ -227,16 +226,16 @@ char *telemetry_json(struct tm rtcinfo)
     }
     // Free the JSON object
     cJSON_Delete(root);
-    return json_string;
+    free(json_string);
 }
-char *attribute_json(struct tm rtcinfo)
+void attribute_json(struct tm rtcinfo)
 {
     
     cJSON *root = cJSON_CreateObject();
     if (!root)
     {
         ESP_LOGE(TAG, "Failed to create JSON object");
-        return NULL;
+        return;
     }
 
     // Convert the rtcinfo to time_t (seconds since epoch)
@@ -293,7 +292,7 @@ char *attribute_json(struct tm rtcinfo)
     }   
     // Free the JSON object
     cJSON_Delete(root);
-    return json_string;
+    free(json_string);
 }
 
 void write_response(int cid, struct tm rtcinfo, char* name){
@@ -331,7 +330,6 @@ void write_response(int cid, struct tm rtcinfo, char* name){
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string);
         ESP_LOGI(TAG, "JSON string created successfully");
-        // free(json_string); // Free allocated memory here
         ESP_LOGI(TAG, "Memory freed");
     }
     else

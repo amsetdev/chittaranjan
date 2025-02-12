@@ -288,10 +288,8 @@ void publish_data_to_cloud(void *pvParameters)
         if (is_fault || (minutes % time_interval == 0 && seconds < 2)) {
             printf("is_fault %d\n", is_fault);
             
-            char *telemetry_data = telemetry_json(timeinfo);
-            char *attribute_data = attribute_json(timeinfo);
-            free(telemetry_data); // Free the allocated memory
-            free(attribute_data); // Free the allocated memory
+            telemetry_json(timeinfo);
+            attribute_json(timeinfo);
             
             if (is_fault)
                 is_fault = false;
