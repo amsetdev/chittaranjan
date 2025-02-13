@@ -3,8 +3,8 @@
 
 #include "cJSON.h"
 
-char* create_cnt(char *cnt_type);
-char* create_cnt_sub(char* sub_type, char* nu);
+char* create_cnt(char *cnt_type,int i);
+char* create_cnt_sub(char* sub_type, char* nu,int i);
 char* connect_timesync_payload(char* dev_ID);
 char* connect_timesync_ack_response(char* dev_ID, char* acVal);
 char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID);

@@ -40,107 +40,107 @@ RTC_DATA_ATTR static int boot_count = 0;
 
 // Initialize DS3231 device
 
-// void time_sync_notification_cb(struct timeval *tv)
-// {
-//     ESP_LOGI(TAG, "Notification of a time synchronization event");
-// }
+void time_sync_notification_cb(struct timeval *tv)
+{
+    ESP_LOGI(TAG, "Notification of a time synchronization event");
+}
 
-// static void initialize_sntp(void)
-// {
-//     ESP_LOGI(TAG, "Initializing SNTP");
-//     sntp_setoperatingmode(SNTP_OPMODE_POLL);
-//     sntp_setservername(0, "pool.ntp.org");
-//     ESP_LOGI(TAG, "Your NTP Server is %s", NTP_SERVER);
-//     sntp_setservername(0, NTP_SERVER);
-//     sntp_set_time_sync_notification_cb(time_sync_notification_cb);
-//     sntp_init();
-// }
+static void initialize_sntp(void)
+{
+    ESP_LOGI(TAG, "Initializing SNTP");
+    sntp_setoperatingmode(SNTP_OPMODE_POLL);
+    sntp_setservername(0, "pool.ntp.org");
+    ESP_LOGI(TAG, "Your NTP Server is %s", NTP_SERVER);
+    sntp_setservername(0, NTP_SERVER);
+    sntp_set_time_sync_notification_cb(time_sync_notification_cb);
+    sntp_init();
+}
 
-// static bool obtain_time(void)
-// {
+static bool obtain_time(void)
+{
 
-//     initialize_sntp();
+    initialize_sntp();
 
-//     // wait for time to be set
-//     int retry = 0;
-//     const int retry_count = 10;
-//     while (sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET && ++retry < retry_count)
-//     {
-//         ESP_LOGI(TAG, "Waiting for system time to be set... (%d/%d)", retry, retry_count);
-//         vTaskDelay(2000 / portTICK_PERIOD_MS);
-//     }
+    // wait for time to be set
+    int retry = 0;
+    const int retry_count = 10;
+    while (sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET && ++retry < retry_count)
+    {
+        ESP_LOGI(TAG, "Waiting for system time to be set... (%d/%d)", retry, retry_count);
+        vTaskDelay(2000 / portTICK_PERIOD_MS);
+    }
 
-//     ESP_LOGI("WIFI", "WiFi closing down..");
-//     // if (retry == retry_count)
-//     //     return false;
-//     return true;
-// }
+    ESP_LOGI("WIFI", "WiFi closing down..");
+    // if (retry == retry_count)
+    //     return false;
+    return true;
+}
 
-// void setClock()
-// {
-//     // obtain time over NTP
-//     ESP_LOGI(pcTaskGetName(0), "Connecting to WiFi and getting time over NTP.");
-//     if (!obtain_time())
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Fail to getting time over NTP.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
+void setClock()
+{
+    // obtain time over NTP
+    ESP_LOGI(pcTaskGetName(0), "Connecting to WiFi and getting time over NTP.");
+    if (!obtain_time())
+    {
+        ESP_LOGE(pcTaskGetName(0), "Fail to getting time over NTP.");
+        while (1)
+        {
+            vTaskDelay(1);
+        }
+    }
 
-//     // update 'now' variable with current time
-//     time_t now;
-//     struct tm timeinfo;
-//     char strftime_buf[64];
-//     time(&now);
-//     now = now + (CONFIG_TIMEZONE * 60 * 60);
-//     localtime_r(&now, &timeinfo);
-//     strftime(strftime_buf, sizeof(strftime_buf), "%c", &timeinfo);
-//     ESP_LOGI(pcTaskGetName(0), "The current date/time is: %s", strftime_buf);
+    // update 'now' variable with current time
+    time_t now;
+    struct tm timeinfo;
+    char strftime_buf[64];
+    time(&now);
+    now = now + (CONFIG_TIMEZONE * 60 * 60);
+    localtime_r(&now, &timeinfo);
+    strftime(strftime_buf, sizeof(strftime_buf), "%c", &timeinfo);
+    ESP_LOGI(pcTaskGetName(0), "The current date/time is: %s", strftime_buf);
 
-//     // Initialize RTC
-//     i2c_dev_t dev;
-//     if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
+    // Initialize RTC
+    i2c_dev_t dev;
+    if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
+    {
+        ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
+        while (1)
+        {
+            vTaskDelay(1);
+        }
+    }
 
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_sec=%d", timeinfo.tm_sec);
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_min=%d", timeinfo.tm_min);
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_hour=%d", timeinfo.tm_hour);
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_wday=%d", timeinfo.tm_wday);
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_mday=%d", timeinfo.tm_mday);
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_mon=%d", timeinfo.tm_mon);
-//     ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_year=%d", timeinfo.tm_year);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_sec=%d", timeinfo.tm_sec);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_min=%d", timeinfo.tm_min);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_hour=%d", timeinfo.tm_hour);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_wday=%d", timeinfo.tm_wday);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_mday=%d", timeinfo.tm_mday);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_mon=%d", timeinfo.tm_mon);
+    ESP_LOGD(pcTaskGetName(0), "timeinfo.tm_year=%d", timeinfo.tm_year);
 
-//     struct tm time = {
-//         .tm_year = timeinfo.tm_year + 1900,
-//         .tm_mon = timeinfo.tm_mon, // 0-based
-//         .tm_mday = timeinfo.tm_mday,
-//         .tm_hour = timeinfo.tm_hour,
-//         .tm_min = timeinfo.tm_min,
-//         .tm_sec = timeinfo.tm_sec};
+    struct tm time = {
+        .tm_year = timeinfo.tm_year + 1900,
+        .tm_mon = timeinfo.tm_mon, // 0-based
+        .tm_mday = timeinfo.tm_mday,
+        .tm_hour = timeinfo.tm_hour,
+        .tm_min = timeinfo.tm_min,
+        .tm_sec = timeinfo.tm_sec};
 
-//     if (ds3231_set_time(&dev, &time) != ESP_OK)
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Could not set time.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
-//     ESP_LOGI(pcTaskGetName(0), "Set initial date time done");
+    if (ds3231_set_time(&dev, &time) != ESP_OK)
+    {
+        ESP_LOGE(pcTaskGetName(0), "Could not set time.");
+        while (1)
+        {
+            vTaskDelay(1);
+        }
+    }
+    ESP_LOGI(pcTaskGetName(0), "Set initial date time done");
 
-//     // goto deep sleep
-//     const int deep_sleep_sec = 10;
-//     ESP_LOGI(pcTaskGetName(0), "Entering deep sleep for %d seconds", deep_sleep_sec);
-//     esp_deep_sleep(1000000LL * deep_sleep_sec);
-// }
+    // goto deep sleep
+    const int deep_sleep_sec = 10;
+    ESP_LOGI(pcTaskGetName(0), "Entering deep sleep for %d seconds", deep_sleep_sec);
+    esp_deep_sleep(1000000LL * deep_sleep_sec);
+}
 
 
 
@@ -185,10 +185,8 @@ struct tm getClock() {
             rtcinfo.tm_year, rtcinfo.tm_mon + 1,
             rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec, temp);
 
-    rtcinfo.tm_year = rtcinfo.tm_year - 1900;
-
-    // rtcinfo.tm_hour = rtcinfo.tm_hour + 5;
-    // rtcinfo.tm_min = rtcinfo.tm_min + 30;
+    rtcinfo.tm_hour = rtcinfo.tm_hour + 5;
+    rtcinfo.tm_min = rtcinfo.tm_min + 30;
 
     // Handle overflow of minutes to hours and hours to day
     if (rtcinfo.tm_min >= 60)

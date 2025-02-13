@@ -11,7 +11,7 @@ static const char *TAG = "json";
 
 void split_date_time(const char *input);
 
-char* create_cnt(char *cnt_type) {
+char* create_cnt(char *cnt_type,int i) {
     cJSON *root, *pc, *cnt;
     char *json_string = NULL;
 
@@ -20,11 +20,16 @@ char* create_cnt(char *cnt_type) {
         ESP_LOGE(TAG, "Failed to create root JSON object");
         return NULL;
     }
-
+    int num = 1234 + i;
+    
+    // Method 1: Using itoa (Integer to String)
+    char str[10];  
+    itoa(num, str, 10);  // Convert to base 10 string
+    printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "to", "SIR682b9");
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
-    cJSON_AddStringToObject(root, "rqi", "m_cntcreate2543");
+    cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 3);
 
     pc = cJSON_AddObjectToObject(root, "pc");
@@ -53,7 +58,7 @@ char* create_cnt(char *cnt_type) {
     return json_string;
 }
 
-char* create_cnt_sub(char* sub_type, char* nu) {
+char* create_cnt_sub(char* sub_type, char* nu,int i) {
     cJSON *root, *pc, *sub, *enc, *net_array, *chty_array, *nu_array;
     char *json_string = NULL;
 
@@ -62,11 +67,16 @@ char* create_cnt_sub(char* sub_type, char* nu) {
         ESP_LOGE(TAG, "Failed to create root JSON object");
         return NULL;
     }
-
+    int num = 5678 + i;
+    
+    // Method 1: Using itoa (Integer to String)
+    char str[10];  
+    itoa(num, str, 10);  // Convert to base 10 string
+    printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R12954");
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
-    cJSON_AddStringToObject(root, "rqi", "m_createsub3436");
+    cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 23);
 
     pc = cJSON_AddObjectToObject(root, "pc");
@@ -172,7 +182,7 @@ char* connect_timesync_payload(char* dev_ID) {
         return NULL;
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("DEVTMCNT"));
-    cJSON_AddStringToObject(lbl, "cnf", "irn:tsyn");
+    cJSON_AddStringToObject(cin, "cnf", "irn:tsyn");
 
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
@@ -467,7 +477,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
     cJSON_AddNumberToObject(root, "op", 2);
     cJSON_AddStringToObject(root, "to", "R12954");
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
-    cJSON_AddStringToObject(root, "rqi", "<anique-Request-Identifier>");
+    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "ot", "20141003T112032");
 
@@ -1113,6 +1123,6 @@ char* ot_stamp(void) {
     sprintf(timestamp, "%04d%02d%02dT%02d%02d%02d", 
             raw_ts.tm_year, raw_ts.tm_mon + 1, raw_ts.tm_mday, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);
 
-    //printf("Timestamp: %s\n", timestamp);
+    printf("Timestamp: %s\n", timestamp);
     return timestamp;
 }

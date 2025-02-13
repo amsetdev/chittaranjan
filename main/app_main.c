@@ -52,10 +52,10 @@ void app_main(void)
 
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     wifi_init_sta();
-
+    // setClock();
     mqtt_app_start();
-
-    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    vTaskDelay(5000 / portTICK_PERIOD_MS);
+    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
     // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
     // xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
     // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
