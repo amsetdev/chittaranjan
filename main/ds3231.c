@@ -1,12 +1,9 @@
 #include <string.h>
 #include <time.h>
-
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
-
 #include "ds3231.h"
-
 #define CHECK_ARG(ARG) do { if (!ARG) return ESP_ERR_INVALID_ARG; } while (0)
 
 uint8_t bcd2dec(uint8_t val)

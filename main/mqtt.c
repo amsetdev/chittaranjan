@@ -86,36 +86,36 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
         
-        if(cs_flag == 0) {
-            for(int i = 0; i < 7; i++) {
-                printf("cnt_name: %s , %d\n", cnt_name[i],i);
-                cnt_json = create_cnt(cnt_name[i],i);
-                if (cnt_json == NULL) {
-                    ESP_LOGE(TAG, "Failed to create JSON string");
-                    return;
-                }
-                ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-                publish_json(cnt_json);
-            }
+        // if(cs_flag == 0) {
+        //     for(int i = 0; i < 7; i++) {
+        //         printf("cnt_name: %s , %d\n", cnt_name[i],i);
+        //         cnt_json = create_cnt(cnt_name[i],i);
+        //         if (cnt_json == NULL) {
+        //             ESP_LOGE(TAG, "Failed to create JSON string");
+        //             return;
+        //         }
+        //         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+        //         publish_json(cnt_json);
+        //     }
 
-            // publish_json(create_devcnt_sub);
-            // cnt_json = create_devcnt_sub();
-            // msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
+        //     // publish_json(create_devcnt_sub);
+        //     // cnt_json = create_devcnt_sub();
+        //     // msg_id = esp_mqtt_client_publish(client, "/json", cnt_json, 0, 0, 0);
 
             
-            for(int i = 0; i < 7; i++) {
-                printf("sub_name: %s , %d\n", sub_name[i],i);
-                cnt_json = create_cnt_sub(sub_name[i], nu[i],i);
-                if (cnt_json == NULL) {
-                    ESP_LOGE(TAG, "Failed to create JSON string");
-                    return;
-                }
-                ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-                publish_json(cnt_json);
-            }
+        //     for(int i = 0; i < 7; i++) {
+        //         printf("sub_name: %s , %d\n", sub_name[i],i);
+        //         cnt_json = create_cnt_sub(sub_name[i], nu[i],i);
+        //         if (cnt_json == NULL) {
+        //             ESP_LOGE(TAG, "Failed to create JSON string");
+        //             return;
+        //         }
+        //         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+        //         publish_json(cnt_json);
+        //     }
 
-            cs_flag = 1;
-        }
+        //     cs_flag = 1;
+        // }
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
         break;
@@ -147,7 +147,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, );
         // Parse JSON data
         // Allocate a buffer with room for a null terminator
-         // Allocate a buffer with room for a null terminator
+        // Allocate a buffer with room for a null terminator
 
         cJSON *root = cJSON_ParseWithLength(event->data, event->data_len);
  
@@ -155,184 +155,184 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             ESP_LOGE(TAG, "Error before: [%s]\n", cJSON_GetErrorPtr());
             return;
         }
-        printf("test2");    
+        // printf("test2");    
             // Check if "rsc" exists in the JSON
-        cJSON *rsc = cJSON_GetObjectItem(root, "rsc");
+        // cJSON *rsc = cJSON_GetObjectItem(root, "rsc");
 
-        if (rsc && cJSON_IsNumber(rsc)) {
-            printf("📩 Received rsc: %d\n", rsc->valueint);
+        // if (rsc && cJSON_IsNumber(rsc)) {
+        //     printf("📩 Received rsc: %d\n", rsc->valueint);
 
-            if (rsc->valueint >= 2000 && rsc->valueint < 7000) {
-                printf("✅ Valid response with rsc: %d\n", rsc->valueint);
-                break;
-                // Handle duplicate resource error (e.g., skip creation, update instead)
-            } else {
-                printf("⚠️ Error: Resource already exists \n");
-                // Handle other rsc codes if needed
-            }
-        } 
-        cJSON *pc = cJSON_GetObjectItem(root, "pc");
-        cJSON *m2m_cin = cJSON_GetObjectItem(pc, "m2m:cin");
-        cJSON *lbl = cJSON_GetObjectItem(m2m_cin, "lbl");
-        ESP_LOGI(TAG, "label1: %s\n", label);
-        label = cJSON_GetArrayItem(lbl, 0)->valuestring;
-        printf("test3");
-        if(strcmp(label, "TMSYNCNT") == 0) {
-            con =  cJSON_GetObjectItem(m2m_cin, "con");
-            msgTy = cJSON_GetObjectItem(con, "msgTy");
-            msg_type = msgTy->valuestring;
-            if(strcmp(msg_type, "04") == 0) {
-                devID = cJSON_GetObjectItem(con, "devID");
-                dev_ID = devID->valuestring;
-                serTm = cJSON_GetObjectItem(con, "serTm");
-                ser_time = serTm->valuestring;
-                split_date_time(ser_time);
-                //set date and time via modbus or on board rtc
-                json_resp = connect_timesync_ack_response(dev_ID, "1");
-                publish_json(json_resp);
-            }
-        }
-        else if(strcmp(label, "CTRLCNT") == 0) {
-            ESP_LOGI(TAG, "label: %s\n", label); //testing
-            con =  cJSON_GetObjectItem(m2m_cin, "con");
-            cmdID = cJSON_GetObjectItem(con, "cmdID");
-            cmd_ID = cmdID->valuestring;
-            devID = cJSON_GetObjectItem(con, "devID");
-            dev_ID = devID->valuestring;
-            astID = cJSON_GetObjectItem(con, "astID");
-            ast_ID = astID->valuestring;
-            pstID = cJSON_GetObjectItem(con, "pstID");
-            pst_ID = pstID->valuestring;
-            appID = cJSON_GetObjectItem(con, "appID");
-            app_ID = appID->valuestring;
-            ctlTy = cJSON_GetObjectItem(con, "ctlTy");
-            ctl_type = ctlTy->valuestring;
-            astTy = cJSON_GetObjectItem(con, "astTy");
-            ast_type = astTy->valuestring;
-            //timestamp
-            if(strcmp(ctl_type, "01") == 0) {
-                //relay control 
-                ttl = cJSON_GetObjectItem(con, "ttl");
-                ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                ast_ID = astID->valuestring;
-                ctl_Val = ctlVal->valuestring;
-                //send modbus command
-                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
-                publish_json(json_resp);
-            }
-            else if(strcmp(ctl_type, "02") == 0) {
-                //sensor calibration command via modbus
-                min = cJSON_GetObjectItem(con, "min");
-                max = cJSON_GetObjectItem(con, "max");
-                unt = cJSON_GetObjectItem(con, "unt");
-            }
-            else if(strcmp(ctl_type, "05") == 0) {
-                //reset schedule via modbus
-                //send reset modbus command
-                json_resp = sch_reset_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
-                publish_json(json_resp);
-            }
-            else if(strcmp(ctl_type, "06") == 0) {
-                //get existing schedule list
-                //retrieve number of schedules and schedule Ids via modbus, store in variables sch_no, sch_id
-                //concat all ids in form 1-2-3 in sch_id
-                json_resp = sch_list_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_no, sch_id);
-                publish_json(json_resp);
-            }
-            else if(strcmp(ctl_type, "08") == 0) {
-                //reset rule
-                //rest rules via modbus
-                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
-                publish_json(json_resp);
-            }
-            else if(strcmp(ctl_type, "09") == 0) {
-                //get existing asset frequency
-                ttl = cJSON_GetObjectItem(con, "ttl");
-                ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
-                publish_json(json_resp);
-            }
-            else if(strcmp(ctl_type, "10") == 0) {
-                //change asset frequency
-                ttl = cJSON_GetObjectItem(con, "ttl");
-                ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                //assign ctlval to one of the timeperiod
-                monitoring1_tp = 5000;
-                ext_monitoring1_tp = 5000;
-                sensor_tp = 5000;
-                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
-                publish_json(json_resp);
-            }
-            else if(strcmp(ctl_type, "11") == 0) {
-                //change asset scan time
-                ttl = cJSON_GetObjectItem(con, "ttl");
-                ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
-                publish_json(json_resp);
-            }
-        }
+        //     if (rsc->valueint >= 2000 && rsc->valueint < 7000) {
+        //         printf("✅ Valid response with rsc: %d\n", rsc->valueint);
+        //         break;
+        //         // Handle duplicate resource error (e.g., skip creation, update instead)
+        //     } else {
+        //         printf("⚠️ Error: Resource already exists \n");
+        //         // Handle other rsc codes if needed
+        //     }
+        // } 
+        // cJSON *pc = cJSON_GetObjectItem(root, "pc");
+        // cJSON *m2m_cin = cJSON_GetObjectItem(pc, "m2m:cin");
+        // cJSON *lbl = cJSON_GetObjectItem(m2m_cin, "lbl");
+        // ESP_LOGI(TAG, "label1: %s\n", label);
+        // label = cJSON_GetArrayItem(lbl, 0)->valuestring;
+        // printf("test3");
+        // if(strcmp(label, "TMSYNCNT") == 0) {
+        //     con =  cJSON_GetObjectItem(m2m_cin, "con");
+        //     msgTy = cJSON_GetObjectItem(con, "msgTy");
+        //     msg_type = msgTy->valuestring;
+        //     if(strcmp(msg_type, "04") == 0) {
+        //         devID = cJSON_GetObjectItem(con, "devID");
+        //         dev_ID = devID->valuestring;
+        //         serTm = cJSON_GetObjectItem(con, "serTm");
+        //         ser_time = serTm->valuestring;
+        //         split_date_time(ser_time);
+        //         //set date and time via modbus or on board rtc
+        //         json_resp = connect_timesync_ack_response(dev_ID, "1");
+        //         publish_json(json_resp);
+        //     }
+        // }
+        // else if(strcmp(label, "CTRLCNT") == 0) {
+        //     ESP_LOGI(TAG, "label: %s\n", label); //testing
+        //     con =  cJSON_GetObjectItem(m2m_cin, "con");
+        //     cmdID = cJSON_GetObjectItem(con, "cmdID");
+        //     cmd_ID = cmdID->valuestring;
+        //     devID = cJSON_GetObjectItem(con, "devID");
+        //     dev_ID = devID->valuestring;
+        //     astID = cJSON_GetObjectItem(con, "astID");
+        //     ast_ID = astID->valuestring;
+        //     pstID = cJSON_GetObjectItem(con, "pstID");
+        //     pst_ID = pstID->valuestring;
+        //     appID = cJSON_GetObjectItem(con, "appID");
+        //     app_ID = appID->valuestring;
+        //     ctlTy = cJSON_GetObjectItem(con, "ctlTy");
+        //     ctl_type = ctlTy->valuestring;
+        //     astTy = cJSON_GetObjectItem(con, "astTy");
+        //     ast_type = astTy->valuestring;
+        //     //timestamp
+        //     if(strcmp(ctl_type, "01") == 0) {
+        //         //relay control 
+        //         ttl = cJSON_GetObjectItem(con, "ttl");
+        //         ctlVal = cJSON_GetObjectItem(con, "ctlVal");
+        //         ast_ID = astID->valuestring;
+        //         ctl_Val = ctlVal->valuestring;
+        //         //send modbus command
+        //         json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+        //         publish_json(json_resp);
+        //     }
+        //     else if(strcmp(ctl_type, "02") == 0) {
+        //         //sensor calibration command via modbus
+        //         min = cJSON_GetObjectItem(con, "min");
+        //         max = cJSON_GetObjectItem(con, "max");
+        //         unt = cJSON_GetObjectItem(con, "unt");
+        //     }
+        //     else if(strcmp(ctl_type, "05") == 0) {
+        //         //reset schedule via modbus
+        //         //send reset modbus command
+        //         json_resp = sch_reset_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
+        //         publish_json(json_resp);
+        //     }
+        //     else if(strcmp(ctl_type, "06") == 0) {
+        //         //get existing schedule list
+        //         //retrieve number of schedules and schedule Ids via modbus, store in variables sch_no, sch_id
+        //         //concat all ids in form 1-2-3 in sch_id
+        //         json_resp = sch_list_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_no, sch_id);
+        //         publish_json(json_resp);
+        //     }
+        //     else if(strcmp(ctl_type, "08") == 0) {
+        //         //reset rule
+        //         //rest rules via modbus
+        //         json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+        //         publish_json(json_resp);
+        //     }
+        //     else if(strcmp(ctl_type, "09") == 0) {
+        //         //get existing asset frequency
+        //         ttl = cJSON_GetObjectItem(con, "ttl");
+        //         ctlVal = cJSON_GetObjectItem(con, "ctlVal");
+        //         json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+        //         publish_json(json_resp);
+        //     }
+        //     else if(strcmp(ctl_type, "10") == 0) {
+        //         //change asset frequency
+        //         ttl = cJSON_GetObjectItem(con, "ttl");
+        //         ctlVal = cJSON_GetObjectItem(con, "ctlVal");
+        //         //assign ctlval to one of the timeperiod
+        //         monitoring1_tp = 5000;
+        //         ext_monitoring1_tp = 5000;
+        //         sensor_tp = 5000;
+        //         json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+        //         publish_json(json_resp);
+        //     }
+        //     else if(strcmp(ctl_type, "11") == 0) {
+        //         //change asset scan time
+        //         ttl = cJSON_GetObjectItem(con, "ttl");
+        //         ctlVal = cJSON_GetObjectItem(con, "ctlVal");
+        //         json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+        //         publish_json(json_resp);
+        //     }
+        // }
         
-        else if(strcmp(label, "SCHCNT") == 0) {
-            ESP_LOGI(TAG, "label: %s\n", label);
-            con =  cJSON_GetObjectItem(m2m_cin, "con");
-            devID = cJSON_GetObjectItem(con, "devID");
-            dev_ID = devID->valuestring;
-            astID = cJSON_GetObjectItem(con, "astID");
-            ast_ID = astID->valuestring;
-            pstID = cJSON_GetObjectItem(con, "pstID");
-            pst_ID = pstID->valuestring;
-            appID = cJSON_GetObjectItem(con, "appID");
-            app_ID = appID->valuestring;
-            astTy = cJSON_GetObjectItem(con, "astTy");
-            ast_type = astTy->valuestring;
-            schID = cJSON_GetObjectItem(con, "schID");
-            sch_id = schID->valuestring;
-            sts = cJSON_GetObjectItem(con, "sts");
-            status = sts->valuestring;
-            wkdy = cJSON_GetObjectItem(con, "wkdy");
-            weekday = wkdy->valuestring;
-            tmpS = cJSON_GetObjectItem(con, "tmpS");
-            time_start = tmpS->valuestring;
-            tmpE = cJSON_GetObjectItem(con, "tmpE");
-            time_end = tmpE->valuestring;
-            //set schedule via modbus
-            json_resp = schedule_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
-            publish_json(json_resp);
-        }
+        // else if(strcmp(label, "SCHCNT") == 0) {
+        //     ESP_LOGI(TAG, "label: %s\n", label);
+        //     con =  cJSON_GetObjectItem(m2m_cin, "con");
+        //     devID = cJSON_GetObjectItem(con, "devID");
+        //     dev_ID = devID->valuestring;
+        //     astID = cJSON_GetObjectItem(con, "astID");
+        //     ast_ID = astID->valuestring;
+        //     pstID = cJSON_GetObjectItem(con, "pstID");
+        //     pst_ID = pstID->valuestring;
+        //     appID = cJSON_GetObjectItem(con, "appID");
+        //     app_ID = appID->valuestring;
+        //     astTy = cJSON_GetObjectItem(con, "astTy");
+        //     ast_type = astTy->valuestring;
+        //     schID = cJSON_GetObjectItem(con, "schID");
+        //     sch_id = schID->valuestring;
+        //     sts = cJSON_GetObjectItem(con, "sts");
+        //     status = sts->valuestring;
+        //     wkdy = cJSON_GetObjectItem(con, "wkdy");
+        //     weekday = wkdy->valuestring;
+        //     tmpS = cJSON_GetObjectItem(con, "tmpS");
+        //     time_start = tmpS->valuestring;
+        //     tmpE = cJSON_GetObjectItem(con, "tmpE");
+        //     time_end = tmpE->valuestring;
+        //     //set schedule via modbus
+        //     json_resp = schedule_resp(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
+        //     publish_json(json_resp);
+        // }
 
-        else if(strcmp(label, "RULECNT") == 0) {
-            con =  cJSON_GetObjectItem(m2m_cin, "con");
-            devID = cJSON_GetObjectItem(con, "devID");
-            dev_ID = devID->valuestring;
-            astID = cJSON_GetObjectItem(con, "astID");
-            ast_ID = astID->valuestring;
-            pstID = cJSON_GetObjectItem(con, "pstID");
-            pst_ID = pstID->valuestring;
-            appID = cJSON_GetObjectItem(con, "appID");
-            app_ID = appID->valuestring;
-            ctlTy = cJSON_GetObjectItem(con, "ctlTy");
-            ctl_type = ctlTy->valuestring;
-            astTy = cJSON_GetObjectItem(con, "astTy");
-            ast_type = astTy->valuestring;
-            ruleID = cJSON_GetObjectItem(con, "ruleID");
-            rule_ID = ruleID->valuestring;
-            valH = cJSON_GetObjectItem(con, "valH");
-            val_H = valH->valuestring;
-            valL = cJSON_GetObjectItem(con, "valL");
-            val_L = valL->valuestring;
-            astDH = cJSON_GetObjectItem(con, "astDH");
-            ast_DH = astDH->valuestring;
-            actH = cJSON_GetObjectItem(con, "actH");
-            act_H = actH->valuestring;
-            astDL = cJSON_GetObjectItem(con, "astDL");
-            ast_DL = astDL->valuestring;
-            actL = cJSON_GetObjectItem(con, "actL");
-            act_L = actL->valuestring;
-            //send rule via modbus
-            json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
-            publish_json(json_resp);
-        }
-        cJSON_Delete(root);
+        // else if(strcmp(label, "RULECNT") == 0) {
+        //     con =  cJSON_GetObjectItem(m2m_cin, "con");
+        //     devID = cJSON_GetObjectItem(con, "devID");
+        //     dev_ID = devID->valuestring;
+        //     astID = cJSON_GetObjectItem(con, "astID");
+        //     ast_ID = astID->valuestring;
+        //     pstID = cJSON_GetObjectItem(con, "pstID");
+        //     pst_ID = pstID->valuestring;
+        //     appID = cJSON_GetObjectItem(con, "appID");
+        //     app_ID = appID->valuestring;
+        //     ctlTy = cJSON_GetObjectItem(con, "ctlTy");
+        //     ctl_type = ctlTy->valuestring;
+        //     astTy = cJSON_GetObjectItem(con, "astTy");
+        //     ast_type = astTy->valuestring;
+        //     ruleID = cJSON_GetObjectItem(con, "ruleID");
+        //     rule_ID = ruleID->valuestring;
+        //     valH = cJSON_GetObjectItem(con, "valH");
+        //     val_H = valH->valuestring;
+        //     valL = cJSON_GetObjectItem(con, "valL");
+        //     val_L = valL->valuestring;
+        //     astDH = cJSON_GetObjectItem(con, "astDH");
+        //     ast_DH = astDH->valuestring;
+        //     actH = cJSON_GetObjectItem(con, "actH");
+        //     act_H = actH->valuestring;
+        //     astDL = cJSON_GetObjectItem(con, "astDL");
+        //     ast_DL = astDL->valuestring;
+        //     actL = cJSON_GetObjectItem(con, "actL");
+        //     act_L = actL->valuestring;
+        //     //send rule via modbus
+        //     json_resp = control_ack(ot_tmp, cmd_ID, dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1");
+        //     publish_json(json_resp);
+        // }
+        // cJSON_Delete(root);
 
         // json_len = event->data_len;
         // rec_json = event->data;
@@ -410,7 +410,7 @@ void monitoring1(void *pvParameter) {
     // int msg_id;
     while (1) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID);
-        // esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
+        esp_mqtt_client_publish(client, "/json", json_send, 0, 0, 0);
         publish_json(json_send);
         
         // Delay for the next occurrence

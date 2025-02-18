@@ -27,7 +27,7 @@ char* create_cnt(char *cnt_type,int i) {
     itoa(num, str, 10);  // Convert to base 10 string
     printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "SIR682b9");
+    cJSON_AddStringToObject(root, "to", "R12954");
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 3);
@@ -153,13 +153,17 @@ char* connect_timesync_payload(char* dev_ID) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "to", "R13907");//R12954R13907
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "msgTy", "04");
     char* ot = ot_stamp();
-    cJSON_AddStringToObject(root, "ot", ot);
+    // char ot_buffer[50];  // Adjust size as needed
+    // snprintf(ot_buffer, sizeof(ot_buffer), "\"%s\"", ot_stamp());
+    // cJSON_AddStringToObject(root, "ot", ot_buffer);
+
+    cJSON_AddStringToObject(root, "ot", "");
 
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
@@ -191,15 +195,15 @@ char* connect_timesync_payload(char* dev_ID) {
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0422500003");
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "msgTy", "04");
-    cJSON_AddStringToObject(con, "imei", "");
-    cJSON_AddStringToObject(con, "cidFg", "M");
-    cJSON_AddStringToObject(con, "cid", "08:D1:F9:A1:9C:90");
-    cJSON_AddStringToObject(con, "fwVer", "1.1");
-    cJSON_AddStringToObject(con, "lat", "18.703747");
-    cJSON_AddStringToObject(con, "lng", "73.785453");
+    cJSON_AddStringToObject(con, "devID","0422500003");
+    cJSON_AddStringToObject(con, "vndID","68");
+    cJSON_AddStringToObject(con, "msgTy","04");
+    cJSON_AddStringToObject(con, "imei","");
+    cJSON_AddStringToObject(con, "cidFg","M");
+    cJSON_AddStringToObject(con, "cid","08:D1:F9:A1:9C:90");
+    cJSON_AddStringToObject(con, "fwVer","1.0");
+    cJSON_AddNumberToObject(con, "lat",18.703747);
+    cJSON_AddNumberToObject(con, "lng",73.785453);
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -220,7 +224,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "to", "R13917");//R13917
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "m_timeresp7633");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -259,7 +263,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {
 
     cJSON_AddStringToObject(con, "devID", "0422500003");
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "msgTy", "08");
+    cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "ctlTy", "03");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -284,7 +288,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R12954");
+    cJSON_AddStringToObject(root, "to", "R13911");
     cJSON_AddStringToObject(root, "fr", "SIR682b9");
     cJSON_AddStringToObject(root, "rqi", "m_mntSIR682b9");
     cJSON_AddNumberToObject(root, "ty", 4);

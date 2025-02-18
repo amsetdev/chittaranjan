@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/Admin/Desktop/onem2m/main/mqtt_eclipseprojects_io.pem
+/* * Data converted from C:/Users/Admin/Desktop/ESP32/onem2m/main/mqtt_eclipseprojects_io.pem
  * (null byte appended)
  */
 .data

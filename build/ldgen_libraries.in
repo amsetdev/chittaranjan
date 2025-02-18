@@ -54,9 +54,6 @@ $<TARGET_FILE:__idf_esp_wifi>
 $<TARGET_FILE:__idf_unity>
 $<TARGET_FILE:__idf_cmock>
 $<TARGET_FILE:__idf_console>
-$<TARGET_FILE:__idf_i2cdev>
-$<TARGET_FILE:__idf_ds3231>
-$<TARGET_FILE:__idf_esp-idf-bmx280>
 $<TARGET_FILE:__idf_http_parser>
 $<TARGET_FILE:__idf_esp-tls>
 $<TARGET_FILE:__idf_esp_adc>
