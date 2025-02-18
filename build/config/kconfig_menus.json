@@ -1753,8 +1753,8 @@
         "children": [],
         "depends_on": null,
         "help": null,
-        "id": "SOC_TOUCH_SAMPLER_NUM",
-        "name": "SOC_TOUCH_SAMPLER_NUM",
+        "id": "SOC_TOUCH_SAMPLE_CFG_NUM",
+        "name": "SOC_TOUCH_SAMPLE_CFG_NUM",
         "range": null,
         "title": null,
         "type": "int"
@@ -2478,16 +2478,6 @@
         "range": null,
         "title": null,
         "type": "string"
-    },
-    {
-        "children": [],
-        "depends_on": null,
-        "help": null,
-        "id": "IDF_TARGET_LINUX",
-        "name": "IDF_TARGET_LINUX",
-        "range": null,
-        "title": null,
-        "type": "bool"
     },
     {
         "children": [],
@@ -7088,7 +7078,7 @@
                                     {
                                         "children": [],
                                         "depends_on": "BT_CLASSIC_ENABLED && BT_BLUEDROID_ENABLED",
-                                        "help": "Advanced Audio Distrubution Profile",
+                                        "help": "Advanced Audio Distribution Profile",
                                         "id": "BT_A2DP_ENABLE",
                                         "name": "BT_A2DP_ENABLE",
                                         "range": null,
@@ -7189,7 +7179,7 @@
                             {
                                 "children": [],
                                 "depends_on": "BT_HFP_AUDIO_DATA_PATH_HCI && BT_BLUEDROID_ENABLED",
-                                "help": "This enables Wide Band Speech. Should disable it when SCO data path is PCM.\nOtherwise there will be no data transmited via GPIOs.",
+                                "help": "This enables Wide Band Speech. Should disable it when SCO data path is PCM.\nOtherwise there will be no data transmitted via GPIOs.",
                                 "id": "BT_HFP_WBS_ENABLE",
                                 "name": "BT_HFP_WBS_ENABLE",
                                 "range": null,
@@ -7412,6 +7402,16 @@
                                                 "name": "BT_SMP_SLAVE_CON_PARAMS_UPD_ENABLE",
                                                 "range": null,
                                                 "title": "Slave enable connection parameters update during pairing",
+                                                "type": "bool"
+                                            },
+                                            {
+                                                "children": [],
+                                                "depends_on": "BT_BLE_SMP_ENABLE && BT_BLUEDROID_ENABLED",
+                                                "help": "There are tracking risks associated with using a fixed or static IRK.\nIf enabled this option, Bluedroid will assign a new randomly-generated IRK\nwhen all pairing and bonding records are deleted. This would decrease the ability\nof a previously paired peer to be used to determine whether a device\nwith which it previously shared an IRK is within range.",
+                                                "id": "BT_BLE_SMP_ID_RESET_ENABLE",
+                                                "name": "BT_BLE_SMP_ID_RESET_ENABLE",
+                                                "range": null,
+                                                "title": "Reset device identity when all bonding records are deleted",
                                                 "type": "bool"
                                             }
                                         ],
@@ -9786,6 +9786,16 @@
                                 "name": "BT_NIMBLE_NVS_PERSIST",
                                 "range": null,
                                 "title": "Persist the BLE Bonding keys in NVS",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "BT_NIMBLE_ENABLED",
+                                "help": "There are tracking risks associated with using a fixed or static IRK.\nIf enabled this option, Bluedroid will assign a new randomly-generated IRK\nwhen all pairing and bonding records are deleted. This would decrease the ability\nof a previously paired peer to be used to determine whether a device\nwith which it previously shared an IRK is within range.",
+                                "id": "BT_NIMBLE_SMP_ID_RESET",
+                                "name": "BT_NIMBLE_SMP_ID_RESET",
+                                "range": null,
+                                "title": "Reset device identity when all bonding records are deleted",
                                 "type": "bool"
                             },
                             {
@@ -14314,480 +14324,6 @@
                         "children": [
                             {
                                 "children": [],
-                                "depends_on": "<choice BMX280_EXPECT_DEVICE>",
-                                "help": null,
-                                "id": "BMX280_EXPECT_DETECT",
-                                "name": "BMX280_EXPECT_DETECT",
-                                "range": null,
-                                "title": "Auto",
-                                "type": "bool"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": "<choice BMX280_EXPECT_DEVICE>",
-                                "help": null,
-                                "id": "BMX280_EXPECT_BME280",
-                                "name": "BMX280_EXPECT_BME280",
-                                "range": null,
-                                "title": "BME280",
-                                "type": "bool"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": "<choice BMX280_EXPECT_DEVICE>",
-                                "help": null,
-                                "id": "BMX280_EXPECT_BMP280",
-                                "name": "BMX280_EXPECT_BMP280",
-                                "range": null,
-                                "title": "BMP280",
-                                "type": "bool"
-                            }
-                        ],
-                        "depends_on": null,
-                        "help": "Set to the model of the sensor you are using (if you know it).",
-                        "id": "component-config-bmx280-options-installed-sensor-model",
-                        "name": "BMX280_EXPECT_DEVICE",
-                        "title": "Installed Sensor Model",
-                        "type": "choice"
-                    },
-                    {
-                        "children": [
-                            {
-                                "children": [],
-                                "depends_on": "<choice BMX280_ADDRESS>",
-                                "help": null,
-                                "id": "BMX280_ADDRESS_DETECT",
-                                "name": "BMX280_ADDRESS_DETECT",
-                                "range": null,
-                                "title": "Auto",
-                                "type": "bool"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": "<choice BMX280_ADDRESS>",
-                                "help": null,
-                                "id": "BMX280_ADDERSS_LO",
-                                "name": "BMX280_ADDERSS_LO",
-                                "range": null,
-                                "title": "0x76 (SDO LOW)",
-                                "type": "bool"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": "<choice BMX280_ADDRESS>",
-                                "help": null,
-                                "id": "BMX280_ADDERSS_HI",
-                                "name": "BMX280_ADDERSS_HI",
-                                "range": null,
-                                "title": "0x77 (SDO HIGH)",
-                                "type": "bool"
-                            }
-                        ],
-                        "depends_on": null,
-                        "help": "Set the slave address of the sensor if you know it. The driver can\nautomatically detect it if you don't know.",
-                        "id": "component-config-bmx280-options-i2c-slave-address",
-                        "name": "BMX280_ADDRESS",
-                        "title": "I2C Slave Address",
-                        "type": "choice"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": "Number of ticks to wait for I2C read/write operations.",
-                        "id": "BMX280_TIMEOUT",
-                        "name": "BMX280_TIMEOUT",
-                        "range": null,
-                        "title": "Read/Write Timeout",
-                        "type": "int"
-                    },
-                    {
-                        "children": [
-                            {
-                                "children": [
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_NONE",
-                                        "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_NONE",
-                                        "range": null,
-                                        "title": "None",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X1",
-                                        "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X1",
-                                        "range": null,
-                                        "title": "x1",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X2",
-                                        "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X2",
-                                        "range": null,
-                                        "title": "x2",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X4",
-                                        "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X4",
-                                        "range": null,
-                                        "title": "x4",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X8",
-                                        "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X8",
-                                        "range": null,
-                                        "title": "x8",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X16",
-                                        "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING_X16",
-                                        "range": null,
-                                        "title": "x16",
-                                        "type": "bool"
-                                    }
-                                ],
-                                "depends_on": null,
-                                "help": "Refer to BMP280/BME280 Datasheet for more information.",
-                                "id": "component-config-bmx280-options-default-configuration-temperature-oversampling",
-                                "name": "BMX280_DEFAULT_TEMPERATURE_OVERSAMPLING",
-                                "title": "Temperature Oversampling",
-                                "type": "choice"
-                            },
-                            {
-                                "children": [
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_PRESSURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_NONE",
-                                        "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_NONE",
-                                        "range": null,
-                                        "title": "None",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_PRESSURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X1",
-                                        "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X1",
-                                        "range": null,
-                                        "title": "x1",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_PRESSURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X2",
-                                        "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X2",
-                                        "range": null,
-                                        "title": "x2",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_PRESSURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X4",
-                                        "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X4",
-                                        "range": null,
-                                        "title": "x4",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_PRESSURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X8",
-                                        "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X8",
-                                        "range": null,
-                                        "title": "x8",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_PRESSURE_OVERSAMPLING>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X16",
-                                        "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING_X16",
-                                        "range": null,
-                                        "title": "x16",
-                                        "type": "bool"
-                                    }
-                                ],
-                                "depends_on": null,
-                                "help": "Refer to BMP280/BME280 Datasheet for more information.",
-                                "id": "component-config-bmx280-options-default-configuration-pressure-oversampling",
-                                "name": "BMX280_DEFAULT_PRESSURE_OVERSAMPLING",
-                                "title": "Pressure Oversampling",
-                                "type": "choice"
-                            },
-                            {
-                                "children": [
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_0M5",
-                                        "name": "BMX280_DEFAULT_STANDBY_0M5",
-                                        "range": null,
-                                        "title": "0.5ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_62M5",
-                                        "name": "BMX280_DEFAULT_STANDBY_62M5",
-                                        "range": null,
-                                        "title": "62.5ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_125M",
-                                        "name": "BMX280_DEFAULT_STANDBY_125M",
-                                        "range": null,
-                                        "title": "125ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_250M",
-                                        "name": "BMX280_DEFAULT_STANDBY_250M",
-                                        "range": null,
-                                        "title": "250ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_500M",
-                                        "name": "BMX280_DEFAULT_STANDBY_500M",
-                                        "range": null,
-                                        "title": "500ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_1000M",
-                                        "name": "BMX280_DEFAULT_STANDBY_1000M",
-                                        "range": null,
-                                        "title": "1000ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_10M",
-                                        "name": "BMX280_DEFAULT_STANDBY_10M",
-                                        "range": null,
-                                        "title": "BMP280: 2000ms // BME280: 10ms",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_STANDBY>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_STANDBY_20M",
-                                        "name": "BMX280_DEFAULT_STANDBY_20M",
-                                        "range": null,
-                                        "title": "BMP280: 4000ms // BME280: 20ms",
-                                        "type": "bool"
-                                    }
-                                ],
-                                "depends_on": null,
-                                "help": "Refer to BMP280/BME280 Datasheet for more information.",
-                                "id": "component-config-bmx280-options-default-configuration-cyclic-measurement-standby-time",
-                                "name": "BMX280_DEFAULT_STANDBY",
-                                "title": "Cyclic Measurement Standby Time",
-                                "type": "choice"
-                            },
-                            {
-                                "children": [
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_IIR>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_IIR_NONE",
-                                        "name": "BMX280_DEFAULT_IIR_NONE",
-                                        "range": null,
-                                        "title": "Filter Off",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_IIR>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_IIR_X2",
-                                        "name": "BMX280_DEFAULT_IIR_X2",
-                                        "range": null,
-                                        "title": "x2",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_IIR>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_IIR_X4",
-                                        "name": "BMX280_DEFAULT_IIR_X4",
-                                        "range": null,
-                                        "title": "x4",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_IIR>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_IIR_X8",
-                                        "name": "BMX280_DEFAULT_IIR_X8",
-                                        "range": null,
-                                        "title": "x8",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "<choice BMX280_DEFAULT_IIR>",
-                                        "help": null,
-                                        "id": "BMX280_DEFAULT_IIR_X16",
-                                        "name": "BMX280_DEFAULT_IIR_X16",
-                                        "range": null,
-                                        "title": "x16",
-                                        "type": "bool"
-                                    }
-                                ],
-                                "depends_on": null,
-                                "help": "Refer to BMP280/BME280 Datasheet for more information.",
-                                "id": "component-config-bmx280-options-default-configuration-iir-filter-sensitivity",
-                                "name": "BMX280_DEFAULT_IIR",
-                                "title": "IIR Filter Sensitivity",
-                                "type": "choice"
-                            },
-                            {
-                                "children": [
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice BMX280_DEFAULT_HUMIDITY_OVERSAMPLING>",
-                                                "help": null,
-                                                "id": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_NONE",
-                                                "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_NONE",
-                                                "range": null,
-                                                "title": "None",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice BMX280_DEFAULT_HUMIDITY_OVERSAMPLING>",
-                                                "help": null,
-                                                "id": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X1",
-                                                "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X1",
-                                                "range": null,
-                                                "title": "x1",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice BMX280_DEFAULT_HUMIDITY_OVERSAMPLING>",
-                                                "help": null,
-                                                "id": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X2",
-                                                "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X2",
-                                                "range": null,
-                                                "title": "x2",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice BMX280_DEFAULT_HUMIDITY_OVERSAMPLING>",
-                                                "help": null,
-                                                "id": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X4",
-                                                "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X4",
-                                                "range": null,
-                                                "title": "x4",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice BMX280_DEFAULT_HUMIDITY_OVERSAMPLING>",
-                                                "help": null,
-                                                "id": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X8",
-                                                "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X8",
-                                                "range": null,
-                                                "title": "x8",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice BMX280_DEFAULT_HUMIDITY_OVERSAMPLING>",
-                                                "help": null,
-                                                "id": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X16",
-                                                "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING_X16",
-                                                "range": null,
-                                                "title": "x16",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "!BMX280_EXPECT_BMP280",
-                                        "help": "Refer to BME280 Datasheet for more information.",
-                                        "id": "component-config-bmx280-options-default-configuration-bme280-specific-options-humidity-oversampling",
-                                        "name": "BMX280_DEFAULT_HUMIDITY_OVERSAMPLING",
-                                        "title": "Humidity Oversampling",
-                                        "type": "choice"
-                                    }
-                                ],
-                                "depends_on": "!BMX280_EXPECT_BMP280",
-                                "id": "component-config-bmx280-options-default-configuration-bme280-specific-options",
-                                "title": "BME280 Specific Options",
-                                "type": "menu"
-                            }
-                        ],
-                        "depends_on": null,
-                        "id": "component-config-bmx280-options-default-configuration",
-                        "title": "Default Configuration",
-                        "type": "menu"
-                    }
-                ],
-                "depends_on": null,
-                "id": "component-config-bmx280-options",
-                "title": "BMX280 Options",
-                "type": "menu"
-            },
-            {
-                "children": [
-                    {
-                        "children": [
-                            {
-                                "children": [],
                                 "depends_on": "<choice ESP_TLS_LIBRARY_CHOOSE>",
                                 "help": null,
                                 "id": "ESP_TLS_USING_MBEDTLS",
@@ -15650,6 +15186,44 @@
                 "depends_on": "SOC_GPSPI_SUPPORTED",
                 "id": "component-config-esp-driver-spi-configurations",
                 "title": "ESP-Driver:SPI Configurations",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
+                        "children": [],
+                        "depends_on": "SOC_TOUCH_SENSOR_SUPPORTED",
+                        "help": "Place touch sensor oneshot scanning and continuous scanning functions into IRAM,\nso that these function can be IRAM-safe and able to be called when the flash cache is disabled.\nEnabling this option can improve driver performance as well.",
+                        "id": "TOUCH_CTRL_FUNC_IN_IRAM",
+                        "name": "TOUCH_CTRL_FUNC_IN_IRAM",
+                        "range": null,
+                        "title": "Place touch sensor control functions into IRAM",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "SOC_TOUCH_SENSOR_SUPPORTED",
+                        "help": "Ensure the touch sensor interrupt is IRAM-Safe by allowing the interrupt handler to be\nexecutable when the cache is disabled (e.g. SPI Flash write).",
+                        "id": "TOUCH_ISR_IRAM_SAFE",
+                        "name": "TOUCH_ISR_IRAM_SAFE",
+                        "range": null,
+                        "title": "Touch sensor ISR IRAM-Safe",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "SOC_TOUCH_SENSOR_SUPPORTED",
+                        "help": "Whether to enable the debug log message for touch driver.\nNote that, this option only controls the touch driver log, won't affect other drivers.",
+                        "id": "TOUCH_ENABLE_DEBUG_LOG",
+                        "name": "TOUCH_ENABLE_DEBUG_LOG",
+                        "range": null,
+                        "title": "Enable debug log",
+                        "type": "bool"
+                    }
+                ],
+                "depends_on": "SOC_TOUCH_SENSOR_SUPPORTED",
+                "id": "component-config-esp-driver-touch-sensor-configurations",
+                "title": "ESP-Driver:Touch Sensor Configurations",
                 "type": "menu"
             },
             {
@@ -19032,7 +18606,7 @@
                             {
                                 "children": [],
                                 "depends_on": "ESP_INT_WDT",
-                                "help": "The timeout of the watchdog, in miliseconds. Make this higher than the FreeRTOS tick rate.",
+                                "help": "The timeout of the watchdog, in milliseconds. Make this higher than the FreeRTOS tick rate.",
                                 "id": "ESP_INT_WDT_TIMEOUT_MS",
                                 "name": "ESP_INT_WDT_TIMEOUT_MS",
                                 "range": [
@@ -19159,7 +18733,7 @@
                                 "type": "bool"
                             }
                         ],
-                        "depends_on": "!IDF_TARGET_ESP32 && (ESP_SYSTEM_RTC_EXT_OSC || ESP_SYSTEM_RTC_EXT_XTAL)",
+                        "depends_on": "SOC_XT_WDT_SUPPORTED && (ESP_SYSTEM_RTC_EXT_OSC || ESP_SYSTEM_RTC_EXT_XTAL)",
                         "help": "This watchdog timer can detect oscillation failure of the XTAL32K_CLK. When such a failure\nis detected the hardware can be set up to automatically switch to BACKUP32K_CLK and generate\nan interrupt.",
                         "id": "ESP_XT_WDT",
                         "name": "ESP_XT_WDT",
@@ -20881,6 +20455,16 @@
                     },
                     {
                         "children": [],
+                        "depends_on": "ESP_COREDUMP_DATA_FORMAT_ELF && !IDF_TARGET_ESP32C5",
+                        "help": "Storing these sections can help with easier debugging and troubleshooting.\nHowever, additional storage space will be required in the core dump partition.\nAt least 128KB should be reserved, but the actual amount required may vary based\non the application's DRAM usage.\nNote that sections located in external RAM will not be stored.",
+                        "id": "ESP_COREDUMP_CAPTURE_DRAM",
+                        "name": "ESP_COREDUMP_CAPTURE_DRAM",
+                        "range": null,
+                        "title": "Include whole .bss and .data sections and heap data into core dump file",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
                         "depends_on": "ESP_COREDUMP_ENABLE_TO_FLASH",
                         "help": "When enabled, if any data are found on the flash core dump partition,\nthey will be checked by calculating their checksum.",
                         "id": "ESP_COREDUMP_CHECK_BOOT",
@@ -20952,7 +20536,7 @@
                     {
                         "children": [],
                         "depends_on": "ESP_COREDUMP_ENABLE",
-                        "help": "Size of the memory to be reserved for core dump stack. If 0 core dump process will run on\nthe stack of crashed task/ISR, otherwise special stack will be allocated.\nTo ensure that core dump itself will not overflow task/ISR stack set this to the value above 800.\nNOTE: It eats DRAM.",
+                        "help": "Size of the memory to be reserved for core dump stack. If 0 core dump process will run on\nthe stack of crashed task/ISR, otherwise special stack will be allocated.\nTo ensure that core dump itself will not overflow task/ISR stack set this to the value around 1300-1800\ndepending on the chosen checksum calculation method. SHA256 method needs more stack space than CRC32.\nNOTE: It eats DRAM.",
                         "id": "ESP_COREDUMP_STACK_SIZE",
                         "name": "ESP_COREDUMP_STACK_SIZE",
                         "range": null,
@@ -22605,37 +22189,6 @@
                 "depends_on": null,
                 "id": "component-config-heap-memory-debugging",
                 "title": "Heap memory debugging",
-                "type": "menu"
-            },
-            {
-                "children": [
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "I2CDEV_TIMEOUT",
-                        "name": "I2CDEV_TIMEOUT",
-                        "range": [
-                            10,
-                            5000
-                        ],
-                        "title": "I2C transaction timeout, milliseconds",
-                        "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": "Attention! After enabling this option, all I2C device\ndrivers will become non-thread safe. \nUse this option if you need to access your I2C devices\nfrom interrupt handlers.",
-                        "id": "I2CDEV_NOLOCK",
-                        "name": "I2CDEV_NOLOCK",
-                        "range": null,
-                        "title": "Disable the use of mutexes",
-                        "type": "bool"
-                    }
-                ],
-                "depends_on": null,
-                "id": "component-config-i2c",
-                "title": "I2C",
                 "type": "menu"
             },
             {
@@ -27368,6 +26921,34 @@
                         "type": "choice"
                     },
                     {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "OPENTHREAD_ENABLED",
+                                "help": "The OpenThread package name.",
+                                "id": "OPENTHREAD_PACKAGE_NAME",
+                                "name": "OPENTHREAD_PACKAGE_NAME",
+                                "range": null,
+                                "title": "OpenThread package name",
+                                "type": "string"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "OPENTHREAD_ENABLED",
+                                "help": "The OpenThread platform information.",
+                                "id": "OPENTHREAD_PLATFORM_INFO",
+                                "name": "OPENTHREAD_PLATFORM_INFO",
+                                "range": null,
+                                "title": "platform information",
+                                "type": "string"
+                            }
+                        ],
+                        "depends_on": "OPENTHREAD_ENABLED",
+                        "id": "component-config-openthread-openthread-version-message",
+                        "title": "OpenThread version message",
+                        "type": "menu"
+                    },
+                    {
                         "children": [],
                         "depends_on": "OPENTHREAD_RADIO",
                         "help": "Select this to enable OpenThread NCP vendor commands.",
@@ -28893,6 +28474,16 @@
                                 "name": "ULP_PANIC_OUTPUT_ENABLE",
                                 "range": null,
                                 "title": "Enable panic handler which outputs over LP UART",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "ULP_COPROC_TYPE_LP_CORE && (SOC_ULP_SUPPORTED || SOC_RISCV_COPROC_SUPPORTED || SOC_LP_CORE_SUPPORTED)",
+                                "help": "Set this option to route lp_core_printf to the console HP-UART.\nThis allows you to easily view print outputs from the LP core, without\nhaving to connect to the LP-UART. This option comes with the following\nlimitations:\n\n1. There is no mutual exclusion between the HP-Core and the LP-Core accessing\nthe HP-UART, which means that if both cores are logging heavily the output\nstrings might get mangled together.\n2. The HP-UART can only work while the HP-Core is running, which means that\nif the HP-Core is in deep sleep, the LP-Core will not be able to print to the\nconsole HP-UART.\n\nDue to these limitations it is only recommended to use this option for easy debugging.\nFor more serious use-cases you should use the LP-UART.",
+                                "id": "ULP_HP_UART_CONSOLE_PRINT",
+                                "name": "ULP_HP_UART_CONSOLE_PRINT",
+                                "range": null,
+                                "title": "Route lp_core_printf to the console HP-UART",
                                 "type": "bool"
                             }
                         ],
