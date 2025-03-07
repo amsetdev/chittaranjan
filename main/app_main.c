@@ -55,12 +55,13 @@ void app_main(void)
     // setClock();
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);
-    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    // xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
-    // xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
+    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
+    // xTaskCreate(&control, "control_ack", 4096, NULL, 5, NULL);
 
     //ESP_ERROR_CHECK(master_init());
     

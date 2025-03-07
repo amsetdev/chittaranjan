@@ -14,7 +14,7 @@
 holding_reg_params_t1 holding_reg_params1;
 // input_reg_params_t input_reg_params;
 
-#define MB_PORT_NUM     1   // Assuming UART1 is being used for Modbus
+#define MB_PORT_NUM     2   // Assuming UART1 is being used for Modbus
 #define MB_DEV_SPEED    9600 // The communication speed of the UART
 
 static const char *TAG = "MASTER_TEST";
