@@ -22,6 +22,29 @@ typedef struct
     uint8_t coils_port0;
     uint8_t coils_port1;
     uint8_t coils_port2;
+    uint8_t coils_port3;
+    uint8_t coils_port4;
+    uint8_t coils_port5;
+    uint8_t coils_port6;
+    uint8_t coils_port7;
+    uint8_t coils_port8;
+    uint8_t coils_port9;
+    uint8_t coils_port10;
+    uint8_t coils_port11;
+    uint8_t coils_port12;
+    uint8_t coils_port13;
+    uint8_t coils_port14;
+    uint8_t coils_port15;
+    uint8_t coils_port16;
+    uint8_t coils_port17;
+    uint8_t coils_port18;
+    uint8_t coils_port19;
+    uint8_t coils_port20;
+    uint8_t coils_port21;
+    uint8_t coils_port22;
+    uint8_t coils_port23;
+    uint8_t coils_port24;
+    uint8_t coils_port25;
 } coil_reg_params_t;
 #pragma pack(pop)
 
@@ -116,12 +139,54 @@ typedef struct {
     float holding_data86;
     float holding_data87;
     float holding_data88;
+    float holding_data89;
+    float holding_data90;
+    float holding_data91;
+    float holding_data92;
+    float holding_data93;
+    float holding_data94;
+    float holding_data95;
+    float holding_data96;
 } holding_reg_params_t1;
 #pragma pack(pop)
 
+// This file defines structure of modbus parameters which reflect correspond modbus address space
+// for each modbus register type (coils, discreet inputs, holding registers, input registers)
+#pragma pack(push, 1)
+typedef struct
+{
+    uint8_t discrete_input0:1;
+    uint8_t discrete_input1:1;
+    uint8_t discrete_input2:1;
+    uint8_t discrete_input3:1;
+    uint8_t discrete_input4:1;
+    uint8_t discrete_input5:1;
+    uint8_t discrete_input6:1;
+    uint8_t discrete_input7:1;
+    uint8_t discrete_input_port1;
+    uint8_t discrete_input_port2;
+} discrete_reg_params_t;
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+typedef struct
+{
+    float input_data0; // 0
+    float input_data1; // 2
+    float input_data2; // 4
+    float input_data3; // 6
+    uint16_t data[150]; // 8 + 150 = 158
+    float input_data4; // 158
+    float input_data5;
+    float input_data6;
+    float input_data7;
+    uint16_t data_block1[150];
+} input_reg_params_t;
+#pragma pack(pop)
+
 extern holding_reg_params_t1 holding_reg_params;
-// extern input_reg_params_t input_reg_params;
+extern input_reg_params_t input_reg_params;
 extern coil_reg_params_t coil_reg_params;
-// extern discrete_reg_params_t discrete_reg_params;
+extern discrete_reg_params_t discrete_reg_params;
 
 #endif // !defined(_DEVICE_PARAMS)

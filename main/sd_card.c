@@ -224,6 +224,7 @@ void print_file_info(const char *file_path) {
     }
 }
 // Function to append the new data to the JSON array in the file
+
 esp_err_t append_json_to_file(const char *path, const char *new_entry, char* field)
 {
     cJSON *item = cJSON_Parse(new_entry);

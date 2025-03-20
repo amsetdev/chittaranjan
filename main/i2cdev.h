@@ -3,8 +3,8 @@
 
 #include "driver/i2c.h"
 
-#define I2C_FREQ_HZ 400000
-#define I2CDEV_TIMEOUT 1000
+#define I2C_FREQ_HZ 100000
+#define I2CDEV_TIMEOUT 5000
 
 typedef struct {
 	i2c_port_t port;	// I2C port number

@@ -316,6 +316,7 @@ void wifi_init_sta(char ssid[], char password[])
         ESP_LOGE(TAG, "UNEXPECTED EVENT");
     }
 }
+
 void wifi_init_sta_poweroff(char ssid[], char password[])
 {
     s_wifi_event_group = xEventGroupCreate();
@@ -412,6 +413,7 @@ static esp_err_t save_wifi_credentials(const char *ssid, const char *password,in
     }
 }
 // Function to load Wi-Fi credentials from NVS
+
 static esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, size_t password_len , int32_t tm_ctr)
 {
     nvs_handle_t nvs_handle;
@@ -485,6 +487,7 @@ void url_decode(char *str) {
     }
     *dest = '\0';
 }
+
 static esp_err_t form_post_handler(httpd_req_t *req)
 {
     /* Log total visitors (optional, not critical to the main logic) */
@@ -631,9 +634,6 @@ void wifi_init_softap(void)
              EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS, EXAMPLE_ESP_WIFI_CHANNEL);
 }
 
-// Function to check if this is the first boot after a flash
-
-
 void erase_nvs_flash() {
     esp_err_t err = nvs_flash_erase();
     if (err == ESP_OK) {
@@ -689,7 +689,6 @@ void nvs_task(void *arg) {
     // Task is complete; delete it
     vTaskDelete(NULL);
 }
-
 
 // Function to initialize NVS and Wi-Fi
 void wifi_init()

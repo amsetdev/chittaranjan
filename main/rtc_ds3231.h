@@ -10,7 +10,7 @@
 // static bool obtain_time(void);
 // void setClock(void *pvParameters);
 // struct tm getClock(i2c_dev_t *dev);
-// void setClock();
+void setClock();
 struct tm getClock();
 // void diffClock(void *pvParameters);
 // void get_time_from_ds3231();

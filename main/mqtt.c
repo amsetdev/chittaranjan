@@ -12,6 +12,7 @@
 #include "wifi.h"
 #include "cJSON.h"
 #include "json.h"
+#include "esp_heap_task_info.h"
 #include "sd_card.h"
 #include "rtc_ds3231.h"
 #include <i2cdev.h> // Include the header file for i2c_dev_t
@@ -86,7 +87,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
     esp_mqtt_event_handle_t event = event_data;
     int msg_id;
-
     switch ((esp_mqtt_event_id_t)event_id)
     {
     case MQTT_EVENT_CONNECTED:
@@ -100,7 +100,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         break;
-
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
         ESP_LOGI(TAG, "Reconnecting to MQTT server...  %d", is_connected);
@@ -110,26 +109,21 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             esp_restart(); // This is the built-in function to restart the ESP32
         }
         break;
-
     case MQTT_EVENT_SUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
         msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
         ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
         break;
-
     case MQTT_EVENT_UNSUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_UNSUBSCRIBED, msg_id=%d", event->msg_id);
         break;
-
     case MQTT_EVENT_PUBLISHED:
         ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED, msg_id=%d", event->msg_id);
         break;
-
     case MQTT_EVENT_DATA:
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
         printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
         printf("DATA=%.*s\r\n", event->data_len, event->data);
-
         if (strncmp(event->topic, "v1/devices/me/rpc/request/", strlen("v1/devices/me/rpc/request/")) == 0)
         {
             printf("Data received from RPC request topic.\r\n");
@@ -190,13 +184,11 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 int val = value->valueint; // Now it's safe to access value->valueint
                 int cid = cidVal->valueint;
                 char* name = nameVal->valuestring;
-                struct tm timeinfo = getClock();
-                master_write_holding_register(cid, val);
-                write_response(cid, timeinfo, name);
+                master_write_holding_register_int(cid, val);
+                write_response_int(cid);
             }
-            if (strcmp(typ, "HOLDING") == 0)
+            if (strcmp(typ, "HOLDINT") == 0)
             {
-                printf("in holding");
                  cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
                 {
@@ -212,10 +204,51 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
-                int val = value->valueint; // Now it's safe to access value->valueint
+                int val = value->valueint; 
                 int cid = cidVal->valueint;
-                master_write_holding_register(cid, val);
-                
+
+                esp_err_t err  = master_write_holding_register_int(cid, val);
+
+                if (err == ESP_OK)
+                {
+                    write_response_int(cid);
+                }
+                else
+                {
+                    ESP_LOGE(TAG,"Write holding error : %s , %d", esp_err_to_name(err), err);
+                }
+            } 
+            else if(strcmp(typ, "HOLDFLOAT") == 0)
+            {
+                 cJSON *params = cJSON_GetObjectItem(root, "params");
+                if (params == NULL || !cJSON_IsObject(params))
+                {
+                    ESP_LOGE("JSON", "No 'value' field or 'value' is not a number 1");
+                    cJSON_Delete(root); // Clean up the JSON object
+                    return;
+                }
+                cJSON *value = cJSON_GetObjectItem(params, "values");
+                cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
+                if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
+                {
+                    ESP_LOGE("JSON", "No 'value' field or 'value' is not a number 2");
+                    cJSON_Delete(root); // Clean up the JSON object
+                    return;
+                }
+                float val = value->valuedouble; 
+                int cid = cidVal->valueint;
+
+                esp_err_t err  = master_write_holding_register_float(cid, val);
+
+                if (err == ESP_OK)
+                {   
+
+                    write_response_float(cid);
+                }
+                else
+                {
+                    ESP_LOGE(TAG,"Write holding error : %s , %d", esp_err_to_name(err), err);
+                }
             }
             // write_data(typ, val); // Call your function
             cJSON_Delete(root); // Always free the JSON object when done
@@ -234,7 +267,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             printf("Data received from unknown topic.\r\n");
         }
         break;
-
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
         if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT)
@@ -263,43 +295,38 @@ void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            // .address.uri = "mqtts://thingsboard.cloud:8883",
             .address.uri = "mqtts://thingsboard.cloud:8883",
-            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start},
-        .credentials = {.username = "399kawoa7g4y9ovt57p6"}}; // igatpuri device.....
-        // .credentials = {.username = "hhe69s3noujc3hyr5dr9"}}; //testing device
+            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
+        },
+        .credentials = {
+            .username = "UI7V1rknPKmWbWpRzrct"
+        },
+    };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
 
-
-// Function to read Modbus data and publish to MQTT topics
-void publish_data_to_cloud(void *pvParameters)
+void publish_data_to_cloud(void *pvParameters) 
 {
-    do {
-        struct tm timeinfo = getClock();
-        int minutes = timeinfo.tm_min;
-        int seconds = timeinfo.tm_sec;
-        static int count = 0;
+    for (;;) // Infinite loop
+    {
+        int min = master_read_holding_register(106);
+        int sec = master_read_holding_register(105);
 
-        if (is_fault || (minutes % time_interval == 0 && seconds < 2)) {
-            printf("is_fault %d\n", is_fault);
-            
-            telemetry_json(timeinfo);
-            attribute_json(timeinfo);
-            
-            if (is_fault)
+        if (is_fault || (min % time_interval == 0 && sec == 0))  
+        {
+            telemetry_json();
+            attribute_json();
+            if (is_fault) {
                 is_fault = false;
-
-            vTaskDelay(100 / portTICK_PERIOD_MS);
+            }
+            vTaskDelay(pdMS_TO_TICKS(1000)); 
         }
-
-        fault_check(timeinfo);
-
-    } while (1);  // Infinite loop
+        fault_check(); 
+        vTaskDelay(pdMS_TO_TICKS(1000)); 
+    }
 }
 
 void telemetry_publish(char *data)
@@ -311,7 +338,10 @@ void telemetry_publish(char *data)
     else{
         ESP_LOGI(TAG, "Telemetry data published successfully");
     }
+    free(data);
+    data = NULL;
 }
+
 void attribute_publish(char *data)
 {
     int msg = esp_mqtt_client_publish(client, "v1/devices/me/attributes", data, 0, 1, 0);
@@ -321,4 +351,6 @@ void attribute_publish(char *data)
     else{
         ESP_LOGI(TAG, "Attribute data published successfully");
     }
+    free(data);
+    data = NULL;
 }

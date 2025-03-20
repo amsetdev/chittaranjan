@@ -7,10 +7,18 @@ extern volatile bool is_fault;
 extern volatile int isP1On;
 extern volatile int isP2On;
 extern volatile int isP3On;
-void telemetry_json(struct tm rtcinfo);
-void attribute_json(struct tm rtcinfo);   
-void write_response(int cid, struct tm rtcinfo, char* name); 
-void fault_check(struct tm rtcinfo);  // Function to check for faults
+// void telemetry_json(struct tm rtcinfo);
+// void attribute_json(struct tm rtcinfo);   
+// void write_response(int cid, struct tm rtcinfo, char* name); 
+// void fault_check(struct tm rtcinfo);  // Function to check for faults
+
+
+void telemetry_json();
+void attribute_json();   
+void write_response_int(int cid); 
+void write_response_float(int cid);
+void fault_check();  // Function to check for faults
+
 #endif // JSON_H
 
 

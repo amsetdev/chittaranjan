@@ -130,10 +130,15 @@ enum {
     CID_HOLD_DATA_82,
     CID_HOLD_DATA_83,
     CID_HOLD_DATA_84,
-    CID_HOLD_DATA_85,
-    CID_HOLD_DATA_86,
-    CID_HOLD_DATA_87,
     CID_HOLD_DATA_88,
+    CID_HOLD_DATA_89,
+    CID_HOLD_DATA_90,
+    CID_HOLD_DATA_91,
+    CID_HOLD_DATA_92,
+    CID_HOLD_DATA_93,
+    CID_HOLD_DATA_94,
+    CID_HOLD_DATA_95,
+    CID_HOLD_DATA_96,
     CID_COIL_15,
     CID_COIL_16,
     CID_COIL_17,
@@ -145,12 +150,14 @@ enum {
     CID_COIL_26,
     CID_COUNT
 };
+
 extern const mb_parameter_descriptor_t device_parameters[];
 extern const uint16_t num_device_parameters;
 float master_read_coil(uint16_t cid);
 float master_read_holding_register(uint16_t cid);
-void master_write_holding_register(uint16_t cid, uint32_t value);
-void master_write_coil(uint16_t cid, uint8_t value);
+esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value);
+esp_err_t master_write_holding_register_float(uint16_t cid, float value);
+esp_err_t master_write_coil(uint16_t cid, uint8_t value);
 uint32_t master_read_holding_register_32U(uint16_t cid);
 esp_err_t master_init(void);
 float master_read_holding_register_float(uint16_t cid);
@@ -159,6 +166,5 @@ extern volatile bool is_disconnected;
 extern volatile bool is_connected;
 extern time_t start_time;
 extern time_t current_time;
-
 
 #endif // MODBUS_H
