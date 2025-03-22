@@ -47,9 +47,7 @@ void app_main(void)
     esp_log_level_set("wifi", ESP_LOG_ERROR);
     ESP_ERROR_CHECK(master_init());
     
-    // mount_sd_card(mount_point, card);
     wifi_init();
-    // setClock();
 
     xTaskCreate(publish_data_to_cloud, "publish_data_to_cloud", 7168, NULL, 7, NULL);
 }

@@ -163,7 +163,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 int cid = cidVal->valueint;
                 master_write_coil(cid, val);
             }
-             if (strcmp(typ, "HOLDCOIL") == 0)
+             else if (strcmp(typ, "HOLDCOIL") == 0)
             {
                 cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
@@ -187,7 +187,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 master_write_holding_register_int(cid, val);
                 write_response_int(cid);
             }
-            if (strcmp(typ, "HOLDINT") == 0)
+            else if (strcmp(typ, "HOLDINT") == 0)
             {
                  cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
@@ -299,7 +299,7 @@ void mqtt_app_start(void)
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "UI7V1rknPKmWbWpRzrct"
+            .username = "gkb3vYDAwLHTG4UVYlTk"
         },
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
@@ -312,8 +312,8 @@ void publish_data_to_cloud(void *pvParameters)
 {
     for (;;) // Infinite loop
     {
-        int min = master_read_holding_register(106);
-        int sec = master_read_holding_register(105);
+        int min = master_read_holding_register(109);
+        int sec = master_read_holding_register(108);
 
         if (is_fault || (min % time_interval == 0 && sec == 0))  
         {
@@ -322,7 +322,7 @@ void publish_data_to_cloud(void *pvParameters)
             if (is_fault) {
                 is_fault = false;
             }
-            vTaskDelay(pdMS_TO_TICKS(1000)); 
+            vTaskDelay(pdMS_TO_TICKS(1000));
         }
         fault_check(); 
         vTaskDelay(pdMS_TO_TICKS(1000)); 

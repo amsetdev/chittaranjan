@@ -180,7 +180,6 @@ float master_read_holding_register_float(uint16_t cid) {
         // printf("before error\n");
         if (err == ESP_OK) {
             // Combine two 16-bit registers into a single 32-bit float
-            // uint32_t raw_value = ((uint32_t)temp_data[0] << 16) | temp_data[1];
             uint32_t raw_value = ((uint32_t)temp_data[0] << 16) | temp_data[1];
             value = IEEE(raw_value);  // Interpret as float
 
@@ -237,12 +236,12 @@ uint32_t master_read_holding_register_32U(uint16_t cid) {
                      param_descriptor->param_units,
                      value);
 
-            // Check if value is within the expected range
-            if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
-                ESP_LOGW(TAG, "Value out of range: %"PRIu32" (expected: [%f, %f])",
-                    value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
-                return NAN;
-            }
+            // Check if value is within the expected range   this should be comment for calculating cummmm
+            // if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
+            //     ESP_LOGW(TAG, "Value out of range: %"PRIu32" (expected: [%f, %f])",
+            //         value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
+            //     return NAN;
+            // }
         } else {
             ESP_LOGE(TAG, "Failed to read characteristic #%u (%s), err = 0x%x (%s).",
                      param_descriptor->cid,
@@ -327,7 +326,7 @@ esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value) {
 
         ESP_LOGI(TAG, "Writing holding register for CID #%u.", param_descriptor->cid);
         
-        if (*(uint32_t*)temp_data_ptr != value) {
+        // if (*(uint32_t*)temp_data_ptr != value) {
             // Initialize the data memory space
             memset((void*)temp_data_ptr, 0xAA, param_descriptor->param_size);  // Initialize with 0xAA
             *(uint32_t*)temp_data_ptr = value;  // Set the data to be written
@@ -348,9 +347,9 @@ esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value) {
                          (int)err,
                          (char*)esp_err_to_name(err));
             }
-        } else {
+        // } else {
             ESP_LOGI(TAG, "Value already set to 0x%" PRIx32 ", no need to write.", value);
-        }
+        // }
     } else {
         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
     }
@@ -358,6 +357,7 @@ esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value) {
     vTaskDelay(POLL_TIMEOUT_TICS);  // Timeout between polls
     return err;
 }
+
 esp_err_t master_write_holding_register_float(uint16_t cid, float value) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
@@ -435,51 +435,6 @@ esp_err_t master_write_coil(uint16_t cid, uint8_t value) {
     }
     return err;
 }
-
-// float master_read_input_register(uint16_t cid) {
-//     esp_err_t err = ESP_OK;
-//     float value = NAN;  // Default to NAN to indicate an error if read fails
-//     const mb_parameter_descriptor_t* param_descriptor = NULL;
-//     bool alarm_state = false;
-//     ESP_LOGI(TAG, "Start reading input register for CID: %u...", cid);
-//     // Get parameter descriptor for the provided CID
-//     err = mbc_master_get_cid_info(cid, &param_descriptor);
-//     if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_INPUT) {
-//         void* temp_data_ptr = master_get_param_data(param_descriptor);
-//         assert(temp_data_ptr);
-//         uint8_t type = 0;
-//         err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key,
-//                                        (uint8_t*)temp_data_ptr, &type);
-//         if (err == ESP_OK) {
-//             uint16_t raw_value = *(uint16_t*)temp_data_ptr;
-//             ESP_LOGI(TAG, "Raw value = %u", raw_value);
-//             value = (float)raw_value;  // Convert raw value to float
-//             ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = %f read successfully.",
-//                      param_descriptor->cid,
-//                      param_descriptor->param_key,
-//                      param_descriptor->param_units,
-//                      value);
-//             // Check if value is within the expected range
-//             if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
-//                 ESP_LOGW(TAG, "Value is out of range: %f", value);
-//                 alarm_state = true;  // Set alarm if value is out of range
-//                 return NAN;  // Return NAN if the value is out of range
-//             }
-//         } else {
-//             ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
-//                      param_descriptor->cid,
-//                      param_descriptor->param_key,
-//                      (int)err,
-//                      (char*)esp_err_to_name(err));
-//         }
-//     } else {
-//         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
-//     }
-//     if (alarm_state) {
-//         ESP_LOGI(TAG, "Alarm triggered by CID #%u.", param_descriptor->cid);
-//     }
-//     return value;
-// }
 
 esp_err_t master_init(void) {
     mb_communication_info_t comm = {
