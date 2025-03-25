@@ -43,5 +43,5 @@
 #define WIFI_FAIL_BIT      BIT1
 
 void wifi_init_sta(void);
-
+void erase_nvs_flash();
 #endif // WIFI_H

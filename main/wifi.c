@@ -1,7 +1,7 @@
 #include "wifi.h"
 #include "esp_wifi.h"
 #include "esp_log.h"
-
+#include "nvs_flash.h"
 static const char *TAG = "wifi";
 
 static int s_retry_num = 0;
@@ -27,6 +27,23 @@ static void event_handler(void* arg, esp_event_base_t event_base,
         ESP_LOGI(TAG, "got ip:" IPSTR, IP2STR(&event->ip_info.ip));
         s_retry_num = 0;
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
+    }
+}
+
+
+
+void erase_nvs_flash(){
+    esp_err_t err = nvs_flash_erase();
+    if (err == ESP_OK) {
+        ESP_LOGI("NVS", "NVS flash erased successfully.");
+    } else {
+        ESP_LOGE("NVS", "Failed to erase NVS flash: %s", esp_err_to_name(err));
+    }
+    err = nvs_flash_init();
+    if (err == ESP_OK) {
+        ESP_LOGI("NVS", "NVS flash initialized successfully.");
+    } else {
+        ESP_LOGE("NVS", "Failed to initialize NVS flash: %s", esp_err_to_name(err));
     }
 }
 

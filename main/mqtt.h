@@ -1,16 +1,48 @@
 #ifndef MQTT_H
 #define MQTT_H
+#include <stdbool.h> // Add this line to include the bool type
+#include <esp_err.h>    // For esp_err_t
+// Structure declarations
+typedef struct {
+    uint8_t id;
+    float valH;
+    float valL;
+    char astIDH[12];
+    uint16_t actH;
+    char astIDL[12];
+    uint16_t actL;
+} Rules;
 
+typedef struct {
+    uint8_t schID;       // Schedule ID
+    uint8_t sts;         // Status
+    uint8_t schTy;       // Schedule Type
+    char wkdy[9];        // Weekday (e.g., "Monday")
+    uint8_t dwkdy;       // Day of the week (0-6)
+    uint64_t tmpS;       // Start time in milliseconds
+    uint64_t tmpE;       // End time in milliseconds
+} Schedule;
+
+// External variable declarations (no memory allocated here)
 extern uint32_t sensor_tp;
 extern uint32_t ext_monitoring1_tp;
 extern uint32_t monitoring1_tp;
 extern uint32_t check_tp;
 extern uint32_t json_len;
+extern bool is_rule_sch_loaded;
+extern Rules *rule_arr;
+extern Schedule *sch_arr;
+extern size_t rule_count;
+extern size_t sch_count;
+
+void load_nvs(const char *namespace, const char *key, void** arr,size_t element_size, size_t *count);
 
 void mqtt_app_start(void);
 //void publish_data(void);
 void publish_json(char *json_resp);
-
+esp_err_t clear_nvs_namespace(const char* namespace);
+void clear_rules();
+void clear_schedules();
 void monitoring1(void *pvParameter);
 void ext_monitoring1(void *pvParameter);
 void sensor(void *pvParameter);
