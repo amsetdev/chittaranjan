@@ -13,11 +13,11 @@ extern volatile int isP3On;
 // void fault_check(struct tm rtcinfo);  // Function to check for faults
 
 
-void telemetry_json();
-void attribute_json();   
+void telemetry_json(uint64_t timestamp);
+void attribute_json(uint64_t timestamp);   
 void write_response_int(int cid); 
 void write_response_float(int cid);
-void fault_check();  // Function to check for faults
+bool fault_check();  // Function to check for faults
 
 #endif // JSON_H
 

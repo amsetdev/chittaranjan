@@ -29,8 +29,6 @@
 #include "rtc_ds3231.h"
 static const char *TAG = "main";
 
-
-
 void app_main(void)
 {
     ESP_LOGI(TAG, "[APP] Startup..");
@@ -46,16 +44,19 @@ void app_main(void)
     esp_log_level_set("outbox", ESP_LOG_VERBOSE);
     esp_log_level_set("wifi", ESP_LOG_ERROR);
     ESP_ERROR_CHECK(master_init());
+    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    
     
     wifi_init();
-
-    xTaskCreate(publish_data_to_cloud, "publish_data_to_cloud", 7168, NULL, 7, NULL);
+    xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
+    xTaskCreate(fault_task, "FaultCheckTask", 4096, NULL, 1, NULL);
 }
 
 
 
 
     
+
 
 
 

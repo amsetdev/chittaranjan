@@ -73,7 +73,7 @@ static const char *TAG = "wifi_sta";
 static const char *TAG_F = "wifi_ap_http";
 static int s_retry_num = 0;
 bool button_state = false;
-volatile bool is_wifi = false;
+volatile bool wifi_connected  = false;
 volatile int waiting_time = 5;
 // TaskHandle_t xTaskHandle = NULL; // Global variable to hold the task handle
 uint32_t last_interrupt_time = 0;  // Timestamp for debouncing (in ticks)
@@ -103,48 +103,11 @@ const char *form_html = "<!DOCTYPE html>\
   </form>\
 </body>\
 </html>";
-void nvs_task(void *arg);
+
 void start_webserver(void);
 static int count = 0;
 static bool is_task_running = false;
-// void sent_to_sd(){
-//         ESP_LOGI(TAG, "Entered in sent to sd");
-//         struct tm timeinfo = getClock();
-//         int minutes = timeinfo.tm_min;
-//         int seconds = timeinfo.tm_sec;
-//         // float temp = master_read_holding_register_float_test(74);
-//         // printf("temp data is %f \n",temp);
 
-//         if (is_fault || (minutes % time_interval == 0 && seconds == 0)) {
-//             printf("Time interval: %" PRIu32 "\n", time_interval);
-//             printf("is_fault %d\n", is_fault);
-//             if (!is_wifi || !is_connected)
-//             {   
-//                 printf("In wifi not connected\n");
-//                 printf("count %d\n", count);
-//                 count++;
-//                 telemetry_json(timeinfo);
-//                 attribute_json(timeinfo);
-//                 esp_err_t err = append_json_to_file("/sdcard/data.json", telemetry_data, "telemetry");
-//                 if (err != ESP_OK)
-//                 {
-//                     printf("Error appending data to SD card\r\n");
-//                 }
-//                 err = append_json_to_file("/sdcard/data.json", attribute_data, "attribute");
-//                 if (err != ESP_OK)
-//                 {
-//                     printf("Error appending data to SD card\r\n");
-//                 }
-//                 printf("Data appended and count %d\n", count);
-//             }
-//         }
-// }
-// void sent_to_sd_task(void *arg)
-// {
-//     while(1){
-//          sent_to_sd();  // Perform SD card operations here
-//     }
-// }
 void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data)
 {
@@ -153,7 +116,6 @@ void wifi_event_handler(void *arg, esp_event_base_t event_base,
         wifi_event_ap_staconnected_t *event = (wifi_event_ap_staconnected_t *)event_data;
         ESP_LOGI(TAG, "Station " MACSTR " joined, AID=%d",
                  MAC2STR(event->mac), event->aid);
-        // Wi-Fi connected, delete the check_wifi_connection_task if it's running 
     }
     
     else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_AP_STADISCONNECTED)
@@ -169,24 +131,15 @@ void wifi_event_handler(void *arg, esp_event_base_t event_base,
             esp_wifi_connect();
             s_retry_num++;
             ESP_LOGI("sta....", "retry to connect to the AP");
-            // vTaskDelay(pdMS_TO_TICKS(4000)); // Delay between retries (10 seconds)
+            vTaskDelay(pdMS_TO_TICKS(4000)); // Delay between retries (10 seconds)
         }
         else
         {
-            esp_restart(); // This is the built-in function to restart the ESP32
-            // ESP_LOGI(TAG, "Failed to connect, restarting Wi-Fi");
-            esp_wifi_disconnect(); // Disconnect before retrying
             esp_wifi_connect();    // Attempt to reconnect
+            vTaskDelay(pdMS_TO_TICKS(1000)); // Wait 1 second before reconnecting
             s_retry_num = 0; // Reset the retry count if needed
         }
-        // ESP_LOGI(TAG, "is_wifi: %d", is_wifi);
-        // if(is_wifi == false && !is_task_running )
-        // {
-        //     is_task_running = true;
-            // xTaskCreate(sent_to_sd_task, "sent_to_sd_task", 5120, NULL, 15, &xSentToSdTaskHandle);
-            // ESP_LOGI(TAG, "Task created");
-            // vTaskDelay(pdMS_TO_TICKS(250));
-        // }
+        wifi_connected = false;  // Wi-Fi not connected
     }
     else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START)
     {
@@ -199,45 +152,11 @@ void wifi_event_handler(void *arg, esp_event_base_t event_base,
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
         ESP_LOGI("Tag _ sta ...", "Got IP:" IPSTR, IP2STR(&event->ip_info.ip));
         s_retry_num = 0;
-        // ESP_LOGI(TAG, "s_retry_num: %d", s_retry_num);
-        // if (xSentToSdTaskHandle != NULL)
-        // {
-        //     vTaskDelete(xSentToSdTaskHandle);  // Delete the specific task
-        //     is_task_running = false;           // Reset task running status
-        //     xSentToSdTaskHandle = NULL;        // Clear the task handle
-        // }
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
-        is_wifi = true;  // Wi-Fi connected successfully
+        wifi_connected = true;  // Wi-Fi connected successfully
     }
 }
-void check_heap_integrity() {
-    if (!heap_caps_check_integrity_all(true)) {
-        ESP_LOGE("HEAP_CHECK", "Heap corruption detected!");
-    } else {
-        ESP_LOGI("HEAP_CHECK", "Heap integrity verified.");
-    }
-}
-// static void IRAM_ATTR gpio_isr_handler(void *arg) {
-//     uint32_t current_time = xTaskGetTickCountFromISR();
 
-//     if ((current_time - last_interrupt_time) > (3000 / portTICK_PERIOD_MS)) {
-//         // BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-//         // vTaskNotifyGiveFromISR(nvs_task_handle, &xHigherPriorityTaskWoken);
-//         // last_interrupt_time = current_time;
-
-//         // // Request context switch if a higher-priority task is woken
-//         // portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
-//             // Create the NVS task
-//         // xTaskCreate(nvs_task, "NVS Task", 2048, NULL, 10, &nvs_task_handle);
-//     }
-// }
-
-// void got_ip_event_handler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
-// {
-//     printf("got ip event handler started ..................\n");
-//     ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
-//     ESP_LOGI(TAG, "got ip:" IPSTR, IP2STR(&event->ip_info.ip));
-// }
 // Handle HTTP GET request to serve the form
 esp_err_t form_get_handler(httpd_req_t *req)
 {
@@ -662,37 +581,15 @@ void start_mdns_service(void) {
     ESP_LOGI("mDNS", "mDNS started with hostname: esp32.local");
 }
 
-void nvs_task(void *arg) {
-    // Wait for notification
-    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-
-    // Erase NVS flash
-    ESP_LOGI("NVS Task", "Erasing NVS flash...");
-    esp_err_t erase_ret = nvs_flash_erase();
-    if (erase_ret == ESP_OK) {
-        ESP_LOGI("NVS Task", "NVS flash erased successfully.");
-    } else {
-        ESP_LOGE("NVS Task", "Failed to erase NVS flash: %s", esp_err_to_name(erase_ret));
-        vTaskDelete(NULL); // Delete the task if erase fails
-        return;
-    }
-
-    // Initialize NVS flash
-    ESP_LOGI("NVS Task", "Initializing NVS flash...");
-    esp_err_t init_ret = nvs_flash_init();
-    if (init_ret == ESP_OK) {
-        ESP_LOGI("NVS Task", "NVS flash initialized successfully.");
-    } else {
-        ESP_LOGE("NVS Task", "Failed to initialize NVS flash: %s", esp_err_to_name(init_ret));
-    }
-
-    // Task is complete; delete it
-    vTaskDelete(NULL);
-}
 
 // Function to initialize NVS and Wi-Fi
 void wifi_init()
 {
+    fault_mutex = xSemaphoreCreateMutex();
+    if (fault_mutex == NULL) {
+        ESP_LOGE(TAG, "Failed to create fault_mutex! System will halt.");
+        abort();  // Stop execution if the mutex cannot be created
+    }
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
     {
@@ -704,19 +601,6 @@ void wifi_init()
         ESP_LOGI(TAG_F, "Not a new flash, Wi-Fi credentials are intact.");
     }
     ESP_ERROR_CHECK(ret);
-    check_heap_integrity(); // Initial check
-    // Configure GPIO pin
-    // gpio_reset_pin(INTERRUPT_PIN);
-    // gpio_set_direction(INTERRUPT_PIN, GPIO_MODE_INPUT);
-    // gpio_set_pull_mode(INTERRUPT_PIN, GPIO_PULLUP_ONLY);
-    // gpio_set_intr_type(INTERRUPT_PIN, GPIO_INTR_POSEDGE);
-
-    // // Install ISR service and add the interrupt handler
-    // gpio_install_isr_service(0);
-    // gpio_isr_handler_add(INTERRUPT_PIN, gpio_isr_handler, NULL);
-
-    // // Enable interrupt on the pin
-    // gpio_intr_enable(INTERRUPT_PIN);
 
     char ssid[70] = {0};
     char password[70] = {0};

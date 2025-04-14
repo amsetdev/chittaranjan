@@ -9,6 +9,7 @@
 #define DATA_FILE MOUNT_POINT"/data.json"
 extern sdmmc_card_t *card;
 extern const char mount_point[];
+
 extern bool sd_card_mounted;
 esp_err_t check_file_exist(const char *path); 
 // Mount the SD card at the specified mount point and return the card object
@@ -35,5 +36,13 @@ esp_err_t delete_file(const char *filepath);
 
 // Write data to a file (perhaps creating the file if it doesn't exist)
 esp_err_t s_example_write_file(const char *path, const char *data, char *data1);
+
+void create_file(const char *file_path, const char *data);
+
+void process_file(const char *file_path);
+
+void process_all_files(const char *dir_path);
+
+void publish_sd_card_data(void *pvParameters);
 
 #endif // SD_CARD_H
