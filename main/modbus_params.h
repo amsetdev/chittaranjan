@@ -45,6 +45,15 @@ typedef struct
     uint8_t coils_port23;
     uint8_t coils_port24;
     uint8_t coils_port25;
+    uint8_t coils_port26;
+    uint8_t coils_port27;
+    uint8_t coils_port28;
+    uint8_t coils_port29;
+    uint8_t coils_port30;
+    uint8_t coils_port31;
+    uint8_t coils_port32;
+    uint8_t coils_port33;
+
 } coil_reg_params_t;
 #pragma pack(pop)
 

@@ -31,7 +31,7 @@ extern volatile int32_t time_interval;
 
 // Optional: You may also add external declarations for global variables used in the code
 extern EventGroupHandle_t s_wifi_event_group;  // The Wi-Fi event group handle
-extern volatile bool is_wifi;
+extern volatile bool wifi_connected;  // Flag to indicate Wi-Fi connection status
 #ifdef __cplusplus
 }
 #endif

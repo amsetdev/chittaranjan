@@ -25,7 +25,7 @@
 #include <i2cdev.h> // Include the header file for i2c_dev_t
 #include <ds3231.h> // Ensure this file is available in your project
 #include "rtc_ds3231.h"
-
+#include <errno.h>
 #ifdef CONFIG_HEAP_TRACING
 #include "esp_heap_trace.h"
 #endif
@@ -75,343 +75,228 @@ pin_configuration_t config = {
 #define PIN_NUM_CLK 18  // SCK pin
 #define PIN_NUM_CS 5    // SD_CS pin
 
-esp_err_t delete_file(const char *filepath)
-{
-    // Try to delete the file
-    if (remove(filepath) != 0)
-    {
-        ESP_LOGE(TAG, "Failed to delete file: %s", filepath);
-        return ESP_FAIL;
-    }
-    else
-    {
-        ESP_LOGI(TAG, "File deleted successfully: %s", filepath);
-        return ESP_OK;
-    }
-}
+static char buffer[4096]; // Reusable buffer
 
-esp_err_t process_json_file(const char *file_path)
-{
-    // Open the file
+// delete_file(), check_file_exist(), print_file_info() are not requrired it is just for reference
+
+// esp_err_t delete_file(const char *filepath)
+// {
+//     // Try to delete the file
+//     if (remove(filepath) != 0)
+//     {
+//         ESP_LOGE(TAG, "Failed to delete file: %s", filepath);
+//         return ESP_FAIL;
+//     }
+//     else
+//     {
+//         ESP_LOGI(TAG, "File deleted successfully: %s", filepath);
+//         return ESP_OK;
+//     }
+// }
+
+// esp_err_t check_file_exist(const char *path)
+// {
+//     struct stat st;
+//     if (stat(path, &st) != 0)
+//     {
+//         ESP_LOGE(TAG, "File does not exist check_file_exist: %s", path);
+//         return ESP_FAIL;
+//     }
+//     return ESP_OK;
+// }
+
+// void print_file_info(const char *file_path) {
+//     struct stat file_stat;
+//     if (stat(file_path, &file_stat) == 0) {
+//         printf("File: %s\n", file_path);
+//         printf("Size: %lld bytes\n", (long long)file_stat.st_size);
+//         printf("Block size: %ld bytes\n", (long)file_stat.st_blksize);
+//         printf("Blocks allocated: %ld\n", (long)file_stat.st_blocks);
+//         printf("Inode: %ld\n", (long)file_stat.st_ino);
+//     } else {
+//         printf("Failed to retrieve info for file: %s\n", file_path);
+//     }
+// }
+
+void process_file(const char *file_path) {
     FILE *file = fopen(file_path, "r");
-    if (file == NULL)
-    {
-        ESP_LOGE(TAG, "Failed to open file (process_json): %s", file_path);
-        return ESP_FAIL;
+    if (!file) {
+        printf("Failed to open file: %s\n", file_path);
+        return;
     }
 
-    // Find the size of the file
+    // Determine file size
     fseek(file, 0, SEEK_END);
     long file_size = ftell(file);
     rewind(file);
 
-    // Allocate memory for the file content
-    char *file_content = (char *)malloc(file_size + 1);
-    if (file_content == NULL)
-    {
-        ESP_LOGE(TAG, "Failed to allocate memory for file content");
+    // Check if file fits in the static buffer
+    if (file_size >= sizeof(buffer)) {
+        ESP_LOGE(TAG, "File %s too large (%ld bytes) for buffer (%d bytes)", 
+                 file_path, file_size, sizeof(buffer));
         fclose(file);
-        free(file_content);
-        return ESP_FAIL;
+        return;
     }
 
-    // Read the file content into memory
-    size_t bytes_read = fread(file_content, 1, file_size, file);
-    if (bytes_read != file_size)
-    {
-        ESP_LOGE(TAG, "Failed to read the entire file content (only %zu bytes read)", bytes_read);
-        free(file_content);
+    ESP_LOGI(TAG, "Available heap before processing: %" PRIu32, esp_get_free_heap_size());
+
+    // Read file into the static buffer
+    size_t bytes_read = fread(buffer, 1, file_size, file);
+    if (bytes_read != file_size) {
+        ESP_LOGE(TAG, "Failed to read full file %s: expected %ld, read %d", 
+                 file_path, file_size, bytes_read);
         fclose(file);
-        return ESP_FAIL;
+        return;
     }
-    file_content[file_size] = '\0'; // Null-terminate the string
+    buffer[file_size] = '\0'; // Null-terminate the string
 
-    fclose(file);
+    // Process the JSON data here
+    ESP_LOGI(TAG, "Processing file: %s, Size: %ld, Heap: %" PRIu32, 
+             file_path, file_size, esp_get_free_heap_size());
 
-    if (strcmp(file_path, "/sdcard/data.json") == 0)
-    {
-        // Parse the JSON data
-        cJSON *json = cJSON_ParseWithLength(file_content, file_size);
-        if (json == NULL)
-        {
-            ESP_LOGE(TAG, "Due to file content null failed to parse JSON file");
-            free(file_content);
-            return ESP_FAIL;
-        }
-        char* data = cJSON_Print(json);
-        printf("JSON_DATA%s\n", data);
-        char* fieldArray[] = {"telemetry", "attribute"};
-
-        for(int i = 0; i < 2; i++)
-        {
-            cJSON *json_array = cJSON_GetObjectItem(json, fieldArray[i]);
-            if (json_array == NULL || !cJSON_IsArray(json_array))
-            {
-                ESP_LOGE(TAG, "No '%s' is not an array", fieldArray[i]);
-                free(file_content);
-                continue;
-            }
-            size_t array_size = cJSON_GetArraySize(json_array);
-            char *json_string = cJSON_Print(json_array);
-            if (json_string == NULL)
-            {
-                ESP_LOGE(TAG, "Failed to print JSON array to string");
-            }
-            else
-            {
-                printf("JSON_DATA in sd_card%s\n", json_string);
-                free(json_string);
-            }
-            ESP_LOGI(TAG, "Array size: %zu", array_size);
-            for (size_t j = 0; j < array_size; j++)
-            {
-                // Parse the JSON string to ensure it's valid (optional)
-                cJSON *json_obj = cJSON_GetArrayItem(json_array, j);
-                if (json_obj == NULL)
-                {
-                    printf("Error parsing JSON object at index %zu\n", j);
-                    continue;
-                }
-                ESP_LOGI(TAG, "Parsing JSON object at index %zu", j);
-                // Convert the parsed JSON object back to a string
-                char *json1 = cJSON_Print(json_obj);
-                if (json1 != NULL)
-                {
-                   if(i == 0)
-                   {
-                       telemetry_publish(json1);
-                   }
-                   else
-                   {
-                       attribute_publish(json1);
-                   }
-                   free(json1);
-                }else{
-                    ESP_LOGE(TAG, "Failed to parse JSON object at index %zu", j);
-                }
-            }
-            // free(json_string);
-        }
-        // Clean up
-        cJSON_Delete(json);
-    }
-    free(file_content);
-    return ESP_OK;
-}
-
-esp_err_t check_file_exist(const char *path)
-{
-    struct stat st;
-    if (stat(path, &st) != 0)
-    {
-        ESP_LOGE(TAG, "File does not exist check_file_exist: %s", path);
-        return ESP_FAIL;
-    }
-    return ESP_OK;
-}
-
-void print_file_info(const char *file_path) {
-    struct stat file_stat;
-
-    if (stat(file_path, &file_stat) == 0) {
-        printf("File: %s\n", file_path);
-        printf("Size: %lld bytes\n", (long long)file_stat.st_size);
-        printf("Block size: %ld bytes\n", (long)file_stat.st_blksize);
-        printf("Blocks allocated: %ld\n", (long)file_stat.st_blocks);
-        printf("Inode: %ld\n", (long)file_stat.st_ino);
-    } else {
-        printf("Failed to retrieve info for file: %s\n", file_path);
-    }
-}
-// Function to append the new data to the JSON array in the file
-
-esp_err_t append_json_to_file(const char *path, const char *new_entry, char* field)
-{
-    cJSON *item = cJSON_Parse(new_entry);
-    if (item == NULL) {
-        ESP_LOGE(TAG, "Failed to parse new telemetry data");
-        return ESP_FAIL;
-    }
-    FILE *f = fopen(path, "r+"); // Open the file for reading and writing
-    if (f == NULL)
-    {   
-        ESP_LOGI(TAG, "File not found, creating a new one.");
-        f = fopen(path, "w"); // Create a new file if it doesn't exist
-        if (f == NULL)
-        {
-            ESP_LOGE(TAG, "Failed to create file");
-            return ESP_FAIL;
-        }
-
-        // Create a new JSON array and add the new entry
-        cJSON *root = cJSON_CreateObject();
-        cJSON *telemetry = cJSON_CreateArray();
-        cJSON *attribute = cJSON_CreateArray();
-        cJSON_AddItemToObject(root, "telemetry", telemetry);
-        cJSON_AddItemToObject(root, "attribute", attribute);
-        if(strcmp(field, "telemetry") == 0)
-        {
-            cJSON *new_item = cJSON_Parse(new_entry);
-            cJSON_AddItemToArray(telemetry, new_item);
-        }
-        else if(strcmp(field, "attribute") == 0)
-        {
-            cJSON *new_item = cJSON_Parse(new_entry);
-            cJSON_AddItemToArray(attribute, new_item);
-        } 
-        else{
-            ESP_LOGE(TAG, "Field not found in sd card");
-            fclose(f);
-            cJSON_Delete(root);
-            return ESP_FAIL;
-        }
-        // Write the JSON array to the file
-        char *json_data = cJSON_Print(root);
-        int result = fprintf(f, "%s", json_data);
-
-        if (result < 0) {
-            // Handle the error (failure to write)
-            printf("Error writing to file\n");
+    // Check the filename and publish accordingly
+    if (strstr(file_path, "tel_")) {
+        int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
+        if (msg == -1) {
+            ESP_LOGE(TAG, "Failed to publish telemetry data");
+            fclose(file);
         } else {
-            // Successfully written
-            printf("Successfully wrote %d characters\n", result);
-        }
-        fclose(f);
-        free(json_data);
-        cJSON_Delete(root);
-    }
-    else
-    {
-        // File exists, load the existing JSON
-        fseek(f, 0, SEEK_END);
-        long file_size = ftell(f);
-        fseek(f, 0, SEEK_SET);
-        if (file_size == 0)
-        {
-            // File is empty, start a new JSON array
-            ESP_LOGI(TAG, "File is empty, creating new JSON arrays.");
-            cJSON *root = cJSON_CreateObject();
-            cJSON *telemetry = cJSON_CreateArray();
-            cJSON *attribute = cJSON_CreateArray();
-            cJSON_AddItemToObject(root, "telemetry", telemetry);
-            cJSON_AddItemToObject(root, "attribute", attribute);
-            if(strcmp(field, "telemetry") == 0)
-            {
-                cJSON *new_item = cJSON_Parse(new_entry);
-                cJSON_AddItemToArray(telemetry, new_item);
-            }
-            else if(strcmp(field, "attribute") == 0)
-            {
-                cJSON *new_item = cJSON_Parse(new_entry);
-                cJSON_AddItemToArray(attribute, new_item);
-            } 
-            else{
-                ESP_LOGE(TAG, "Field not found in sd card");
-                cJSON_Delete(root);
-                fclose(f);
-                return ESP_FAIL;
-            }
-            if (!f) {
-                ESP_LOGE(TAG, "Failed to reopen file for writing");
-                cJSON_Delete(root);
-                return ESP_FAIL;
-            }
-            // Write the new JSON array to the file
-            f = freopen(path, "w", f); // Reopen file to write
-            char *json_data = cJSON_Print(root);
-            if (!json_data) {
-                ESP_LOGE(TAG, "Failed to serialize JSON data");
-                fclose(f);
-                cJSON_Delete(root);
-                return ESP_FAIL;
-            }
+            ESP_LOGI(TAG, "Telemetry data published successfully");
+            fclose(file);
 
-            int result = fprintf(f, "%s", json_data);
-            fflush(f); // Ensure data is written to the file before closing
-            if (result < 0) {
-            // Handle the error (failure to write)
-            printf("Error writing to file\n");
+            // Delete the file after processing
+            if (remove(file_path) == 0) {
+                printf("File deleted successfully: %s\n", file_path);
             } else {
-                // Successfully written
-                printf("Successfully wrote %d characters\n", result);
+                printf("Failed to delete file: %s\n", file_path);
             }
-            fclose(f);
-            free(json_data);
-            cJSON_Delete(root);
         }
-        else
-        {
-            // File is not empty, read and parse the content
-            char *file_content = malloc(file_size + 1);
-            fread(file_content, 1, file_size, f);
-            file_content[file_size] = '\0'; // Null-terminate the string
+    } 
+    // else if (strstr(file_path, "att_")) {   
+    //     int msg = esp_mqtt_client_publish(client, "v1/devices/me/attributes", buffer, strlen(buffer), 0, 0);
+    //     if (msg == -1) {
+    //         ESP_LOGE(TAG, "Failed to publish attribute data");
+    //         fclose(file);
+    //     } else {
+    //         ESP_LOGI(TAG, "Attribute data published successfully");
+    //         fclose(file);
 
-            // Parse the existing JSON content
-            cJSON *root = cJSON_Parse(file_content);
-            if (root == NULL || !cJSON_IsObject(root))
-            {
-                ESP_LOGE(TAG, "Failed to parse existing JSON or not a object. File content: %s", file_content);
-                free(file_content);
-                cJSON_Delete(root); 
-                fclose(f);
-                return ESP_FAIL;
-            }
-            cJSON *telemetry = cJSON_GetObjectItem(root, "telemetry");
-            cJSON *attribute = cJSON_GetObjectItem(root, "attribute");
-            
-            if (telemetry == NULL || !cJSON_IsArray(telemetry) || attribute == NULL || !cJSON_IsArray(attribute))
-            {
-                ESP_LOGE(TAG, "No 'telemetry' or 'attribute' field or not an array");
-                cJSON_Delete(root);
-                free(file_content);
-                fclose(f);
-                return ESP_FAIL;
-            }
-            cJSON *new_item = cJSON_Parse(new_entry);
-            if(strcmp(field, "telemetry") == 0)
-            {
-                cJSON_AddItemToArray(telemetry, new_item);  
-            }
-            else if(strcmp(field, "attribute") == 0)
-            {
-                cJSON_AddItemToArray(attribute, new_item);
-            }
-            else{
-                ESP_LOGE(TAG, "Field not found in sd card");
-                free(file_content);
-                cJSON_Delete(new_item);
-                cJSON_Delete(root);
-                return ESP_FAIL;
-            }
-                        // Write the updated JSON back to the file
-            f = freopen(path, "w", f); // Reopen file to write
-            f = freopen(path, "w", f);
-            if (f == NULL) {
-                printf("Error reopening the file\n");
-                return ESP_FAIL; // Or an appropriate error code
-            }
+    //         // Delete the file after processing
+    //         if (remove(file_path) == 0) {
+    //             printf("File deleted successfully: %s\n", file_path);
+    //         } else {
+    //             printf("Failed to delete file: %s\n", file_path);
+    //         }
+    //     }
+    // }
 
-            char *updated_json = cJSON_Print(root);
-            if (updated_json == NULL) {
-                printf("Error creating JSON string\n");
-                return ESP_FAIL; // Handle error gracefully
-            }
-            int result = fprintf(f, "%s", updated_json);
-            if (result < 0) {
-            // Handle the error (failure to write)
-            printf("Error writing to file\n");
-            } else {
-                // Successfully written
-                printf("Successfully wrote %d characters\n", result);
-            }
-            fclose(f);
-            free(file_content);
-            free(updated_json);
-            cJSON_Delete(root);
-        }
+    // No need to free the buffer since it's static
+    ESP_LOGI(TAG, "After processing, Free Heap: %" PRIu32, esp_get_free_heap_size());
+    vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+}
+// Function to list and process files in a directory
+void publish_sd_card_data(void *pvParameters) {
+    const char* directory_path = (const char*)pvParameters;
+    DIR *dir = opendir(directory_path);
+    if (!dir) {
+        printf("Failed to open directory: %s\n", directory_path);
+        return;
     }
 
-    return ESP_OK;
+    struct dirent *entry;
+    while (mqtt_connected && (entry = readdir(dir)) != NULL) {
+        // Skip `.` and `..`
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+
+        // Dynamically allocate buffer based on the length of the directory path and file name
+        size_t required_size = strlen(directory_path) + strlen(entry->d_name) + 2; // +2 for '/' and '\0'
+        char *file_path = malloc(required_size);
+        
+        if (file_path) {
+            // Construct the full path to the file
+            snprintf(file_path, required_size, "%s/%s", directory_path, entry->d_name);
+
+            // Process the file
+            if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
+            // if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
+            //     process_file(file_path);
+            // }
+            // Free the dynamically allocated memory
+            free(file_path);
+        } else {
+            printf("Memory allocation failed for file path\n");
+        } 
+        vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+    }
+
+    closedir(dir);
+    vTaskDelete(NULL); // Delete the task after processing
+    // Note: You may want to handle the case where the task is deleted before it finishes processing all files.
+    // This can be done by using a flag or a condition variable to signal the task to exit gracefully.
+}
+
+void process_all_files(const char *directory_path) {
+    DIR *dir = opendir(directory_path);
+    if (!dir) {
+        printf("Failed to open directory: %s\n", directory_path);
+        return;
+    }
+
+    struct dirent *entry;
+    while (mqtt_connected && (entry = readdir(dir)) != NULL) {
+        // Skip `.` and `..`
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+
+        // Dynamically allocate buffer based on the length of the directory path and file name
+        size_t required_size = strlen(directory_path) + strlen(entry->d_name) + 2; // +2 for '/' and '\0'
+        char *file_path = malloc(required_size);
+        
+        if (file_path) {
+            // Construct the full path to the file
+            snprintf(file_path, required_size, "%s/%s", directory_path, entry->d_name);
+
+            // Process the file
+            if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
+            if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
+            // Free the dynamically allocated memory
+            free(file_path);
+        } else {
+            printf("Memory allocation failed for file path\n");
+        } 
+
+       
+        vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+    }
+
+    closedir(dir);
+}
+
+void create_file(const char *file_path, const char *data) {
+    char full_path[256];
+    snprintf(full_path, sizeof(full_path), "%s/%s", MOUNT_POINT, file_path);
+
+    FILE *file = fopen(full_path, "w");
+    if (!file) {
+        printf("Failed to create file: %s (errno: %d, %s)\n", 
+               full_path, errno, strerror(errno));
+        return;
+    }
+    fprintf(file, "%s", data);
+    
+    fclose(file);
+    free(data);
+    data = NULL;
+    printf("File created successfully: %s\n", full_path);
 }
 
 esp_err_t mount_sd_card(const char *mount_point, sdmmc_card_t *card)

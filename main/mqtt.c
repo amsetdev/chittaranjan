@@ -12,7 +12,8 @@
 #include "wifi.h"
 #include "cJSON.h"
 #include "json.h"
-#include "esp_heap_task_info.h"
+#include <esp_heap_task_info.h>
+#include <esp_heap_caps.h>
 #include "sd_card.h"
 #include "rtc_ds3231.h"
 #include <i2cdev.h> // Include the header file for i2c_dev_t
@@ -21,7 +22,9 @@
 static const char *TAG = "mqtt";
 
 esp_mqtt_client_handle_t client;
+SemaphoreHandle_t fault_mutex;  // Add this line
 
+int last_sent_minute;
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
 -----BEGIN CERTIFICATE-----
 MIIELzCCAxegAwIBAgIUOf/DU37zRr1vCaN38zIDI9moXhQwDQYJKoZIhvcNAQEL
@@ -80,8 +83,7 @@ mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
 emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 -----END CERTIFICATE-----)EOF";
 
-int retry = 0;
-
+volatile bool mqtt_connected = false;
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
@@ -99,15 +101,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+        mqtt_connected = true;
+        // process_all_files("/sdcard");
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
         ESP_LOGI(TAG, "Reconnecting to MQTT server...  %d", is_connected);
-        retry++;
-        if (retry == 9)
-        {
-            esp_restart(); // This is the built-in function to restart the ESP32
-        }
+        mqtt_connected = false;
         break;
     case MQTT_EVENT_SUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
@@ -163,7 +164,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 int cid = cidVal->valueint;
                 master_write_coil(cid, val);
             }
-             if (strcmp(typ, "HOLDCOIL") == 0)
+             else if (strcmp(typ, "HOLDCOIL") == 0)
             {
                 cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
@@ -187,7 +188,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 master_write_holding_register_int(cid, val);
                 write_response_int(cid);
             }
-            if (strcmp(typ, "HOLDINT") == 0)
+            else if (strcmp(typ, "HOLDINT") == 0)
             {
                  cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
@@ -299,7 +300,7 @@ void mqtt_app_start(void)
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "UI7V1rknPKmWbWpRzrct"
+            .username = "399kawoa7g4y9ovt57p6"  // My Device
         },
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
@@ -308,33 +309,89 @@ void mqtt_app_start(void)
     esp_mqtt_client_start(client);
 }
 
-void publish_data_to_cloud(void *pvParameters) 
-{
-    for (;;) // Infinite loop
-    {
-        int min = master_read_holding_register(106);
-        int sec = master_read_holding_register(105);
+#define MAX_TASK_NUM 20                         // Max number of per tasks info that it can store
+#define MAX_BLOCK_NUM 20                        // Max number of per block info that it can store
 
-        if (is_fault || (min % time_interval == 0 && sec == 0))  
-        {
-            telemetry_json();
-            attribute_json();
-            if (is_fault) {
-                is_fault = false;
-            }
-            vTaskDelay(pdMS_TO_TICKS(1000)); 
+static size_t s_prepopulated_num = 0;
+static heap_task_totals_t s_totals_arr[MAX_TASK_NUM];
+static heap_task_block_t s_block_arr[MAX_BLOCK_NUM];
+
+static void esp_dump_per_task_heap_info(void)
+{
+    heap_task_info_params_t heap_info = {0};
+    heap_info.caps[0] = MALLOC_CAP_8BIT;        // Gets heap with CAP_8BIT capabilities
+    heap_info.mask[0] = MALLOC_CAP_8BIT;
+    heap_info.caps[1] = MALLOC_CAP_32BIT;       // Gets heap info with CAP_32BIT capabilities
+    heap_info.mask[1] = MALLOC_CAP_32BIT;
+    heap_info.tasks = NULL;                     // Passing NULL captures heap info for all tasks
+    heap_info.num_tasks = 0;
+    heap_info.totals = s_totals_arr;            // Gets task wise allocation details
+    heap_info.num_totals = &s_prepopulated_num;
+    heap_info.max_totals = MAX_TASK_NUM;        // Maximum length of "s_totals_arr"
+    heap_info.blocks = s_block_arr;             // Gets block wise allocation details. For each block, gets owner task, address and size
+    heap_info.max_blocks = MAX_BLOCK_NUM;       // Maximum length of "s_block_arr"
+
+    heap_caps_get_per_task_info(&heap_info);
+
+    for (int i = 0 ; i < *heap_info.num_totals; i++) {
+        printf("Task: %s -> CAP_8BIT: %d CAP_32BIT: %d\n",
+                heap_info.totals[i].task ? pcTaskGetName(heap_info.totals[i].task) : "Pre-Scheduler allocs" ,
+                heap_info.totals[i].size[0],    // Heap size with CAP_8BIT capabilities
+                heap_info.totals[i].size[1]);   // Heap size with CAP32_BIT capabilities
+    }
+
+    printf("\n\n");
+}
+// Task to read Modbus addresses and update is_fault
+void fault_task(void *pvParameters) {
+    while (1) {
+        bool fault_detected = fault_check();  // Function that checks 14 Modbus registers
+
+        // Update only if the value changes (reduces unnecessary mutex locks)
+        if (fault_detected != is_fault) {  
+            xSemaphoreTake(fault_mutex, portMAX_DELAY);
+            is_fault = fault_detected;
+            xSemaphoreGive(fault_mutex);
         }
-        fault_check(); 
-        vTaskDelay(pdMS_TO_TICKS(1000)); 
+        vTaskDelay(pdMS_TO_TICKS(5000));  // Check faults every 1 second
     }
 }
 
+// Task to publish data every 10 seconds or when a fault occurs
+void publish_data(void *pvParameters) {
+    for (;;) {   
+        struct tm timeinfo = getClock();
+        // esp_dump_per_task_heap_info();
+        printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
+
+        // bool fault_copy = false;
+        // Check if fault_mutex is valid before using it
+        xSemaphoreTake(fault_mutex, portMAX_DELAY);
+        fault_copy = is_fault;
+        xSemaphoreGive(fault_mutex);
+
+        if (fault_copy || (timeinfo.tm_sec % 20 == 0)) {   
+        // if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+            uint64_t timestamp = mktime(&timeinfo) * 1000;
+            printf("Timestamp: %lld\n", timestamp);
+            telemetry_json(timestamp);
+            last_sent_minute = timeinfo.tm_min;
+            if (is_fault) {
+                xSemaphoreTake(fault_mutex, portMAX_DELAY);
+                is_fault = false;
+                xSemaphoreGive(fault_mutex);
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
+    }
+}
 void telemetry_publish(char *data)
 {
+
     int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", data, 0, 1, 0);
     if(msg == -1){
         ESP_LOGE(TAG, "Failed to publish telemetry data");
-    }
+    }   
     else{
         ESP_LOGI(TAG, "Telemetry data published successfully");
     }
