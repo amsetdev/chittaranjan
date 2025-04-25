@@ -41,6 +41,30 @@ enum {
     CID_COIL_12,
     CID_COIL_13,
     CID_COIL_14,
+    CID_COIL_15,
+    CID_COIL_16,
+    CID_COIL_17,
+    CID_COIL_18,
+    CID_COIL_19,
+    CID_COIL_20,
+    CID_COIL_21,
+    CID_COIL_22,
+    CID_COIL_23,
+    CID_COIL_24,
+    CID_COIL_25,
+    CID_COIL_26,
+    CID_COIL_27,
+    CID_COIL_28,
+    CID_COIL_29,
+    CID_COIL_30,
+    CID_COIL_31,
+    CID_COIL_32,
+    CID_COIL_33,
+    CID_COIL_34,
+    CID_COIL_35,
+    CID_COIL_36,
+    CID_COIL_37,
+    CID_COIL_38,
     // ALL holding registers
     CID_HOLD_DATA_0,
     CID_HOLD_DATA_1,
@@ -59,7 +83,7 @@ enum {
     CID_HOLD_DATA_14,
     CID_HOLD_DATA_15,
     CID_HOLD_DATA_16,
-    CID_HOLD_DATA_17,
+    CID_HOLD_DATA_17,   
     CID_HOLD_DATA_18,
     CID_HOLD_DATA_19,
     CID_HOLD_DATA_20,
@@ -116,41 +140,18 @@ enum {
     CID_HOLD_DATA_71,
     CID_HOLD_DATA_72,
     CID_HOLD_DATA_73,
-    CID_HOLD_DATA_74,
-    CID_HOLD_DATA_75,
-    CID_HOLD_DATA_76,
-    CID_HOLD_DATA_77,
-    CID_HOLD_DATA_78,
-    CID_HOLD_DATA_79,
-    CID_HOLD_DATA_80,
-    CID_HOLD_DATA_81,
-    CID_HOLD_DATA_82,
-    CID_HOLD_DATA_83,
-    CID_HOLD_DATA_84,
-    CID_HOLD_DATA_85,
-    CID_HOLD_DATA_86,
-    CID_HOLD_DATA_87,
-    CID_HOLD_DATA_88,
-    CID_COIL_15,
-    CID_COIL_16,
-    CID_COIL_17,
-    CID_COIL_18,
-    CID_COIL_19,
-    CID_COIL_20,
-    CID_COIL_21,
-    CID_COIL_22,
-    CID_COIL_23, 
-    CID_COIL_24,
-    CID_COIL_25,
-    CID_COIL_26,
     CID_COUNT
 };
+
+
 extern const mb_parameter_descriptor_t device_parameters[];
 extern const uint16_t num_device_parameters;
 float master_read_coil(uint16_t cid);
 float master_read_holding_register(uint16_t cid);
-void master_write_holding_register(uint16_t cid, uint32_t value);
-void master_write_coil(uint16_t cid, uint8_t value);
+esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value);
+esp_err_t master_write_holding_register_float(uint16_t cid, float value);
+esp_err_t master_write_coil(uint16_t cid, uint8_t value);
+uint32_t master_read_holding_register_32U(uint16_t cid);
 esp_err_t master_init(void);
 float master_read_holding_register_float(uint16_t cid);
 float master_read_holding_register_float_test(uint16_t cid);
@@ -158,6 +159,5 @@ extern volatile bool is_disconnected;
 extern volatile bool is_connected;
 extern time_t start_time;
 extern time_t current_time;
-
 
 #endif // MODBUS_H

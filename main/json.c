@@ -6,7 +6,7 @@
 #include "mqtt.h"
 #include "esp_log.h"
 #include "rtc_ds3231.h"
-
+#include "modbus.h"
 static const char *TAG = "json";
 
 void split_date_time(const char *input);
@@ -324,7 +324,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
         cJSON_Delete(root);
         return NULL;
     }
-
+    
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
@@ -334,51 +334,58 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     cJSON_AddStringToObject(con, "astTy", "04");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
-    cJSON_AddNumberToObject(con, "voltR", 238.45);
-    cJSON_AddNumberToObject(con, "voltY", 240.34);
-    cJSON_AddNumberToObject(con, "voltB", 238.52);
-    cJSON_AddNumberToObject(con, "volRY", 240.45);
-    cJSON_AddNumberToObject(con, "volYB", 240.23);
-    cJSON_AddNumberToObject(con, "volBR", 240.65);
-    cJSON_AddNumberToObject(con, "currR", 12.12);
-    cJSON_AddNumberToObject(con, "currY", 3.45);
-    cJSON_AddNumberToObject(con, "currB", 10.23);
-    cJSON_AddNumberToObject(con, "powFR", 1);
-    cJSON_AddNumberToObject(con, "powFY", 0.4);
-    cJSON_AddNumberToObject(con, "powFB", -0.3);
-    cJSON_AddNumberToObject(con, "eneCn", 123);
-    cJSON_AddNumberToObject(con, "power", 22);
-    cJSON_AddNumberToObject(con, "freqY", 50);
-    cJSON_AddNumberToObject(con, "eneEx", 123);
-    cJSON_AddNumberToObject(con, "currN", 10.23);
-    cJSON_AddNumberToObject(con, "powFT", 0.4);
-    cJSON_AddNumberToObject(con, "kwR", 123);
-    cJSON_AddNumberToObject(con, "kwY", 22);
-    cJSON_AddNumberToObject(con, "kwB", 50);
-    cJSON_AddNumberToObject(con, "kvaR", 123);
-    cJSON_AddNumberToObject(con, "kvaY", 10.23);
-    cJSON_AddNumberToObject(con, "kvaB", 0.4);
-    cJSON_AddNumberToObject(con, "kvaT", 0.4);
-    cJSON_AddNumberToObject(con, "kvarR", 123);
-    cJSON_AddNumberToObject(con, "kvarY", 10.23);
-    cJSON_AddNumberToObject(con, "kvarB", 0.4);
-    cJSON_AddNumberToObject(con, "kvarT", 0.4);
-    cJSON_AddNumberToObject(con, "iKVAh", 0.4);
-    cJSON_AddNumberToObject(con, "eKVAh", 0.4);
-    cJSON_AddNumberToObject(con, "rpLg", 123);
-    cJSON_AddNumberToObject(con, "rpLd", 10.23);
-    cJSON_AddNumberToObject(con, "thdVR", 0.4);
-    cJSON_AddNumberToObject(con, "thdVY", 0.4);
-    cJSON_AddNumberToObject(con, "thdVB", 0.4);
-    cJSON_AddNumberToObject(con, "thdCR", 0.4);
-    cJSON_AddNumberToObject(con, "thdCY", 0.4);
-    cJSON_AddNumberToObject(con, "thdCB", 0.4);
+    
+    char* keys[] = {
+        "voltR",
+        "voltY",
+        "voltB",
+        "volRY",
+        "volYB",
+        "volBR",
+        "currR",
+        "currY",
+        "currB",
+        "kwR",
+        "kwY",
+        "kwB",
+        "kvarR",
+        "kvarY",
+        "kvarB",
+        "kvaR",
+        "kvaY",
+        "kvaB",
+        "powFR",
+        "powFY",
+        "powFB",
+        "powFT",
+        "freqY",
+        "power",
+        "kvarT",
+        "kvaT",
+        "eneCn",
+        "eneEx",
+        "rpLg",
+        "rpLd",
+        "thdVR",
+        "thdVY",
+        "thdVB",
+        "thdCR",
+        "thdCY",
+        "thdCB",
+        "currN"
+    };
 
+    //cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
+    //cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
+
+    for(int i = 0 ; i < sizeof(keys) / sizeof(keys[0]); i++) {
+        // float val = master_read_holding_register_float_Swap(i);
+        float val = master_read_holding_register_float_test(i + 39);
+        cJSON_AddNumberToObject(con, keys[i], val);
+    }
     cJSON_AddStringToObject(root, "rvi", "3");
-
     json_string = cJSON_Print(root);
     cJSON_Delete(root);
-
     return json_string;
 }
 
@@ -1103,16 +1110,16 @@ char* dgt_stamp(void) {
     // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
     char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
 
-    // if (timestamp == NULL) {
-    //     printf("Memory allocation failed\n");
-    //     return 1;
-    // }
-
+    if (timestamp == NULL) {
+        printf("Memory allocation failed\n");
+        return 1;
+    }
+    raw_ts.tm_year = raw_ts.tm_year + 1900;
     // Format the timestamp as DDMMYYYYHH24MISS
     sprintf(timestamp, "%02d%02d%04d%02d%02d%02d", 
             raw_ts.tm_mday, raw_ts.tm_mon + 1, raw_ts.tm_year, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);
 
-    //printf("Timestamp: %s\n", timestamp);
+    printf("Timestamp in dgt_stamp: %s\n", timestamp);
     return timestamp;
 }
 
@@ -1121,11 +1128,11 @@ char* ot_stamp(void) {
     // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
     char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
 
-    // if (timestamp == NULL) {
-    //     printf("Memory allocation failed\n");
-    //     return 1;
-    // }
-
+    if (timestamp == NULL) {
+        printf("Memory allocation failed\n");
+        return 1;
+    }
+    raw_ts.tm_year = raw_ts.tm_year + 1900;
     // Format the timestamp as DDMMYYYYHH24MISS
     sprintf(timestamp, "%04d%02d%02dT%02d%02d%02d", 
             raw_ts.tm_year, raw_ts.tm_mon + 1, raw_ts.tm_mday, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);

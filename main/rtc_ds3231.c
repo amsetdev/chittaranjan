@@ -94,7 +94,8 @@ void setClock()
     struct tm timeinfo;
     char strftime_buf[64];
     time(&now);
-    now = now + (CONFIG_TIMEZONE * 60 * 60);
+    // now = now + (CONFIG_TIMEZONE * 60 * 60);
+    now = now + 19800; // IST timezone offset
     localtime_r(&now, &timeinfo);
     strftime(strftime_buf, sizeof(strftime_buf), "%c", &timeinfo);
     ESP_LOGI(pcTaskGetName(0), "The current date/time is: %s", strftime_buf);
@@ -142,9 +143,8 @@ void setClock()
     esp_deep_sleep(1000000LL * deep_sleep_sec);
 }
 
-
-
-struct tm getClock() {
+struct tm getClock()
+{
     static i2c_dev_t dev;
     if(!i2c_driver_initialized){
         if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
@@ -185,8 +185,10 @@ struct tm getClock() {
             rtcinfo.tm_year, rtcinfo.tm_mon + 1,
             rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec, temp);
 
-    rtcinfo.tm_hour = rtcinfo.tm_hour + 5;
-    rtcinfo.tm_min = rtcinfo.tm_min + 30;
+    // rtcinfo.tm_year = rtcinfo.tm_year - 1900;
+
+    // rtcinfo.tm_hour = rtcinfo.tm_hour + 5;
+    // rtcinfo.tm_min = rtcinfo.tm_min + 30;
 
     // Handle overflow of minutes to hours and hours to day
     if (rtcinfo.tm_min >= 60)
@@ -205,6 +207,8 @@ struct tm getClock() {
              rtcinfo.tm_year, rtcinfo.tm_mon + 1, rtcinfo.tm_mday,
              rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
 
+    rtcinfo.tm_year = rtcinfo.tm_year - 1900;
+
     vTaskDelayUntil(&xLastWakeTime, 100);
     return rtcinfo;
 }
@@ -221,7 +225,6 @@ struct tm getClock() {
 //             vTaskDelay(1);
 //         }
 //     }
-
 //     // update 'now' variable with current time
 //     time_t now;
 //     struct tm timeinfo;
@@ -231,7 +234,6 @@ struct tm getClock() {
 //     localtime_r(&now, &timeinfo);
 //     strftime(strftime_buf, sizeof(strftime_buf), "%m-%d-%y %H:%M:%S", &timeinfo);
 //     ESP_LOGI(pcTaskGetName(0), "NTP date/time is: %s", strftime_buf);
-
 //     // Initialize RTC
 //     i2c_dev_t dev;
 //     if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
@@ -242,7 +244,6 @@ struct tm getClock() {
 //             vTaskDelay(1);
 //         }
 //     }
-
 //     // Get RTC date and time
 //     struct tm rtcinfo;
 //     if (ds3231_get_time(&dev, &rtcinfo) != ESP_OK)
@@ -258,27 +259,22 @@ struct tm getClock() {
 //     ESP_LOGD(pcTaskGetName(0), "%04d-%02d-%02d %02d:%02d:%02d",
 //              rtcinfo.tm_year, rtcinfo.tm_mon + 1,
 //              rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
-
 //     // update 'rtcnow' variable with current time
 //     time_t rtcnow = mktime(&rtcinfo);
 //     localtime_r(&rtcnow, &timeinfo);
 //     strftime(strftime_buf, sizeof(strftime_buf), "%m-%d-%y %H:%M:%S", &timeinfo);
 //     ESP_LOGI(pcTaskGetName(0), "RTC date/time is: %s", strftime_buf);
-
 //     // Get the time difference
 //     double x = difftime(rtcnow, now);
 //     ESP_LOGI(pcTaskGetName(0), "Time difference is: %f", x);
-
 //     while (1)
 //     {
 //         vTaskDelay(1000);
 //     }
 // }
-
 // struct tm get_time()
 // {
 //     i2c_dev_t dev;
-
 //     if (!i2c_driver_initialized) {
 //         // Initialize the I2C driver if not already done
 //         if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK) {
@@ -287,10 +283,8 @@ struct tm getClock() {
 //         }
 //         i2c_driver_initialized = true; // Set flag to prevent reinitialization
 //     }
-
 //     return getClock(&dev);
 // }
-
 // void get_time_from_ds3231()
 // {
 //     ++boot_count;
@@ -298,14 +292,12 @@ struct tm getClock() {
 //     ESP_LOGI(TAG, "CONFIG_SDA_GPIO = %d", CONFIG_SDA_GPIO);
 //     ESP_LOGI(TAG, "CONFIG_TIMEZONE= %d", CONFIG_TIMEZONE);
 //     ESP_LOGI(TAG, "Boot count: %d", boot_count);
-
 //     printf("CONFIG_NTP_SERVER = %s\n", CONFIG_NTP_SERVER);
-
 // #if CONFIG_SET_CLOCK
 //     // Set clock & Get clock
 //     if (boot_count == 1)
 //     {
-//         xTaskCreate(setClock, "setClock", 1024 * 4, NULL, 2, NULL);
+//         // xTaskCreate(setClock, "setClock", 1024 * 4, NULL, 2, NULL);
 //         // setClock(NULL);
 //     }
 //     // else
@@ -314,14 +306,12 @@ struct tm getClock() {
 //     //     // getClock(NULL);
 //     // }
 // #endif
-
 // #if CONFIG_GET_CLOCK
 //     // Get clock
-//     xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
+//     // xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
 // #endif
-
 // #if CONFIG_DIFF_CLOCK
 //     // Diff clock
-//     xTaskCreate(diffClock, "diffClock", 1024 * 4, NULL, 2, NULL);
+//     // xTaskCreate(diffClock, "diffClock", 1024 * 4, NULL, 2, NULL);
 // #endif
 // }
