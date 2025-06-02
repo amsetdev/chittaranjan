@@ -51,7 +51,7 @@ void app_main(void)
     ESP_ERROR_CHECK(ret);
 
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
-    wifi_init_sta();
+    wifi_init();
     // setClock();
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);
@@ -82,30 +82,10 @@ void app_main(void)
             }
         }
     }
-    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
     // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
+    // xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
     // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
-    // xTaskCreate(&control, "control_ack", 4096, NULL, 5, NULL);
-
-    //ESP_ERROR_CHECK(master_init());
-    
-    // float test1 = master_read_input_register(0);
-    // ESP_LOGI(TAG, "Test inp reg value read = %f", test1);
-    // float test = master_read_holding_register(1);
-    // ESP_LOGI(TAG, "Test hold reg value read = %f", test);
-    // bool st = master_read_coil(3);
-    // ESP_LOGI(TAG, "Test coil value read = %d", st);
-    // master_write_holding_register(1, 400);
-    // master_write_coil(3, 0); 
-    // printf("time before get_time_from_ds3231 %s\n", time_str);
-    // get_time_from_ds3231();
-
-    // char *time = get_time_str();
-    // printf("time after get_time_str %s\n", time);
-    // free(time);
-    // printf("time after get_time_from_ds3231 %s\n", time_str);
-
+    // xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
+    // xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
 }

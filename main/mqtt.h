@@ -2,6 +2,7 @@
 #define MQTT_H
 #include <stdbool.h> // Add this line to include the bool type
 #include <esp_err.h>    // For esp_err_t
+#include "mqtt_client.h"
 // Structure declarations
 typedef struct {
     uint8_t id;
@@ -49,5 +50,6 @@ void sensor(void *pvParameter);
 void alert_check(void *pvParameter);
 void sch_check(void *pvParameter);
 void rule_check(void *pvParameter);
-
+extern bool mqtt_connected;
+extern esp_mqtt_client_handle_t client;
 #endif // MQTT_H

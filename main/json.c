@@ -27,8 +27,8 @@ char* create_cnt(char *cnt_type,int i) {
     itoa(num, str, 10);  // Convert to base 10 string
     printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "SIR68326");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", "SIR6879c");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 3);
 
@@ -75,7 +75,7 @@ char* create_cnt_sub(char* sub_type, char* nu, char* id, int i){
     printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", id);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 23);
 
@@ -154,7 +154,7 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15182");   // ( Device to Cloud on “DEVTMCNT” container);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "msgTy", "04");
@@ -195,7 +195,7 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID","0422500004");
+    cJSON_AddStringToObject(con, "devID","0422500005");
     cJSON_AddStringToObject(con, "vndID","68");
     cJSON_AddStringToObject(con, "msgTy","04");
     cJSON_AddStringToObject(con, "imei","");
@@ -225,7 +225,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");              // (device to Cloud on ACKCNT container);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "m_timeresp7633");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -261,7 +261,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0422500004");
+    cJSON_AddStringToObject(con, "devID", "0422500005");
     cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "ctlTy", "03");
@@ -289,7 +289,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15184");            // (Device to Cloud on MNTCNT container);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "m_mntSIR68326");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -401,7 +401,7 @@ char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, u
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R13911");//R12954
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "m_extmntSIR68326");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -487,7 +487,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R13911");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "ppppppppppppppppppppp");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -572,7 +572,7 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15186");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "ALTCNTTTTTTTTTTT");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -640,7 +640,7 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "ACKKkkkkkkkkkk");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
@@ -706,7 +706,7 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "SCHCNTTTTTTTTTT");
     cJSON_AddNumberToObject(root, "ty", 4);   
     char *ot = ot_stamp();
@@ -767,7 +767,7 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "SCHCNTRRRRRRRR");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
@@ -836,7 +836,7 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "SCH_RESET_RESP");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
@@ -903,7 +903,7 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "SCH_LIST_RESP_GET");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
@@ -972,7 +972,7 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "RULE_EXECUTED_RESP");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();

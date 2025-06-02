@@ -63,7 +63,7 @@ static bool obtain_time(void)
 
     // wait for time to be set
     int retry = 0;
-    const int retry_count = 10;
+    const int retry_count = 30;
     while (sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET && ++retry < retry_count)
     {
         ESP_LOGI(TAG, "Waiting for system time to be set... (%d/%d)", retry, retry_count);
@@ -212,106 +212,3 @@ struct tm getClock()
     vTaskDelayUntil(&xLastWakeTime, 100);
     return rtcinfo;
 }
-
-// void diffClock(void *pvParameters)
-// {
-//     // obtain time over NTP
-//     ESP_LOGI(pcTaskGetName(0), "Connecting to WiFi and getting time over NTP.");
-//     if (!obtain_time())
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Fail to getting time over NTP.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
-//     // update 'now' variable with current time
-//     time_t now;
-//     struct tm timeinfo;
-//     char strftime_buf[64];
-//     time(&now);
-//     now = now + (CONFIG_TIMEZONE * 60 * 60);
-//     localtime_r(&now, &timeinfo);
-//     strftime(strftime_buf, sizeof(strftime_buf), "%m-%d-%y %H:%M:%S", &timeinfo);
-//     ESP_LOGI(pcTaskGetName(0), "NTP date/time is: %s", strftime_buf);
-//     // Initialize RTC
-//     i2c_dev_t dev;
-//     if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK)
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
-//     // Get RTC date and time
-//     struct tm rtcinfo;
-//     if (ds3231_get_time(&dev, &rtcinfo) != ESP_OK)
-//     {
-//         ESP_LOGE(pcTaskGetName(0), "Could not get time.");
-//         while (1)
-//         {
-//             vTaskDelay(1);
-//         }
-//     }
-//     rtcinfo.tm_year = rtcinfo.tm_year - 1900;
-//     rtcinfo.tm_isdst = -1;
-//     ESP_LOGD(pcTaskGetName(0), "%04d-%02d-%02d %02d:%02d:%02d",
-//              rtcinfo.tm_year, rtcinfo.tm_mon + 1,
-//              rtcinfo.tm_mday, rtcinfo.tm_hour, rtcinfo.tm_min, rtcinfo.tm_sec);
-//     // update 'rtcnow' variable with current time
-//     time_t rtcnow = mktime(&rtcinfo);
-//     localtime_r(&rtcnow, &timeinfo);
-//     strftime(strftime_buf, sizeof(strftime_buf), "%m-%d-%y %H:%M:%S", &timeinfo);
-//     ESP_LOGI(pcTaskGetName(0), "RTC date/time is: %s", strftime_buf);
-//     // Get the time difference
-//     double x = difftime(rtcnow, now);
-//     ESP_LOGI(pcTaskGetName(0), "Time difference is: %f", x);
-//     while (1)
-//     {
-//         vTaskDelay(1000);
-//     }
-// }
-// struct tm get_time()
-// {
-//     i2c_dev_t dev;
-//     if (!i2c_driver_initialized) {
-//         // Initialize the I2C driver if not already done
-//         if (ds3231_init_desc(&dev, I2C_NUM_0, CONFIG_SDA_GPIO, CONFIG_SCL_GPIO) != ESP_OK) {
-//             ESP_LOGE(pcTaskGetName(0), "Could not init device descriptor");
-//             while (1) { vTaskDelay(1); }
-//         }
-//         i2c_driver_initialized = true; // Set flag to prevent reinitialization
-//     }
-//     return getClock(&dev);
-// }
-// void get_time_from_ds3231()
-// {
-//     ++boot_count;
-//     ESP_LOGI(TAG, "CONFIG_SCL_GPIO = %d", CONFIG_SCL_GPIO);
-//     ESP_LOGI(TAG, "CONFIG_SDA_GPIO = %d", CONFIG_SDA_GPIO);
-//     ESP_LOGI(TAG, "CONFIG_TIMEZONE= %d", CONFIG_TIMEZONE);
-//     ESP_LOGI(TAG, "Boot count: %d", boot_count);
-//     printf("CONFIG_NTP_SERVER = %s\n", CONFIG_NTP_SERVER);
-// #if CONFIG_SET_CLOCK
-//     // Set clock & Get clock
-//     if (boot_count == 1)
-//     {
-//         // xTaskCreate(setClock, "setClock", 1024 * 4, NULL, 2, NULL);
-//         // setClock(NULL);
-//     }
-//     // else
-//     // {
-//     //     xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
-//     //     // getClock(NULL);
-//     // }
-// #endif
-// #if CONFIG_GET_CLOCK
-//     // Get clock
-//     // xTaskCreate(getClock, "getClock", 1024 * 4, NULL, 2, NULL);
-// #endif
-// #if CONFIG_DIFF_CLOCK
-//     // Diff clock
-//     // xTaskCreate(diffClock, "diffClock", 1024 * 4, NULL, 2, NULL);
-// #endif
-// }
