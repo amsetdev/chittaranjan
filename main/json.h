@@ -4,6 +4,7 @@
 #include "cJSON.h"
 
 char* create_cnt(char *cnt_type,int i);
+// char* create_devcnt_sub();
 char* create_cnt_sub(char* sub_type,char* nu, char* id,int i);
 char* connect_timesync_payload(char* dev_ID);
 char* connect_timesync_ack_response(char* dev_ID, char* acVal);

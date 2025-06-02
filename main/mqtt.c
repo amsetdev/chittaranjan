@@ -31,7 +31,15 @@ void publish_json (char *json_resp);
 char* cnt_name[7] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT", "MNTBUFCNT", "ALTBUFCNT", "ACKBUFCNT"};
 char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALTBUFSUB", "ACKBUFSUB"};
 
-char* irId[7] = {"R15201","R15204","R15206","R15207","R15210","R15212","R15216"};
+char* irId[7] = {
+    "R39441", // DEVTMCNT
+    "R39443", // MNTCNT
+    "R39447", // ALTCNT
+    "R39453", // ACKCNT
+    "R39454", // MNTBUFCNT
+    "R39460", // ALTBUFCNT
+    "R39466"  // ACKBUFCNT
+};
     
     
 char* nu[7] = {
@@ -322,17 +330,17 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         mqtt_connected = true;
-        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/resp/SIR68379c/CSE001/json", 1);
+        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/resp/SIR6879c/CSE001/json", 1);
         if(msg_id < 0) {
-            ESP_LOGE(TAG, "Failed to subscribe to topic /oneM2M/resp/SIR68379c/CSE001/json");
+            ESP_LOGE(TAG, "Failed to subscribe to topic /oneM2M/resp/SIR6879c/CSE001/json");
             // return;
         }
         else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
         }
-        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/req/CSE001/SIR68379c/json", 1);
+        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/req/CSE001/SIR6879c/json", 1);
         if(msg_id < 0) {
-            ESP_LOGE(TAG, "Failed to subscribe to topic /oneM2M/req/CSE001/SIR68379c/json");
+            ESP_LOGE(TAG, "Failed to subscribe to topic /oneM2M/req/CSE001/SIR6879c/json");
             // return;
         }
         else{
@@ -341,16 +349,18 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         
         if(cs_flag == 0) {
-            for(int i = 0; i < 7; i++) {
-                printf("cnt_name: %s , %d\n", cnt_name[i],i);
-                cnt_json = create_cnt(cnt_name[i],i);
-                if (cnt_json == NULL) {
-                    ESP_LOGE(TAG, "Failed to create JSON string");
-                    return;
-                }
-                ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-                publish_json(cnt_json);
-            }
+            // for(int i = 0; i < 7; i++) {
+            //     printf("cnt_name: %s , %d\n", cnt_name[i],i);
+            //     cnt_json = create_cnt(cnt_name[i],i);
+            //     if (cnt_json == NULL) {
+            //         ESP_LOGE(TAG, "Failed to create JSON string");
+            //         return;
+            //     }else{
+            //         ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
+            //     }
+            //     publish_json(cnt_json);
+            // }
+
 
             for(int i = 0; i < 7; i++) {
                 printf("sub_name: %s , %d\n", sub_name[i],i);
@@ -358,8 +368,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 if (cnt_json == NULL) {
                     ESP_LOGE(TAG, "Failed to create JSON string");
                     return;
+                }else{
+                    ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
                 }
-                ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
                 publish_json(cnt_json);
             }
 
@@ -377,8 +388,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
     case MQTT_EVENT_SUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-        msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_UNSUBSCRIBED:
@@ -1242,9 +1251,9 @@ void rule_check(void *pvParameter) {
 
 void publish_json(char *json_resp) {
     ESP_LOGI(TAG, "Publishing JSON data: %s", json_resp);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnconn/SIR68379c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/SIR68379c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnaltack/SIR68379c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufmnt/SIR68379c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufaltack/SIR68379c/CSE001/json", json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnconn/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufmnt/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
 }

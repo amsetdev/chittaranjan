@@ -606,7 +606,6 @@ void wifi_init()
         wifi_init_sta_poweroff(ssid, password);
         // Start the mDNS service
         start_mdns_service();
-        mqtt_app_start();
     }
     else
     {
