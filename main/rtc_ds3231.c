@@ -34,7 +34,7 @@ static bool i2c_driver_initialized = false;
 
 static const char *TAG = "DS3213";
 
-RTC_DATA_ATTR static int boot_count = 0;
+
 
 
 
