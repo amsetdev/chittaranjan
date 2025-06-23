@@ -60,6 +60,10 @@ void attribute_publish(char *data);
 extern esp_mqtt_client_handle_t client;
 extern SemaphoreHandle_t fault_mutex;
 
+extern TaskHandle_t rule_check_handle;
+extern TaskHandle_t sch_check_handle;
+
+
 extern int last_sent_minute;
 extern volatile bool mqtt_connected;
 
