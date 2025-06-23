@@ -65,7 +65,7 @@ enum {
     CID_COIL_36,
     CID_COIL_37,
     CID_COIL_38,
-    // ALL holding registers
+    // // ALL holding registers
     CID_HOLD_DATA_0,
     CID_HOLD_DATA_1,
     CID_HOLD_DATA_2,

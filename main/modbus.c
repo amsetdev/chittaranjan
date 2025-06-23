@@ -165,10 +165,10 @@ float master_read_holding_register_float(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     float value = 0;  // Default to NAN to indicate an error if read fails
-
+    
     // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);
-
+    
     if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
         // Ensure enough space for two registers (32-bit float)
         uint16_t temp_data[2] = {0};
