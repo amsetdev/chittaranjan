@@ -53,6 +53,7 @@ void app_main(void)
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     wifi_init();
+    // setClock();
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);
     if(!is_rule_sch_loaded) {
@@ -82,11 +83,12 @@ void app_main(void)
             }
         }
     }
-    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
     xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
     xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
     xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
-    // xTaskCreate(&publish_data_to_cloud, "publish_data_to_cloud", 4096, NULL, 5, NULL);
+
+
 }
