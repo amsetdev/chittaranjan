@@ -59,7 +59,7 @@ uint32_t ext_monitoring1_tp = 30000;
 uint32_t monitoring1_tp = 30000;
 uint32_t check_tp = 3000;
 uint32_t json_len;
-static bool no_operation = false;
+
 cJSON *devID, *astID, *pstID, *vndID, *appID, *dgt, *msgTy;
 cJSON *con, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *min, *max, *unt, *cmdID;
 //schedule
@@ -889,15 +889,9 @@ void alert_check(void *pvParameter) {
     char *pst_ID = "0420100001";
     char *app_ID = "03";
     char *ast_type = "04";
-    char *sch_type = "1";
-    char *status = "1";
     char *atl_type = "08";
     char *atl_val = "5";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
+
     //int msg_id;
 
     while(1) {
@@ -923,13 +917,6 @@ void sch_check(void *pvParameter)
     char *sch_type = "1";
     char *sch_id = "1";
     char *status = "1";
-    char *atl_type = "1";
-    char *atl_val = "1";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
     // int msg_id;
 
     while (1)
@@ -1510,9 +1497,6 @@ void rule_check(void *pvParameter) {
     char *pst_ID = "0420100001";
     char *app_ID = "04";
     char *ast_type = "04";
-    char *sch_type = "1";
-    char *status = "1";
-    char *atl_type = "1";
     char *atl_val = "1";
     char *rule_id = "1";
     char *ast_IDA = "1";
