@@ -754,8 +754,7 @@ void publish_data_to_cloud(void *pvParameters)
         struct tm timeinfo = getClock();
         // esp_dump_per_task_heap_info();
         printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
-
-        bool fault_copy = false;
+        volatile bool fault_copy = is_fault;
         // Check if fault_mutex is valid before using it
         xSemaphoreTake(fault_mutex, portMAX_DELAY);
         fault_copy = is_fault;
@@ -813,21 +812,9 @@ void attribute_publish(char *data)
 void monitoring1(void *pvParameter) {
     char *json_send;
     char *dev_ID = "0422500004";
-    // char *astID[2] = {"0421500002","0421600002"};
     char* ast_ID = "0420400001";
     char *pst_ID = "0420100001";
-    char* ast_type = "04";
-    // char *app_ID = "1";
-    // char *sch_type = "1";
-    // char *status = "1";
-    // char *atl_type = "1";
-    // char *atl_val = "1";
-    // char *rule_id = "1";
-    // char *ast_IDA = "1";
-    // int acVal = 100;
-    // char *ruOut = "1";
-    // char *act = "1";
-    //int msg_id;
+
     while (1) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID);
         publish_json(json_send);
@@ -842,17 +829,7 @@ void ext_monitoring1(void *pvParameter) {
     char *ast_ID = "1";
     char *dev_ID = "1";
     char *pst_ID = "1";
-    char *app_ID = "1";
     char *ast_type = "1";
-    char *sch_type = "1";
-    char *status = "1";
-    char *atl_type = "1";
-    char *atl_val = "1";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
     // int msg_id;
     char* ty_values[2] = {"a","b"};
     char* val_values[2] = {"one", "two"};
@@ -1497,7 +1474,6 @@ void rule_check(void *pvParameter) {
     char *pst_ID = "0420100001";
     char *app_ID = "04";
     char *ast_type = "04";
-    char *atl_val = "1";
     char *rule_id = "1";
     char *ast_IDA = "1";
     int acVal = 100;

@@ -212,7 +212,7 @@ float master_read_holding_register_float(uint16_t cid) {
 uint32_t master_read_holding_register_32U(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
-    uint32_t value = NAN;  // Default to NaN to indicate an error
+    uint32_t value = NAN;  // Default to NaN to indicate an erroridf.py buil
 
     // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);

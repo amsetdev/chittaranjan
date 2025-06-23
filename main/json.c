@@ -176,7 +176,6 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
     cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "msgTy", "04");
-    char* ot = ot_stamp();
     // char ot_buffer[50];  // Adjust size as needed
     // snprintf(ot_buffer, sizeof(ot_buffer), "\"%s\"", ot_stamp());
     // cJSON_AddStringToObject(root, "ot", ot_buffer);
