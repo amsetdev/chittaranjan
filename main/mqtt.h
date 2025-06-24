@@ -2,6 +2,7 @@
 #define MQTT_H
 #include <stdbool.h> // Add this line to include the bool type
 #include <esp_err.h>    // For esp_err_t
+#include "mqtt_client.h"
 // Structure declarations
 typedef struct {
     uint8_t id;
@@ -49,5 +50,21 @@ void sensor(void *pvParameter);
 void alert_check(void *pvParameter);
 void sch_check(void *pvParameter);
 void rule_check(void *pvParameter);
+extern esp_mqtt_client_handle_t client;
+
+void mqtt_app_start(void);
+void publish_data_to_cloud(void *pvParameters);
+void telemetry_publish(char *data);
+void attribute_publish(char *data);
+
+extern esp_mqtt_client_handle_t client;
+extern SemaphoreHandle_t fault_mutex;
+
+extern TaskHandle_t rule_check_handle;
+extern TaskHandle_t sch_check_handle;
+
+
+extern int last_sent_minute;
+extern volatile bool mqtt_connected;
 
 #endif // MQTT_H
