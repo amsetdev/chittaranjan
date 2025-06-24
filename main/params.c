@@ -229,5 +229,20 @@ extern const mb_parameter_descriptor_t device_parameters[] = {
         HOLD_OFFSET(holding_data72), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
     {CID_HOLD_DATA_73, STR("Nutral_Cur2"), STR("per"), 1, MB_PARAM_HOLDING, 266, 2,
         HOLD_OFFSET(holding_data73), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
+    {CID_HOLD_DATA_74, STR("P1_SCHEDULE"), STR("per"), 1, MB_PARAM_HOLDING, 543, 1,
+        HOLD_OFFSET(holding_data74), PARAM_TYPE_U8, 2, OPTS_NO_LIMIT , PAR_PERMS_READ_WRITE_TRIGGER},
+    {CID_HOLD_DATA_75, STR("P2_SCHEDULE"), STR("per"), 1, MB_PARAM_HOLDING, 544, 1,
+        HOLD_OFFSET(holding_data75), PARAM_TYPE_U8, 2, OPTS_NO_LIMIT , PAR_PERMS_READ_WRITE_TRIGGER},
+
+
+
+    // {CID_HOLD_DATA_17, STR("SINA_VLV_1_A_M"), STR("per"), 1, MB_PARAM_HOLDING, 200, 1,
+    //     HOLD_OFFSET(holding_data17), PARAM_TYPE_U8, 1, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
+    // {CID_HOLD_DATA_18, STR("SINA_VLV_1_OPN_CLS"), STR("per"), 1, MB_PARAM_HOLDING, 201, 1,
+    //     HOLD_OFFSET(holding_data18), PARAM_TYPE_U8, 1, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
+    // {CID_HOLD_DATA_19, STR("SINA_VLV_2_A_M"), STR("per"), 1, MB_PARAM_HOLDING, 202, 1,
+    //     HOLD_OFFSET(holding_data19), PARAM_TYPE_U8, 1, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
+    // {CID_HOLD_DATA_20, STR("SINA_VLV_2_OPN_CLS"), STR("per"), 1, MB_PARAM_HOLDING, 203, 1,
+    //     HOLD_OFFSET(holding_data20), PARAM_TYPE_U8, 1, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
 };
 const uint16_t num_device_parameters = sizeof(device_parameters) / sizeof(device_parameters[0]);

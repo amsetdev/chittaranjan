@@ -140,6 +140,8 @@ enum {
     CID_HOLD_DATA_71,
     CID_HOLD_DATA_72,
     CID_HOLD_DATA_73,
+    CID_HOLD_DATA_74,
+    CID_HOLD_DATA_75,
     CID_COUNT
 };
 

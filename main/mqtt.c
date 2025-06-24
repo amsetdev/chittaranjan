@@ -414,8 +414,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         //     cs_flag = 1;
         // }
-        cnt_json = connect_timesync_payload(dev_ID);
-        publish_json(cnt_json);
+        // cnt_json = connect_timesync_payload(dev_ID);
+        // publish_json(cnt_json);
 
         break;
 
@@ -615,17 +615,21 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     esp_err_t res = master_write_coil(29, 0);
                     if (res == ESP_OK)
                     {
-                        vTaskDelay(1000 / portTICK_PERIOD_MS);
+                        // vTaskDelay(1000 / portTICK_PERIOD_MS);
                         esp_err_t res = master_write_coil(29, 1);
                         if (res == ESP_OK)
-                        {
-                            val = master_read_coil(36);
+                        {  
+                            
                             printf("Pump 1 value : %d\n", val);
                         }
                         else
                         {
                             printf("Pump 1 not On \n");
                         }
+                        vTaskDelay(1000 / portTICK_PERIOD_MS);
+                        res = master_write_coil(29, 0); // Turn off the relay after pulse
+                        master_read_coil(36);
+                        
                     }
                     else
                     {
@@ -638,17 +642,20 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     esp_err_t res = master_write_coil(30, 0);
                     if (res == ESP_OK)
                     {
-                        vTaskDelay(1000 / portTICK_PERIOD_MS);
+                        // vTaskDelay(1000 / portTICK_PERIOD_MS);
                         esp_err_t res = master_write_coil(30, 1);
                         if (res == ESP_OK)
                         {
-                            val = master_read_coil(36);
                             printf("Pump 1 value : %d\n", val);
                         }
                         else
                         {
                             printf("Pump 1 not On \n");
                         }
+                        vTaskDelay(1000 / portTICK_PERIOD_MS);
+                        master_write_coil(30, 0); // Turn off the relay after pulse
+                        
+                        
                     }
                     else
                     {
@@ -658,7 +665,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
                 char *msg_type = "03";
                 // send modbus command
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
+                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, ctl_Val, msg_type);
                 printf("json_resp: %s\n", json_resp);
                 publish_json(json_resp);
             }
@@ -872,36 +879,6 @@ void mqtt_app_start(void)
     esp_mqtt_client_start(client);
 }
 
-void publish_data_to_cloud(void *pvParameters)
-{
-    for (;;)
-    {
-        struct tm timeinfo = getClock();
-        // esp_dump_per_task_heap_info();
-        printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
-        volatile bool fault_copy = is_fault;
-        // Check if fault_mutex is valid before using it
-        xSemaphoreTake(fault_mutex, portMAX_DELAY);
-        fault_copy = is_fault;
-        xSemaphoreGive(fault_mutex);
-
-        // if (fault_copy || (timeinfo.tm_sec % 10 == 0)) {
-        if (is_fault || (timeinfo.tm_min % 1 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min))
-        {
-            uint64_t timestamp = mktime(&timeinfo) * 1000;
-            printf("Timestamp: %lld\n", timestamp);
-            telemetry_json(timestamp);
-            last_sent_minute = timeinfo.tm_min;
-            if (is_fault)
-            {
-                xSemaphoreTake(fault_mutex, portMAX_DELAY);
-                is_fault = false;
-                xSemaphoreGive(fault_mutex);
-            }
-        }
-        vTaskDelay(pdMS_TO_TICKS(500)); // Main loop runs every 100ms
-    }
-}
 void telemetry_publish(char *data)
 {
 
@@ -1067,10 +1044,10 @@ void sch_check(void *pvParameter)
                             if (tms - timestamp <= 5000)
                             {
                                 // run schedule via modbus
-                                bool val = master_read_coil(27);
-                                if (val == false)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 0)
                                 {
-                                    esp_err_t res = master_write_coil(27, 1);
+                                    esp_err_t res = master_write_holding_register_int(113,1);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1086,10 +1063,10 @@ void sch_check(void *pvParameter)
                             if (tme - timestamp <= 5000)
                             {
                                 // stop operation
-                                bool val = master_read_coil(27);
-                                if (val == true)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 1)
                                 {
-                                    esp_err_t res = master_write_coil(27, 0);
+                                    esp_err_t res = master_write_holding_register_int(113,0);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1104,8 +1081,8 @@ void sch_check(void *pvParameter)
                         break;
 
                     case 2:
-                        if (wkdy[w_day] == '0')
-                        { // Compare character, not string
+                                                if (wkdy[w_day] == '0')
+                        {
                             continue;
                         }
                         else
@@ -1115,10 +1092,10 @@ void sch_check(void *pvParameter)
                             if (tms - timestamp <= 5000)
                             {
                                 // run schedule via modbus
-                                bool val = master_read_coil(27);
-                                if (val == false)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 0)
                                 {
-                                    esp_err_t res = master_write_coil(27, 1);
+                                    esp_err_t res = master_write_holding_register_int(113,1);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1134,10 +1111,10 @@ void sch_check(void *pvParameter)
                             if (tme - timestamp <= 5000)
                             {
                                 // stop operation
-                                bool val = master_read_coil(27);
-                                if (val == true)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 1)
                                 {
-                                    esp_err_t res = master_write_coil(27, 0);
+                                    esp_err_t res = master_write_holding_register_int(113,0);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1152,8 +1129,8 @@ void sch_check(void *pvParameter)
                         break;
 
                     case 3:
-                        if (wkdy[w_day] == '0')
-                        { // Compare character, not string
+                                                if (wkdy[w_day] == '0')
+                        {
                             continue;
                         }
                         else
@@ -1163,10 +1140,10 @@ void sch_check(void *pvParameter)
                             if (tms - timestamp <= 5000)
                             {
                                 // run schedule via modbus
-                                bool val = master_read_coil(27);
-                                if (val == false)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 0)
                                 {
-                                    esp_err_t res = master_write_coil(27, 1);
+                                    esp_err_t res = master_write_holding_register_int(113,1);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1182,10 +1159,10 @@ void sch_check(void *pvParameter)
                             if (tme - timestamp <= 5000)
                             {
                                 // stop operation
-                                bool val = master_read_coil(27);
-                                if (val == true)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 1)
                                 {
-                                    esp_err_t res = master_write_coil(27, 0);
+                                    esp_err_t res = master_write_holding_register_int(113,0);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1197,10 +1174,10 @@ void sch_check(void *pvParameter)
                                 }
                             }
                         }
-                        break;
+                         break;
                     case 4:
-                        if (wkdy[w_day] == '0')
-                        { // Compare character, not string
+                                                if (wkdy[w_day] == '0')
+                        {
                             continue;
                         }
                         else
@@ -1210,10 +1187,10 @@ void sch_check(void *pvParameter)
                             if (tms - timestamp <= 5000)
                             {
                                 // run schedule via modbus
-                                bool val = master_read_coil(27);
-                                if (val == false)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 0)
                                 {
-                                    esp_err_t res = master_write_coil(27, 1);
+                                    esp_err_t res = master_write_holding_register_int(113,1);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);
@@ -1229,10 +1206,10 @@ void sch_check(void *pvParameter)
                             if (tme - timestamp <= 5000)
                             {
                                 // stop operation
-                                bool val = master_read_coil(27);
-                                if (val == true)
+                                uint16_t val = master_read_holding_register(113);
+                                if (val == 1)
                                 {
-                                    esp_err_t res = master_write_coil(27, 0);
+                                    esp_err_t res = master_write_holding_register_int(113,0);
                                     if (res == ESP_OK)
                                     {
                                         printf("Pump 1 value : %d\n", val);

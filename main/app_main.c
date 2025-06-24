@@ -83,25 +83,12 @@ void app_main(void)
             }
         }
     }
-    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
+    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
     xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
     xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, &rule_check_handle);
-
-    // esp_err_t res = master_write_holding_register_int(27,1); 
-    // if(res == ESP_OK) {
-    //     ESP_LOGI(TAG, "Coil 27 set to 1 successfully");
-    // } else {
-    //     ESP_LOGE(TAG, "Failed to set Coil 27 to 1");
-    // }
-    // vTaskDelay(2000 / portTICK_PERIOD_MS);
-    // master_write_coil(27,0);
-    // if(res == ESP_OK) {
-    //     ESP_LOGI(TAG, "Coil 27 set to 0 successfully");
-    // } else {
-    //     ESP_LOGE(TAG, "Failed to set Coil 27 to 0");
-    // }
+    
 
 }
