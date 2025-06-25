@@ -1,13 +1,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-
 #include "json.h"
 #include "mqtt.h"
 #include "esp_log.h"
 #include "rtc_ds3231.h"
 #include "modbus.h"
 static const char *TAG = "json";
+
 
 void split_date_time(const char *input);
 
@@ -57,53 +57,53 @@ char* create_cnt(char *cnt_type,int i) {
 
     return json_string;
 }
-// char* create_devcnt_sub() {
-//     cJSON *root, *pc, *sub, *nu;
-//     char *json_string = NULL;
+char* create_devcnt_sub() {
+    cJSON *root, *pc, *sub, *nu;
+    char *json_string = NULL;
 
-//     root = cJSON_CreateObject();
-//     if (!root) {
-//         ESP_LOGE(TAG, "Error creating cJSON object.\n");
-//         return NULL;
-//     }
+    root = cJSON_CreateObject();
+    if (!root) {
+        ESP_LOGE(TAG, "Error creating cJSON object.\n");
+        return NULL;
+    }
 
-//     cJSON_AddNumberToObject(root, "op", 1);
-//     cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
-//     cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
-//     cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
-//     cJSON_AddNumberToObject(root, "ty", 23);
+    cJSON_AddNumberToObject(root, "op", 1);
+    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
+    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddNumberToObject(root, "ty", 23);
 
-//     pc = cJSON_AddObjectToObject(root, "pc");
-//     if (!pc) {
-//         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
-//         cJSON_Delete(root);
-//         return NULL;
-//     }
+    pc = cJSON_AddObjectToObject(root, "pc");
+    if (!pc) {
+        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
 
-//     sub = cJSON_AddObjectToObject(pc, "m2m:sub");
-//     if (!sub) {
-//         ESP_LOGE(TAG, "Error adding object 'm2m:sub'.\n");
-//         cJSON_Delete(root);
-//         return NULL;
-//     }
+    sub = cJSON_AddObjectToObject(pc, "m2m:sub");
+    if (!sub) {
+        ESP_LOGE(TAG, "Error adding object 'm2m:sub'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
 
-//     nu = cJSON_AddArrayToObject(sub, "nu");
-//     if (!nu) {
-//         ESP_LOGE(TAG, "Error adding array 'nu'.\n");
-//         cJSON_Delete(root);
-//         return NULL;
-//     }
-//     cJSON_AddItemToArray(nu, cJSON_CreateString("<registrarUrl>/oneM2M/req/irn/conn/json"));
+    nu = cJSON_AddArrayToObject(sub, "nu");
+    if (!nu) {
+        ESP_LOGE(TAG, "Error adding array 'nu'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
+    cJSON_AddItemToArray(nu, cJSON_CreateString("<registrarUrl>/oneM2M/req/irn/conn/json"));
 
-//     cJSON_AddNumberToObject(sub, "nct", 1);
+    cJSON_AddNumberToObject(sub, "nct", 1);
 
-//     cJSON_AddStringToObject(pc, "rvi", "3");
+    cJSON_AddStringToObject(pc, "rvi", "3");
 
-//     json_string = cJSON_Print(root);
-//     cJSON_Delete(root);
+    json_string = cJSON_Print(root);
+    cJSON_Delete(root);
 
-//     return json_string;
-// }
+    return json_string;
+}
 char* create_cnt_sub(char* sub_type, char* nu, char* id, int i){
     cJSON *root, *pc, *sub, *enc, *net_array, *chty_array, *nu_array;
     char *json_string = NULL;
@@ -204,10 +204,6 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
     cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
     cJSON_AddStringToObject(root, "msgTy", "04");
-    char* ot = ot_stamp();
-    // char ot_buffer[50];  // Adjust size as needed
-    // snprintf(ot_buffer, sizeof(ot_buffer), "\"%s\"", ot_stamp());
-    // cJSON_AddStringToObject(root, "ot", ot_buffer);
 
     cJSON_AddStringToObject(root, "ot", "");
 
@@ -322,7 +318,6 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
 
     return json_string;
 }
-
 char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
@@ -382,44 +377,86 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     cJSON_AddStringToObject(con, "dgt", dgt);
     
     char* keys[] = {
-        "voltR",
-        "voltY",
-        "voltB",
-        "volRY",
-        "volYB",
-        "volBR",
-        "currR",
-        "currY",
-        "currB",
-        "kwR",
-        "kwY",
-        "kwB",
-        "kvarR",
-        "kvarY",
-        "kvarB",
-        "kvaR",
-        "kvaY",
-        "kvaB",
-        "powFR",
-        "powFY",
-        "powFB",
-        "powFT",
-        "freqY",
-        "power",
-        "kvarT",
-        "kvaT",
-        "eneCn",
-        "eneEx",
-        "rpLg",
-        "rpLd",
-        "thdVR",
-        "thdVY",
-        "thdVB",
-        "thdCR",
-        "thdCY",
-        "thdCB",
-        "currN"
+        // ENERGY METER 1
+        "em1_voltR",    // Voltage ( R )
+        "em1_voltY",    // Voltage ( Y )
+        "em1_voltB",    // Voltage ( B )
+        "em1_volRY",    // Voltage ( R-Y )
+        "em1_volYB",    // Voltage ( Y-B )
+        "em1_volRB",    // Voltage ( R-B )
+        "em1_currR",    // Current ( R )
+        "em1_currY",    // Current ( Y )
+        "em1_currB",    // Current ( B )
+        "em1_kwR",      // Active Power ( KW ) ( R )
+        "em1_kwY",      // Active Power ( KW ) ( Y )
+        "em1_kwB",      // Active Power ( KW ) ( B )
+        "em1_kvarR",    // Apparent Power ( Kvar ) ( R )
+        "em1_kvarY",    // Apparent Power ( Kvar ) ( Y )
+        "em1_kvarB",    // Apparent Power ( Kvar ) ( B )
+        "em1_kvaR",     // Reactive Power ( Kva ) ( R )
+        "em1_kvaY",     // Reactive Power ( Kva ) ( Y )
+        "em1_kvaB",     // Reactive Power ( Kva ) ( B )
+        "em1_powFR",    // Power Factor ( R )
+        "em1_powFY",    // Power Factor ( Y )
+        "em1_powFB",    // Power Factor ( B )
+        "em1_powFT",    // Power Factor Total ( P.F )
+        "em1_freqY",    // Frequency
+        "em1_power",    // Total Active Power ( KW )
+        "em1_kvarT",    // Total Apparent Power ( KVAR Total )
+        "em1_kvaT",     // Total Reactive Power ( KVA Total )
+        "em1_eneCn",    // Energy ( kWH ) Total Active Power Import
+        "em1_eneEx",    // Energy ( kWH ) Total Active Power Export
+        "em1_rpLg",     // Import Reactive Energy ( KVAh Total )
+        "em1_rpLd",     // Export Reactive Energy ( KVAh Total )
+        "em1_thdVR",    // THD of Voltage ( R )
+        "em1_thdVY",    // THD of Voltage ( Y )
+        "em1_thdVB",    // THD of Voltage ( B )
+        "em1_thdCR",    // THD of Current ( R )
+        "em1_thdCY",    // THD of Current ( Y )
+        "em1_thdCB",    // THD of Current ( B )
+        "em1_currN",    // Neutral Current
+
+        // ENERGY METER 2
+        "em2_voltR",    // Voltage ( R )
+        "em2_voltY",    // Voltage ( Y )
+        "em2_voltB",    // Voltage ( B )
+        "em2_volRY",    // Voltage ( R-Y )
+        "em2_volYB",    // Voltage ( Y-B )
+        "em2_volRB",    // Voltage ( R-B )
+        "em2_currR",    // Current ( R )
+        "em2_currY",    // Current ( Y )
+        "em2_currB",    // Current ( B )
+        "em2_kwR",      // Active Power ( KW ) ( R )
+        "em2_kwY",      // Active Power ( KW ) ( Y )
+        "em2_kwB",      // Active Power ( KW ) ( B )
+        "em2_kvarR",    // Apparent Power ( Kvar ) ( R )
+        "em2_kvarY",    // Apparent Power ( Kvar ) ( Y )
+        "em2_kvarB",    // Apparent Power ( Kvar ) ( B )
+        "em2_kvaR",     // Reactive Power ( Kva ) ( R )
+        "em2_kvaY",     // Reactive Power ( Kva ) ( Y )
+        "em2_kvaB",     // Reactive Power ( Kva ) ( B )
+        "em2_powFR",    // Power Factor ( R )
+        "em2_powFY",    // Power Factor ( Y )
+        "em2_powFB",    // Power Factor ( B )
+        "em2_powFT",    // Power Factor Total ( P.F )
+        "em2_freqY",    // Frequency
+        "em2_power",    // Total Active Power ( KW )
+        "em2_kvarT",    // Total Apparent Power ( KVAR Total )
+        "em2_kvaT",     // Total Reactive Power ( KVA Total )
+        "em2_eneCn",    // Energy ( kWH ) Total Active Power Import
+        "em2_eneEx",    // Energy ( kWH ) Total Active Power Export
+        "em2_rpLg",     // Import Reactive Energy ( KVAh Total )
+        "em2_rpLd",     // Export Reactive Energy ( KVAh Total )
+        "em2_thdVR",    // THD of Voltage ( R )
+        "em2_thdVY",    // THD of Voltage ( Y )
+        "em2_thdVB",    // THD of Voltage ( B )
+        "em2_thdCR",    // THD of Current ( R )
+        "em2_thdCY",    // THD of Current ( Y )
+        "em2_thdCB",    // THD of Current ( B )
+        "em2_currN"     // Neutral Current
     };
+
+
 
     //cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
     //cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
@@ -431,97 +468,11 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     }
     cJSON_AddStringToObject(root, "rvi", "3");
     json_string = cJSON_Print(root);
-    cJSON_Delete(root);
+    cJSON_Delete(root); 
     return json_string;
 }
 
-char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count, char* ty_values[], char* val_values[]) {
-    cJSON *root, *pc, *cin, *con, *lbl, *extObj, *extObj_item;
-    char *json_string = NULL;
-
-    root = cJSON_CreateObject();
-    if (!root) {
-        ESP_LOGE(TAG, "Error creating cJSON object.\n");
-        return NULL;
-    }
-
-    cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R13911");//R12954
-    cJSON_AddStringToObject(root, "fr", "SIR6879c");
-    cJSON_AddStringToObject(root, "rqi", "m_extmntSIR68326");
-    cJSON_AddNumberToObject(root, "ty", 4);
-    char* ot = ot_stamp();
-    cJSON_AddStringToObject(root, "ot", ot);
-
-    pc = cJSON_AddObjectToObject(root, "pc");
-    if (!pc) {
-        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    cin = cJSON_AddObjectToObject(pc, "m2m:cin");
-    if (!cin) {
-        ESP_LOGE(TAG, "Error adding object 'm2m:cin'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    lbl = cJSON_AddArrayToObject(cin, "lbl");
-    if (!lbl) {
-        ESP_LOGE(TAG, "Error adding array 'lbl'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-    cJSON_AddItemToArray(lbl, cJSON_CreateString("MNTCNT"));
-    cJSON_AddStringToObject(cin, "cnf", "irn:exMnt");
-
-
-    con = cJSON_AddObjectToObject(cin, "con");
-    if (!con) {
-        ESP_LOGE(TAG, "Error adding object 'con'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    cJSON_AddStringToObject(con, "devID", "0422500003");
-    cJSON_AddStringToObject(con, "astID", "0421300001");
-    cJSON_AddStringToObject(con, "pstID", "0420700003");
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", "01");
-    cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "13");
-    char* dgt = dgt_stamp();
-    cJSON_AddStringToObject(con, "dgt", dgt);
-
-    extObj = cJSON_AddArrayToObject(con, "extObj");
-    if (!extObj) {
-        ESP_LOGE(TAG, "Failed to add 'extObj' array");
-        cJSON_Delete(con);
-        return NULL;
-    }
-
-    for (uint8_t i = 0; i < count; ++i) {
-        extObj_item = cJSON_CreateObject();
-        if (!extObj_item) {
-            ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
-            cJSON_Delete(con);
-            return NULL;
-        }
-        cJSON_AddStringToObject(extObj_item, "ty", ty_values[i]);
-        cJSON_AddStringToObject(extObj_item, "val", val_values[i]);
-        cJSON_AddItemToArray(extObj, extObj_item);
-    }
-
-    cJSON_AddStringToObject(root, "rvi", "3");
-
-    json_string = cJSON_Print(root);
-    cJSON_Delete(root);
-
-    return json_string;
-}
-
-char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count, char* ty_values[], float val_values[]) {
+char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count) {
     cJSON *root, *pc, *cin, *con, *lbl, *senObj_item, *senObj;
     char *json_string = NULL;
 
@@ -538,7 +489,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -578,7 +529,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
     cJSON_AddStringToObject(con, "astTy", ast_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
-
+    free(dgt); // Free the dgt string after use
     senObj = cJSON_AddArrayToObject(con, "senObj");
     if (!senObj) {
         ESP_LOGE(TAG, "Failed to add 'extObj' array");
@@ -586,17 +537,17 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
         return NULL;
     }
 
-    for (uint8_t i = 0; i < count; ++i) {
-        senObj_item = cJSON_CreateObject();
-        if (!senObj_item) {
-            ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
-            cJSON_Delete(con);
-            return NULL;
-        }
-        cJSON_AddStringToObject(senObj_item, "ty", ty_values[i]);
-        cJSON_AddNumberToObject(senObj_item, "val", val_values[i]);
-        cJSON_AddItemToArray(senObj, senObj_item);
-    }
+    // for (uint8_t i = 0; i < count; ++i) {
+    //     senObj_item = cJSON_CreateObject();
+    //     if (!senObj_item) {
+    //         ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
+    //         cJSON_Delete(con);
+    //         return NULL;
+    //     }
+    //     cJSON_AddStringToObject(senObj_item, "ty", ty_values[i]);
+    //     cJSON_AddNumberToObject(senObj_item, "val", val_values[i]);
+    //     cJSON_AddItemToArray(senObj, senObj_item);
+    // }
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -606,7 +557,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
     return json_string;
 }
 
-char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* atl_type, char* atl_val) {
+char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* atl_type, char* atl_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -623,7 +574,7 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -664,6 +615,7 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
     cJSON_AddStringToObject(con, "altTy", atl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "altVal", atl_val);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -691,7 +643,7 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -731,6 +683,7 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ackVal", ack_val);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -757,6 +710,7 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
     cJSON_AddNumberToObject(root, "ty", 4);   
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -793,6 +747,7 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ackVal", ack_val);
     cJSON_AddStringToObject(root, "rvi", "3");
     json_string = cJSON_Print(root);
@@ -818,7 +773,7 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -858,6 +813,7 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddStringToObject(con, "astTy", ast_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "schID", sch_id);
     cJSON_AddStringToObject(con, "schTy", sch_type);
     cJSON_AddStringToObject(con, "sts", status);
@@ -887,7 +843,7 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -927,6 +883,7 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
     cJSON_AddStringToObject(con, "ctlTy", "05");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ackVal", ack_val);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -954,7 +911,7 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -995,6 +952,7 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddStringToObject(con, "ctlTy", "06");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "schNo", sch_no);
     cJSON_AddStringToObject(con, "schId", sch_id);
 
@@ -1023,7 +981,7 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -1062,6 +1020,7 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
     cJSON_AddStringToObject(con, "astTy", ast_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ruleID", rule_id);
     cJSON_AddStringToObject(con, "astIDA", ast_IDA);
     cJSON_AddNumberToObject(con, "acVal", acVal);
@@ -1158,7 +1117,7 @@ char* dgt_stamp(void) {
 
     if (timestamp == NULL) {
         printf("Memory allocation failed\n");
-        return 1;
+        return NULL;
     }
     raw_ts.tm_year = raw_ts.tm_year + 1900;
     // Format the timestamp as DDMMYYYYHH24MISS
@@ -1176,7 +1135,7 @@ char* ot_stamp(void) {
 
     if (timestamp == NULL) {
         printf("Memory allocation failed\n");
-        return 1;
+        return NULL;
     }
     raw_ts.tm_year = raw_ts.tm_year + 1900;
     // Format the timestamp as DDMMYYYYHH24MISS

@@ -280,7 +280,7 @@ void process_all_files(const char *directory_path) {
     closedir(dir);
 }
 
-void create_file(const char *file_path, const char *data) {
+void create_file(char *file_path, char *data) {
     char full_path[256];
     snprintf(full_path, sizeof(full_path), "%s/%s", MOUNT_POINT, file_path);
 

@@ -25,7 +25,8 @@
 #define STR(fieldname) ((const char*)( fieldname ))
 #define OPTS(min_val, max_val, step_val) { .opt1 = min_val, .opt2 = max_val, .opt3 = step_val }
 enum { 
-    // All coils
+
+    // COILS 
     CID_COIL_0 = 0, 
     CID_COIL_1,
     CID_COIL_2,  
@@ -34,38 +35,8 @@ enum {
     CID_COIL_5,
     CID_COIL_6,
     CID_COIL_7,
-    CID_COIL_8,
-    CID_COIL_9,
-    CID_COIL_10,
-    CID_COIL_11,
-    CID_COIL_12,
-    CID_COIL_13,
-    CID_COIL_14,
-    CID_COIL_15,
-    CID_COIL_16,
-    CID_COIL_17,
-    CID_COIL_18,
-    CID_COIL_19,
-    CID_COIL_20,
-    CID_COIL_21,
-    CID_COIL_22,
-    CID_COIL_23,
-    CID_COIL_24,
-    CID_COIL_25,
-    CID_COIL_26,
-    CID_COIL_27,
-    CID_COIL_28,
-    CID_COIL_29,
-    CID_COIL_30,
-    CID_COIL_31,
-    CID_COIL_32,
-    CID_COIL_33,
-    CID_COIL_34,
-    CID_COIL_35,
-    CID_COIL_36,
-    CID_COIL_37,
-    CID_COIL_38,
-    // ALL holding registers
+
+    // ENERGY METER 1
     CID_HOLD_DATA_0,
     CID_HOLD_DATA_1,
     CID_HOLD_DATA_2,
@@ -103,6 +74,8 @@ enum {
     CID_HOLD_DATA_34,
     CID_HOLD_DATA_35,
     CID_HOLD_DATA_36,
+    
+    // ENERGY METER 2
     CID_HOLD_DATA_37,
     CID_HOLD_DATA_38,
     CID_HOLD_DATA_39,
@@ -140,6 +113,9 @@ enum {
     CID_HOLD_DATA_71,
     CID_HOLD_DATA_72,
     CID_HOLD_DATA_73,
+
+    // SCHEDULE HOLDING REGISTERS
+    CID_HOLD_DATA_74,
     CID_COUNT
 };
 

@@ -60,12 +60,12 @@ char *rec_json;
 char *alert_type = "01";
 char *ack_val;
 
-uint32_t sensor_tp = 30000;
-uint32_t ext_monitoring1_tp = 30000;
-uint32_t monitoring1_tp = 30000;
-uint32_t check_tp = 3000;
+uint32_t sensor_tp = 5000;
+uint32_t ext_monitoring1_tp = 5000;
+uint32_t monitoring1_tp = 5000;
+uint32_t check_tp = 5000;
 uint32_t json_len;
-static bool no_operation = false;
+
 cJSON *devID, *astID, *pstID, *vndID, *appID, *dgt, *msgTy;
 cJSON *con, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *min, *max, *unt, *cmdID;
 //schedule
@@ -83,8 +83,6 @@ char *sch_no = "3";
 char *status, *rule_ID, *ast_DH, *act_H, *ast_DL, *act_L;
 
 char *json_resp;
-
-char *ot_tmp = "26102022075135";
 
 bool is_rule_sch_loaded = false; // Flag to check if rules are loaded from NVS
 size_t rule_count = 0;  // Assume we need space for 5 rules
@@ -254,11 +252,6 @@ static void add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* 
     // Copy wkdy, tmpS, and tmpE into the fixed-size arrays
     strncpy(sch.wkdy, wkdy, sizeof(sch.wkdy) - 1); // Leave room for null terminator
     sch.wkdy[sizeof(sch.wkdy) - 1] = '\0'; // Ensure null-terminated
-    // strncpy(sch.tmpS, tmpS, sizeof(sch.tmpS) - 1);
-    // sch.tmpS[sizeof(sch.tmpS) - 1] = '\0';  
-    // strncpy(sch.tmpE, tmpE, sizeof(sch.tmpE) - 1);
-    // sch.tmpE[sizeof(sch.tmpE) - 1] = '\0';
-    // Reallocate sch_arr to increase size by one Schedule element
     Schedule* temp = realloc(sch_arr, (sch_count + 1) * sizeof(Schedule));
     if (temp == NULL) {
         printf("Memory allocation failed\n");
@@ -348,7 +341,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         
-        if(cs_flag == 0) {
+        // if(cs_flag == 0) {
             // for(int i = 0; i < 7; i++) {
             //     printf("cnt_name: %s , %d\n", cnt_name[i],i);
             //     cnt_json = create_cnt(cnt_name[i],i);
@@ -362,22 +355,22 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             // }
 
 
-            for(int i = 0; i < 7; i++) {
-                printf("sub_name: %s , %d\n", sub_name[i],i);
-                cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
-                if (cnt_json == NULL) {
-                    ESP_LOGE(TAG, "Failed to create JSON string");
-                    return;
-                }else{
-                    ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
-                }
-                publish_json(cnt_json);
-            }
+            // for(int i = 0; i < 7; i++) {
+            //     printf("sub_name: %s , %d\n", sub_name[i],i);
+            //     cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
+            //     if (cnt_json == NULL) {
+            //         ESP_LOGE(TAG, "Failed to create JSON string");
+            //         return;
+            //     }else{
+            //         ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
+            //     }
+            //     publish_json(cnt_json);
+            // }
 
-            cs_flag = 1;
-        }
-        cnt_json = connect_timesync_payload(dev_ID);
-        publish_json(cnt_json);
+            // cs_flag = 1;
+        // }
+        // cnt_json = connect_timesync_payload(dev_ID);
+        // publish_json(cnt_json);
         
         break;
 
@@ -759,52 +752,13 @@ void monitoring1(void *pvParameter) {
     // char *astID[2] = {"0421500002","0421600002"};
     char* ast_ID = "0420400001";
     char *pst_ID = "0421100002";
-    char* ast_type = "04";
-    // char *app_ID = "1";
-    // char *sch_type = "1";
-    // char *status = "1";
-    // char *atl_type = "1";
-    // char *atl_val = "1";
-    // char *rule_id = "1";
-    // char *ast_IDA = "1";
-    // int acVal = 100;
-    // char *ruOut = "1";
-    // char *act = "1";
-    //int msg_id;
+  
     while (1) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID);
         publish_json(json_send);
-        
+        free(json_send); // Free the JSON string after publishing
         // Delay for the next occurrence
         vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
-    }
-}
-
-void ext_monitoring1(void *pvParameter) {
-    char *json_send;
-    char *ast_ID = "1";
-    char *dev_ID = "1";
-    char *pst_ID = "1";
-    char *app_ID = "1";
-    char *ast_type = "1";
-    char *sch_type = "1";
-    char *status = "1";
-    char *atl_type = "1";
-    char *atl_val = "1";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
-    // int msg_id;
-    char* ty_values[2] = {"a","b"};
-    char* val_values[2] = {"one", "two"};
-    while (1) {
-        json_send = ext_monitoring(dev_ID, ast_ID, pst_ID, ast_type, 2, ty_values, val_values);
-        publish_json(json_send);
-        
-        // Delay for the next occurrence
-        vTaskDelay(pdMS_TO_TICKS(ext_monitoring1_tp));
     }
 }
 
@@ -815,23 +769,11 @@ void sensor(void *pvParameter) {
     char* ast_ID = "0421600002";
     char *pst_ID = "0421100002";
     char* ast_type = "05";
-    // char *app_ID = "1";
-    // char *sch_type = "1";
-    // char *status = "1";
-    // char *atl_type = "1";
-    // char *atl_val = "1";
-    // char *rule_id = "1";
-    // char *ast_IDA = "1";
-    // int acVal = 100;
-    // char *ruOut = "1";
-    // char *act = "1";
-    //int msg_id;
-    char* ty_values[2] = {"p","q"};
-    float val_values[2] = {2.3, 7.6};
+
     while (1) {
-        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type, 2, ty_values, val_values);
+        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type, 2);
         publish_json(json_send);
-        
+        free(json_send); // Free the JSON string after publishing
         // Delay for the next occurrence
         vTaskDelay(pdMS_TO_TICKS(sensor_tp));
     }
@@ -844,22 +786,16 @@ void alert_check(void *pvParameter) {
     char *pst_ID = "0421100002";
     char *app_ID = "04";
     char *ast_type = "04";
-    char *sch_type = "1";
-    char *status = "1";
     char *atl_type = "08";
     char *atl_val = "5";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
-    //int msg_id;
 
     while(1) {
         if(alert_flag == 1) {
             //take alert type and alert values via mobdus
-            json_send = alert(ot_tmp, dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
+            json_send = alert(dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
             publish_json(json_send);
+            free(json_send); // Free the JSON string after publishing
+           
         }
 
         vTaskDelay(pdMS_TO_TICKS(check_tp));
@@ -878,14 +814,6 @@ void sch_check(void *pvParameter)
     char *sch_type = "1";
     char *sch_id = "1";
     char *status = "1";
-    char *atl_type = "1";
-    char *atl_val = "1";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
-    // int msg_id;
 
     while (1)
     {
@@ -1204,6 +1132,7 @@ void sch_check(void *pvParameter)
             vTaskDelay(pdMS_TO_TICKS(10));
             // free(timestamp);
         }
+    
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -1215,10 +1144,6 @@ void rule_check(void *pvParameter) {
     char *pst_ID = "0421100002";
     char *app_ID = "04";
     char *ast_type = "04";
-    char *sch_type = "1";
-    char *status = "1";
-    char *atl_type = "1";
-    char *atl_val = "1";
     char *rule_id = "1";
     char *ast_IDA = "1";
     int acVal = 100;
@@ -1235,6 +1160,7 @@ void rule_check(void *pvParameter) {
                 printf("run actH\n");
                 json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
                 publish_json(json_send);
+                free(json_send); // Free the JSON string after publishing
             }
             else if(run_val <= rule_arr[i].valL){
                 //assign reg2 value to actL
@@ -1245,6 +1171,7 @@ void rule_check(void *pvParameter) {
             vTaskDelay(pdMS_TO_TICKS(10));
         }
         vTaskDelay(pdMS_TO_TICKS(1000));
+       
     }
 
 }
