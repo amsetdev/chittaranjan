@@ -52,4 +52,8 @@ void sch_check(void *pvParameter);
 void rule_check(void *pvParameter);
 extern bool mqtt_connected;
 extern esp_mqtt_client_handle_t client;
+extern bool alert_flag;
+extern TaskHandle_t rule_check_handle;
+extern TaskHandle_t sch_check_handle;
+
 #endif // MQTT_H

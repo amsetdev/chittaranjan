@@ -19,6 +19,8 @@ static char mqtt_buffer[MQTT_BUFFER_SIZE]; // Buffer to hold MQTT data
 static int mqtt_len = 0; // Track received data length
 bool mqtt_connected = false; // Flag to indicate MQTT connection status
 esp_mqtt_client_handle_t client; //= event->client;
+TaskHandle_t rule_check_handle = NULL;
+TaskHandle_t sch_check_handle = NULL;
 extern const uint8_t client_cert_pem_start[] asm("_binary_client_crt_start");
 extern const uint8_t client_cert_pem_end[] asm("_binary_client_crt_end");
 extern const uint8_t private_key_pem_start[] asm("_binary_private_key_start");
@@ -32,13 +34,13 @@ char* cnt_name[7] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT", "MNTBUFCNT", "ALT
 char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALTBUFSUB", "ACKBUFSUB"};
 
 char* irId[7] = {
-    "R39441", // DEVTMCNT
-    "R39443", // MNTCNT
-    "R39447", // ALTCNT
-    "R39453", // ACKCNT
-    "R39454", // MNTBUFCNT
-    "R39460", // ALTBUFCNT
-    "R39466"  // ACKBUFCNT
+    "R39441",                   // DEVTMCNT
+    "R39443",                   // MNTCNT
+    "R39447",                   // ALTCNT
+    "R39453",                   // ACKCNT
+    "R39454",                   // MNTBUFCNT
+    "R39460",                   // ALTBUFCNT
+    "R39466"                    // ACKBUFCNT
 };
     
     
@@ -53,8 +55,8 @@ char* nu[7] = {
 };
 bool cs_flag = 0;
 bool alert_flag = 1;
-bool sch_flag = 0;
-bool rule_flag = 0;
+volatile bool sch_flag = false;
+volatile bool rule_flag = true;
 char *cnt_json;
 char *rec_json;
 char *alert_type = "01";
@@ -84,10 +86,10 @@ char *status, *rule_ID, *ast_DH, *act_H, *ast_DL, *act_L;
 
 char *json_resp;
 
-bool is_rule_sch_loaded = false; // Flag to check if rules are loaded from NVS
-size_t rule_count = 0;  // Assume we need space for 5 rules
-size_t sch_count = 0;  // Assume we need space for 5 schedules
-Rules *rule_arr = NULL;  // Dynamic array for rules
+bool is_rule_sch_loaded = false;            // Flag to check if rules are loaded from NVS
+size_t rule_count = 0;                      // Assume we need space for 5 rules
+size_t sch_count = 0;                       // Assume we need space for 5 schedules
+Rules *rule_arr = NULL;                     // Dynamic array for rules
 Schedule *sch_arr = NULL;
 
 
@@ -101,8 +103,8 @@ uint64_t convert_to_milliseconds(const char *time_str) {
     // Reformat "DDMMYYYYHHMMSS" → "DD-MM-YYYY HH:MM:SS"
     snprintf(formatted_time, sizeof(formatted_time), 
     "%2.2s-%2.2s-%4.4s %2.2s:%2.2s:%2.2s",
-    time_str, time_str + 2, time_str + 4,  // DD-MM-YYYY
-    time_str + 8, time_str + 10, time_str + 12);  // HH:MM:SS
+    time_str, time_str + 2, time_str + 4,                                           // DD-MM-YYYY
+    time_str + 8, time_str + 10, time_str + 12);                                    // HH:MM:SS
 
     // Convert formatted time
     if (strptime(formatted_time, "%d-%m-%Y %H:%M:%S", &tm_time) == NULL) {
@@ -110,8 +112,8 @@ uint64_t convert_to_milliseconds(const char *time_str) {
     return 0;
     }
 
-    tm_time.tm_hour -= 5;  // Adjust for IST
-    tm_time.tm_min -= 30;  // Adjust for IST
+    tm_time.tm_hour -= 5;                                                           // Adjust for IST
+    tm_time.tm_min -= 30;                                                           // Adjust for IST
 
     epoch_time = mktime(&tm_time);
     if (epoch_time == -1) {
@@ -121,7 +123,7 @@ uint64_t convert_to_milliseconds(const char *time_str) {
 
     printf("Converted time in milli: %lld\n", (uint64_t)epoch_time);
 
-    return (uint64_t)epoch_time * 1000;  // Convert to milliseconds
+    return (uint64_t)epoch_time * 1000;                                              // Convert to milliseconds
 }
 
 void store_nvs(const char *namespace, const char *key, void *data, size_t element, size_t count) {
@@ -293,11 +295,18 @@ esp_err_t clear_nvs_namespace(const char* namespace) {
     }
     // Close the handle
     nvs_close(handle);
-    if(strcmp(namespace,"rules") == 0) {
+    if (strcmp(namespace, "rules") == 0)
+    {
+        vTaskSuspend(rule_check_handle);
+        rule_flag = false; // Reset rule flag
         rule_count = 0;
         free(rule_arr);
         rule_arr = NULL;
-    } else if(strcmp(namespace,"schedules") == 0) {
+    }
+    else if (strcmp(namespace, "schedules") == 0)
+    {
+        vTaskSuspend(sch_check_handle);
+        sch_flag = false; // Reset schedule flag
         sch_count = 0;
         free(sch_arr);
         sch_arr = NULL;
@@ -519,8 +528,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         else if(strcmp(label, "CTRLCNT") == 0) {
             ESP_LOGI(TAG, "label in CTRLCNT: %s\n", label); //testing
             con =  cJSON_GetObjectItem(m2m_cin, "con");
-            // cmdID = cJSON_GetObjectItem(con, "cmdID");
-            // cmd_ID = cmdID->valuestring;
             devID = cJSON_GetObjectItem(con, "devID");
             dev_ID = devID->valuestring;
             astID = cJSON_GetObjectItem(con, "astID");
@@ -533,22 +540,49 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             ctl_type = ctlTy->valuestring;
             astTy = cJSON_GetObjectItem(con, "astTy");
             ast_type = astTy->valuestring;
-            // msgTy = cJSON_GetObjectItem(con, "msgTy");
-            // msg_type = msgTy->valuestring;
-            //timestamp
+            char *msg_type = "03";                                                  // 03: Control Ack (On/Off, Publish) Data  
             if(strcmp(ctl_type, "01") == 0) {
                 printf("json_resp 111 ");
-                //relay control 
-                ttl = cJSON_GetObjectItem(con, "ttl");
-                ctlVal = cJSON_GetObjectItem(con, "ctlVal");
+                // relay control
+
+                if (strcmp(ctl_Val, "1") == 0)
+                {
+                    printf("comparing ctl_Val: %s\n", ctl_Val);
+                    esp_err_t res = master_write_coil(0, 0);
+                    if (res == ESP_OK)
+                    {
+                        master_write_coil(0, 1);
+                        vTaskDelay(1000 / portTICK_PERIOD_MS);
+                        res = master_write_coil(1, 0);                              // Turn off the relay after pulse
+                        char* ack_val = master_read_coil(7) ? "1" : "0"; // Assuming this function reads the coil value for ACK
+                        if (strcmp(ack_val, "1") == 0)
+                        {
+                            json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, msg_type, ack_val);
+                            printf("json_resp: %s\n", json_resp);
+                            publish_json(json_resp);
+                        }
+                    }
+                  
+                }
+                else if (strcmp(ctl_Val, "0") == 0)
+                {
+                    printf("comparing ctl_Val: %s\n", ctl_Val);
+                    esp_err_t res = master_write_coil(1, 0);
+                    if (res == ESP_OK)
+                    {
+                        master_write_coil(1, 1);
+                        vTaskDelay(1000 / portTICK_PERIOD_MS);
+                        master_write_coil(1, 0);                                    // Turn off the relay after pulse
+                        char* ack_val = master_read_coil(7) ? "1" : "0"; // Assuming this function reads the coil value for ACK
+                        if (strcmp(ack_val, "0") == 0)
+                        {
+                            json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, msg_type, ack_val);
+                            printf("json_resp: %s\n", json_resp);
+                            publish_json(json_resp);
+                        }
+                    }
+                }
                 
-                ast_ID = astID->valuestring;
-                ctl_Val = ctlVal->valuestring;
-                char* msg_type = "03";
-                //send modbus command
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
-                printf("json_resp: %s\n", json_resp);
-                publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "02") == 0) {
                 //sensor calibration command via modbus
@@ -646,8 +680,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             json_resp = schedule_resp(vnd_ID, ctl_type, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
             publish_json(json_resp);
             add_schedule(sch_id, status, schTy, weekday, dwkdy, time_start, time_end);
-            vTaskDelay(5000 / portTICK_PERIOD_MS);
-            sch_flag = 1;
+            sch_flag = true;
+            if(sch_arr == NULL){
+                vTaskResume(sch_check_handle); // Resume schedule check task
+            }
         }
 
         else if(strcmp(label, "RULECNT") == 0) {
@@ -685,7 +721,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
             publish_json(json_resp);
             add_rule(rule_ID,val_H,val_L,ast_DH,act_H,ast_DL,act_L);
-            rule_flag = 1;
+            rule_flag = true;
+            if(rule_arr == NULL){
+                vTaskResume(rule_check_handle); // Resume rule check task
+            }
         }
         cJSON_Delete(root);
 
@@ -771,7 +810,7 @@ void sensor(void *pvParameter) {
     char* ast_type = "05";
 
     while (1) {
-        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type, 2);
+        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type);
         publish_json(json_send);
         free(json_send); // Free the JSON string after publishing
         // Delay for the next occurrence
@@ -780,348 +819,78 @@ void sensor(void *pvParameter) {
 }
 
 void alert_check(void *pvParameter) {
-    char *json_send;
-    char *ast_ID = "0420400001";
-    char *dev_ID = "0422500005";
-    char *pst_ID = "0421100002";
-    char *app_ID = "04";
-    char *ast_type = "04";
-    char *atl_type = "08";
-    char *atl_val = "5";
-
+    char *json_send;                
+    char *dev_ID = "0422500005";                   
+    char *pst_ID = "0421100002";     
+    char *ast_ID[] = {"0421500002","0421600002"};   // 0421500002: Switch Room Meter, 0421600002: Switch Room Control Panel
+    char *app_ID = "04";                            // 04: 30/70 Lighting
+    char *ast_type[] = {"15","16"};                 // 15: Switch Room Meter, 16: Switch Room Control Panel
+    char *atl_val = "1";                            // Always "1" because we send alert only when the value is 
+    char *atl_type;                                 // Alert Type        
     while(1) {
+        control_panel_alert();
         if(alert_flag == 1) {
-            //take alert type and alert values via mobdus
-            json_send = alert(dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
-            publish_json(json_send);
-            free(json_send); // Free the JSON string after publishing
-           
+           for(uint8_t i = 0; i < 3; i++) {
+               if(alert_1[i] =='1'){
+                    if(i == 0) {
+                        atl_type = "09"; // Alert Type for Switch Room Meter
+                    } else if(i == 1) {
+                        atl_type = "02"; // Alert Type for Switch Room Control Panel
+                    } else {
+                        atl_type = "06"; // Alert Type for External Monitoring
+                    }
+                    json_send = alert(dev_ID, ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
+                    publish_json(json_send);
+                    free(json_send); // Free the JSON string after publishing
+               }
+            }
+            alert_flag = 0; // Reset alert flag after sending alerts
         }
-
-        vTaskDelay(pdMS_TO_TICKS(check_tp));
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
 
 
 void sch_check(void *pvParameter)
 {
-    char *json_send;
-    char *ast_ID = "0420400001";
-    char *dev_ID = "0422500005";
-    char *pst_ID = "0421100002";
-    char *app_ID = "04";
-    char *ast_type = "04";
-    char *sch_type = "1";
-    char *sch_id = "1";
-    char *status = "1";
-
     while (1)
     {
         for (size_t i = 0; i < sch_count; i++)
         {
             printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
             struct tm raw_ts = getClock();
-            // raw_ts.tm_year -= 1900; // Convert from year since 1900
             raw_ts.tm_hour -= 5; // Convert from UTC to IST
             raw_ts.tm_min -= 30; // Convert from UTC to IST
             uint64_t timestamp = mktime(&raw_ts);
             timestamp *= 1000; // Convert to milliseconds
+            uint8_t w_day = raw_ts.tm_wday;
+            uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
 
-            int w_day = raw_ts.tm_wday;
+            char *wkdy = sch_arr[i].wkdy;
+            bool is_weekday = (wkdy[w_day] == '0'); // Check if today is weekday off ?
+            if (is_weekday) continue; // Skip if today is a weekday off
 
             if (sch_arr[i].sts == 1)
             {
-                char *wkdy = sch_arr[i].wkdy;
-                uint64_t tms = sch_arr[i].tmpS;
-                uint64_t tme = sch_arr[i].tmpE;
-                printf("tms: %lld\n", tms);
-                printf("tme: %lld\n", tme);
-                printf("timestamp: %lld\n", timestamp);
-
                 switch (sch_arr[i].schTy)
                 {
-                case 1:
-                    if (wkdy[w_day] == '0')
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        printf("wkdy: %c\n", wkdy[w_day]);
-                        // start operation
-                        if (tms - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(29);
-                            if (val == false)
-                            {
-                                esp_err_t res = master_write_coil(29, 1);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(29, 0);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(36);
-                                        printf("Pump 1 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 1 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 1 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                        // stop operation
-                        if (tme - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(30);
-                            if (val == true)
-                            {
-                                esp_err_t res = master_write_coil(30, 0);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(30, 1);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(38);
-                                        printf("Pump 2 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 2 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 2 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                    }
+                case 1: // NO ACTION
+                    schedule_write_1(tms, tme, timestamp);
                     break;
 
-                case 2:
-                    if (wkdy[w_day] == '0')
-                    { // Compare character, not string
-                        continue;
-                    }
-                    else
-                    {
-                        printf("wkdy: %c\n", wkdy[w_day]);
-                        // start operation
-                        if (tms - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(29);
-                            if (val == false)
-                            {
-                                esp_err_t res = master_write_coil(29, 1);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(29, 0);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(36);
-                                        printf("Pump 1 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 1 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 1 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                        // stop operation
-                        if (tme - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(30);
-                            if (val == true)
-                            {
-                                esp_err_t res = master_write_coil(30, 0);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(30, 1);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(38);
-                                        printf("Pump 2 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 2 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 2 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                    }
+                case 2: // Time Based
+                    schedule_write(tms, tme, timestamp);
                     break;
 
-                case 3:
-                    if (wkdy[w_day] == '0')
-                    { // Compare character, not string
-                        continue;
-                    }
-                    else
-                    {
-                        printf("wkdy: %c\n", wkdy[w_day]);
-                        // start operation
-                        if (tms - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(29);
-                            if (val == false)
-                            {
-                                esp_err_t res = master_write_coil(29, 1);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(29, 0);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(36);
-                                        printf("Pump 1 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 1 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 1 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                        // stop operation
-                        if (tme - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(30);
-                            if (val == true)
-                            {
-                                esp_err_t res = master_write_coil(30, 0);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(30, 1);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(38);
-                                        printf("Pump 2 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 2 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 2 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                    }
+                case 3: // Running Hour
+                    schedule_write(tms, tme, timestamp);
                     break;
 
-                case 4:
-                    if (wkdy[w_day] == '0')
-                    { // Compare character, not string
-                        continue;
+                case 4: // Restricted
+                    if(tme > timestamp){
+                        restricted = true; // Set restricted mode if end time is greater than current time
                     }
-                    else
-                    {
-                        printf("wkdy: %c\n", wkdy[w_day]);
-                        // start operation
-                        if (tms - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(29);
-                            if (val == false)
-                            {
-                                esp_err_t res = master_write_coil(29, 1);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(29, 0);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(36);
-                                        printf("Pump 1 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 1 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 1 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                        // stop operation
-                        if (tme - timestamp <= 1000)
-                        {
-                            // run schedule via modbus
-                            bool val = master_read_coil(30);
-                            if (val == true)
-                            {
-                                esp_err_t res = master_write_coil(30, 0);
-                                if (res == ESP_OK)
-                                {
-                                    vTaskDelay(2000 / portTICK_PERIOD_MS);
-                                    esp_err_t res = master_write_coil(30, 1);
-                                    if (res == ESP_OK)
-                                    {
-                                        val = master_read_coil(38);
-                                        printf("Pump 2 value : %d\n", val);
-                                    }
-                                    else
-                                    {
-                                        printf("Pump 2 not On \n");
-                                    }
-                                }
-                                else
-                                {
-                                    printf("Pump 2 start pluse not send\n");
-                                }
-                            }
-                            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-                            publish_json(json_send);
-                        }
-                    }
+                    restricted = false; // Reset restricted mode if end time is less than current time
                     break;
 
                 default:
@@ -1130,10 +899,8 @@ void sch_check(void *pvParameter)
                 }
             }
             vTaskDelay(pdMS_TO_TICKS(10));
-            // free(timestamp);
         }
-    
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelay(pdMS_TO_TICKS(500));
     }
 }
 
@@ -1183,4 +950,5 @@ void publish_json(char *json_resp) {
     esp_mqtt_client_publish(client, "/oneM2M/req/irnaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, "/oneM2M/req/irnbufmnt/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, "/oneM2M/req/irnbufaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    free(json_resp); // Free the JSON string after publishing
 }

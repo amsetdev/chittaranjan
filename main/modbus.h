@@ -122,7 +122,7 @@ enum {
 
 extern const mb_parameter_descriptor_t device_parameters[];
 extern const uint16_t num_device_parameters;
-float master_read_coil(uint16_t cid);
+bool master_read_coil(uint16_t cid);
 float master_read_holding_register(uint16_t cid);
 esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value);
 esp_err_t master_write_holding_register_float(uint16_t cid, float value);

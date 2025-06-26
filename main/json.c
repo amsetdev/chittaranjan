@@ -8,6 +8,10 @@
 #include "modbus.h"
 static const char *TAG = "json";
 
+// Schedule and Rule Flags 
+bool restricted = false; // Flag to indicate restricted action
+volatile char alert_1[] = "000";
+volatile char alert_pre_1[] = "000";
 
 void split_date_time(const char *input);
 
@@ -472,7 +476,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     return json_string;
 }
 
-char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count) {
+char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
     cJSON *root, *pc, *cin, *con, *lbl, *senObj_item, *senObj;
     char *json_string = NULL;
 
@@ -484,12 +488,12 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R13911");
-    cJSON_AddStringToObject(root, "fr", "SIR6879c");
-    cJSON_AddStringToObject(root, "rqi", "ppppppppppppppppppppp");
+    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "rqi", "sensor-vlaues-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-    free(ot); // Free the ot string after use
+
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -529,7 +533,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
     cJSON_AddStringToObject(con, "astTy", ast_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
-    free(dgt); // Free the dgt string after use
+
     senObj = cJSON_AddArrayToObject(con, "senObj");
     if (!senObj) {
         ESP_LOGE(TAG, "Failed to add 'extObj' array");
@@ -537,17 +541,17 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, ui
         return NULL;
     }
 
-    // for (uint8_t i = 0; i < count; ++i) {
-    //     senObj_item = cJSON_CreateObject();
-    //     if (!senObj_item) {
-    //         ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
-    //         cJSON_Delete(con);
-    //         return NULL;
-    //     }
-    //     cJSON_AddStringToObject(senObj_item, "ty", ty_values[i]);
-    //     cJSON_AddNumberToObject(senObj_item, "val", val_values[i]);
-    //     cJSON_AddItemToArray(senObj, senObj_item);
-    // }
+    senObj_item = cJSON_CreateObject();
+    if (!senObj_item) {
+        ESP_LOGE(TAG, "Failed to create 'extObj' item");
+        cJSON_Delete(con);
+        return NULL;
+    }
+    cJSON_AddStringToObject(senObj_item, "ty", "01");
+    float val = master_read_coil(12); // Read the value from the sensor
+    cJSON_AddNumberToObject(senObj_item, "val", val);
+    cJSON_AddItemToArray(senObj, senObj_item);
+
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -607,10 +611,10 @@ char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_ty
 
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "02");
+    cJSON_AddStringToObject(con, "pstID", pst_ID);              
+    cJSON_AddStringToObject(con, "vndID", "68");                // Vendor ID same of every device 
+    cJSON_AddStringToObject(con, "appID", "04");                // 04: 30/70 Lighting
+    cJSON_AddStringToObject(con, "msgTy", "02");                // 02: Alerts Data
     cJSON_AddStringToObject(con, "astTy", ast_type);
     cJSON_AddStringToObject(con, "altTy", atl_type);
     char* dgt = dgt_stamp();
@@ -625,8 +629,8 @@ char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_ty
 
     return json_string;
 }
-// char* control_ack(char* ot_tmp,char* cmd_ID, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val)
-char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val,char* msg_type) {
+
+char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type,char* msg_type, char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -684,6 +688,7 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     free(dgt); // Free the dgt string after use
+   
     cJSON_AddStringToObject(con, "ackVal", ack_val);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -769,7 +774,7 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
     cJSON_AddStringToObject(root, "fr", "SIR6879c");
-    cJSON_AddStringToObject(root, "rqi", "SCHCNTRRRRRRRR");
+    cJSON_AddStringToObject(root, "rqi", "schedule-executed");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -807,9 +812,9 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "68");
+    cJSON_AddStringToObject(con, "vndID", "68");                                // Vendor ID same of every device
     cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "03");
+    cJSON_AddStringToObject(con, "msgTy", "05");                                // for schedule executed msg type is 05 for each device
     cJSON_AddStringToObject(con, "astTy", ast_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -1144,4 +1149,104 @@ char* ot_stamp(void) {
 
     printf("Timestamp in ot_stamp: %s\n", timestamp);
     return timestamp;
+}
+
+
+static bool start_operation(){
+    uint8_t value = master_read_holding_register(82);
+    if (value == 0)
+    {
+        master_write_holding_register_int(82,1);
+    }
+    bool val = master_read_coil(7);
+    return val;
+}                        
+
+static bool stop_operation(){
+    uint8_t value = master_read_holding_register(82);
+    if (value == 1)
+    {
+        master_write_holding_register_int(82,0);
+    }
+    bool val = master_read_coil(7);
+    return val;
+}
+
+void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp) {
+    char *json_send;
+    char *ast_ID = "0420400001";
+    char *dev_ID = "0422500005";
+    char *pst_ID = "0421100002";
+    char *app_ID = "04";
+    char *ast_type = "04";
+    char *sch_type = "1";
+    char *sch_id = "1";
+    char *status = "1";
+
+    
+    printf("tms: %lld\n", tms);
+    printf("tme: %lld\n", tme);
+    printf("timestamp: %lld\n", timestamp);
+
+    if (restricted) return; // If restricted, skip to next schedule
+
+    if (tms - timestamp <= 5000)
+    {
+        bool val = start_operation();
+        if(val) {
+            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
+            publish_json(json_send);
+        } else {
+            printf("Failed to start operation\n");
+        }
+    }
+    if (tme - timestamp <= 5000)
+    {
+        bool val = stop_operation();
+        if(!val) {
+            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
+            publish_json(json_send);
+        } else {
+            printf("Failed to stop operation\n");
+        }
+    }
+}
+
+void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
+    char *json_send;
+    char *ast_ID = "0420400001";
+    char *dev_ID = "0422500005";
+    char *pst_ID = "0421100002";
+    char *app_ID = "04";
+    char *ast_type = "04";
+    char *sch_type = "1";
+    char *sch_id = "1";
+    char *status = "1";
+
+    
+    printf("tms: %lld\n", tms);
+    printf("tme: %lld\n", tme);
+    printf("timestamp: %lld\n", timestamp);
+
+    if (restricted) return; // If restricted, skip to next schedule
+    if (tms - timestamp <= 5000)
+    {
+        start_operation();
+        json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
+        publish_json(json_send);
+    }
+}
+
+void control_panel_alert() {
+    // Read coil states once
+    alert_1[0] = master_read_coil(2) ? '1' : '0';      // ifd_open
+    alert_1[1] = master_read_coil(3) ? '1' : '0';      // pwr_off
+    alert_1[2] = master_read_coil(6) ? '1' : '0';       // L70_trip
+
+    if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
+        // Change detected
+        alert_flag = 1;
+        strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(4) - 1);
+        alert_pre_1[sizeof(4) - 1] = '\0';  
+    }
 }

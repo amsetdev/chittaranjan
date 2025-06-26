@@ -78,7 +78,7 @@ static void* master_get_param_data(const mb_parameter_descriptor_t* param_descri
     return instance_ptr;
 }
 
-float master_read_coil(uint16_t cid) {
+bool master_read_coil(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     bool coil_value = false;  // Default to false, representing either 0 or an error state

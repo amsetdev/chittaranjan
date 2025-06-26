@@ -86,8 +86,6 @@ void app_main(void)
         }
     }
     xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
     xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
 }
