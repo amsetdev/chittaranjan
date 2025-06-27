@@ -25,10 +25,8 @@ void wkdy_parse(char *week);
 char* dgt_stamp(void);
 char* ot_stamp(void);
 
-void telemetry_json(uint64_t timestamp);
 void write_response_int(int cid); 
 void write_response_float(int cid);
-bool fault_check();  // Function to check for faults
 
 extern volatile bool is_fault;
 
