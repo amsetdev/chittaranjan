@@ -22,6 +22,7 @@ typedef struct {
     uint8_t dwkdy;       // Day of the week (0-6)
     uint64_t tmpS;       // Start time in milliseconds
     uint64_t tmpE;       // End time in milliseconds
+    char astId[12];      // Associated AST ID
 } Schedule;
 
 // External variable declarations (no memory allocated here)

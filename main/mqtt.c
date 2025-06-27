@@ -55,8 +55,7 @@ char* nu[7] = {
 };
 bool cs_flag = 0;
 bool alert_flag = 1;
-volatile bool sch_flag = false;
-volatile bool rule_flag = true;
+
 char *cnt_json;
 char *rec_json;
 char *alert_type = "01";
@@ -64,7 +63,7 @@ char *ack_val;
 
 uint32_t sensor_tp = 5000;
 uint32_t ext_monitoring1_tp = 5000;
-uint32_t monitoring1_tp = 5000;
+uint32_t monitoring1_tp = 60000;
 uint32_t check_tp = 5000;
 uint32_t json_len;
 
@@ -205,7 +204,6 @@ void load_nvs(const char *namespace, const char *key, void** arr, size_t element
         }
     } else {
         printf("Failed to load data: %s\n", esp_err_to_name(err));
-        free(data);
         data = NULL;
         *count = 0;
     }
@@ -242,7 +240,7 @@ static void add_rule(char* id, float valH, float valL, char* astIDH, char* actH,
         store_nvs("rules", "rules", rule_arr, sizeof(Rules), rule_count);
 }
 
-static void add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, char* tmpS, char* tmpE) {
+static void add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, char* tmpS, char* tmpE, char* astId) {
     Schedule sch = {
         .schID = (uint8_t)atoi(schID),
         .sts = (uint8_t)atoi(sts),
@@ -254,6 +252,8 @@ static void add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* 
     // Copy wkdy, tmpS, and tmpE into the fixed-size arrays
     strncpy(sch.wkdy, wkdy, sizeof(sch.wkdy) - 1); // Leave room for null terminator
     sch.wkdy[sizeof(sch.wkdy) - 1] = '\0'; // Ensure null-terminated
+    strncpy(sch.astId, astId, sizeof(sch.astId) - 1); // Leave room for null terminator
+    sch.astId[sizeof(sch.astId) - 1] = '\0'; // Ensure null-terminated
     Schedule* temp = realloc(sch_arr, (sch_count + 1) * sizeof(Schedule));
     if (temp == NULL) {
         printf("Memory allocation failed\n");
@@ -298,7 +298,6 @@ esp_err_t clear_nvs_namespace(const char* namespace) {
     if (strcmp(namespace, "rules") == 0)
     {
         vTaskSuspend(rule_check_handle);
-        rule_flag = false; // Reset rule flag
         rule_count = 0;
         free(rule_arr);
         rule_arr = NULL;
@@ -306,7 +305,6 @@ esp_err_t clear_nvs_namespace(const char* namespace) {
     else if (strcmp(namespace, "schedules") == 0)
     {
         vTaskSuspend(sch_check_handle);
-        sch_flag = false; // Reset schedule flag
         sch_count = 0;
         free(sch_arr);
         sch_arr = NULL;
@@ -378,8 +376,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
             // cs_flag = 1;
         // }
-        // cnt_json = connect_timesync_payload(dev_ID);
-        // publish_json(cnt_json);
+        cnt_json = connect_timesync_payload(dev_ID);
+        publish_json(cnt_json);
         
         break;
 
@@ -431,7 +429,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         mqtt_buffer[mqtt_len] = '\0'; // Null-terminate for safety
-        ESP_LOGI(TAG, "Complete MQTT Message: %s", mqtt_buffer);
 
         // Parse JSON data
         cJSON *root = cJSON_Parse(mqtt_buffer);
@@ -541,6 +538,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             astTy = cJSON_GetObjectItem(con, "astTy");
             ast_type = astTy->valuestring;
             char *msg_type = "03";                                                  // 03: Control Ack (On/Off, Publish) Data  
+            ctlVal = cJSON_GetObjectItem(con, "ctlVal");
+            char *ctl_Val = ctlVal->valuestring;
+
             if(strcmp(ctl_type, "01") == 0) {
                 printf("json_resp 111 ");
                 // relay control
@@ -553,12 +553,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     {
                         master_write_coil(0, 1);
                         vTaskDelay(1000 / portTICK_PERIOD_MS);
-                        res = master_write_coil(1, 0);                              // Turn off the relay after pulse
-                        char* ack_val = master_read_coil(7) ? "1" : "0"; // Assuming this function reads the coil value for ACK
+                        res = master_write_coil(0, 0);                              // Turn off the relay after pulse
+                        char* ack_val = master_read_coil(7) ? "1" : "0";            // Assuming this function reads the coil value for ACK
                         if (strcmp(ack_val, "1") == 0)
                         {
                             json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, msg_type, ack_val);
                             printf("json_resp: %s\n", json_resp);
+                            printf(" ack_val: %s\n", ack_val);
                             publish_json(json_resp);
                         }
                     }
@@ -573,11 +574,12 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                         master_write_coil(1, 1);
                         vTaskDelay(1000 / portTICK_PERIOD_MS);
                         master_write_coil(1, 0);                                    // Turn off the relay after pulse
-                        char* ack_val = master_read_coil(7) ? "1" : "0"; // Assuming this function reads the coil value for ACK
+                        char* ack_val = master_read_coil(7) ? "1" : "0";    // Assuming this function reads the coil value for ACK
                         if (strcmp(ack_val, "0") == 0)
                         {
                             json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, msg_type, ack_val);
                             printf("json_resp: %s\n", json_resp);
+                            printf(" ack_val: %s\n", ack_val);
                             publish_json(json_resp);
                         }
                     }
@@ -598,6 +600,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             else if(strcmp(ctl_type, "05") == 0) {
                 //reset schedule via modbus
                 //send reset modbus command
+                // 16: Switch Room control panel 
                 json_resp = sch_reset_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
                 publish_json(json_resp);
                 clear_schedules();
@@ -606,6 +609,36 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 //get existing schedule list
                 //retrieve number of schedules and schedule Ids via modbus, store in variables sch_no, sch_id
                 //concat all ids in form 1-2-3 in sch_id
+                if(sch_arr == NULL)
+                {
+                    sch_no = "0";
+                    sch_id = "";
+                }else{
+                    uint8_t schNo = 0;
+                    for(size_t i = 0; i < sch_count; i++) {
+                        if(strcmp(ast_ID, sch_arr[i].astId) == 0) {
+                            schNo++;
+                        }
+                    }
+                    char temp[4]; // Buffer to hold the string representation of the schedule ID
+                    snprintf(temp, sizeof(temp), "%d", (uint8_t)sch_count);
+                    sch_no = temp; // Assign the string representation of sch_count to sch_no
+                    sch_id = malloc(schNo * 2); // Allocate enough space for sch_no * 2 characters (1 digit + hyphen)
+                    if (sch_id == NULL) {
+                        ESP_LOGE(TAG, "Memory allocation failed for sch_id");
+                        return;
+                    }
+                    sch_id[0] = '\0'; // Initialize as an empty string
+                    for (size_t i = 0; i < schNo; i++) {
+                        if(strcmp(ast_ID, sch_arr[i].astId) == 0) {
+                            snprintf(temp, sizeof(temp), "%d", sch_arr[i].schID);
+                            if (i > 0) {
+                                strcat(sch_id, "-"); // Add hyphen before appending the next ID
+                            }
+                            strcat(sch_id, temp); // Append the schedule ID to sch_id
+                        }
+                    }
+                }
                 json_resp = sch_list_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_no, sch_id);
                 publish_json(json_resp);
             }
@@ -679,8 +712,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
             json_resp = schedule_resp(vnd_ID, ctl_type, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
             publish_json(json_resp);
-            add_schedule(sch_id, status, schTy, weekday, dwkdy, time_start, time_end);
-            sch_flag = true;
+            add_schedule(sch_id, status, schTy, weekday, dwkdy, time_start, time_end, ast_ID);
+           
             if(sch_arr == NULL){
                 vTaskResume(sch_check_handle); // Resume schedule check task
             }
@@ -721,9 +754,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
             publish_json(json_resp);
             add_rule(rule_ID,val_H,val_L,ast_DH,act_H,ast_DL,act_L);
-            rule_flag = true;
             if(rule_arr == NULL){
-                vTaskResume(rule_check_handle); // Resume rule check task
+                vTaskResume(rule_check_handle);                     // Resume rule check task
             }
         }
         cJSON_Delete(root);
@@ -789,7 +821,7 @@ void monitoring1(void *pvParameter) {
     char *json_send;
     char *dev_ID = "0422500005";
     // char *astID[2] = {"0421500002","0421600002"};
-    char* ast_ID = "0420400001";
+    char* ast_ID = "0421500002";
     char *pst_ID = "0421100002";
   
     while (1) {
@@ -832,16 +864,24 @@ void alert_check(void *pvParameter) {
         if(alert_flag == 1) {
            for(uint8_t i = 0; i < 3; i++) {
                if(alert_1[i] =='1'){
+                    // if(i == 0) {
+                    //     atl_type = "09"; // Alert Type for Switch Room Meter ( door oppening )
+                    //     printf("Alert string: %s\n", alert_1);
+                    // } else if(i == 1) {
+                    //     atl_type = "02"; // Alert Type for Switch Room Control Panel
+                    //     printf("Alert string: %s\n", alert_1);
+                    // } else {
+                    //     atl_type = "06"; // Alert Type for External Monitoring
+                    //     printf("Alert string: %s\n", alert_1);
+                    // }
+
+                    // delete below :
                     if(i == 0) {
-                        atl_type = "09"; // Alert Type for Switch Room Meter
-                    } else if(i == 1) {
-                        atl_type = "02"; // Alert Type for Switch Room Control Panel
-                    } else {
-                        atl_type = "06"; // Alert Type for External Monitoring
+                        atl_type = "09";
+                        json_send = alert(dev_ID, ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
+                        publish_json(json_send);
+                        free(json_send); // Free the JSON string after publishing
                     }
-                    json_send = alert(dev_ID, ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
-                    publish_json(json_send);
-                    free(json_send); // Free the JSON string after publishing
                }
             }
             alert_flag = 0; // Reset alert flag after sending alerts
@@ -849,7 +889,6 @@ void alert_check(void *pvParameter) {
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
-
 
 void sch_check(void *pvParameter)
 {
@@ -927,13 +966,13 @@ void rule_check(void *pvParameter) {
                 printf("run actH\n");
                 json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
                 publish_json(json_send);
-                free(json_send); // Free the JSON string after publishing
+                free(json_resp); // Free the JSON string after publishing
+
             }
             else if(run_val <= rule_arr[i].valL){
                 //assign reg2 value to actL
                 printf("run actL\n");
                 json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
-                publish_json(json_send);
             }
             vTaskDelay(pdMS_TO_TICKS(10));
         }
@@ -945,10 +984,9 @@ void rule_check(void *pvParameter) {
 
 void publish_json(char *json_resp) {
     ESP_LOGI(TAG, "Publishing JSON data: %s", json_resp);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnconn/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, "/oneM2M/req/irnconn/SIR6879c/CSE001/json", json_resp, 0, 1, 0); 
     esp_mqtt_client_publish(client, "/oneM2M/req/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, "/oneM2M/req/irnaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, "/oneM2M/req/irnbufmnt/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, "/oneM2M/req/irnbufaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
-    free(json_resp); // Free the JSON string after publishing
 }

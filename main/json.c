@@ -61,6 +61,7 @@ char* create_cnt(char *cnt_type,int i) {
 
     return json_string;
 }
+
 char* create_devcnt_sub() {
     cJSON *root, *pc, *sub, *nu;
     char *json_string = NULL;
@@ -108,6 +109,7 @@ char* create_devcnt_sub() {
 
     return json_string;
 }
+
 char* create_cnt_sub(char* sub_type, char* nu, char* id, int i){
     cJSON *root, *pc, *sub, *enc, *net_array, *chty_array, *nu_array;
     char *json_string = NULL;
@@ -322,6 +324,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
 
     return json_string;
 }
+
 char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
@@ -335,7 +338,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15184");            // (Device to Cloud on MNTCNT container);
     cJSON_AddStringToObject(root, "fr", "SIR6879c");
-    cJSON_AddStringToObject(root, "rqi", "m_mntSIR68326");
+    cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -460,14 +463,19 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
         "em2_currN"     // Neutral Current
     };
 
+    // TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+    // DATA={
+    // "rsc" : 4000,
+    // "rqi" : "m_mntSIR68326",
+    // "rvi" : "3"
+    // }
 
-
-    //cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
-    //cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
+    cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
+    cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
 
     for(int i = 0 ; i < sizeof(keys) / sizeof(keys[0]); i++) {
         // float val = master_read_holding_register_float_Swap(i);
-        float val = master_read_holding_register_float_test(i + 39);
+        float val = master_read_holding_register_float_test(i + 8);
         cJSON_AddNumberToObject(con, keys[i], val);
     }
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -574,7 +582,7 @@ char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_ty
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15186");
     cJSON_AddStringToObject(root, "fr", "SIR6879c");
-    cJSON_AddStringToObject(root, "rqi", "ALTCNTTTTTTTTTTT");
+    cJSON_AddStringToObject(root, "rqi", "alert-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -952,9 +960,9 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "06");
+    cJSON_AddStringToObject(con, "msgTy", "06");                                                // 06: Get Existing Schedule List Response
     cJSON_AddStringToObject(con, "astTy", ast_type);
-    cJSON_AddStringToObject(con, "ctlTy", "06");
+    cJSON_AddStringToObject(con, "ctlTy", "06");                                                // 06: Get Existing Schedule List
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     free(dgt); // Free the dgt string after use
@@ -1239,9 +1247,9 @@ void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
 
 void control_panel_alert() {
     // Read coil states once
-    alert_1[0] = master_read_coil(2) ? '1' : '0';      // ifd_open
-    alert_1[1] = master_read_coil(3) ? '1' : '0';      // pwr_off
-    alert_1[2] = master_read_coil(6) ? '1' : '0';       // L70_trip
+    alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
+    alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
+    alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
 
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected

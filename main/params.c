@@ -13,14 +13,14 @@ enum mb_size{
 
 typedef enum {
     // COIL REGISTERS
-    light_on = 340,
-    light_off = 341,
-    ifd_open = 323,
-    pwr_off = 324,
-    L30_trip = 332,
-    L30_running = 333,
-    L70_trip = 334,
-    L70_running = 335,
+    light_on = 340,                 // L70% START CMD HM
+    light_off = 341,                // L70% STOP CMD HMI
+    ifd_open = 323,                 // IFD Door Open    
+    pwr_off = 324,                  // Power Off Command
+    L30_trip = 332,                 // L30% Trip Command    
+    L30_running = 333,              // L30% Running Command 
+    L70_trip = 334,                 // L70% Trip Command    
+    L70_running = 335,              // L70% Running Command
 
     // ENERGY METER 1
     em1_voltR   = 100,  // Voltage ( R )
