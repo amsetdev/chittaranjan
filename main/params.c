@@ -2,7 +2,7 @@
 #include "modbus.h"
 
 
-extern const mb_parameter_descriptor_t device_parameters[] = {
+const mb_parameter_descriptor_t device_parameters[] = {
     {CID_COIL_0, STR("SLV_DLY_S_1"), STR("bit"), 1, MB_PARAM_COIL, 288, 1,
      COIL_OFFSET(coils_port0), PARAM_TYPE_U8, 1, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
     {CID_COIL_1, STR("SLV_DLY_S_2"), STR("bit"), 1, MB_PARAM_COIL, 289, 1,

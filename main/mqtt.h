@@ -39,7 +39,6 @@ extern size_t sch_count;
 void load_nvs(const char *namespace, const char *key, void** arr,size_t element_size, size_t *count);
 
 void mqtt_app_start(void);
-//void publish_data(void);
 void publish_json(char *json_resp);
 esp_err_t clear_nvs_namespace(const char* namespace);
 void clear_rules();
@@ -53,9 +52,6 @@ void rule_check(void *pvParameter);
 extern esp_mqtt_client_handle_t client;
 
 void mqtt_app_start(void);
-void publish_data_to_cloud(void *pvParameters);
-void telemetry_publish(char *data);
-void attribute_publish(char *data);
 
 extern esp_mqtt_client_handle_t client;
 extern SemaphoreHandle_t fault_mutex;

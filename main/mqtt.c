@@ -879,37 +879,6 @@ void mqtt_app_start(void)
     esp_mqtt_client_start(client);
 }
 
-void telemetry_publish(char *data)
-{
-
-    int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", data, 0, 1, 0);
-    if (msg == -1)
-    {
-        ESP_LOGE(TAG, "Failed to publish telemetry data");
-    }
-    else
-    {
-        ESP_LOGI(TAG, "Telemetry data published successfully");
-    }
-    free(data);
-    data = NULL;
-}
-
-void attribute_publish(char *data)
-{
-    int msg = esp_mqtt_client_publish(client, "v1/devices/me/attributes", data, 0, 1, 0);
-    if (msg == -1)
-    {
-        ESP_LOGE(TAG, "Failed to publish attribute data");
-    }
-    else
-    {
-        ESP_LOGI(TAG, "Attribute data published successfully");
-    }
-    free(data);
-    data = NULL;
-}
-
 void monitoring1(void *pvParameter)
 {
     char *json_send;
