@@ -78,7 +78,8 @@ static void* master_get_param_data(const mb_parameter_descriptor_t* param_descri
     return instance_ptr;
 }
 
-float master_read_coil(uint16_t cid) {
+float master_read_coil(uint16_t cid) 
+{
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     bool coil_value = false;  // Default to false, representing either 0 or an error state
@@ -142,7 +143,8 @@ float master_read_holding_register(uint16_t cid) {
                      value);
             
             // Check if value is within the expected range
-            if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
+            if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) 
+            {
                 ESP_LOGW(TAG, "Value is out of range: %f", value);
                 return NAN;  // Return NAN if the value is out of range
             }
@@ -160,11 +162,60 @@ float master_read_holding_register(uint16_t cid) {
     return value;
 }
 
+float master_read_input(uint16_t cid)
+ {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+    float value = 0;
+
+    // Get parameter descriptor for the given CID
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_INPUT) {
+        void* temp_data_ptr = master_get_param_data(param_descriptor);
+        assert(temp_data_ptr);
+
+        uint8_t type = 0;
+        ESP_LOGI(TAG, "Reading input: %s", (char*)param_descriptor->param_key);
+
+        err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+
+        if (err == ESP_OK) {
+            value = *(float*)temp_data_ptr;
+
+            ESP_LOGI(TAG, "Input CID #%u %s (%s) value = %f read successfully.",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     param_descriptor->param_units,
+                     value);
+
+            if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
+                ESP_LOGW(TAG, "Value out of range: %f", value);
+                return NAN;
+            }
+
+        } else {
+            ESP_LOGE(TAG, "Input CID #%u (%s) read failed, err = 0x%x (%s).",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     (int)err,
+                     esp_err_to_name(err));
+        }
+
+    } else {
+        ESP_LOGE(TAG, "Invalid CID or not an input parameter: %u", cid);
+    }
+
+    return value;
+}
+
+
 float master_read_holding_register_float(uint16_t cid) {
     
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
-    float value = 0;  // Default to NAN to indicate an error if read fails
+    float value = 0;                                  // Default to NAN to indicate an error if read fails
 
     // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);

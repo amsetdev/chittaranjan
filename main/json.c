@@ -132,88 +132,93 @@ void telemetry_json(uint64_t timestamp)
     cJSON_AddItemToObject(root, "values", values);
 
     char *keysCoil[] = {
-        "S_TNK_1_FAULT",
-        "S_TNK_2_FAULT",
-        "S_TNK_3_FAULT",
-        "S_TNK_4_FAULT",
-        "S_TNK_5_FAULT",
-        "S_TNK_6_FAULT",
-        "S_TNK_7_FAULT",
-        "S_TNK_8_FAULT",
-        "S_VLV_1_OPN_CLS_STATUS",
-        "S_VLV_2_OPN_CLS_STATUS",
-        "M_TNK_1_FAULT",
-        "M_TNK_2_FAULT",
-        "M_TNK_3_FAULT",
-        "M_TNK_4_FAULT",
-        "M_TNK_5_FAULT",
-        "M_TNK_6_FAULT",
-        "M_TNK_7_FAULT",
-        "M_TNK_8_FAULT",
-        "M_VLV_1_OPN_CLS_STATUS",
-        "M_VLV_2_OPN_CLS_STATUS",
-        "UG_TNK_FAULT",
-        "M1_HMI_START",  // pump start coil command    (added in testing)
-        "M1_HMI_STOP",   // pump stop coil          (added in testing)
-        "M2_HMI_START",  // pump start coil
-        "M2_HMI_STOP",    // pump stop coil
-        "PUMP_1_ON",      // pump indicator coil
-        "PUMP_1_TRIP",
-        "PUMP_2_ON",     // pump indicator coil
-        "PUMP_2_TRIP",
-        "S_M_MPR_FAULT",
-        "UG_TNK_LOW",
-        "OH_TNK_FULL",
-        "OH_TNK_LOW",
-        "UPS_POWER_FAULT",
+        "POWER_ON-OFF_INDI",
+        "BOR_PUM_ON_OFF_INDI",
+        "BOR_PUMP_TRIP_INDI",
+        "UG_PUMP_INDI",
+        "UG_PUMP_TRIP_INDI",
+        "UG_SEN_FAU_INDI",
+        "OH_SEN_FAU_INDI",
+        "O_STR_CMD_PLS",
+        "O_STP_CMD_PLS",
+        "BOR_PUMP_A_M_SWT",
+        "UG_PUMP_A_M_SWT",  
+        "O_STR_CMD-PLS",
+        "OFF_STP_CMD_PLS",
+        "PLS_RTC_SET",
+         "MOV_TME-1_SET_SWT",
+        "CHK1",
+        "MOV_TME-2_SET_SWT",
+        "CHK_ON_OFF",
+        "MOV_TME-3_SET_SWT",
+        "MOV-3_CHK",
+        "MOV_TME-4_SET_SWT",
+        "MOV-4_CHK",
+        "BOE_TME-1_SET_SWT",
+        "BOR_TIM-1-CHK",
+        "BOR_TIM-2_SET-SWT",
+        "BOR_TME-2_CHK",
+        "VALVE-STS_ON-OFF_INDI"
+
     };
     char *keysHoldings_16[] = {
-        "SINA_TNK_1_LVL",
-        "SINA_TNK_2_LVL",
-        "SINA_TNK_3_LVL",
-        "SINA_TNK_4_LVL",
-        "SINA_TNK_5_LVL",
-        "SINA_TNK_6_LVL",
-        "SINA_TNK_7_LVL",
-        "SINA_TNK_8_LVL",
-        "MANJRA_TNK_1_LVL",
-        "MANJRA_TNK_2_LVL",
-        "MANJRA_TNK_3_LVL",
-        "MANJRA_TNK_4_LVL",
-        "MANJRA_TNK_5_LVL",
-        "MANJRA_TNK_6_LVL",
-        "MANJRA_TNK_7_LVL",
-        "MANJRA_TNK_8_LVL",
-        "UG_TANK_SINA_MANJRA",
-        "SINA_VLV_1_A_M",
-        "SINA_VLV_1_OPN_CLS",
-        "SINA_VLV_2_A_M",
-        "SINA_VLV_2_OPN_CLS",
-        "SINA_TIME_BASE",
-        "MANJRA_VLV_1_A_M",
-        "MANJRA_VLV_1_OPN_CLS",
-        "MANJRA_VLV_2_A_M",
-        "MANJRA_VLV_2_OPN_CLS",
-        "MANJRA_TIME_BASE",
-        "Pump_1",               // pump enable coil             (added in testing)
-        "Pump_2",               // pump enable coil
-        "Low_LVL_Bypass",
-        "PUMP_TIMEBASE",
-        "PUMP_1_A_M",
-        "PUMP_2_A_M",
-        "CT_1",
-        "CT_2",
-        "CT_3",
-        "CT_4",
-        "TIME_1_HR_START",
-        "TIME_1_HR_STOP",
-        "TIME_2_HR_START",
-        "TIME_2_HR_STOP",
-        "TIME_3_HR_START",
-        "TIME_3_HR_STOP",
-        "TIME_4_HR_START",
-        "TIME_4_HR_STOP",
-    };
+ "FLW_SEN_DISP"
+"BOR_PUMP_SET_START"
+"BOR_PUMP_SET_STOP"
+"UG_PUMP_PNT_START"
+"UG_PUMP_PNT_STOP"
+"TME_D_STS_TDS-SEN"
+"SET_DATE_RTC"
+"SET_TIME_RTC"
+"SET_DAY_RTC"
+"SET-T_1HR_STA"
+"SET-T_1M_STA"
+"SET-T_1S_STA"
+"T_1HR-END"
+"SET-T_1M_END"
+"SET-T_1S_END"
+"SET T2_HR_STR"
+"SET T2_M_STR"
+"SET T2_S_STR"
+"SET T2_HR_END"
+"SET T2_M_END"
+"SET T2_S_END"
+"SET T3_HR_STA"
+"SET T3_M_STA"
+"SET T3_S_STA"
+"SET T3_HR_END"
+"SET T3_M_END"
+"SET T3_S_END"
+"SET T4_HR_STA"
+"SET T4_M_STA"
+"SET T4_S_STA"
+"SET T4_HR_END"
+"SET T4_M_END"
+"SET T4_S_END"
+"SET-T_1HR_STA_B_PUMP"
+"SET_T_1MIN_STA_B_PUMP"
+"SET_T_1S_STA_B_PUMP"
+"SET_T_1HR_END_B_PUMP"
+"SET_T_1M_END_B_PUMP"
+"SET_T_1S_END_B_PUMP"
+"SET_T_2HR_STA_B_PUMP"
+"SET_T_2M_STA_B_PUMP"
+"SET_T_2S_STA_B_PUMP"
+"SET_T_2HR_END_B_PUMP"
+"SET_T_2M_END_B_PUMP"
+"SET_T_2S_END_B_PUMP"
+
+};
+    char *keysInput[] = 
+{
+    "DIP_UG_LVL",
+    "DIS_OH_LVL",
+    "TDS_SEN_DIS",
+    "RTC_DATE",
+    "RTC_TIME",
+    "RTC_DAY"
+};
+
     // char *keysHoldings_32[] = {
 
     // };
@@ -222,6 +227,10 @@ void telemetry_json(uint64_t timestamp)
 
     size_t sizeOfHoldings_16 = sizeof(keysHoldings_16) / sizeof(keysHoldings_16[0]);
     float valuesHoldings_16[sizeOfHoldings_16];
+
+     size_t sizepofinput = sizeof(keysInput) / sizeof(keysInput[0]);
+    float valuepofinput[sizepofinput];
+
     
     for (size_t i = 0; i < sizeOfCoil; i++)
     {   
@@ -232,7 +241,13 @@ void telemetry_json(uint64_t timestamp)
     {   
         float val = master_read_holding_register(sizeOfCoil + i); 
         valuesHoldings_16[i] = val;
-    }    
+    }  
+    
+     for (size_t i = 0; i < sizepofinput; i++)
+    {   
+       float val = master_read_input(sizeOfCoil + i); 
+        valuepofinput[i] = val;
+    }
       
     // Add key-value pairs to the "values" object
     for (size_t i = 0; i < sizeOfCoil; i++)
@@ -296,25 +311,33 @@ bool fault_check() {
 
         // Define Modbus Coil Names
         const char *keysCoil[] = {
-            "S_TNK_1_FAULT",
-            "S_TNK_2_FAULT",
-            "S_TNK_3_FAULT",
-            "S_TNK_4_FAULT",
-            "S_TNK_5_FAULT",
-            "S_TNK_6_FAULT",
-            "S_TNK_7_FAULT",
-            "S_TNK_8_FAULT",
-            "M_TNK_1_FAULT",
-            "M_TNK_2_FAULT",
-            "M_TNK_3_FAULT",
-            "M_TNK_4_FAULT",
-            "M_TNK_5_FAULT",
-            "M_TNK_6_FAULT",
-            "M_TNK_7_FAULT",
-            "M_TNK_8_FAULT",
-            "UG_TNK_FAULT",
-            "S_M_MPR_FAULT",
-            "UPS_POWER_FAULT",
+        "POWER_ON-OFF_INDI",
+        "BOR_PUM_ON_OFF_INDI",
+        "BOR_PUMP_TRIP_INDI",
+        "UG_PUMP_INDI",
+        "UG_PUMP_TRIP_INDI",
+        "UG_SEN_FAU_INDI",
+        "OH_SEN_FAU_INDI",
+        "O_STR_CMD_PLS",
+        "O_STP_CMD_PLS",
+        "BOR_PUMP_A_M_SWT",
+        "UG_PUMP_A_M_SWT",  
+        "O_STR_CMD-PLS",
+        "OFF_STP_CMD_PLS",
+        "PLS_RTC_SET",
+        "MOV_TME-1_SET_SWT",
+        "CHK1",
+        "MOV_TME-2_SET_SWT",
+        "CHK_ON_OFF",
+        "MOV_TME-3_SET_SWT",
+        "MOV-3_CHK",
+        "MOV_TME-4_SET_SWT",
+        "MOV-4_CHK",
+        "BOE_TME-1_SET_SWT",
+        "BOR_TIM-1-CHK",
+        "BOR_TIM-2_SET-SWT",
+        "BOR_TME-2_CHK",
+        "VALVE-STS_ON-OFF_INDI"
         };
         
         size_t sizeOfCoil = sizeof(keysCoil) / sizeof(keysCoil[0]);

@@ -13,6 +13,7 @@ void mqtt_publish_task(void *pvParameters);
 void fault_task(void *pvParameters);
 void telemetry_publish(char *data);
 void attribute_publish(char *data);
+void publish_data(void *pvParameters);
 
 
 
