@@ -51,7 +51,7 @@ void app_main(void)
     ESP_ERROR_CHECK(ret);
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
-    wifi_init();
+    wifi_init_sta();
 
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);

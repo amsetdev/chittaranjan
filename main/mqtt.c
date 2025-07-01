@@ -63,7 +63,7 @@ char *ack_val;
 
 uint32_t sensor_tp = 5000;
 uint32_t ext_monitoring1_tp = 5000;
-uint32_t monitoring1_tp = 60000;
+uint32_t monitoring1_tp = 2000;
 uint32_t check_tp = 5000;
 uint32_t json_len;
 
@@ -851,41 +851,8 @@ void sensor(void *pvParameter) {
 }
 
 void alert_check(void *pvParameter) {
-    char *json_send;                
-    char *dev_ID = "0422500005";                   
-    char *pst_ID = "0421100002";     
-    char *ast_ID[] = {"0421500002","0421600002"};   // 0421500002: Switch Room Meter, 0421600002: Switch Room Control Panel
-    char *app_ID = "04";                            // 04: 30/70 Lighting
-    char *ast_type[] = {"15","16"};                 // 15: Switch Room Meter, 16: Switch Room Control Panel
-    char *atl_val = "1";                            // Always "1" because we send alert only when the value is 
-    char *atl_type;                                 // Alert Type        
     while(1) {
         control_panel_alert();
-        if(alert_flag == 1) {
-           for(uint8_t i = 0; i < 3; i++) {
-               if(alert_1[i] =='1'){
-                    // if(i == 0) {
-                    //     atl_type = "09"; // Alert Type for Switch Room Meter ( door oppening )
-                    //     printf("Alert string: %s\n", alert_1);
-                    // } else if(i == 1) {
-                    //     atl_type = "02"; // Alert Type for Switch Room Control Panel
-                    //     printf("Alert string: %s\n", alert_1);
-                    // } else {
-                    //     atl_type = "06"; // Alert Type for External Monitoring
-                    //     printf("Alert string: %s\n", alert_1);
-                    // }
-
-                    // delete below :
-                    if(i == 0) {
-                        atl_type = "09";
-                        json_send = alert(dev_ID, ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
-                        publish_json(json_send);
-                        free(json_send); // Free the JSON string after publishing
-                    }
-               }
-            }
-            alert_flag = 0; // Reset alert flag after sending alerts
-        }
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }

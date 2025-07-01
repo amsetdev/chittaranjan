@@ -336,7 +336,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15184");            // (Device to Cloud on MNTCNT container);
+    cJSON_AddStringToObject(root, "to", "R39443");            // (Device to Cloud on MNTCNT container);
     cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -463,15 +463,9 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
         "em2_currN"     // Neutral Current
     };
 
-    // TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
-    // DATA={
-    // "rsc" : 4000,
-    // "rqi" : "m_mntSIR68326",
-    // "rvi" : "3"
-    // }
 
-    cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
-    cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
+    // cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
+    // cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
 
     for(int i = 0 ; i < sizeof(keys) / sizeof(keys[0]); i++) {
         // float val = master_read_holding_register_float_Swap(i);
@@ -1251,10 +1245,51 @@ void control_panel_alert() {
     alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
     alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
 
+
+    char *json_send;                
+    char *dev_ID = "0422500005";                   
+    char *pst_ID = "0421100002";     
+    char *ast_ID[] = {"0421500002","0421600002"};   // 0421500002: Switch Room Meter, 0421600002: Switch Room Control Panel
+    char *app_ID = "04";                            // 04: 30/70 Lighting
+    char *ast_type[] = {"15","16"};                 // 15: Switch Room Meter, 16: Switch Room Control Panel
+    char *atl_val = NULL;                            // Always "1" because we send alert only when the value is 
+    char *atl_type = NULL;                                 // Alert Type        
+
+    
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
         alert_flag = 1;
+        if(alert_flag == 1) {
+            for (uint8_t i = 0; i < 3; i++) {
+                if (alert_1[i] != alert_pre_1[i]) {
+                    if (alert_1[i] == '0') {
+                        atl_val = "0";
+                    } else if (alert_1[i] == '1') {
+                        atl_val = "1";
+                    }
+
+                    if (i == 0) {
+                        atl_type = "09";
+                        printf("Alert string: %s\n", alert_1);
+                    } else if (i == 1) {
+                        atl_type = "02";
+                        printf("Alert string: %s\n", alert_1);
+                    } else if (i == 2) {
+                        atl_type = "06";
+                        printf("Alert string: %s\n", alert_1);
+                    }
+
+                    json_send = alert(dev_ID, ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
+                    publish_json(json_send);
+                    free(json_send);
+                }
+            }
+        }
         strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(4) - 1);
         alert_pre_1[sizeof(4) - 1] = '\0';  
     }
+    alert_flag = 0; // Reset alert flag after sending alerts
+
 }
+
+ 
