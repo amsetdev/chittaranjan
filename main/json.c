@@ -146,7 +146,7 @@ void telemetry_json(uint64_t timestamp)
         "O_STR_CMD-PLS",
         "OFF_STP_CMD_PLS",
         "PLS_RTC_SET",
-         "MOV_TME-1_SET_SWT",
+        "MOV_TME-1_SET_SWT",
         "CHK1",
         "MOV_TME-2_SET_SWT",
         "CHK_ON_OFF",
@@ -161,75 +161,87 @@ void telemetry_json(uint64_t timestamp)
         "VALVE-STS_ON-OFF_INDI"
 
     };
-    char *keysHoldings_16[] = {
- "FLW_SEN_DISP"
-"BOR_PUMP_SET_START"
-"BOR_PUMP_SET_STOP"
-"UG_PUMP_PNT_START"
-"UG_PUMP_PNT_STOP"
-"TME_D_STS_TDS-SEN"
-"SET_DATE_RTC"
-"SET_TIME_RTC"
-"SET_DAY_RTC"
-"SET-T_1HR_STA"
-"SET-T_1M_STA"
-"SET-T_1S_STA"
-"T_1HR-END"
-"SET-T_1M_END"
-"SET-T_1S_END"
-"SET T2_HR_STR"
-"SET T2_M_STR"
-"SET T2_S_STR"
-"SET T2_HR_END"
-"SET T2_M_END"
-"SET T2_S_END"
-"SET T3_HR_STA"
-"SET T3_M_STA"
-"SET T3_S_STA"
-"SET T3_HR_END"
-"SET T3_M_END"
-"SET T3_S_END"
-"SET T4_HR_STA"
-"SET T4_M_STA"
-"SET T4_S_STA"
-"SET T4_HR_END"
-"SET T4_M_END"
-"SET T4_S_END"
-"SET-T_1HR_STA_B_PUMP"
-"SET_T_1MIN_STA_B_PUMP"
-"SET_T_1S_STA_B_PUMP"
-"SET_T_1HR_END_B_PUMP"
-"SET_T_1M_END_B_PUMP"
-"SET_T_1S_END_B_PUMP"
-"SET_T_2HR_STA_B_PUMP"
-"SET_T_2M_STA_B_PUMP"
-"SET_T_2S_STA_B_PUMP"
-"SET_T_2HR_END_B_PUMP"
-"SET_T_2M_END_B_PUMP"
-"SET_T_2S_END_B_PUMP"
-
-};
-    char *keysInput[] = 
+char *keysInput[] = 
 {
-    "DIP_UG_LVL",
-    "DIS_OH_LVL",
-    "TDS_SEN_DIS",
-    "RTC_DATE",
-    "RTC_TIME",
-    "RTC_DAY"
-};
+"DIS_OH_LVL",
+"DIP_UG_LVL",
+"TDS_SEN_DIS",
+"RTC_DATE",
+"RTC_TIME",
+"RTC_DD",
+"RTC_D_MM",
+"RTC_D_YY",
+"RTC_T_HH",
+"RTC_T_MM",
+"RTC_T_SS",
 
+};
+    char *keysHoldings_16[] = {
+ "FLW_SEN_DISP",
+"BOR_PUMP_SET_START",
+"BOR_PUMP_SET_STOP",
+"UG_PUMP_PNT_START",
+"UG_PUMP_PNT_STOP",
+"TME_D_STS_TDS-SEN",
+"SET-T_1HR_STA",
+"SET-T_1M_STA",
+"SET-T_1S_STA",
+"T_1HR-END",
+"SET-T_1M_END",
+"SET-T_1S_END",
+"SET T2_HR_STR",
+"SET T2_M_STR",
+"SET T2_S_STR",
+"SET T2_HR_END",
+"SET T2_M_END",
+"SET T2_S_END",
+"SET T3_HR_STA",
+"SET T3_M_STA",
+"SET T3_S_STA",
+"SET T3_HR_END",
+"SET T3_M_END",
+"SET T3_S_END",
+"SET T4_HR_STA",
+"SET T4_M_STA",
+"SET T4_S_STA",
+"SET T4_HR_END",
+"SET T4_M_END",
+"SET T4_S_END",
+"SET-T_1HR_STA_B_PUMP",
+"SET_T_1MIN_STA_B_PUMP",
+"SET_T_1S_STA_B_PUMP",
+"SET_T_1HR_END_B_PUMP",
+"SET_T_1M_END_B_PUMP",
+"SET_T_1S_END_B_PUMP",
+"SET_T_2HR_STA_B_PUMP",
+"SET_T_2M_STA_B_PUMP",
+"SET_T_2S_STA_B_PUMP",
+"SET_T_2HR_END_B_PUMP",
+"SET_T_2M_END_B_PUMP",
+"SET_T_2S_END_B_PUMP",
+"SET_T_HH",
+"SET_T_MM",
+"SET_T_SS",
+"SET_D_DD",
+"SET_D_MM",
+"SET_D_YY",
+
+};
+ 
     // char *keysHoldings_32[] = {
 
     // };
     size_t sizeOfCoil = sizeof(keysCoil) / sizeof(keysCoil[0]);
     bool valuesCoil[sizeOfCoil];
 
+     size_t sizepofinput = sizeof(keysInput) / sizeof(keysInput[0]);
+    float valuepofinput[sizepofinput];
+
     size_t sizeOfHoldings_16 = sizeof(keysHoldings_16) / sizeof(keysHoldings_16[0]);
     float valuesHoldings_16[sizeOfHoldings_16];
 
-     size_t sizepofinput = sizeof(keysInput) / sizeof(keysInput[0]);
-    float valuepofinput[sizepofinput];
+    //  size_t sizepofinput = sizeof(keysInput) / sizeof(keysInput[0]);
+    // float valuepofinput[sizepofinput];
 
     
     for (size_t i = 0; i < sizeOfCoil; i++)
@@ -237,18 +249,18 @@ void telemetry_json(uint64_t timestamp)
         valuesCoil[i] = master_read_coil(i);
     }
     
-    for (size_t i = 0; i < sizeOfHoldings_16; i++)
-    {   
-        float val = master_read_holding_register(sizeOfCoil + i); 
-        valuesHoldings_16[i] = val;
-    }  
-    
      for (size_t i = 0; i < sizepofinput; i++)
     {   
-       float val = master_read_input(sizeOfCoil + i); 
+       float val = master_read_input(CID_INPUT_0 + i); 
         valuepofinput[i] = val;
     }
-      
+    
+     for (size_t i = 0; i < sizeOfHoldings_16; i++)
+    {   
+        float val = master_read_holding_register(CID_HOLD_DATA_0 + i); 
+        valuesHoldings_16[i] = val;
+    }  
+
     // Add key-value pairs to the "values" object
     for (size_t i = 0; i < sizeOfCoil; i++)
     {

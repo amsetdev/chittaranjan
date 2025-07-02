@@ -239,7 +239,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 float val = value->valuedouble; 
                 int cid = cidVal->valueint;
 
-                esp_err_t err  = master_write_holding_register_float(cid, val);
+                esp_err_t err  = master_write_holding_register_float(CID_HOLD_DATA_0, 123.25);
 
                 if (err == ESP_OK)
                 {   

@@ -52,8 +52,14 @@ void app_main(void)
     
     wifi_init();
     
-    xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
+    // xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
     // xTaskCreate(fault_task, "FaultCheckTask", 4096, NULL, 1, NULL);
+    master_write_holding_register_float(CID_HOLD_DATA_0, 123.25);
+
+    master_write_holding_register_float(CID_HOLD_DATA_0, 123.25);
+    float val = master_read_holding_register_float_test(CID_HOLD_DATA_0);
+      ESP_LOGI("HOLD_READ", "Value read from holding register CID 39: %.2f", val);
+
 }
 
 

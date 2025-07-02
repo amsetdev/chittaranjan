@@ -60,6 +60,12 @@ enum {
     CID_INPUT_3,
     CID_INPUT_4,
     CID_INPUT_5,
+    CID_INPUT_6,
+    CID_INPUT_7,
+    CID_INPUT_8,
+    CID_INPUT_9,
+    CID_INPUT_10,
+    CID_INPUT_11,
     // ALL holding registers
     CID_HOLD_DATA_0,
     CID_HOLD_DATA_1,
@@ -67,9 +73,6 @@ enum {
     CID_HOLD_DATA_3,
     CID_HOLD_DATA_4,
     CID_HOLD_DATA_5,
-    CID_HOLD_DATA_6,
-    CID_HOLD_DATA_7,
-    CID_HOLD_DATA_8,
     CID_HOLD_DATA_9,
     CID_HOLD_DATA_10,
     CID_HOLD_DATA_11,
@@ -106,6 +109,15 @@ enum {
     CID_HOLD_DATA_42,
     CID_HOLD_DATA_43,
     CID_HOLD_DATA_44,
+    CID_HOLD_DATA_45,
+    CID_HOLD_DATA_46,
+    CID_HOLD_DATA_47,
+    CID_HOLD_DATA_48,
+    CID_HOLD_DATA_49,
+    CID_HOLD_DATA_50,
+    // CID_HOLD_DATA_51,
+    // CID_HOLD_DATA_52,
+
     CID_COUNT
 };
 

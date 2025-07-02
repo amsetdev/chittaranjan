@@ -146,16 +146,16 @@ typedef struct {
     uint16_t holding_data84;   
     uint16_t holding_data85;
     uint16_t holding_data86;
-    uint16_t holding_data87;
-    uint16_t holding_data88;
-    uint16_t holding_data89;
-    uint16_t holding_data90;
-    uint16_t holding_data91;
-    uint16_t holding_data92;
-    uint16_t holding_data93;
-    uint16_t holding_data94;
-    uint16_t holding_data95;
-    uint16_t holding_data96;
+    // uint16_t holding_data87;
+    // uint16_t holding_data88;
+    // uint16_t holding_data89;
+    // uint16_t holding_data90;
+    // uint16_t holding_data91;
+    // uint16_t holding_data92;
+    // uint16_t holding_data93;
+    // uint16_t holding_data94;
+    // uint16_t holding_data95;
+    // uint16_t holding_data96;
 } holding_reg_params_t1;
 #pragma pack(pop)
 
@@ -189,6 +189,10 @@ typedef struct
     uint16_t input_data5;
     uint16_t input_data6;
     uint16_t input_data7;
+    uint16_t input_data8;
+    uint16_t input_data9;
+    uint16_t input_data10;
+    uint16_t input_data11;
     uint16_t data_block1[150];
 } input_reg_params_t;
 #pragma pack(pop)

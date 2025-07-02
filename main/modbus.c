@@ -308,7 +308,8 @@ uint32_t master_read_holding_register_32U(uint16_t cid) {
     return value;
 }   
 
-float master_read_holding_register_float_test(uint16_t cid) {
+float master_read_holding_register_float_test(uint16_t cid)
+ {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     float value = 0;  // Default to NaN to indicate an error
@@ -508,7 +509,7 @@ esp_err_t master_init(void) {
         return ESP_ERR_INVALID_STATE;
     }
 
-    err = uart_set_pin(MB_PORT_NUM, 17, 16, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+    err = uart_set_pin(MB_PORT_NUM, 17, 16, 22, UART_PIN_NO_CHANGE);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to set UART pins.");
         return ESP_ERR_INVALID_STATE;
