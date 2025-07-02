@@ -821,15 +821,29 @@ void monitoring1(void *pvParameter) {
     char *json_send;
     char *dev_ID = "0422500005";
     // char *astID[2] = {"0421500002","0421600002"};
-    char* ast_ID = "0421500002";
-    char *pst_ID = "0421100002";
-  
+    char* ast_ID = NULL;                // In Loop
+    char *pst_ID = NULL;                // In Loop
+    char *appID = "04";                 // 04: 30/70 Lighting   (Note : It change for different Application)
+    char *msgTy = "01";                 //01: Energy Meter Data/Sensor Data
+    char *astTy = "15";                 //15: Switch Room Meter  (Note : It change for different Application)
+    uint8_t mon_offset = 0;
     while (1) {
-        json_send = monitoring(dev_ID, ast_ID, pst_ID);
-        publish_json(json_send);
-        free(json_send); // Free the JSON string after publishing
-        // Delay for the next occurrence
-        vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
+        for(uint8_t i = 0; i < 2; i++){
+            if( i == 0){
+                ast_ID = "0421500002";          // 70 % lighting asset id
+                pst_ID = "0421100002";          // 70 % passet ID
+                mon_offset = 8;
+            }else{
+                // Need to replace by 30 % lighting 
+                ast_ID = "0421500002";          // 30 % lighting asset id
+                pst_ID = "0421100002";          // 30 % passet ID
+                mon_offset = 45;
+            }
+            json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
+            publish_json(json_send);
+            free(json_send);        // Free the JSON string after publishing
+            vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
+        }
     }
 }
 

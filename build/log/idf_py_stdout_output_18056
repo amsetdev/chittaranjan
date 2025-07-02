@@ -1,0 +1,78 @@
+[1/5] cmd.exe /C "cd /D C:\Users\Admin\Desktop\Projects\1M2M_Lighting\build\esp-idf\esptool_py && C:\Users\Admin\.espressif\python_env\idf5.3_py3.11_env\Scripts\python.exe C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3/components/partition_table/check_sizes.py --offset 0x10000 partition --type app C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/partition_table/partition-table.bin C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/mqtt_ssl.bin"
+mqtt_ssl.bin binary size 0xfc160 bytes. Smallest app partition is 0x200000 bytes. 0x103ea0 bytes (51%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] cmd.exe /C "cd /D C:\Users\Admin\Desktop\Projects\1M2M_Lighting\build\bootloader\esp-idf\esptool_py && C:\Users\Admin\.espressif\python_env\idf5.3_py3.11_env\Scripts\python.exe C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3/components/partition_table/check_sizes.py --offset 0x10000 bootloader 0x1000 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/bootloader.bin"
+Bootloader binary size 0x6880 bytes. 0x8780 bytes (56%) free.
+[2/3] cmd.exe /C "cd /D C:\Users\Admin\.espressif\frameworks\esp-idf-v5.3\components\esptool_py && C:\Users\Admin\.espressif\tools\cmake\3.24.0\bin\cmake.exe -D IDF_PATH=C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3 -D SERIAL_TOOL=C:/Users/Admin/.espressif/python_env/idf5.3_py3.11_env/Scripts/python.exe;;C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3/components/esptool_py/esptool/esptool.py;--chip;esp32 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_resptool.py --chip esp32 -p COM7 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 bootloader/bootloader.bin 0x20000 mqtt_ssl.bin 0x10000 partition_table/partition-table.bin
+esptool.py v4.8.1
+Serial port COM7
+Connecting..............
+Chip is ESP32-D0WD-V3 (revision v3.1)
+Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+Crystal is 40MHz
+MAC: c4:d8:d5:8d:48:cc
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00001000 to 0x00007fff...
+Flash will be erased from 0x00020000 to 0x0011cfff...
+Flash will be erased from 0x00010000 to 0x00010fff...
+SHA digest in image updated
+Compressed 26752 bytes to 16360...
+Writing at 0x00001000... (100 %)
+Wrote 26752 bytes (16360 compressed) at 0x00001000 in 0.9 seconds (effective 242.9 kbit/s)...
+Hash of data verified.
+Compressed 1032544 bytes to 643278...
+Writing at 0x00020000... (2 %)
+Writing at 0x00029e48... (5 %)
+Writing at 0x000387fa... (7 %)
+Writing at 0x0004137e... (10 %)
+Writing at 0x0004617a... (12 %)
+Writing at 0x0004f364... (15 %)
+Writing at 0x000557ce... (17 %)
+Writing at 0x0005b622... (20 %)
+Writing at 0x00060fe6... (22 %)
+Writing at 0x000673b0... (25 %)
+Writing at 0x0006d334... (27 %)
+Writing at 0x00072e43... (30 %)
+Writing at 0x00078a0b... (32 %)
+Writing at 0x0007e6a1... (35 %)
+Writing at 0x0008446d... (37 %)
+Writing at 0x0008a3f7... (40 %)
+Writing at 0x0008ff0b... (42 %)
+Writing at 0x0009647b... (45 %)
+Writing at 0x0009c197... (47 %)
+Writing at 0x000a1f38... (50 %)
+Writing at 0x000a78e5... (52 %)
+Writing at 0x000acaee... (55 %)
+Writing at 0x000b1f00... (57 %)
+Writing at 0x000b77ee... (60 %)
+Writing at 0x000bcd81... (62 %)
+Writing at 0x000c2151... (65 %)
+Writing at 0x000c78e6... (67 %)
+Writing at 0x000cd699... (70 %)
+Writing at 0x000d3003... (72 %)
+Writing at 0x000d8eb6... (75 %)
+Writing at 0x000de9f9... (77 %)
+Writing at 0x000e3f5e... (80 %)
+Writing at 0x000eafb1... (82 %)
+Writing at 0x000f55f4... (85 %)
+Writing at 0x000fbb23... (87 %)
+Writing at 0x0010383e... (90 %)
+Writing at 0x00109624... (92 %)
+Writing at 0x0010f09b... (95 %)
+Writing at 0x0011538f... (97 %)
+Writing at 0x0011a67a... (100 %)
+Wrote 1032544 bytes (643278 compressed) at 0x00020000 in 15.2 seconds (effective 543.6 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 105...
+Writing at 0x00010000... (100 %)
+Wrote 3072 bytes (105 compressed) at 0x00010000 in 0.1 seconds (effective 314.4 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+eset;write_flash;@flash_args -D WORKING_DIRECTORY=C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build -P C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3/components/esptool_py/run_serial_tool.cmake"

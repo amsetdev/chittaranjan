@@ -1,0 +1,757 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff00c0,len:11816
+load:0x40078000,len:22044
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+load:0x40080404,len:3904
+entry 0x40080640
+[0;32mI (34) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (34) boot: compile time Jul  1 2025 14:51:10[0m
+[0;32mI (34) boot: Multicore bootloader[0m
+[0;32mI (38) boot: chip revision: v3.1[0m
+[0;32mI (42) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (47) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (51) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (56) boot: Enabling RNG early entropy source...[0m
+[0;32mI (61) boot: Partition Table:[0m
+[0;32mI (65) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (72) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (80) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (87) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (94) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (102) boot: End of partition table[0m
+[0;32mI (106) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=2f904h (194820) map[0m
+[0;32mI (184) esp_image: segment 1: paddr=0004f92c vaddr=3ffb0000 size=006ech (  1772) load[0m
+[0;32mI (185) esp_image: segment 2: paddr=00050020 vaddr=400d0020 size=b0ae8h (723688) map[0m
+[0;32mI (446) esp_image: segment 3: paddr=00100b10 vaddr=3ffb06ec size=03780h ( 14208) load[0m
+[0;32mI (452) esp_image: segment 4: paddr=00104298 vaddr=40080000 size=18950h (100688) load[0m
+[0;32mI (505) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (505) boot: Checking flash encryption...[0m
+[0;32mI (505) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (513) boot: Disabling RNG early entropy source...[0m
+[0;32mI (530) cpu_start: Multicore app[0m
+[0;32mI (538) cpu_start: Pro cpu start user code[0m
+[0;32mI (539) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (539) app_init: Application information:[0m
+[0;32mI (541) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (546) app_init: App version:      18bd63d-dirty[0m
+[0;32mI (552) app_init: Compile time:     Jul  1 2025 14:50:46[0m
+[0;32mI (558) app_init: ELF file SHA256:  29323c43f...[0m
+[0;32mI (563) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (568) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (573) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (578) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (583) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (590) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (596) heap_init: At 3FFB9E78 len 00026188 (152 KiB): DRAM[0m
+[0;32mI (602) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (609) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (615) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (623) spi_flash: detected chip: generic[0m
+[0;32mI (626) spi_flash: flash io: dio[0m
+[0;33mW (630) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;33mW (643) flash_encrypt: Flash encryption mode is DEVELOPMENT (not secure)[0m
+[0;33mW (651) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (661) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (672) main_task: Started on CPU0[0m
+[0;32mI (682) main_task: Calling app_main()[0m
+[0;32mI (682) main: [APP] Startup..[0m
+[0;32mI (682) main: [APP] Free memory: 268764 bytes[0m
+[0;32mI (682) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (722) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (722) uart: queue free spaces: 20[0m
+[0;32mI (772) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (772) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (782) wifi:wifi driver task: 3ffc5840, prio:23, stack:6656, core=0[0m
+[0;32mI (792) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (792) wifi:wifi certification version: v7.0[0m
+[0;32mI (792) wifi:config NVS flash: enabled[0m
+[0;32mI (792) wifi:config nano formating: disabled[0m
+[0;32mI (802) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (802) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (812) wifi:Init management short buffer num: 32[0m
+[0;32mI (812) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (822) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (822) wifi:Init static rx buffer num: 10[0m
+[0;32mI (822) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (832) wifi_init: rx ba win: 6[0m
+[0;32mI (832) wifi_init: accept mbox: 6[0m
+[0;32mI (842) wifi_init: tcpip mbox: 32[0m
+[0;32mI (842) wifi_init: udp mbox: 6[0m
+[0;32mI (842) wifi_init: tcp mbox: 6[0m
+[0;32mI (852) wifi_init: tcp tx win: 5760[0m
+[0;32mI (852) wifi_init: tcp rx win: 5760[0m
+[0;32mI (862) wifi_init: tcp mss: 1440[0m
+[0;32mI (862) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (862) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (872) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+[0;32mI (962) wifi:mode : sta (04:83:08:6b:80:70)[0m
+[0;32mI (962) wifi:enable tsf[0m
+[0;31mE (962) MB_PORT_COMMON: eMBMasterPoll(366): Send buffer initialization fail.[0m
+[0;32mI (972) wifi: wifi_init_sta finished.[0m
+[0;32mI (982) wifi:new:<2,1>, old:<1,0>, ap:<255,255>, sta:<2,1>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (982) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (982) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (992) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (1092) wifi:[ADDBA]RX DELBA, reason:39, delete tid:0, initiator:0(recipient)[0m
+[0;32mI (1092) wifi:[ADDBA]RX DELBA, reason:39, delete tid:1, initiator:1(originator)[0m
+[0;32mI (1102) wifi:connected with KCP, aid = 2, channel 2, 40U, bssid = f0:09:0d:b6:6f:28[0m
+[0;32mI (1102) wifi:security: WPA2-PSK, phy: bgn, rssi: -36[0m
+[0;32mI (1112) wifi:pm start, type: 1[0m
+
+[0;32mI (1112) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (1132) wifi:<ba-add>idx:0 (ifx:0, f0:09:0d:b6:6f:28), tid:0, ssn:2, winSize:64[0m
+[0;32mI (1182) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (2622) esp_netif_handlers: sta ip: 192.168.1.101, mask: 255.255.255.0, gw: 192.168.1.1[0m
+[0;32mI (2622) wifi: got ip:192.168.1.101[0m
+[0;32mI (2622) wifi: connected to ap SSID:KCP password:123456789[0m
+[0;32mI (2632) mqtt: [APP] Free memory: 209284 bytes[0m
+[0;32mI (2632) mqtt: Other event id:7[0m
+[0;32mI (2652) wifi:<ba-add>idx:1 (ifx:0, f0:09:0d:b6:6f:28), tid:6, ssn:1, winSize:64[0m
+[0;32mI (5142) mqtt: MQTT_EVENT_CONNECTED[0m
+[0;32mI (5142) mqtt: subscribe successful, msg_id=30926[0m
+[0;32mI (5152) mqtt: subscribe successful, msg_id=43624[0m
+[0;32mI (5152) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (5212) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=30926[0m
+[0;32mI (5262) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=43624[0m
+[0;32mI (5262) mqtt: MQTT_EVENT_PUBLISHED, msg_id=45368[0m
+[0;32mI (5262) mqtt: MQTT_EVENT_PUBLISHED, msg_id=2807[0m
+[0;32mI (5312) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112074993",
+      "pi" : "R15182",
+      "ct" : "20250701T145952",
+      "lt" : "20250701T145952",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112089504",
+      "et" : "20250711T145952",
+      "st" : 15110,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5372) mqtt: [0m
+[0;32mI (5372) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5392) mqtt: MQTT_EVENT_PUBLISHED, msg_id=13753[0m
+[0;32mI (5392) mqtt: MQTT_EVENT_PUBLISHED, msg_id=59995[0m
+[0;32mI (5392) mqtt: MQTT_EVENT_PUBLISHED, msg_id=3174[0m
+[0;32mI (5402) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112074994",
+      "pi" : "R15182",
+      "ct" : "20250701T145952",
+      "lt" : "20250701T145952",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112089505",
+      "et" : "20250711T145952",
+      "st" : 15111,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5462) mqtt: [0m
+[0;32mI (5472) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5492) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112074995",
+      "pi" : "R15182",
+      "ct" : "20250701T145952",
+      "lt" : "20250701T145952",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112089506",
+      "et" : "20250711T145952",
+      "st" : 15112,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5552) mqtt: [0m
+[0;32mI (5552) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5572) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112074996",
+      "pi" : "R15182",
+      "ct" : "20250701T145952",
+      "lt" : "20250701T145952",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112089507",
+      "et" : "20250711T145952",
+      "st" : 15113,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5632) mqtt: [0m
+[0;32mI (5632) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5652) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "92994649-1b23-43ba-a984-f0eb5f66c9e8",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112074998",
+            "pi" : "R39235",
+            "ct" : "20250701T145952",
+            "lt" : "20250701T145952",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112089509",
+            "et" : "20250711T145952",
+            "st" : 3890,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "010720251459521"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (5742) mqtt: [0m
+[0;32mI (5752) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (5752) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112089509"
+}
+[0;32mI (5762) mqtt: [0m
+[0;32mI (5762) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (5772) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 01
+Part 2: 07
+Part 3: 2025
+Part 4: 14
+Part 5: 59
+Part 6: 52
+Part 7: 14
+[0;32mI (5782) RTC time is : : 2025-07-01 14:59:51, 33.75 deg Cel[0m
+[0;32mI (5792) DS3213: Converted IST time: 2025-07-01 14:59:51[0m
+Timestamp in ot_stamp: 20250701T145951
+[0;32mI (6782) RTC time is : : 2025-07-01 14:59:52, 34.00 deg Cel[0m
+[0;32mI (6782) DS3213: Converted IST time: 2025-07-01 14:59:52[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (7642) main_task: Returned from app_main()[0m
+[0;32mI (7642) RTC time is : : 2025-07-01 14:59:53, 34.00 deg Cel[0m
+[0;32mI (7642) DS3213: Converted IST time: 2025-07-01 14:59:53[0m
+Timestamp in dgt_stamp: 01072025145952
+[0;32mI (7782) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250701T145951",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"01072025145952",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (7832) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112074997",
+      "pi" : "R15182",
+      "ct" : "20250701T145952",
+      "lt" : "20250701T145952",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112089508",
+      "et" : "20250711T145952",
+      "st" : 15114,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (7892) mqtt: [0m
+[0;32mI (7892) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (7912) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "e98daf32-4138-45e4-a987-3aff2fd94160",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112074999",
+            "pi" : "R39235",
+            "ct" : "20250701T145952",
+            "lt" : "20250701T145952",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112089510",
+            "et" : "20250711T145952",
+            "st" : 3891,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "010720251459521"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (8002) mqtt: [0m
+[0;32mI (8002) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (8012) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112089510"
+}
+[0;32mI (8012) mqtt: [0m
+[0;32mI (8022) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (8032) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 01
+Part 2: 07
+Part 3: 2025
+Part 4: 14
+Part 5: 59
+Part 6: 52
+Part 7: 14
+[0;32mI (8042) RTC time is : : 2025-07-01 14:59:53, 34.00 deg Cel[0m
+[0;32mI (8042) DS3213: Converted IST time: 2025-07-01 14:59:53[0m
+Timestamp in ot_stamp: 20250701T145953
+[0;32mI (8642) RTC time is : : 2025-07-01 14:59:54, 34.00 deg Cel[0m
+[0;32mI (8642) DS3213: Converted IST time: 2025-07-01 14:59:54[0m
+Timestamp in ot_stamp: 20250701T145953
+[0;32mI (9042) RTC time is : : 2025-07-01 14:59:54, 34.00 deg Cel[0m
+[0;32mI (9042) DS3213: Converted IST time: 2025-07-01 14:59:54[0m
+Timestamp in dgt_stamp: 01072025145954
+size is 37:[0;32mI (9642) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (9682) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9682) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (9692) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (9722) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9722) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (9732) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (9762) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9762) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (9772) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (9802) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9802) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (9812) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (9862) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9862) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (9872) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (9902) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9902) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (9912) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (9942) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9942) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (9952) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (9982) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9982) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (9992) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (10032) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10032) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (10032) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+Timestamp in dgt_stamp: 01072025145954
+[0;32mI (10042) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250701T145953",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"01072025145954",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (10082) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10092) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (10092) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (10112) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "c7bb8dee-aa0b-4f05-a9ae-4e156a86a83a",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112075000",
+            "pi" : "R39235",
+            "ct" : "20250701T145952",
+            "lt" : "20250701T145952",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112089511",
+            "et" : "20250711T145952",
+            "st" : 3892,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "010720251459521"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (10142) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10202) mqtt: [0m
+[0;32mI (10212) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (10212) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (10222) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (10222) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112089511"
+}
+[0;32mI (10242) mqtt: [0m
+[0;32mI (10242) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (10252) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 01
+Part 2: 07
+Part 3: 2025
+Part 4: 14
+Part 5: 59
+Part 6: 52
+Part 7: 14
+[0;32mI (10262) RTC time is : : 2025-07-01 14:59:56, 33.75 deg Cel[0m
+[0;32mI (10272) DS3213: Converted IST time: 2025-07-01 14:59:56[0m
+[0;32mI (10272) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10282) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (10292) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (10322) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10322) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (10332) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (10382) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10382) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (10392) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (10442) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10442) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (10452) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (10482) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10482) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (10492) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (10542) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10542) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (10552) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (10582) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10582) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (10592) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (10632) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10632) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (10632) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (10682) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10682) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (10692) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (10722) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10722) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (10732) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (10772) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10772) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (10772) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (10812) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10812) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (10822) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (10862) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10862) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (10872) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (10902) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10902) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (10912) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (10952) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10952) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (10952) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (11002) MASTER_TEST: Characteristic #34 em1_eneCn (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11002) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (11012) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (11052) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11052) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (11052) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (11092) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11092) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+[0;32mI (11092) MASTER_TEST: Reading holding register for CID: 37 (em1_rpLd)...[0m
+[0;32mI (11142) MASTER_TEST: Characteristic #37 em1_rpLd (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11142) MASTER_TEST: Final value for CID: 37 is 0.000000[0m
+[0;32mI (11152) MASTER_TEST: Reading holding register for CID: 38 (em1_thdVR)...[0m
+[0;32mI (11182) MASTER_TEST: Characteristic #38 em1_thdVR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11182) MASTER_TEST: Final value for CID: 38 is 0.000000[0m
+[0;32mI (11192) MASTER_TEST: Reading holding register for CID: 39 (em1_thdVY)...[0m
+[0;31mE (11232) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (11232) MASTER_TEST: Failed to read characteristic #39 (em1_thdVY), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (11242) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (11242) MASTER_TEST: Reading holding register for CID: 40 (em1_thdVB)...[0m
+Timestamp in ot_stamp: 20250701T145956
+[0;32mI (11262) RTC time is : : 2025-07-01 14:59:57, 33.75 deg Cel[0m
+[0;32mI (11262) DS3213: Converted IST time: 2025-07-01 14:59:57[0m
+[0;32mI (11282) MASTER_TEST: Characteristic #40 em1_thdVB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11282) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (11292) MASTER_TEST: Reading holding register for CID: 41 (em1_thdCR)...[0m
+[0;32mI (11332) MASTER_TEST: Characteristic #41 em1_thdCR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11332) MASTER_TEST: Final value for CID: 41 is 0.000000[0m
+[0;32mI (11332) MASTER_TEST: Reading holding register for CID: 42 (em1_thdCY)...[0m
+[0;32mI (11372) MASTER_TEST: Characteristic #42 em1_thdCY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11372) MASTER_TEST: Final value for CID: 42 is 0.000000[0m
+[0;32mI (11382) MASTER_TEST: Reading holding register for CID: 43 (em1_thdCB)...[0m
+[0;32mI (11422) MASTER_TEST: Characteristic #43 em1_thdCB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11422) MASTER_TEST: Final value for CID: 43 is 0.000000[0m
+[0;32mI (11432) MASTER_TEST: Reading holding register for CID: 44 (em1_currN)...[0m
+[0;32mI (11462) MASTER_TEST: Characteristic #44 em1_currN (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11472) MASTER_TEST: Final value for CID: 44 is 0.000000[0m
+[0;32mI (11472) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39443",
+	"fr":	"SIR6879c",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250701T145953",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500005",
+				"astID":	"0421500002",
+				"pstID":	"0421100002",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"01",
+				"astTy":	"04",
+				"dgt":	"01072025145954",
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volRB":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m

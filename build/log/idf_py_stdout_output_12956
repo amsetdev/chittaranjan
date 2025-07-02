@@ -1,0 +1,2657 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff00c0,len:11816
+load:0x40078000,len:22044
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+load:0x40080404,len:3904
+entry 0x40080640
+[0;32mI (34) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (34) boot: compile time Jul  1 2025 15:19:14[0m
+[0;32mI (34) boot: Multicore bootloader[0m
+[0;32mI (38) boot: chip revision: v3.1[0m
+[0;32mI (42) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (47) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (51) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (56) boot: Enabling RNG early entropy source...[0m
+[0;32mI (61) boot: Partition Table:[0m
+[0;32mI (65) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (72) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (80) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (87) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (94) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (102) boot: End of partition table[0m
+[0;32mI (106) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=333fch (209916) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=00053424 vaddr=3ffb0000 size=03each ( 16044) load[0m
+[0;32mI (196) esp_image: segment 2: paddr=000572d8 vaddr=40080000 size=08d40h ( 36160) load[0m
+[0;32mI (211) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=c0b18h (789272) map[0m
+[0;32mI (491) esp_image: segment 4: paddr=00120b40 vaddr=40088d40 size=0fc7ch ( 64636) load[0m
+[0;32mI (529) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (529) boot: Checking flash encryption...[0m
+[0;32mI (529) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (537) boot: Disabling RNG early entropy source...[0m
+[0;32mI (554) cpu_start: Multicore app[0m
+[0;32mI (562) cpu_start: Pro cpu start user code[0m
+[0;32mI (562) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (563) app_init: Application information:[0m
+[0;32mI (565) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (570) app_init: App version:      642a958-dirty[0m
+[0;32mI (576) app_init: Compile time:     Jul  1 2025 15:19:05[0m
+[0;32mI (582) app_init: ELF file SHA256:  9a11765da...[0m
+[0;32mI (587) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (592) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (597) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (602) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (607) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (614) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (620) heap_init: At 3FFBA638 len 000259C8 (150 KiB): DRAM[0m
+[0;32mI (626) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (633) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (639) heap_init: At 400989BC len 00007644 (29 KiB): IRAM[0m
+[0;32mI (647) spi_flash: detected chip: generic[0m
+[0;32mI (650) spi_flash: flash io: dio[0m
+[0;33mW (654) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;33mW (667) flash_encrypt: Flash encryption mode is DEVELOPMENT (not secure)[0m
+[0;33mW (675) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (685) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (696) main_task: Started on CPU0[0m
+[0;32mI (706) main_task: Calling app_main()[0m
+[0;32mI (706) main: [APP] Startup..[0m
+[0;32mI (706) main: [APP] Free memory: 268828 bytes[0m
+[0;32mI (706) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (756) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (756) uart: queue free spaces: 20[0m
+[0;31mE (776) MB_PORT_COMMON: eMBMasterPoll(366): Send buffer initialization fail.[0m
+[0;32mI (806) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (806) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (806) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (806) wifi_ap_http: Not a new flash, Wi-Fi credentials are intact.[0m
+[0;31mE (816) wifi_ap_http: Failed to load NVS data ssid[0m
+[0;31mE (816) wifi_ap_http: error code 4354 and error is ESP_ERR_NVS_NOT_FOUND[0m
+[0;32mI (836) wifi:wifi driver task: 3ffc58c0, prio:23, stack:6656, core=0[0m
+[0;32mI (856) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (856) wifi:wifi certification version: v7.0[0m
+[0;32mI (856) wifi:config NVS flash: enabled[0m
+[0;32mI (856) wifi:config nano formating: disabled[0m
+[0;32mI (866) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (866) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (866) wifi:Init management short buffer num: 32[0m
+[0;32mI (876) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (876) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (886) wifi:Init static rx buffer num: 10[0m
+[0;32mI (886) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (896) wifi_init: rx ba win: 6[0m
+[0;32mI (896) wifi_init: accept mbox: 6[0m
+[0;32mI (896) wifi_init: tcpip mbox: 32[0m
+[0;32mI (906) wifi_init: udp mbox: 6[0m
+[0;32mI (906) wifi_init: tcp mbox: 6[0m
+[0;32mI (906) wifi_init: tcp tx win: 5760[0m
+[0;32mI (916) wifi_init: tcp rx win: 5760[0m
+[0;32mI (916) wifi_init: tcp mss: 1440[0m
+[0;32mI (926) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (926) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (936) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+[0;32mI (1026) wifi:mode : softAP (04:83:08:6b:80:71)[0m
+[0;32mI (1126) wifi:Total power save buffer number: 16[0m
+[0;32mI (1126) wifi:Init max length of beacon: 752/752[0m
+[0;32mI (1126) wifi:Init max length of beacon: 752/752[0m
+[0;32mI (1126) wifi_sta: wifi_init_softap finished. SSID:KCP password:123456789 channel:1[0m
+[0;32mI (1136) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1[0m
+[0;32mI (1146) mqtt: [APP] Free memory: 172520 bytes[0m
+[0;32mI (1156) mqtt: Other event id:7[0m
+[0;31mE (1156) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (1166) esp-tls: Failed to open new connection[0m
+[0;31mE (1166) transport_base: Failed to open a new connection[0m
+[0;31mE (1176) mqtt_client: Error transport connect[0m
+[0;32mI (1176) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (1186) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (1186) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (1196) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (1206) mqtt: MQTT_EVENT_DISCONNECTED[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (6206) RTC time is : : 2025-07-02 11:12:15, 30.50 deg Cel[0m
+[0;32mI (6206) RTC time is : : 2025-07-02 11:12:15, 30.50 deg Cel[0m
+[0;32mI (6206) DS3213: Converted IST time: 2025-07-02 11:12:15[0m
+[0;32mI (6206) RTC time is : : 2025-07-02 11:12:15, 30.50 deg Cel[0m
+[0;32mI (6206) DS3213: Converted IST time: 2025-07-02 11:12:15[0m
+[0;32mI (6216) RTC time is : : 2025-07-02 11:12:15, 30.50 deg Cel[0m
+[0;32mI (6226) DS3213: Converted IST time: 2025-07-02 11:12:15[0m
+[0;32mI (6236) DS3213: Converted IST time: 2025-07-02 11:12:15[0m
+[0;32mI (6216) main_task: Returned from app_main()[0m
+Timestamp in ot_stamp: 20250702T111215
+Timestamp in ot_stamp: 20250702T111215
+Timestamp in ot_stamp: 20250702T111215
+[0;32mI (7206) RTC time is : : 2025-07-02 11:12:16, 30.50 deg Cel[0m
+[0;32mI (7206) RTC time is : : 2025-07-02 11:12:16, 30.50 deg Cel[0m
+[0;32mI (7206) RTC time is : : 2025-07-02 11:12:16, 30.50 deg Cel[0m
+[0;32mI (7206) DS3213: Converted IST time: 2025-07-02 11:12:16[0m
+Timestamp in ot_stamp: 20250702T111215
+[0;32mI (7216) DS3213: Converted IST time: 2025-07-02 11:12:16[0m
+[0;32mI (7216) DS3213: Converted IST time: 2025-07-02 11:12:16[0m
+[0;32mI (7226) RTC time is : : 2025-07-02 11:12:16, 30.50 deg Cel[0m
+[0;32mI (7246) DS3213: Converted IST time: 2025-07-02 11:12:16[0m
+[0;32mI (8206) MASTER_TEST: Reading holding register for CID: 39 (V1_R)...[0m
+[0;32mI (8206) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111215",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025111216",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (8226) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111215",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111216",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (8726) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (8726) MASTER_TEST: Failed to read characteristic #39 (V1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (8736) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (8746) MASTER_TEST: Reading holding register for CID: 40 (V1_Y)...[0m
+[0;31mE (8766) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (8766) MASTER_TEST: Characteristic #12 (OH_TNK_LVL_SNR) read failed, err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (8776) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T111215",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025111216",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (8866) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (8866) MASTER_TEST: Failed to read characteristic #40 (V1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (8876) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (8886) MASTER_TEST: Reading holding register for CID: 41 (V1_B)...[0m
+[0;31mE (9586) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (9586) MASTER_TEST: Failed to read characteristic #41 (V1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (9596) MASTER_TEST: Final value for CID: 41 is 0.000000[0m
+[0;32mI (9606) MASTER_TEST: Reading holding register for CID: 42 (V1_RY)...[0m
+[0;31mE (9746) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (9746) MASTER_TEST: Failed to read characteristic #42 (V1_RY), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (9756) MASTER_TEST: Final value for CID: 42 is 0.000000[0m
+[0;32mI (9766) MASTER_TEST: Reading holding register for CID: 43 (V1_YB)...[0m
+[0;31mE (9806) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (9806) MASTER_TEST: Failed to read characteristic #43 (V1_YB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (9816) MASTER_TEST: Final value for CID: 43 is 0.000000[0m
+[0;32mI (9826) MASTER_TEST: Reading holding register for CID: 44 (V1_RB)...[0m
+[0;31mE (9866) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (9866) MASTER_TEST: Failed to read characteristic #44 (V1_RB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (9876) MASTER_TEST: Final value for CID: 44 is 0.000000[0m
+[0;32mI (9886) MASTER_TEST: Reading holding register for CID: 45 (I1_R)...[0m
+[0;31mE (9906) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (9906) MASTER_TEST: Failed to read characteristic #45 (I1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (9916) MASTER_TEST: Final value for CID: 45 is 0.000000[0m
+[0;32mI (9926) MASTER_TEST: Reading holding register for CID: 46 (I1_Y)...[0m
+[0;31mE (10586) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (10586) MASTER_TEST: Failed to read characteristic #46 (I1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (10596) MASTER_TEST: Final value for CID: 46 is 0.000000[0m
+[0;32mI (10606) MASTER_TEST: Reading holding register for CID: 47 (I1_B)...[0m
+[0;31mE (10706) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (10706) MASTER_TEST: Failed to read characteristic #47 (I1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (10716) MASTER_TEST: Final value for CID: 47 is 0.000000[0m
+[0;32mI (10726) MASTER_TEST: Reading holding register for CID: 48 (Ac_P1_R)...[0m
+[0;31mE (10766) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (10766) MASTER_TEST: Failed to read characteristic #48 (Ac_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (10776) MASTER_TEST: Final value for CID: 48 is 0.000000[0m
+[0;32mI (10786) MASTER_TEST: Reading holding register for CID: 49 (Ac_P1_Y)...[0m
+[0;31mE (10846) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (10846) MASTER_TEST: Failed to read characteristic #49 (Ac_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (10856) MASTER_TEST: Final value for CID: 49 is 0.000000[0m
+[0;32mI (10866) MASTER_TEST: Reading holding register for CID: 50 (Ac_P1_B)...[0m
+[0;32mI (11296) RTC time is : : 2025-07-02 11:12:20, 30.50 deg Cel[0m
+[0;32mI (11296) DS3213: Converted IST time: 2025-07-02 11:12:20[0m
+[0;31mE (11486) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (11486) MASTER_TEST: Failed to read characteristic #50 (Ac_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (11496) MASTER_TEST: Final value for CID: 50 is 0.000000[0m
+[0;32mI (11506) MASTER_TEST: Reading holding register for CID: 51 (Ap_P1_R)...[0m
+[0;31mE (11686) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (11686) MASTER_TEST: Failed to read characteristic #51 (Ap_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (11696) MASTER_TEST: Final value for CID: 51 is 0.000000[0m
+[0;32mI (11706) MASTER_TEST: Reading holding register for CID: 52 (Ap_P1_Y)...[0m
+[0;31mE (11786) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (11786) MASTER_TEST: Failed to read characteristic #52 (Ap_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (11796) MASTER_TEST: Final value for CID: 52 is 0.000000[0m
+[0;32mI (11806) MASTER_TEST: Reading holding register for CID: 53 (Ap_P1_B)...[0m
+[0;31mE (11826) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (11826) MASTER_TEST: Failed to read characteristic #53 (Ap_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (11836) MASTER_TEST: Final value for CID: 53 is 0.000000[0m
+[0;32mI (11846) MASTER_TEST: Reading holding register for CID: 54 (Re_P1_R)...[0m
+Timestamp in ot_stamp: 20250702T111220
+[0;32mI (12296) RTC time is : : 2025-07-02 11:12:21, 30.50 deg Cel[0m
+[0;32mI (12296) DS3213: Converted IST time: 2025-07-02 11:12:21[0m
+[0;31mE (12686) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (12696) MASTER_TEST: Failed to read characteristic #54 (Re_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (12706) MASTER_TEST: Final value for CID: 54 is 0.000000[0m
+[0;32mI (12706) MASTER_TEST: Reading holding register for CID: 55 (Re_P1_Y)...[0m
+[0;31mE (12766) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (12766) MASTER_TEST: Failed to read characteristic #55 (Re_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (12776) MASTER_TEST: Final value for CID: 55 is 0.000000[0m
+[0;32mI (12786) MASTER_TEST: Reading holding register for CID: 56 (Re_P1_B)...[0m
+[0;31mE (12806) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (12806) MASTER_TEST: Failed to read characteristic #56 (Re_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (12816) MASTER_TEST: Final value for CID: 56 is 0.000000[0m
+[0;32mI (12826) MASTER_TEST: Reading holding register for CID: 57 (PF1_R)...[0m
+[0;32mI (13296) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111220",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111221",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (13646) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (13656) MASTER_TEST: Failed to read characteristic #57 (PF1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (13666) MASTER_TEST: Final value for CID: 57 is 0.000000[0m
+[0;32mI (13666) MASTER_TEST: Reading holding register for CID: 58 (PF1_Y)...[0m
+[0;31mE (14306) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (14316) MASTER_TEST: Failed to read characteristic #58 (PF1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (14326) MASTER_TEST: Final value for CID: 58 is 0.000000[0m
+[0;32mI (14326) MASTER_TEST: Reading holding register for CID: 59 (PF1_B)...[0m
+[0;31mE (14466) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (14476) MASTER_TEST: Failed to read characteristic #59 (PF1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (14486) MASTER_TEST: Final value for CID: 59 is 0.000000[0m
+[0;32mI (14486) MASTER_TEST: Reading holding register for CID: 60 (PF1_TOT)...[0m
+[0;31mE (14566) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (14576) MASTER_TEST: Failed to read characteristic #60 (PF1_TOT), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (14586) MASTER_TEST: Final value for CID: 60 is 0.000000[0m
+[0;32mI (14586) MASTER_TEST: Reading holding register for CID: 61 (F1)...[0m
+[0;31mE (14646) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (14656) MASTER_TEST: Failed to read characteristic #61 (F1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (14666) MASTER_TEST: Final value for CID: 61 is 0.000000[0m
+[0;32mI (14666) MASTER_TEST: Reading holding register for CID: 62 (TOT_Ac_P1)...[0m
+[0;31mE (14726) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (14736) MASTER_TEST: Failed to read characteristic #62 (TOT_Ac_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (14746) MASTER_TEST: Final value for CID: 62 is 0.000000[0m
+[0;32mI (14746) MASTER_TEST: Reading holding register for CID: 63 (TOT_Ap_P1)...[0m
+[0;31mE (14766) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (14766) MASTER_TEST: Failed to read characteristic #63 (TOT_Ap_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (14786) MASTER_TEST: Final value for CID: 63 is 0.000000[0m
+[0;32mI (14786) MASTER_TEST: Reading holding register for CID: 64 (TOT_R_P1)...[0m
+[0;31mE (15616) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (15616) MASTER_TEST: Failed to read characteristic #64 (TOT_R_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (15626) MASTER_TEST: Final value for CID: 64 is 0.000000[0m
+[0;32mI (15626) MASTER_TEST: Reading holding register for CID: 65 (E_TOT_Ac_IMPORT1)...[0m
+[0;31mE (15666) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (15676) MASTER_TEST: Failed to read characteristic #65 (E_TOT_Ac_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (15686) MASTER_TEST: Final value for CID: 65 is 0.000000[0m
+[0;32mI (15686) MASTER_TEST: Reading holding register for CID: 66 (E_TOT_Ac_EXPORT1)...[0m
+[0;32mI (16206) mqtt: Other event id:7[0m
+[0;31mE (16206) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (16206) esp-tls: Failed to open new connection[0m
+[0;31mE (16206) transport_base: Failed to open a new connection[0m
+[0;31mE (16216) mqtt_client: Error transport connect[0m
+[0;32mI (16226) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (16226) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (16236) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (16236) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (16246) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (16326) RTC time is : : 2025-07-02 11:12:25, 30.50 deg Cel[0m
+[0;32mI (16326) DS3213: Converted IST time: 2025-07-02 11:12:25[0m
+[0;31mE (16516) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (16516) MASTER_TEST: Failed to read characteristic #66 (E_TOT_Ac_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (16526) MASTER_TEST: Final value for CID: 66 is 0.000000[0m
+[0;32mI (16536) MASTER_TEST: Reading holding register for CID: 67 (RE_IMPORT1)...[0m
+[0;31mE (17316) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (17316) MASTER_TEST: Failed to read characteristic #67 (RE_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+Timestamp in ot_stamp: 20250702T111225
+[0;32mI (17326) MASTER_TEST: Final value for CID: 67 is 0.000000[0m
+[0;32mI (17336) RTC time is : : 2025-07-02 11:12:26, 30.50 deg Cel[0m
+[0;32mI (17336) MASTER_TEST: Reading holding register for CID: 68 (RE_EXPORT1)...[0m
+[0;32mI (17346) DS3213: Converted IST time: 2025-07-02 11:12:26[0m
+[0;31mE (17456) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (17456) MASTER_TEST: Failed to read characteristic #68 (RE_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (17466) MASTER_TEST: Final value for CID: 68 is 0.000000[0m
+[0;32mI (17466) MASTER_TEST: Reading holding register for CID: 69 (TOT_HD_VR1)...[0m
+[0;31mE (17536) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (17536) MASTER_TEST: Failed to read characteristic #69 (TOT_HD_VR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (17546) MASTER_TEST: Final value for CID: 69 is 0.000000[0m
+[0;32mI (17546) MASTER_TEST: Reading holding register for CID: 70 (TOT_HD_VY1)...[0m
+[0;31mE (17976) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (17976) MASTER_TEST: Failed to read characteristic #70 (TOT_HD_VY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (17986) MASTER_TEST: Final value for CID: 70 is 0.000000[0m
+[0;32mI (17996) MASTER_TEST: Reading holding register for CID: 71 (TOT_HD_VB1)...[0m
+[0;31mE (18136) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (18136) MASTER_TEST: Failed to read characteristic #71 (TOT_HD_VB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (18146) MASTER_TEST: Final value for CID: 71 is 0.000000[0m
+[0;32mI (18156) MASTER_TEST: Reading holding register for CID: 72 (TOT_HD_IR1)...[0m
+[0;31mE (18256) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (18256) MASTER_TEST: Failed to read characteristic #72 (TOT_HD_IR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (18266) MASTER_TEST: Final value for CID: 72 is 0.000000[0m
+[0;32mI (18276) MASTER_TEST: Reading holding register for CID: 73 (TOT_HD_IY1)...[0m
+[0;32mI (18326) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111225",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111226",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (18396) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (18396) MASTER_TEST: Failed to read characteristic #73 (TOT_HD_IY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (18406) MASTER_TEST: Final value for CID: 73 is 0.000000[0m
+[0;32mI (18416) MASTER_TEST: Reading holding register for CID: 74 (TOT_HD_IB1)...[0m
+[0;32mI (18456) MASTER_TEST: Characteristic #74 TOT_HD_IB1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (18456) MASTER_TEST: Final value for CID: 74 is 0.000000[0m
+[0;32mI (18456) MASTER_TEST: Reading holding register for CID: 75 (Nutral_Cur1)...[0m
+[0;31mE (19196) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (19196) MASTER_TEST: Failed to read characteristic #75 (Nutral_Cur1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (19206) MASTER_TEST: Final value for CID: 75 is 0.000000[0m
+[0;32mI (19216) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15184",
+	"fr":	"SIR68326",
+	"rqi":	"m_mntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111215",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"01",
+				"astTy":	"04",
+				"dgt":	"02072025111216",
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (21356) RTC time is : : 2025-07-02 11:12:30, 30.50 deg Cel[0m
+[0;32mI (21356) DS3213: Converted IST time: 2025-07-02 11:12:30[0m
+Timestamp in ot_stamp: 20250702T111230
+[0;32mI (22356) RTC time is : : 2025-07-02 11:12:31, 30.50 deg Cel[0m
+[0;32mI (22356) DS3213: Converted IST time: 2025-07-02 11:12:31[0m
+[0;32mI (23356) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111230",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111231",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (26386) RTC time is : : 2025-07-02 11:12:35, 30.75 deg Cel[0m
+[0;32mI (26386) DS3213: Converted IST time: 2025-07-02 11:12:35[0m
+Timestamp in ot_stamp: 20250702T111235
+[0;32mI (27386) RTC time is : : 2025-07-02 11:12:36, 30.75 deg Cel[0m
+[0;32mI (27386) DS3213: Converted IST time: 2025-07-02 11:12:36[0m
+[0;32mI (28386) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111235",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111236",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (31246) mqtt: Other event id:7[0m
+[0;31mE (31246) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (31246) esp-tls: Failed to open new connection[0m
+[0;31mE (31256) transport_base: Failed to open a new connection[0m
+[0;31mE (31256) mqtt_client: Error transport connect[0m
+[0;32mI (31266) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (31266) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (31276) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (31276) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (31286) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (31416) RTC time is : : 2025-07-02 11:12:40, 30.75 deg Cel[0m
+[0;32mI (31416) DS3213: Converted IST time: 2025-07-02 11:12:40[0m
+Timestamp in ot_stamp: 20250702T111240
+[0;32mI (32416) RTC time is : : 2025-07-02 11:12:41, 30.75 deg Cel[0m
+[0;32mI (32416) DS3213: Converted IST time: 2025-07-02 11:12:41[0m
+[0;32mI (33416) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111240",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111241",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (36446) RTC time is : : 2025-07-02 11:12:46, 30.75 deg Cel[0m
+[0;32mI (36446) DS3213: Converted IST time: 2025-07-02 11:12:46[0m
+Timestamp in ot_stamp: 20250702T111246
+[0;32mI (37446) RTC time is : : 2025-07-02 11:12:47, 30.75 deg Cel[0m
+[0;32mI (37446) DS3213: Converted IST time: 2025-07-02 11:12:47[0m
+[0;32mI (38246) RTC time is : : 2025-07-02 11:12:47, 30.75 deg Cel[0m
+[0;32mI (38246) DS3213: Converted IST time: 2025-07-02 11:12:47[0m
+[0;32mI (38446) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111246",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111247",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (38826) RTC time is : : 2025-07-02 11:12:48, 31.00 deg Cel[0m
+[0;32mI (38826) DS3213: Converted IST time: 2025-07-02 11:12:48[0m
+Timestamp in ot_stamp: 20250702T111247
+[0;32mI (39246) RTC time is : : 2025-07-02 11:12:48, 31.00 deg Cel[0m
+[0;32mI (39246) DS3213: Converted IST time: 2025-07-02 11:12:48[0m
+Timestamp in ot_stamp: 20250702T111248
+[0;32mI (39826) RTC time is : : 2025-07-02 11:12:49, 30.75 deg Cel[0m
+[0;32mI (39826) DS3213: Converted IST time: 2025-07-02 11:12:49[0m
+[0;32mI (40246) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111247",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025111248",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (40876) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (40876) MASTER_TEST: Characteristic #12 (OH_TNK_LVL_SNR) read failed, err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (40886) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T111248",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025111249",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (41476) RTC time is : : 2025-07-02 11:12:51, 31.00 deg Cel[0m
+[0;32mI (41476) DS3213: Converted IST time: 2025-07-02 11:12:51[0m
+Timestamp in ot_stamp: 20250702T111251
+[0;32mI (42476) RTC time is : : 2025-07-02 11:12:52, 31.00 deg Cel[0m
+[0;32mI (42476) DS3213: Converted IST time: 2025-07-02 11:12:52[0m
+[0;32mI (43476) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111251",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111252",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (46286) mqtt: Other event id:7[0m
+[0;31mE (46286) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (46286) esp-tls: Failed to open new connection[0m
+[0;31mE (46286) transport_base: Failed to open a new connection[0m
+[0;31mE (46296) mqtt_client: Error transport connect[0m
+[0;32mI (46306) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (46306) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (46316) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (46316) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (46326) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (46506) RTC time is : : 2025-07-02 11:12:56, 31.00 deg Cel[0m
+[0;32mI (46506) DS3213: Converted IST time: 2025-07-02 11:12:56[0m
+Timestamp in ot_stamp: 20250702T111256
+[0;32mI (47506) RTC time is : : 2025-07-02 11:12:57, 31.00 deg Cel[0m
+[0;32mI (47506) DS3213: Converted IST time: 2025-07-02 11:12:57[0m
+[0;32mI (48506) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111256",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111257",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (49306) RTC time is : : 2025-07-02 11:12:58, 31.00 deg Cel[0m
+[0;32mI (49306) DS3213: Converted IST time: 2025-07-02 11:12:58[0m
+Timestamp in ot_stamp: 20250702T111258
+[0;32mI (50306) RTC time is : : 2025-07-02 11:12:59, 31.00 deg Cel[0m
+[0;32mI (50306) DS3213: Converted IST time: 2025-07-02 11:12:59[0m
+[0;32mI (51306) MASTER_TEST: Reading holding register for CID: 39 (V1_R)...[0m
+[0;32mI (51536) RTC time is : : 2025-07-02 11:13:01, 31.00 deg Cel[0m
+[0;32mI (51536) DS3213: Converted IST time: 2025-07-02 11:13:01[0m
+[0;31mE (51666) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (51676) MASTER_TEST: Failed to read characteristic #39 (V1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (51686) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (51686) MASTER_TEST: Reading holding register for CID: 40 (V1_Y)...[0m
+[0;31mE (51766) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (51766) MASTER_TEST: Failed to read characteristic #40 (V1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (51776) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (51786) MASTER_TEST: Reading holding register for CID: 41 (V1_B)...[0m
+[0;31mE (51906) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (51906) MASTER_TEST: Failed to read characteristic #41 (V1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (51916) MASTER_TEST: Final value for CID: 41 is 0.000000[0m
+[0;32mI (51926) MASTER_TEST: Reading holding register for CID: 42 (V1_RY)...[0m
+[0;31mE (51966) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (51966) MASTER_TEST: Failed to read characteristic #42 (V1_RY), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (51976) MASTER_TEST: Final value for CID: 42 is 0.000000[0m
+[0;32mI (51986) MASTER_TEST: Reading holding register for CID: 43 (V1_YB)...[0m
+Timestamp in ot_stamp: 20250702T111301
+[0;32mI (52536) RTC time is : : 2025-07-02 11:13:02, 31.00 deg Cel[0m
+[0;32mI (52536) DS3213: Converted IST time: 2025-07-02 11:13:02[0m
+[0;31mE (52636) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (52636) MASTER_TEST: Failed to read characteristic #43 (V1_YB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (52646) MASTER_TEST: Final value for CID: 43 is 0.000000[0m
+[0;32mI (52646) MASTER_TEST: Reading holding register for CID: 44 (V1_RB)...[0m
+[0;31mE (52686) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (52696) MASTER_TEST: Failed to read characteristic #44 (V1_RB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (52706) MASTER_TEST: Final value for CID: 44 is 0.000000[0m
+[0;32mI (52706) MASTER_TEST: Reading holding register for CID: 45 (I1_R)...[0m
+[0;31mE (52746) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (52756) MASTER_TEST: Failed to read characteristic #45 (I1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (52766) MASTER_TEST: Final value for CID: 45 is 0.000000[0m
+[0;32mI (52766) MASTER_TEST: Reading holding register for CID: 46 (I1_Y)...[0m
+[0;31mE (53276) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (53276) MASTER_TEST: Failed to read characteristic #46 (I1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (53286) MASTER_TEST: Final value for CID: 46 is 0.000000[0m
+[0;32mI (53286) MASTER_TEST: Reading holding register for CID: 47 (I1_B)...[0m
+[0;31mE (53426) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (53436) MASTER_TEST: Failed to read characteristic #47 (I1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (53446) MASTER_TEST: Final value for CID: 47 is 0.000000[0m
+[0;32mI (53446) MASTER_TEST: Reading holding register for CID: 48 (Ac_P1_R)...[0m
+[0;31mE (53486) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (53496) MASTER_TEST: Failed to read characteristic #48 (Ac_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (53506) MASTER_TEST: Final value for CID: 48 is 0.000000[0m
+[0;32mI (53506) MASTER_TEST: Reading holding register for CID: 49 (Ac_P1_Y)...[0m
+[0;32mI (53536) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111301",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111302",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (54196) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (54196) MASTER_TEST: Failed to read characteristic #49 (Ac_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (54206) MASTER_TEST: Final value for CID: 49 is 0.000000[0m
+[0;32mI (54216) MASTER_TEST: Reading holding register for CID: 50 (Ac_P1_B)...[0m
+[0;31mE (54856) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (54856) MASTER_TEST: Failed to read characteristic #50 (Ac_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (54866) MASTER_TEST: Final value for CID: 50 is 0.000000[0m
+[0;32mI (54876) MASTER_TEST: Reading holding register for CID: 51 (Ap_P1_R)...[0m
+[0;31mE (54916) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (54916) MASTER_TEST: Failed to read characteristic #51 (Ap_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (54926) MASTER_TEST: Final value for CID: 51 is 0.000000[0m
+[0;32mI (54926) MASTER_TEST: Reading holding register for CID: 52 (Ap_P1_Y)...[0m
+[0;31mE (55036) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (55036) MASTER_TEST: Failed to read characteristic #52 (Ap_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (55046) MASTER_TEST: Final value for CID: 52 is 0.000000[0m
+[0;32mI (55046) MASTER_TEST: Reading holding register for CID: 53 (Ap_P1_B)...[0m
+[0;31mE (55756) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (55756) MASTER_TEST: Failed to read characteristic #53 (Ap_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (55766) MASTER_TEST: Final value for CID: 53 is 0.000000[0m
+[0;32mI (55776) MASTER_TEST: Reading holding register for CID: 54 (Re_P1_R)...[0m
+[0;31mE (55856) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (55856) MASTER_TEST: Failed to read characteristic #54 (Re_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (55866) MASTER_TEST: Final value for CID: 54 is 0.000000[0m
+[0;32mI (55876) MASTER_TEST: Reading holding register for CID: 55 (Re_P1_Y)...[0m
+[0;31mE (56536) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (56536) MASTER_TEST: Failed to read characteristic #55 (Re_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (56546) MASTER_TEST: Final value for CID: 55 is 0.000000[0m
+[0;32mI (56556) MASTER_TEST: Reading holding register for CID: 56 (Re_P1_B)...[0m
+[0;32mI (56566) RTC time is : : 2025-07-02 11:13:06, 31.00 deg Cel[0m
+[0;32mI (56566) DS3213: Converted IST time: 2025-07-02 11:13:06[0m
+[0;31mE (56616) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (56616) MASTER_TEST: Failed to read characteristic #56 (Re_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (56626) MASTER_TEST: Final value for CID: 56 is 0.000000[0m
+[0;32mI (56636) MASTER_TEST: Reading holding register for CID: 57 (PF1_R)...[0m
+[0;31mE (57276) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (57276) MASTER_TEST: Failed to read characteristic #57 (PF1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (57286) MASTER_TEST: Final value for CID: 57 is 0.000000[0m
+[0;32mI (57296) MASTER_TEST: Reading holding register for CID: 58 (PF1_Y)...[0m
+[0;31mE (57336) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (57336) MASTER_TEST: Failed to read characteristic #58 (PF1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (57346) MASTER_TEST: Final value for CID: 58 is 0.000000[0m
+[0;32mI (57356) MASTER_TEST: Reading holding register for CID: 59 (PF1_B)...[0m
+[0;31mE (57416) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (57416) MASTER_TEST: Failed to read characteristic #59 (PF1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (57426) MASTER_TEST: Final value for CID: 59 is 0.000000[0m
+[0;32mI (57436) MASTER_TEST: Reading holding register for CID: 60 (PF1_TOT)...[0m
+[0;31mE (57496) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (57496) MASTER_TEST: Failed to read characteristic #60 (PF1_TOT), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (57506) MASTER_TEST: Final value for CID: 60 is 0.000000[0m
+[0;32mI (57516) MASTER_TEST: Reading holding register for CID: 61 (F1)...[0m
+Timestamp in ot_stamp: 20250702T111306
+[0;32mI (57566) RTC time is : : 2025-07-02 11:13:07, 31.00 deg Cel[0m
+[0;32mI (57566) DS3213: Converted IST time: 2025-07-02 11:13:07[0m
+[0;31mE (57776) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (57776) MASTER_TEST: Failed to read characteristic #61 (F1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (57786) MASTER_TEST: Final value for CID: 61 is 0.000000[0m
+[0;32mI (57796) MASTER_TEST: Reading holding register for CID: 62 (TOT_Ac_P1)...[0m
+[0;31mE (58016) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (58016) MASTER_TEST: Failed to read characteristic #62 (TOT_Ac_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (58026) MASTER_TEST: Final value for CID: 62 is 0.000000[0m
+[0;32mI (58036) MASTER_TEST: Reading holding register for CID: 63 (TOT_Ap_P1)...[0m
+[0;31mE (58136) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (58136) MASTER_TEST: Failed to read characteristic #63 (TOT_Ap_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (58146) MASTER_TEST: Final value for CID: 63 is 0.000000[0m
+[0;32mI (58156) MASTER_TEST: Reading holding register for CID: 64 (TOT_R_P1)...[0m
+[0;31mE (58176) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (58176) MASTER_TEST: Failed to read characteristic #64 (TOT_R_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (58186) MASTER_TEST: Final value for CID: 64 is 0.000000[0m
+[0;32mI (58196) MASTER_TEST: Reading holding register for CID: 65 (E_TOT_Ac_IMPORT1)...[0m
+[0;31mE (58236) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (58236) MASTER_TEST: Failed to read characteristic #65 (E_TOT_Ac_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (58246) MASTER_TEST: Final value for CID: 65 is 0.000000[0m
+[0;32mI (58256) MASTER_TEST: Reading holding register for CID: 66 (E_TOT_Ac_EXPORT1)...[0m
+[0;31mE (58296) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (58296) MASTER_TEST: Failed to read characteristic #66 (E_TOT_Ac_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (58306) MASTER_TEST: Final value for CID: 66 is 0.000000[0m
+[0;32mI (58316) MASTER_TEST: Reading holding register for CID: 67 (RE_IMPORT1)...[0m
+[0;32mI (58566) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111306",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111307",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (58956) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (58956) MASTER_TEST: Failed to read characteristic #67 (RE_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (58966) MASTER_TEST: Final value for CID: 67 is 0.000000[0m
+[0;32mI (58976) MASTER_TEST: Reading holding register for CID: 68 (RE_EXPORT1)...[0m
+[0;31mE (59016) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (59016) MASTER_TEST: Failed to read characteristic #68 (RE_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (59026) MASTER_TEST: Final value for CID: 68 is 0.000000[0m
+[0;32mI (59036) MASTER_TEST: Reading holding register for CID: 69 (TOT_HD_VR1)...[0m
+[0;31mE (59076) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (59076) MASTER_TEST: Failed to read characteristic #69 (TOT_HD_VR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (59086) MASTER_TEST: Final value for CID: 69 is 0.000000[0m
+[0;32mI (59096) MASTER_TEST: Reading holding register for CID: 70 (TOT_HD_VY1)...[0m
+[0;31mE (59736) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (59736) MASTER_TEST: Failed to read characteristic #70 (TOT_HD_VY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (59746) MASTER_TEST: Final value for CID: 70 is 0.000000[0m
+[0;32mI (59756) MASTER_TEST: Reading holding register for CID: 71 (TOT_HD_VB1)...[0m
+[0;31mE (59816) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (59816) MASTER_TEST: Failed to read characteristic #71 (TOT_HD_VB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (59826) MASTER_TEST: Final value for CID: 71 is 0.000000[0m
+[0;32mI (59836) MASTER_TEST: Reading holding register for CID: 72 (TOT_HD_IR1)...[0m
+[0;31mE (60516) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (60516) MASTER_TEST: Failed to read characteristic #72 (TOT_HD_IR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (60536) MASTER_TEST: Final value for CID: 72 is 0.000000[0m
+[0;32mI (60536) MASTER_TEST: Reading holding register for CID: 73 (TOT_HD_IY1)...[0m
+[0;31mE (60576) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (60576) MASTER_TEST: Failed to read characteristic #73 (TOT_HD_IY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (60586) MASTER_TEST: Final value for CID: 73 is 0.000000[0m
+[0;32mI (60596) MASTER_TEST: Reading holding register for CID: 74 (TOT_HD_IB1)...[0m
+[0;31mE (60636) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (60636) MASTER_TEST: Failed to read characteristic #74 (TOT_HD_IB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (60646) MASTER_TEST: Final value for CID: 74 is 0.000000[0m
+[0;32mI (60656) MASTER_TEST: Reading holding register for CID: 75 (Nutral_Cur1)...[0m
+[0;31mE (60676) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (60676) MASTER_TEST: Failed to read characteristic #75 (Nutral_Cur1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (60686) MASTER_TEST: Final value for CID: 75 is 0.000000[0m
+[0;32mI (60696) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15184",
+	"fr":	"SIR68326",
+	"rqi":	"m_mntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111258",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"01",
+				"astTy":	"04",
+				"dgt":	"02072025111259",
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (61326) mqtt: Other event id:7[0m
+[0;31mE (61326) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (61326) esp-tls: Failed to open new connection[0m
+[0;31mE (61326) transport_base: Failed to open a new connection[0m
+[0;31mE (61336) mqtt_client: Error transport connect[0m
+[0;32mI (61346) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (61346) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (61356) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (61356) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (61366) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (61596) RTC time is : : 2025-07-02 11:13:11, 31.25 deg Cel[0m
+[0;32mI (61596) DS3213: Converted IST time: 2025-07-02 11:13:11[0m
+Timestamp in ot_stamp: 20250702T111311
+[0;32mI (62596) RTC time is : : 2025-07-02 11:13:12, 31.25 deg Cel[0m
+[0;32mI (62596) DS3213: Converted IST time: 2025-07-02 11:13:12[0m
+[0;32mI (63596) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111311",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111312",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (66626) RTC time is : : 2025-07-02 11:13:16, 31.25 deg Cel[0m
+[0;32mI (66626) DS3213: Converted IST time: 2025-07-02 11:13:16[0m
+Timestamp in ot_stamp: 20250702T111316
+[0;32mI (67626) RTC time is : : 2025-07-02 11:13:17, 31.25 deg Cel[0m
+[0;32mI (67626) DS3213: Converted IST time: 2025-07-02 11:13:17[0m
+[0;32mI (68626) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111316",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111317",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (70286) RTC time is : : 2025-07-02 11:13:19, 31.25 deg Cel[0m
+[0;32mI (70286) DS3213: Converted IST time: 2025-07-02 11:13:19[0m
+[0;32mI (70936) RTC time is : : 2025-07-02 11:13:20, 31.25 deg Cel[0m
+[0;32mI (70936) DS3213: Converted IST time: 2025-07-02 11:13:20[0m
+Timestamp in ot_stamp: 20250702T111319
+[0;32mI (71286) RTC time is : : 2025-07-02 11:13:20, 31.25 deg Cel[0m
+[0;32mI (71286) DS3213: Converted IST time: 2025-07-02 11:13:20[0m
+[0;32mI (71656) RTC time is : : 2025-07-02 11:13:21, 31.25 deg Cel[0m
+[0;32mI (71656) DS3213: Converted IST time: 2025-07-02 11:13:21[0m
+Timestamp in ot_stamp: 20250702T111320
+[0;32mI (71936) RTC time is : : 2025-07-02 11:13:21, 31.25 deg Cel[0m
+[0;32mI (71936) DS3213: Converted IST time: 2025-07-02 11:13:21[0m
+[0;32mI (72286) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111319",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025111320",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+Timestamp in ot_stamp: 20250702T111321
+[0;32mI (72656) RTC time is : : 2025-07-02 11:13:22, 31.25 deg Cel[0m
+[0;32mI (72656) DS3213: Converted IST time: 2025-07-02 11:13:22[0m
+[0;31mE (72976) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (72976) MASTER_TEST: Characteristic #12 (OH_TNK_LVL_SNR) read failed, err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (72986) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T111320",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025111321",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (73656) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111321",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111322",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (76366) mqtt: Other event id:7[0m
+[0;31mE (76366) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (76366) esp-tls: Failed to open new connection[0m
+[0;31mE (76366) transport_base: Failed to open a new connection[0m
+[0;31mE (76376) mqtt_client: Error transport connect[0m
+[0;32mI (76386) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (76386) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (76396) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (76396) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (76406) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (76686) RTC time is : : 2025-07-02 11:13:26, 31.25 deg Cel[0m
+[0;32mI (76686) DS3213: Converted IST time: 2025-07-02 11:13:26[0m
+Timestamp in ot_stamp: 20250702T111326
+[0;32mI (77686) RTC time is : : 2025-07-02 11:13:27, 31.25 deg Cel[0m
+[0;32mI (77686) DS3213: Converted IST time: 2025-07-02 11:13:27[0m
+[0;32mI (78686) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111326",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111327",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (81716) RTC time is : : 2025-07-02 11:13:31, 31.25 deg Cel[0m
+[0;32mI (81716) DS3213: Converted IST time: 2025-07-02 11:13:31[0m
+Timestamp in ot_stamp: 20250702T111331
+[0;32mI (82716) RTC time is : : 2025-07-02 11:13:32, 31.25 deg Cel[0m
+[0;32mI (82716) DS3213: Converted IST time: 2025-07-02 11:13:32[0m
+[0;32mI (83716) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111331",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111332",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (86746) RTC time is : : 2025-07-02 11:13:36, 31.50 deg Cel[0m
+[0;32mI (86746) DS3213: Converted IST time: 2025-07-02 11:13:36[0m
+Timestamp in ot_stamp: 20250702T111336
+[0;32mI (87746) RTC time is : : 2025-07-02 11:13:37, 31.25 deg Cel[0m
+[0;32mI (87746) DS3213: Converted IST time: 2025-07-02 11:13:37[0m
+[0;32mI (88746) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111336",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111337",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (90796) RTC time is : : 2025-07-02 11:13:40, 31.50 deg Cel[0m
+[0;32mI (90796) DS3213: Converted IST time: 2025-07-02 11:13:40[0m
+[0;32mI (91406) mqtt: Other event id:7[0m
+[0;31mE (91406) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (91406) esp-tls: Failed to open new connection[0m
+[0;31mE (91406) transport_base: Failed to open a new connection[0m
+[0;31mE (91416) mqtt_client: Error transport connect[0m
+[0;32mI (91426) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (91426) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (91436) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (91436) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (91446) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (91776) RTC time is : : 2025-07-02 11:13:41, 31.50 deg Cel[0m
+[0;32mI (91776) DS3213: Converted IST time: 2025-07-02 11:13:41[0m
+Timestamp in ot_stamp: 20250702T111340
+[0;32mI (91796) RTC time is : : 2025-07-02 11:13:41, 31.50 deg Cel[0m
+[0;32mI (91796) DS3213: Converted IST time: 2025-07-02 11:13:41[0m
+Timestamp in ot_stamp: 20250702T111341
+[0;32mI (92776) RTC time is : : 2025-07-02 11:13:42, 31.50 deg Cel[0m
+[0;32mI (92776) DS3213: Converted IST time: 2025-07-02 11:13:42[0m
+[0;32mI (92796) MASTER_TEST: Reading holding register for CID: 39 (V1_R)...[0m
+[0;31mE (92836) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (92836) MASTER_TEST: Failed to read characteristic #39 (V1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (92846) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (92856) MASTER_TEST: Reading holding register for CID: 40 (V1_Y)...[0m
+[0;31mE (93296) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (93306) MASTER_TEST: Failed to read characteristic #40 (V1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (93316) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (93316) MASTER_TEST: Reading holding register for CID: 41 (V1_B)...[0m
+[0;31mE (93356) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (93356) MASTER_TEST: Failed to read characteristic #41 (V1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (93366) MASTER_TEST: Final value for CID: 41 is 0.000000[0m
+[0;32mI (93376) MASTER_TEST: Reading holding register for CID: 42 (V1_RY)...[0m
+[0;31mE (93436) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (93436) MASTER_TEST: Failed to read characteristic #42 (V1_RY), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (93446) MASTER_TEST: Final value for CID: 42 is 0.000000[0m
+[0;32mI (93456) MASTER_TEST: Reading holding register for CID: 43 (V1_YB)...[0m
+[0;32mI (93776) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111341",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111342",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (93796) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (93816) MASTER_TEST: Failed to read characteristic #43 (V1_YB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (93826) MASTER_TEST: Final value for CID: 43 is 0.000000[0m
+[0;32mI (93836) MASTER_TEST: Reading holding register for CID: 44 (V1_RB)...[0m
+[0;31mE (93896) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (93906) MASTER_TEST: Failed to read characteristic #44 (V1_RB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (93916) MASTER_TEST: Final value for CID: 44 is 0.000000[0m
+[0;32mI (93916) MASTER_TEST: Reading holding register for CID: 45 (I1_R)...[0m
+[0;31mE (93956) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (93966) MASTER_TEST: Failed to read characteristic #45 (I1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (93976) MASTER_TEST: Final value for CID: 45 is 0.000000[0m
+[0;32mI (93976) MASTER_TEST: Reading holding register for CID: 46 (I1_Y)...[0m
+[0;31mE (94366) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (94366) MASTER_TEST: Failed to read characteristic #46 (I1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (94376) MASTER_TEST: Final value for CID: 46 is 0.000000[0m
+[0;32mI (94376) MASTER_TEST: Reading holding register for CID: 47 (I1_B)...[0m
+[0;32mI (94416) MASTER_TEST: Characteristic #47 I1_B (a): value = 0.000000 float test read successfully.[0m
+[0;32mI (94416) MASTER_TEST: Final value for CID: 47 is 0.000000[0m
+[0;32mI (94426) MASTER_TEST: Reading holding register for CID: 48 (Ac_P1_R)...[0m
+[0;31mE (94456) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (94466) MASTER_TEST: Failed to read characteristic #48 (Ac_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (94476) MASTER_TEST: Final value for CID: 48 is 0.000000[0m
+[0;32mI (94476) MASTER_TEST: Reading holding register for CID: 49 (Ac_P1_Y)...[0m
+[0;31mE (94516) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (94526) MASTER_TEST: Failed to read characteristic #49 (Ac_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (94536) MASTER_TEST: Final value for CID: 49 is 0.000000[0m
+[0;32mI (94536) MASTER_TEST: Reading holding register for CID: 50 (Ac_P1_B)...[0m
+[0;31mE (94556) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (94566) MASTER_TEST: Failed to read characteristic #50 (Ac_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (94576) MASTER_TEST: Final value for CID: 50 is 0.000000[0m
+[0;32mI (94576) MASTER_TEST: Reading holding register for CID: 51 (Ap_P1_R)...[0m
+[0;31mE (95006) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (95006) MASTER_TEST: Failed to read characteristic #51 (Ap_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (95016) MASTER_TEST: Final value for CID: 51 is 0.000000[0m
+[0;32mI (95016) MASTER_TEST: Reading holding register for CID: 52 (Ap_P1_Y)...[0m
+[0;31mE (95066) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (95066) MASTER_TEST: Failed to read characteristic #52 (Ap_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (95076) MASTER_TEST: Final value for CID: 52 is 0.000000[0m
+[0;32mI (95076) MASTER_TEST: Reading holding register for CID: 53 (Ap_P1_B)...[0m
+[0;31mE (95316) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (95316) MASTER_TEST: Failed to read characteristic #53 (Ap_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (95326) MASTER_TEST: Final value for CID: 53 is 0.000000[0m
+[0;32mI (95326) MASTER_TEST: Reading holding register for CID: 54 (Re_P1_R)...[0m
+[0;31mE (95586) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (95586) MASTER_TEST: Failed to read characteristic #54 (Re_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (95596) MASTER_TEST: Final value for CID: 54 is 0.000000[0m
+[0;32mI (95596) MASTER_TEST: Reading holding register for CID: 55 (Re_P1_Y)...[0m
+[0;31mE (96046) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96046) MASTER_TEST: Failed to read characteristic #55 (Re_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96056) MASTER_TEST: Final value for CID: 55 is 0.000000[0m
+[0;32mI (96066) MASTER_TEST: Reading holding register for CID: 56 (Re_P1_B)...[0m
+[0;31mE (96106) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96106) MASTER_TEST: Failed to read characteristic #56 (Re_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96116) MASTER_TEST: Final value for CID: 56 is 0.000000[0m
+[0;32mI (96126) MASTER_TEST: Reading holding register for CID: 57 (PF1_R)...[0m
+[0;31mE (96146) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96146) MASTER_TEST: Failed to read characteristic #57 (PF1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96156) MASTER_TEST: Final value for CID: 57 is 0.000000[0m
+[0;32mI (96156) MASTER_TEST: Reading holding register for CID: 58 (PF1_Y)...[0m
+[0;31mE (96186) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96186) MASTER_TEST: Failed to read characteristic #58 (PF1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96196) MASTER_TEST: Final value for CID: 58 is 0.000000[0m
+[0;32mI (96196) MASTER_TEST: Reading holding register for CID: 59 (PF1_B)...[0m
+[0;31mE (96546) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96546) MASTER_TEST: Failed to read characteristic #59 (PF1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96556) MASTER_TEST: Final value for CID: 59 is 0.000000[0m
+[0;32mI (96566) MASTER_TEST: Reading holding register for CID: 60 (PF1_TOT)...[0m
+[0;31mE (96686) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96686) MASTER_TEST: Failed to read characteristic #60 (PF1_TOT), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96696) MASTER_TEST: Final value for CID: 60 is 0.000000[0m
+[0;32mI (96706) MASTER_TEST: Reading holding register for CID: 61 (F1)...[0m
+[0;31mE (96746) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (96746) MASTER_TEST: Failed to read characteristic #61 (F1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (96756) MASTER_TEST: Final value for CID: 61 is 0.000000[0m
+[0;32mI (96766) MASTER_TEST: Reading holding register for CID: 62 (TOT_Ac_P1)...[0m
+[0;32mI (96806) RTC time is : : 2025-07-02 11:13:46, 31.50 deg Cel[0m
+[0;32mI (96806) DS3213: Converted IST time: 2025-07-02 11:13:46[0m
+[0;31mE (97246) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (97246) MASTER_TEST: Failed to read characteristic #62 (TOT_Ac_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (97256) MASTER_TEST: Final value for CID: 62 is 0.000000[0m
+[0;32mI (97266) MASTER_TEST: Reading holding register for CID: 63 (TOT_Ap_P1)...[0m
+[0;31mE (97746) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (97746) MASTER_TEST: Failed to read characteristic #63 (TOT_Ap_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (97756) MASTER_TEST: Final value for CID: 63 is 0.000000[0m
+[0;32mI (97766) MASTER_TEST: Reading holding register for CID: 64 (TOT_R_P1)...[0m
+Timestamp in ot_stamp: 20250702T111346
+[0;32mI (97806) RTC time is : : 2025-07-02 11:13:47, 31.50 deg Cel[0m
+[0;32mI (97806) DS3213: Converted IST time: 2025-07-02 11:13:47[0m
+[0;31mE (97806) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (97826) MASTER_TEST: Failed to read characteristic #64 (TOT_R_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (97836) MASTER_TEST: Final value for CID: 64 is 0.000000[0m
+[0;32mI (97836) MASTER_TEST: Reading holding register for CID: 65 (E_TOT_Ac_IMPORT1)...[0m
+[0;31mE (98326) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (98326) MASTER_TEST: Failed to read characteristic #65 (E_TOT_Ac_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (98336) MASTER_TEST: Final value for CID: 65 is 0.000000[0m
+[0;32mI (98346) MASTER_TEST: Reading holding register for CID: 66 (E_TOT_Ac_EXPORT1)...[0m
+[0;31mE (98426) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (98426) MASTER_TEST: Failed to read characteristic #66 (E_TOT_Ac_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (98436) MASTER_TEST: Final value for CID: 66 is 0.000000[0m
+[0;32mI (98446) MASTER_TEST: Reading holding register for CID: 67 (RE_IMPORT1)...[0m
+[0;32mI (98806) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111346",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111347",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (98806) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (98846) MASTER_TEST: Failed to read characteristic #67 (RE_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (98856) MASTER_TEST: Final value for CID: 67 is 0.000000[0m
+[0;32mI (98866) MASTER_TEST: Reading holding register for CID: 68 (RE_EXPORT1)...[0m
+[0;31mE (98906) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (98906) MASTER_TEST: Failed to read characteristic #68 (RE_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (98916) MASTER_TEST: Final value for CID: 68 is 0.000000[0m
+[0;32mI (98926) MASTER_TEST: Reading holding register for CID: 69 (TOT_HD_VR1)...[0m
+[0;31mE (98986) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (98986) MASTER_TEST: Failed to read characteristic #69 (TOT_HD_VR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (98996) MASTER_TEST: Final value for CID: 69 is 0.000000[0m
+[0;32mI (99006) MASTER_TEST: Reading holding register for CID: 70 (TOT_HD_VY1)...[0m
+[0;31mE (99446) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (99446) MASTER_TEST: Failed to read characteristic #70 (TOT_HD_VY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (99456) MASTER_TEST: Final value for CID: 70 is 0.000000[0m
+[0;32mI (99466) MASTER_TEST: Reading holding register for CID: 71 (TOT_HD_VB1)...[0m
+[0;31mE (99526) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (99526) MASTER_TEST: Failed to read characteristic #71 (TOT_HD_VB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (99536) MASTER_TEST: Final value for CID: 71 is 0.000000[0m
+[0;32mI (99546) MASTER_TEST: Reading holding register for CID: 72 (TOT_HD_IR1)...[0m
+[0;31mE (99986) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (99996) MASTER_TEST: Failed to read characteristic #72 (TOT_HD_IR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (100006) MASTER_TEST: Final value for CID: 72 is 0.000000[0m
+[0;32mI (100006) MASTER_TEST: Reading holding register for CID: 73 (TOT_HD_IY1)...[0m
+[0;31mE (100046) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (100046) MASTER_TEST: Failed to read characteristic #73 (TOT_HD_IY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (100056) MASTER_TEST: Final value for CID: 73 is 0.000000[0m
+[0;32mI (100066) MASTER_TEST: Reading holding register for CID: 74 (TOT_HD_IB1)...[0m
+[0;31mE (100606) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (100616) MASTER_TEST: Failed to read characteristic #74 (TOT_HD_IB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (100626) MASTER_TEST: Final value for CID: 74 is 0.000000[0m
+[0;32mI (100626) MASTER_TEST: Reading holding register for CID: 75 (Nutral_Cur1)...[0m
+[0;31mE (100976) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (100976) MASTER_TEST: Failed to read characteristic #75 (Nutral_Cur1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (100986) MASTER_TEST: Final value for CID: 75 is 0.000000[0m
+[0;32mI (100996) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15184",
+	"fr":	"SIR68326",
+	"rqi":	"m_mntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111340",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"01",
+				"astTy":	"04",
+				"dgt":	"02072025111341",
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (101836) RTC time is : : 2025-07-02 11:13:51, 31.50 deg Cel[0m
+[0;32mI (101836) DS3213: Converted IST time: 2025-07-02 11:13:51[0m
+[0;32mI (102326) RTC time is : : 2025-07-02 11:13:51, 31.50 deg Cel[0m
+[0;32mI (102326) DS3213: Converted IST time: 2025-07-02 11:13:51[0m
+Timestamp in ot_stamp: 20250702T111351
+[0;32mI (102836) RTC time is : : 2025-07-02 11:13:52, 31.50 deg Cel[0m
+[0;32mI (102836) DS3213: Converted IST time: 2025-07-02 11:13:52[0m
+[0;32mI (103036) RTC time is : : 2025-07-02 11:13:52, 31.50 deg Cel[0m
+[0;32mI (103036) DS3213: Converted IST time: 2025-07-02 11:13:52[0m
+Timestamp in ot_stamp: 20250702T111351
+[0;32mI (103326) RTC time is : : 2025-07-02 11:13:52, 31.50 deg Cel[0m
+[0;32mI (103326) DS3213: Converted IST time: 2025-07-02 11:13:52[0m
+[0;32mI (103836) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111351",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111352",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+Timestamp in ot_stamp: 20250702T111352
+[0;32mI (104036) RTC time is : : 2025-07-02 11:13:53, 31.50 deg Cel[0m
+[0;32mI (104036) DS3213: Converted IST time: 2025-07-02 11:13:53[0m
+[0;32mI (104326) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111351",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025111352",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (105116) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (105116) MASTER_TEST: Characteristic #12 (OH_TNK_LVL_SNR) read failed, err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (105126) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T111352",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025111353",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (106446) mqtt: Other event id:7[0m
+[0;31mE (106446) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (106446) esp-tls: Failed to open new connection[0m
+[0;31mE (106446) transport_base: Failed to open a new connection[0m
+[0;31mE (106456) mqtt_client: Error transport connect[0m
+[0;32mI (106466) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (106466) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (106476) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (106476) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (106486) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (106866) RTC time is : : 2025-07-02 11:13:56, 31.50 deg Cel[0m
+[0;32mI (106866) DS3213: Converted IST time: 2025-07-02 11:13:56[0m
+Timestamp in ot_stamp: 20250702T111356
+[0;32mI (107866) RTC time is : : 2025-07-02 11:13:57, 31.50 deg Cel[0m
+[0;32mI (107866) DS3213: Converted IST time: 2025-07-02 11:13:57[0m
+[0;32mI (108866) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111356",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111357",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (111896) RTC time is : : 2025-07-02 11:14:01, 31.50 deg Cel[0m
+[0;32mI (111896) DS3213: Converted IST time: 2025-07-02 11:14:01[0m
+Timestamp in ot_stamp: 20250702T111401
+[0;32mI (112896) RTC time is : : 2025-07-02 11:14:02, 31.75 deg Cel[0m
+[0;32mI (112896) DS3213: Converted IST time: 2025-07-02 11:14:02[0m
+[0;32mI (113896) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111401",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111402",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (116926) RTC time is : : 2025-07-02 11:14:06, 31.75 deg Cel[0m
+[0;32mI (116926) DS3213: Converted IST time: 2025-07-02 11:14:06[0m
+Timestamp in ot_stamp: 20250702T111406
+[0;32mI (117926) RTC time is : : 2025-07-02 11:14:07, 31.75 deg Cel[0m
+[0;32mI (117926) DS3213: Converted IST time: 2025-07-02 11:14:07[0m
+[0;32mI (118926) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111406",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111407",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (121486) mqtt: Other event id:7[0m
+[0;31mE (121486) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (121486) esp-tls: Failed to open new connection[0m
+[0;31mE (121486) transport_base: Failed to open a new connection[0m
+[0;31mE (121496) mqtt_client: Error transport connect[0m
+[0;32mI (121506) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (121506) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (121516) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (121516) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (121526) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (121956) RTC time is : : 2025-07-02 11:14:11, 31.75 deg Cel[0m
+[0;32mI (121956) DS3213: Converted IST time: 2025-07-02 11:14:11[0m
+Timestamp in ot_stamp: 20250702T111411
+[0;32mI (122956) RTC time is : : 2025-07-02 11:14:12, 31.75 deg Cel[0m
+[0;32mI (122956) DS3213: Converted IST time: 2025-07-02 11:14:12[0m
+[0;32mI (123956) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111411",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111412",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (126986) RTC time is : : 2025-07-02 11:14:16, 31.75 deg Cel[0m
+[0;32mI (126986) DS3213: Converted IST time: 2025-07-02 11:14:16[0m
+Timestamp in ot_stamp: 20250702T111416
+[0;32mI (127986) RTC time is : : 2025-07-02 11:14:17, 31.75 deg Cel[0m
+[0;32mI (127986) DS3213: Converted IST time: 2025-07-02 11:14:17[0m
+[0;32mI (128986) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111416",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111417",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (131086) RTC time is : : 2025-07-02 11:14:20, 31.75 deg Cel[0m
+[0;32mI (131086) DS3213: Converted IST time: 2025-07-02 11:14:20[0m
+[0;32mI (132016) RTC time is : : 2025-07-02 11:14:21, 31.75 deg Cel[0m
+[0;32mI (132016) DS3213: Converted IST time: 2025-07-02 11:14:21[0m
+Timestamp in ot_stamp: 20250702T111420
+[0;32mI (132086) RTC time is : : 2025-07-02 11:14:21, 31.75 deg Cel[0m
+[0;32mI (132086) DS3213: Converted IST time: 2025-07-02 11:14:21[0m
+Timestamp in ot_stamp: 20250702T111421
+[0;32mI (133016) RTC time is : : 2025-07-02 11:14:22, 31.75 deg Cel[0m
+[0;32mI (133016) DS3213: Converted IST time: 2025-07-02 11:14:22[0m
+[0;32mI (133086) MASTER_TEST: Reading holding register for CID: 39 (V1_R)...[0m
+[0;31mE (133506) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (133506) MASTER_TEST: Failed to read characteristic #39 (V1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (133516) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (133516) MASTER_TEST: Reading holding register for CID: 40 (V1_Y)...[0m
+[0;31mE (133576) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (133586) MASTER_TEST: Failed to read characteristic #40 (V1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (133596) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (133596) MASTER_TEST: Reading holding register for CID: 41 (V1_B)...[0m
+[0;31mE (133616) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (133626) MASTER_TEST: Failed to read characteristic #41 (V1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (133636) MASTER_TEST: Final value for CID: 41 is 0.000000[0m
+[0;32mI (133636) MASTER_TEST: Reading holding register for CID: 42 (V1_RY)...[0m
+[0;32mI (134016) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111421",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111422",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (134066) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (134066) MASTER_TEST: Failed to read characteristic #42 (V1_RY), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (134076) MASTER_TEST: Final value for CID: 42 is 0.000000[0m
+[0;32mI (134076) MASTER_TEST: Reading holding register for CID: 43 (V1_YB)...[0m
+[0;31mE (134126) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (134126) MASTER_TEST: Failed to read characteristic #43 (V1_YB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (134136) MASTER_TEST: Final value for CID: 43 is 0.000000[0m
+[0;32mI (134136) MASTER_TEST: Reading holding register for CID: 44 (V1_RB)...[0m
+[0;32mI (134366) RTC time is : : 2025-07-02 11:14:23, 31.75 deg Cel[0m
+[0;32mI (134366) DS3213: Converted IST time: 2025-07-02 11:14:23[0m
+[0;31mE (134466) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (134466) MASTER_TEST: Failed to read characteristic #44 (V1_RB), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (134476) MASTER_TEST: Final value for CID: 44 is 0.000000[0m
+[0;32mI (134486) MASTER_TEST: Reading holding register for CID: 45 (I1_R)...[0m
+[0;31mE (134526) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (134526) MASTER_TEST: Failed to read characteristic #45 (I1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (134536) MASTER_TEST: Final value for CID: 45 is 0.000000[0m
+[0;32mI (134536) MASTER_TEST: Reading holding register for CID: 46 (I1_Y)...[0m
+[0;31mE (134586) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (134586) MASTER_TEST: Failed to read characteristic #46 (I1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (134596) MASTER_TEST: Final value for CID: 46 is 0.000000[0m
+[0;32mI (134596) MASTER_TEST: Reading holding register for CID: 47 (I1_B)...[0m
+[0;31mE (134646) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (134646) MASTER_TEST: Failed to read characteristic #47 (I1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (134656) MASTER_TEST: Final value for CID: 47 is 0.000000[0m
+[0;32mI (134656) MASTER_TEST: Reading holding register for CID: 48 (Ac_P1_R)...[0m
+[0;31mE (135006) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (135006) MASTER_TEST: Failed to read characteristic #48 (Ac_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (135016) MASTER_TEST: Final value for CID: 48 is 0.000000[0m
+[0;32mI (135026) MASTER_TEST: Reading holding register for CID: 49 (Ac_P1_Y)...[0m
+[0;31mE (135066) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (135066) MASTER_TEST: Failed to read characteristic #49 (Ac_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (135076) MASTER_TEST: Final value for CID: 49 is 0.000000[0m
+[0;32mI (135086) MASTER_TEST: Reading holding register for CID: 50 (Ac_P1_B)...[0m
+[0;31mE (135146) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (135146) MASTER_TEST: Failed to read characteristic #50 (Ac_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (135156) MASTER_TEST: Final value for CID: 50 is 0.000000[0m
+[0;32mI (135166) MASTER_TEST: Reading holding register for CID: 51 (Ap_P1_R)...[0m
+[0;32mI (135176) RTC time is : : 2025-07-02 11:14:24, 31.75 deg Cel[0m
+[0;32mI (135176) DS3213: Converted IST time: 2025-07-02 11:14:24[0m
+[0;31mE (135206) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (135206) MASTER_TEST: Failed to read characteristic #51 (Ap_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (135216) MASTER_TEST: Final value for CID: 51 is 0.000000[0m
+[0;32mI (135226) MASTER_TEST: Reading holding register for CID: 52 (Ap_P1_Y)...[0m
+Timestamp in ot_stamp: 20250702T111423
+[0;32mI (135366) RTC time is : : 2025-07-02 11:14:24, 32.00 deg Cel[0m
+[0;32mI (135366) DS3213: Converted IST time: 2025-07-02 11:14:24[0m
+[0;31mE (135626) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (135626) MASTER_TEST: Failed to read characteristic #52 (Ap_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (135636) MASTER_TEST: Final value for CID: 52 is 0.000000[0m
+[0;32mI (135646) MASTER_TEST: Reading holding register for CID: 53 (Ap_P1_B)...[0m
+[0;31mE (135706) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (135706) MASTER_TEST: Failed to read characteristic #53 (Ap_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (135716) MASTER_TEST: Final value for CID: 53 is 0.000000[0m
+[0;32mI (135726) MASTER_TEST: Reading holding register for CID: 54 (Re_P1_R)...[0m
+[0;31mE (136126) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (136126) MASTER_TEST: Failed to read characteristic #54 (Re_P1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (136136) MASTER_TEST: Final value for CID: 54 is 0.000000[0m
+[0;32mI (136146) MASTER_TEST: Reading holding register for CID: 55 (Re_P1_Y)...[0m
+Timestamp in ot_stamp: 20250702T111424
+[0;32mI (136176) RTC time is : : 2025-07-02 11:14:25, 32.00 deg Cel[0m
+[0;32mI (136176) DS3213: Converted IST time: 2025-07-02 11:14:25[0m
+[0;31mE (136226) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (136226) MASTER_TEST: Failed to read characteristic #55 (Re_P1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (136236) MASTER_TEST: Final value for CID: 55 is 0.000000[0m
+[0;32mI (136246) MASTER_TEST: Reading holding register for CID: 56 (Re_P1_B)...[0m
+[0;31mE (136266) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (136266) MASTER_TEST: Failed to read characteristic #56 (Re_P1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (136276) MASTER_TEST: Final value for CID: 56 is 0.000000[0m
+[0;32mI (136286) MASTER_TEST: Reading holding register for CID: 57 (PF1_R)...[0m
+[0;32mI (136366) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111423",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025111424",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (136526) mqtt: Other event id:7[0m
+[0;31mE (136526) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (136526) esp-tls: Failed to open new connection[0m
+[0;31mE (136526) transport_base: Failed to open a new connection[0m
+[0;31mE (136536) mqtt_client: Error transport connect[0m
+[0;32mI (136546) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (136546) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (136556) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (136556) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (136566) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (136686) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (136686) MASTER_TEST: Failed to read characteristic #57 (PF1_R), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (136696) MASTER_TEST: Final value for CID: 57 is 0.000000[0m
+[0;32mI (136706) MASTER_TEST: Reading holding register for CID: 58 (PF1_Y)...[0m
+[0;31mE (136766) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (136766) MASTER_TEST: Failed to read characteristic #58 (PF1_Y), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (136776) MASTER_TEST: Final value for CID: 58 is 0.000000[0m
+[0;32mI (136786) MASTER_TEST: Reading holding register for CID: 59 (PF1_B)...[0m
+[0;32mI (137046) RTC time is : : 2025-07-02 11:14:26, 32.00 deg Cel[0m
+[0;32mI (137046) DS3213: Converted IST time: 2025-07-02 11:14:26[0m
+[0;31mE (137106) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137106) MASTER_TEST: Failed to read characteristic #59 (PF1_B), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137116) MASTER_TEST: Final value for CID: 59 is 0.000000[0m
+[0;32mI (137126) MASTER_TEST: Reading holding register for CID: 60 (PF1_TOT)...[0m
+[0;31mE (137206) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137206) MASTER_TEST: Failed to read characteristic #60 (PF1_TOT), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137216) MASTER_TEST: Final value for CID: 60 is 0.000000[0m
+[0;32mI (137226) MASTER_TEST: Reading holding register for CID: 61 (F1)...[0m
+[0;31mE (137246) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137246) MASTER_TEST: Characteristic #12 (OH_TNK_LVL_SNR) read failed, err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137256) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T111424",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025111425",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (137306) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137316) MASTER_TEST: Failed to read characteristic #61 (F1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137326) MASTER_TEST: Final value for CID: 61 is 0.000000[0m
+[0;32mI (137336) MASTER_TEST: Reading holding register for CID: 62 (TOT_Ac_P1)...[0m
+[0;31mE (137686) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137686) MASTER_TEST: Failed to read characteristic #62 (TOT_Ac_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137696) MASTER_TEST: Final value for CID: 62 is 0.000000[0m
+[0;32mI (137706) MASTER_TEST: Reading holding register for CID: 63 (TOT_Ap_P1)...[0m
+[0;31mE (137786) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137786) MASTER_TEST: Failed to read characteristic #63 (TOT_Ap_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137796) MASTER_TEST: Final value for CID: 63 is 0.000000[0m
+[0;32mI (137806) MASTER_TEST: Reading holding register for CID: 64 (TOT_R_P1)...[0m
+[0;31mE (137826) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137826) MASTER_TEST: Failed to read characteristic #64 (TOT_R_P1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137836) MASTER_TEST: Final value for CID: 64 is 0.000000[0m
+[0;32mI (137846) MASTER_TEST: Reading holding register for CID: 65 (E_TOT_Ac_IMPORT1)...[0m
+[0;31mE (137936) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (137936) MASTER_TEST: Failed to read characteristic #65 (E_TOT_Ac_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (137946) MASTER_TEST: Final value for CID: 65 is 0.000000[0m
+[0;32mI (137956) MASTER_TEST: Reading holding register for CID: 66 (E_TOT_Ac_EXPORT1)...[0m
+Timestamp in ot_stamp: 20250702T111426
+[0;32mI (138046) RTC time is : : 2025-07-02 11:14:27, 32.00 deg Cel[0m
+[0;32mI (138046) DS3213: Converted IST time: 2025-07-02 11:14:27[0m
+[0;31mE (138286) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (138286) MASTER_TEST: Failed to read characteristic #66 (E_TOT_Ac_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (138306) MASTER_TEST: Final value for CID: 66 is 0.000000[0m
+[0;32mI (138306) MASTER_TEST: Reading holding register for CID: 67 (RE_IMPORT1)...[0m
+[0;31mE (138386) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (138386) MASTER_TEST: Failed to read characteristic #67 (RE_IMPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (138396) MASTER_TEST: Final value for CID: 67 is 0.000000[0m
+[0;32mI (138406) MASTER_TEST: Reading holding register for CID: 68 (RE_EXPORT1)...[0m
+[0;31mE (138806) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (138816) MASTER_TEST: Failed to read characteristic #68 (RE_EXPORT1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (138826) MASTER_TEST: Final value for CID: 68 is 0.000000[0m
+[0;32mI (138826) MASTER_TEST: Reading holding register for CID: 69 (TOT_HD_VR1)...[0m
+[0;31mE (138866) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (138866) MASTER_TEST: Failed to read characteristic #69 (TOT_HD_VR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (138886) MASTER_TEST: Final value for CID: 69 is 0.000000[0m
+[0;32mI (138886) MASTER_TEST: Reading holding register for CID: 70 (TOT_HD_VY1)...[0m
+[0;31mE (138926) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (138926) MASTER_TEST: Failed to read characteristic #70 (TOT_HD_VY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (138946) MASTER_TEST: Final value for CID: 70 is 0.000000[0m
+[0;32mI (138946) MASTER_TEST: Reading holding register for CID: 71 (TOT_HD_VB1)...[0m
+[0;32mI (139046) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111426",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111427",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (139286) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (139296) MASTER_TEST: Failed to read characteristic #71 (TOT_HD_VB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (139306) MASTER_TEST: Final value for CID: 71 is 0.000000[0m
+[0;32mI (139306) MASTER_TEST: Reading holding register for CID: 72 (TOT_HD_IR1)...[0m
+[0;31mE (139366) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (139376) MASTER_TEST: Failed to read characteristic #72 (TOT_HD_IR1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (139386) MASTER_TEST: Final value for CID: 72 is 0.000000[0m
+[0;32mI (139386) MASTER_TEST: Reading holding register for CID: 73 (TOT_HD_IY1)...[0m
+[0;31mE (139486) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (139496) MASTER_TEST: Failed to read characteristic #73 (TOT_HD_IY1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (139506) MASTER_TEST: Final value for CID: 73 is 0.000000[0m
+[0;32mI (139506) MASTER_TEST: Reading holding register for CID: 74 (TOT_HD_IB1)...[0m
+[0;31mE (139906) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (139916) MASTER_TEST: Failed to read characteristic #74 (TOT_HD_IB1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (139926) MASTER_TEST: Final value for CID: 74 is 0.000000[0m
+[0;32mI (139926) MASTER_TEST: Reading holding register for CID: 75 (Nutral_Cur1)...[0m
+[0;31mE (140006) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (140016) MASTER_TEST: Failed to read characteristic #75 (Nutral_Cur1), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (140026) MASTER_TEST: Final value for CID: 75 is 0.000000[0m
+[0;32mI (140026) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15184",
+	"fr":	"SIR68326",
+	"rqi":	"m_mntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111420",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"01",
+				"astTy":	"04",
+				"dgt":	"02072025111421",
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (142076) RTC time is : : 2025-07-02 11:14:31, 32.00 deg Cel[0m
+[0;32mI (142076) DS3213: Converted IST time: 2025-07-02 11:14:31[0m
+Timestamp in ot_stamp: 20250702T111431
+[0;32mI (143076) RTC time is : : 2025-07-02 11:14:32, 32.00 deg Cel[0m
+[0;32mI (143076) DS3213: Converted IST time: 2025-07-02 11:14:32[0m
+[0;32mI (144076) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111431",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111432",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (147106) RTC time is : : 2025-07-02 11:14:36, 32.00 deg Cel[0m
+[0;32mI (147106) DS3213: Converted IST time: 2025-07-02 11:14:36[0m
+Timestamp in ot_stamp: 20250702T111436
+[0;32mI (148106) RTC time is : : 2025-07-02 11:14:37, 32.00 deg Cel[0m
+[0;32mI (148106) DS3213: Converted IST time: 2025-07-02 11:14:37[0m
+[0;32mI (149106) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111436",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111437",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (151566) mqtt: Other event id:7[0m
+[0;31mE (151566) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (151566) esp-tls: Failed to open new connection[0m
+[0;31mE (151566) transport_base: Failed to open a new connection[0m
+[0;31mE (151576) mqtt_client: Error transport connect[0m
+[0;32mI (151586) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (151586) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (151596) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (151596) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (151606) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (152136) RTC time is : : 2025-07-02 11:14:41, 32.00 deg Cel[0m
+[0;32mI (152136) DS3213: Converted IST time: 2025-07-02 11:14:41[0m
+Timestamp in ot_stamp: 20250702T111441
+[0;32mI (153136) RTC time is : : 2025-07-02 11:14:42, 32.00 deg Cel[0m
+[0;32mI (153136) DS3213: Converted IST time: 2025-07-02 11:14:42[0m
+[0;32mI (154136) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111441",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111442",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (157166) RTC time is : : 2025-07-02 11:14:46, 32.00 deg Cel[0m
+[0;32mI (157166) DS3213: Converted IST time: 2025-07-02 11:14:46[0m
+Timestamp in ot_stamp: 20250702T111446
+[0;32mI (158166) RTC time is : : 2025-07-02 11:14:47, 32.00 deg Cel[0m
+[0;32mI (158166) DS3213: Converted IST time: 2025-07-02 11:14:47[0m
+[0;32mI (159166) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111446",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111447",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (162196) RTC time is : : 2025-07-02 11:14:51, 32.00 deg Cel[0m
+[0;32mI (162196) DS3213: Converted IST time: 2025-07-02 11:14:51[0m
+Timestamp in ot_stamp: 20250702T111451
+[0;32mI (163196) RTC time is : : 2025-07-02 11:14:52, 32.00 deg Cel[0m
+[0;32mI (163196) DS3213: Converted IST time: 2025-07-02 11:14:52[0m
+[0;32mI (164196) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111451",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111452",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (166406) RTC time is : : 2025-07-02 11:14:55, 32.25 deg Cel[0m
+[0;32mI (166406) DS3213: Converted IST time: 2025-07-02 11:14:55[0m
+[0;32mI (166606) mqtt: Other event id:7[0m
+[0;31mE (166606) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (166606) esp-tls: Failed to open new connection[0m
+[0;31mE (166606) transport_base: Failed to open a new connection[0m
+[0;31mE (166616) mqtt_client: Error transport connect[0m
+[0;32mI (166626) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (166626) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (166636) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (166636) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (166646) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (167226) RTC time is : : 2025-07-02 11:14:56, 32.25 deg Cel[0m
+[0;32mI (167226) DS3213: Converted IST time: 2025-07-02 11:14:56[0m
+[0;32mI (167306) RTC time is : : 2025-07-02 11:14:56, 32.25 deg Cel[0m
+[0;32mI (167306) DS3213: Converted IST time: 2025-07-02 11:14:56[0m
+Timestamp in ot_stamp: 20250702T111455
+[0;32mI (167406) RTC time is : : 2025-07-02 11:14:56, 32.25 deg Cel[0m
+[0;32mI (167406) DS3213: Converted IST time: 2025-07-02 11:14:56[0m
+Timestamp in ot_stamp: 20250702T111456
+[0;32mI (168226) RTC time is : : 2025-07-02 11:14:57, 32.25 deg Cel[0m
+[0;32mI (168226) DS3213: Converted IST time: 2025-07-02 11:14:57[0m
+Timestamp in ot_stamp: 20250702T111456
+[0;32mI (168306) RTC time is : : 2025-07-02 11:14:57, 32.25 deg Cel[0m
+[0;32mI (168306) DS3213: Converted IST time: 2025-07-02 11:14:57[0m
+[0;32mI (168406) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T111455",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025111456",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (169226) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111456",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111457",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (170126) RTC time is : : 2025-07-02 11:14:59, 32.25 deg Cel[0m
+[0;32mI (170126) DS3213: Converted IST time: 2025-07-02 11:14:59[0m
+Timestamp in ot_stamp: 20250702T111459
+[0;32mI (171126) RTC time is : : 2025-07-02 11:15:00, 32.25 deg Cel[0m
+[0;32mI (171126) DS3213: Converted IST time: 2025-07-02 11:15:00[0m
+[0;32mI (172126) MASTER_TEST: Reading holding register for CID: 39 (V1_R)...[0m
+[0;32mI (172256) RTC time is : : 2025-07-02 11:15:01, 32.25 deg Cel[0m
+[0;32mI (172256) DS3213: Converted IST time: 2025-07-02 11:15:01[0m
+[0;31mE (172306) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (172306) MASTER_TEST: Characteristic #12 (OH_TNK_LVL_SNR) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (172316) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T111456",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025111457",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+Timestamp in ot_stamp: 20250702T111501
+[0;32mI (173256) RTC time is : : 2025-07-02 11:15:02, 32.25 deg Cel[0m
+[0;32mI (173256) DS3213: Converted IST time: 2025-07-02 11:15:02[0m
+[0;32mI (174256) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111501",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111502",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;31mE (175326) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (175326) MASTER_TEST: Failed to read characteristic #39 (V1_R), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (175336) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (175336) MASTER_TEST: Reading holding register for CID: 40 (V1_Y)...[0m
+[0;32mI (177286) RTC time is : : 2025-07-02 11:15:06, 32.25 deg Cel[0m
+[0;32mI (177286) DS3213: Converted IST time: 2025-07-02 11:15:06[0m
+Timestamp in ot_stamp: 20250702T111506
+[0;32mI (178286) RTC time is : : 2025-07-02 11:15:07, 32.25 deg Cel[0m
+[0;32mI (178286) DS3213: Converted IST time: 2025-07-02 11:15:07[0m
+[0;31mE (178346) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (178346) MASTER_TEST: Failed to read characteristic #40 (V1_Y), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (178356) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (178366) MASTER_TEST: Reading holding register for CID: 41 (V1_B)...[0m
+[0;32mI (179286) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T111506",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025111507",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m

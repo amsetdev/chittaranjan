@@ -1,0 +1,29 @@
+[1/13] Performing build step for 'bootloader'
+[1/1] cmd.exe /C "cd /D C:\Users\Admin\Desktop\Projects\1M2M_Lighting\build\bootloader\esp-idf\esptool_py && C:\Users\Admin\.espressif\python_env\idf5.3_py3.11_env\Scripts\python.exe C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3/components/partition_table/check_sizes.py --offset 0x10000 bootloader 0x1000 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/bootloader.bin"
+Bootloader binary size 0x93f0 bytes. 0x5c10 bytes (38%) free.
+[2/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/modbus.c.obj
+[3/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/json.c.obj
+[4/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/app_main.c.obj
+[5/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/sd_card.c.obj
+[6/11] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/mqtt.c.obj
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/main/mqtt.c: In function 'monitoring1':
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/main/mqtt.c:842:81: warning: passing argument 7 of 'monitoring' makes pointer from integer without a cast [-Wint-conversion]
+  842 |             json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
+      |                                                                                 ^~~~~~~~~~
+      |                                                                                 |
+      |                                                                                 uint8_t {aka unsigned char}
+In file included from C:/Users/Admin/Desktop/Projects/1M2M_Lighting/main/mqtt.c:5:
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/main/json.h:12:105: note: expected 'char *' but argument is of type 'uint8_t' {aka 'unsigned char'}
+   12 | char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* msgTy, char* astTy, char* mon_offset);
+      |                                                                                                   ~~~~~~^~~~~~~~~~
+[7/11] Linking C static library esp-idf\main\libmain.a
+[8/11] Generating ld/sections.ld
+[9/11] Linking CXX executable mqtt_ssl.elf
+[10/11] Generating binary image from built executable
+esptool.py v4.8.1
+Creating esp32 image...
+Merged 2 ELF sections
+Successfully created esp32 image.
+Generated C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/mqtt_ssl.bin
+[11/11] cmd.exe /C "cd /D C:\Users\Admin\Desktop\Projects\1M2M_Lighting\build\esp-idf\esptool_py && C:\Users\Admin\.espressif\python_env\idf5.3_py3.11_env\Scripts\python.exe C:/Users/Admin/.espressif/frameworks/esp-idf-v5.3/components/partition_table/check_sizes.py --offset 0x10000 partition --type app C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/partition_table/partition-table.bin C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/mqtt_ssl.bin"
+mqtt_ssl.bin binary size 0xfcc70 bytes. Smallest app partition is 0x200000 bytes. 0x103390 bytes (51%) free.

@@ -1,0 +1,398 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff00c0,len:11816
+load:0x40078000,len:22044
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+load:0x40080404,len:3904
+entry 0x40080640
+[0;32mI (34) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (34) boot: compile time Jul  1 2025 15:19:14[0m
+[0;32mI (34) boot: Multicore bootloader[0m
+[0;32mI (38) boot: chip revision: v3.1[0m
+[0;32mI (42) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (47) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (51) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (56) boot: Enabling RNG early entropy source...[0m
+[0;32mI (61) boot: Partition Table:[0m
+[0;32mI (65) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (72) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (80) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (87) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (94) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (102) boot: End of partition table[0m
+[0;32mI (106) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=333fch (209916) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=00053424 vaddr=3ffb0000 size=03each ( 16044) load[0m
+[0;32mI (196) esp_image: segment 2: paddr=000572d8 vaddr=40080000 size=08d40h ( 36160) load[0m
+[0;32mI (211) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=c0b18h (789272) map[0m
+[0;32mI (491) esp_image: segment 4: paddr=00120b40 vaddr=40088d40 size=0fc7ch ( 64636) load[0m
+[0;32mI (529) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (529) boot: Checking flash encryption...[0m
+[0;32mI (529) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (537) boot: Disabling RNG early entropy source...[0m
+[0;32mI (554) cpu_start: Multicore app[0m
+[0;32mI (562) cpu_start: Pro cpu start user code[0m
+[0;32mI (562) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (563) app_init: Application information:[0m
+[0;32mI (565) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (570) app_init: App version:      642a958-dirty[0m
+[0;32mI (576) app_init: Compile time:     Jul  1 2025 15:19:05[0m
+[0;32mI (582) app_init: ELF file SHA256:  9a11765da...[0m
+[0;32mI (587) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (592) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (597) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (602) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (607) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (614) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (620) heap_init: At 3FFBA638 len 000259C8 (150 KiB): DRAM[0m
+[0;32mI (626) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (633) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (639) heap_init: At 400989BC len 00007644 (29 KiB): IRAM[0m
+[0;32mI (647) spi_flash: detected chip: generic[0m
+[0;32mI (650) spi_flash: flash io: dio[0m
+[0;33mW (654) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;33mW (667) flash_encrypt: Flash encryption mode is DEVELOPMENT (not secure)[0m
+[0;33mW (675) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (685) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (696) main_task: Started on CPU0[0m
+[0;32mI (706) main_task: Calling app_main()[0m
+[0;32mI (706) main: [APP] Startup..[0m
+[0;32mI (706) main: [APP] Free memory: 268828 bytes[0m
+[0;32mI (706) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (756) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (756) uart: queue free spaces: 20[0m
+[0;32mI (806) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (806) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (806) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (806) wifi_ap_http: Not a new flash, Wi-Fi credentials are intact.[0m
+[0;31mE (816) wifi_ap_http: Failed to load NVS data ssid[0m
+[0;31mE (816) wifi_ap_http: error code 4354 and error is ESP_ERR_NVS_NOT_FOUND[0m
+[0;32mI (836) wifi:wifi driver task: 3ffc5944, prio:23, stack:6656, core=0[0m
+[0;32mI (856) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (856) wifi:wifi certification version: v7.0[0m
+[0;32mI (856) wifi:config NVS flash: enabled[0m
+[0;32mI (856) wifi:config nano formating: disabled[0m
+[0;32mI (866) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (866) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (866) wifi:Init management short buffer num: 32[0m
+[0;32mI (876) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (876) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (886) wifi:Init static rx buffer num: 10[0m
+[0;32mI (886) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (896) wifi_init: rx ba win: 6[0m
+[0;32mI (896) wifi_init: accept mbox: 6[0m
+[0;32mI (896) wifi_init: tcpip mbox: 32[0m
+[0;32mI (906) wifi_init: udp mbox: 6[0m
+[0;32mI (906) wifi_init: tcp mbox: 6[0m
+[0;32mI (906) wifi_init: tcp tx win: 5760[0m
+[0;32mI (916) wifi_init: tcp rx win: 5760[0m
+[0;32mI (916) wifi_init: tcp mss: 1440[0m
+[0;32mI (926) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (926) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (936) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+[0;32mI (1026) wifi:mode : softAP (04:83:08:6b:80:71)[0m
+[0;32mI (1126) wifi:Total power save buffer number: 16[0m
+[0;32mI (1126) wifi:Init max length of beacon: 752/752[0m
+[0;32mI (1126) wifi:Init max length of beacon: 752/752[0m
+[0;32mI (1126) wifi_sta: wifi_init_softap finished. SSID:KCP password:123456789 channel:1[0m
+[0;32mI (1136) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1[0m
+[0;32mI (1146) mqtt: [APP] Free memory: 172388 bytes[0m
+[0;32mI (1156) mqtt: Other event id:7[0m
+[0;31mE (1156) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (1166) esp-tls: Failed to open new connection[0m
+[0;31mE (1166) transport_base: Failed to open a new connection[0m
+[0;31mE (1176) mqtt_client: Error transport connect[0m
+[0;32mI (1186) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (1186) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (1196) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (1196) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (1206) mqtt: MQTT_EVENT_DISCONNECTED[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (6206) RTC time is : : 2025-07-02 11:55:22, 37.25 deg Cel[0m
+[0;32mI (6206) RTC time is : : 2025-07-02 11:55:22, 37.25 deg Cel[0m
+[0;32mI (6206) DS3213: Converted IST time: 2025-07-02 11:55:22[0m
+[0;32mI (6206) RTC time is : : 2025-07-02 11:55:22, 37.25 deg Cel[0m
+[0;32mI (6206) DS3213: Converted IST time: 2025-07-02 11:55:22[0m
+[0;32mI (6216) RTC time is : : 2025-07-02 11:55:22, 37.25 deg Cel[0m
+[0;32mI (6226) DS3213: Converted IST time: 2025-07-02 11:55:22[0m
+[0;32mI (6236) DS3213: Converted IST time: 2025-07-02 11:55:22[0m
+[0;32mI (6216) main_task: Returned from app_main()[0m
+Timestamp in ot_stamp: 20250702T115522
+Timestamp in ot_stamp: 20250702T115522
+Timestamp in ot_stamp: 20250702T115522
+[0;32mI (7206) RTC time is : : 2025-07-02 11:55:23, 37.25 deg Cel[0m
+[0;32mI (7206) RTC time is : : 2025-07-02 11:55:23, 37.25 deg Cel[0m
+[0;32mI (7206) RTC time is : : 2025-07-02 11:55:23, 37.25 deg Cel[0m
+[0;32mI (7206) DS3213: Converted IST time: 2025-07-02 11:55:23[0m
+Timestamp in ot_stamp: 20250702T115522
+[0;32mI (7216) DS3213: Converted IST time: 2025-07-02 11:55:23[0m
+[0;32mI (7216) DS3213: Converted IST time: 2025-07-02 11:55:23[0m
+[0;32mI (7226) RTC time is : : 2025-07-02 11:55:23, 37.25 deg Cel[0m
+[0;32mI (7246) DS3213: Converted IST time: 2025-07-02 11:55:23[0m
+[0;32mI (8206) MASTER_TEST: Reading holding register for CID: 39 (V1_R)...[0m
+[0;32mI (8206) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"m_extmntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T115522",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:exMnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0421300001",
+				"pstID":	"0420700003",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"02072025115523",
+				"extObj":	[{
+						"ty":	"a",
+						"val":	"one"
+					}, {
+						"ty":	"b",
+						"val":	"two"
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (8226) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15186",
+	"fr":	"SIR68326",
+	"rqi":	"ALTCNTTTTTTTTTTT",
+	"ty":	4,
+	"ot":	"20250702T115522",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ALTCNT"],
+			"cnf":	"irn:alert",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"02",
+				"astTy":	"04",
+				"altTy":	"08",
+				"dgt":	"02072025115523",
+				"altVal":	"5"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (8236) MASTER_TEST: Characteristic #39 V1_R (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (8256) MASTER_TEST: Coil CID #12 (OH_TNK_LVL_SNR) value = 0 read successfully.[0m
+[0;32mI (8306) MASTER_TEST: Final value for CID: 39 is 0.000000[0m
+[0;32mI (8316) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R13911",
+	"fr":	"SIR68326",
+	"rqi":	"ppppppppppppppppppppp",
+	"ty":	4,
+	"ot":	"20250702T115522",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:smnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420500002",
+				"pstID":	"0420200001",
+				"vndID":	"11",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"05",
+				"dgt":	"02072025115523",
+				"senObj":	[{
+						"ty":	"01",
+						"val":	0
+					}]
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (8316) MASTER_TEST: Reading holding register for CID: 40 (V1_Y)...[0m
+[0;32mI (8406) MASTER_TEST: Characteristic #40 V1_Y (v): value = 0.000000 float test read successfully.[0m
+[0;32mI (8406) MASTER_TEST: Final value for CID: 40 is 0.000000[0m
+[0;32mI (8406) MASTER_TEST: Reading holding register for CID: 41 (V1_B)...[0m
+[0;32mI (8436) MASTER_TEST: Characteristic #41 V1_B (v): value = 0.000000 float test read successfully.[0m
+[0;32mI (8446) MASTER_TEST: Final value for CID: 41 is 0.000000[0m
+[0;32mI (8446) MASTER_TEST: Reading holding register for CID: 42 (V1_RY)...[0m
+[0;32mI (8476) MASTER_TEST: Characteristic #42 V1_RY (v): value = 0.000000 float test read successfully.[0m
+[0;32mI (8486) MASTER_TEST: Final value for CID: 42 is 0.000000[0m
+[0;32mI (8486) MASTER_TEST: Reading holding register for CID: 43 (V1_YB)...[0m
+[0;32mI (8526) MASTER_TEST: Characteristic #43 V1_YB (v): value = 0.000000 float test read successfully.[0m
+[0;32mI (8526) MASTER_TEST: Final value for CID: 43 is 0.000000[0m
+[0;32mI (8526) MASTER_TEST: Reading holding register for CID: 44 (V1_RB)...[0m
+[0;32mI (8556) MASTER_TEST: Characteristic #44 V1_RB (v): value = 0.000000 float test read successfully.[0m
+[0;32mI (8566) MASTER_TEST: Final value for CID: 44 is 0.000000[0m
+[0;32mI (8566) MASTER_TEST: Reading holding register for CID: 45 (I1_R)...[0m
+[0;32mI (8596) MASTER_TEST: Characteristic #45 I1_R (a): value = 0.000000 float test read successfully.[0m
+[0;32mI (8606) MASTER_TEST: Final value for CID: 45 is 0.000000[0m
+[0;32mI (8606) MASTER_TEST: Reading holding register for CID: 46 (I1_Y)...[0m
+[0;32mI (8636) MASTER_TEST: Characteristic #46 I1_Y (a): value = 0.000000 float test read successfully.[0m
+[0;32mI (8646) MASTER_TEST: Final value for CID: 46 is 0.000000[0m
+[0;32mI (8646) MASTER_TEST: Reading holding register for CID: 47 (I1_B)...[0m
+[0;32mI (8676) MASTER_TEST: Characteristic #47 I1_B (a): value = 0.000000 float test read successfully.[0m
+[0;32mI (8686) MASTER_TEST: Final value for CID: 47 is 0.000000[0m
+[0;32mI (8686) MASTER_TEST: Reading holding register for CID: 48 (Ac_P1_R)...[0m
+[0;32mI (8726) MASTER_TEST: Characteristic #48 Ac_P1_R (kw): value = 0.000000 float test read successfully.[0m
+[0;32mI (8726) MASTER_TEST: Final value for CID: 48 is 0.000000[0m
+[0;32mI (8726) MASTER_TEST: Reading holding register for CID: 49 (Ac_P1_Y)...[0m
+[0;32mI (8766) MASTER_TEST: Characteristic #49 Ac_P1_Y (kw): value = 0.000000 float test read successfully.[0m
+[0;32mI (8766) MASTER_TEST: Final value for CID: 49 is 0.000000[0m
+[0;32mI (8766) MASTER_TEST: Reading holding register for CID: 50 (Ac_P1_B)...[0m
+[0;32mI (8806) MASTER_TEST: Characteristic #50 Ac_P1_B (kw): value = 0.000000 float test read successfully.[0m
+[0;32mI (8806) MASTER_TEST: Final value for CID: 50 is 0.000000[0m
+[0;32mI (8806) MASTER_TEST: Reading holding register for CID: 51 (Ap_P1_R)...[0m
+[0;32mI (8846) MASTER_TEST: Characteristic #51 Ap_P1_R (kvar): value = 0.000000 float test read successfully.[0m
+[0;32mI (8846) MASTER_TEST: Final value for CID: 51 is 0.000000[0m
+[0;32mI (8846) MASTER_TEST: Reading holding register for CID: 52 (Ap_P1_Y)...[0m
+[0;32mI (8886) MASTER_TEST: Characteristic #52 Ap_P1_Y (kvar): value = 0.000000 float test read successfully.[0m
+[0;32mI (8886) MASTER_TEST: Final value for CID: 52 is 0.000000[0m
+[0;32mI (8886) MASTER_TEST: Reading holding register for CID: 53 (Ap_P1_B)...[0m
+[0;32mI (8926) MASTER_TEST: Characteristic #53 Ap_P1_B (kvar): value = 0.000000 float test read successfully.[0m
+[0;32mI (8926) MASTER_TEST: Final value for CID: 53 is 0.000000[0m
+[0;32mI (8926) MASTER_TEST: Reading holding register for CID: 54 (Re_P1_R)...[0m
+[0;32mI (8966) MASTER_TEST: Characteristic #54 Re_P1_R (kva): value = 0.000000 float test read successfully.[0m
+[0;32mI (8966) MASTER_TEST: Final value for CID: 54 is 0.000000[0m
+[0;32mI (8966) MASTER_TEST: Reading holding register for CID: 55 (Re_P1_Y)...[0m
+[0;32mI (9006) MASTER_TEST: Characteristic #55 Re_P1_Y (kva): value = 0.000000 float test read successfully.[0m
+[0;32mI (9006) MASTER_TEST: Final value for CID: 55 is 0.000000[0m
+[0;32mI (9006) MASTER_TEST: Reading holding register for CID: 56 (Re_P1_B)...[0m
+[0;32mI (9046) MASTER_TEST: Characteristic #56 Re_P1_B (kva): value = 0.000000 float test read successfully.[0m
+[0;32mI (9046) MASTER_TEST: Final value for CID: 56 is 0.000000[0m
+[0;32mI (9046) MASTER_TEST: Reading holding register for CID: 57 (PF1_R)...[0m
+[0;32mI (9086) MASTER_TEST: Characteristic #57 PF1_R (pf): value = 0.000000 float test read successfully.[0m
+[0;32mI (9086) MASTER_TEST: Final value for CID: 57 is 0.000000[0m
+[0;32mI (9086) MASTER_TEST: Reading holding register for CID: 58 (PF1_Y)...[0m
+[0;32mI (9126) MASTER_TEST: Characteristic #58 PF1_Y (pf): value = 0.000000 float test read successfully.[0m
+[0;32mI (9126) MASTER_TEST: Final value for CID: 58 is 0.000000[0m
+[0;32mI (9126) MASTER_TEST: Reading holding register for CID: 59 (PF1_B)...[0m
+[0;32mI (9166) MASTER_TEST: Characteristic #59 PF1_B (pf): value = 0.000000 float test read successfully.[0m
+[0;32mI (9166) MASTER_TEST: Final value for CID: 59 is 0.000000[0m
+[0;32mI (9166) MASTER_TEST: Reading holding register for CID: 60 (PF1_TOT)...[0m
+[0;32mI (9206) MASTER_TEST: Characteristic #60 PF1_TOT (pf): value = 0.000000 float test read successfully.[0m
+[0;32mI (9206) MASTER_TEST: Final value for CID: 60 is 0.000000[0m
+[0;32mI (9206) MASTER_TEST: Reading holding register for CID: 61 (F1)...[0m
+[0;32mI (9246) MASTER_TEST: Characteristic #61 F1 (hz): value = 0.000000 float test read successfully.[0m
+[0;32mI (9246) MASTER_TEST: Final value for CID: 61 is 0.000000[0m
+[0;32mI (9246) MASTER_TEST: Reading holding register for CID: 62 (TOT_Ac_P1)...[0m
+[0;32mI (9286) MASTER_TEST: Characteristic #62 TOT_Ac_P1 (kw): value = 0.000000 float test read successfully.[0m
+[0;32mI (9286) MASTER_TEST: Final value for CID: 62 is 0.000000[0m
+[0;32mI (9286) MASTER_TEST: Reading holding register for CID: 63 (TOT_Ap_P1)...[0m
+[0;32mI (9326) MASTER_TEST: Characteristic #63 TOT_Ap_P1 (kvar): value = 0.000000 float test read successfully.[0m
+[0;32mI (9326) MASTER_TEST: Final value for CID: 63 is 0.000000[0m
+[0;32mI (9326) MASTER_TEST: Reading holding register for CID: 64 (TOT_R_P1)...[0m
+[0;32mI (9366) MASTER_TEST: Characteristic #64 TOT_R_P1 (kva): value = 0.000000 float test read successfully.[0m
+[0;32mI (9366) MASTER_TEST: Final value for CID: 64 is 0.000000[0m
+[0;32mI (9366) MASTER_TEST: Reading holding register for CID: 65 (E_TOT_Ac_IMPORT1)...[0m
+[0;32mI (9406) MASTER_TEST: Characteristic #65 E_TOT_Ac_IMPORT1 (kwh): value = 0.000000 float test read successfully.[0m
+[0;32mI (9406) MASTER_TEST: Final value for CID: 65 is 0.000000[0m
+[0;32mI (9416) MASTER_TEST: Reading holding register for CID: 66 (E_TOT_Ac_EXPORT1)...[0m
+[0;32mI (9446) MASTER_TEST: Characteristic #66 E_TOT_Ac_EXPORT1 (kwh): value = 0.000000 float test read successfully.[0m
+[0;32mI (9446) MASTER_TEST: Final value for CID: 66 is 0.000000[0m
+[0;32mI (9456) MASTER_TEST: Reading holding register for CID: 67 (RE_IMPORT1)...[0m
+[0;32mI (9486) MASTER_TEST: Characteristic #67 RE_IMPORT1 (kvarh): value = 0.000000 float test read successfully.[0m
+[0;32mI (9486) MASTER_TEST: Final value for CID: 67 is 0.000000[0m
+[0;32mI (9496) MASTER_TEST: Reading holding register for CID: 68 (RE_EXPORT1)...[0m
+[0;32mI (9526) MASTER_TEST: Characteristic #68 RE_EXPORT1 (kvarh): value = 0.000000 float test read successfully.[0m
+[0;32mI (9526) MASTER_TEST: Final value for CID: 68 is 0.000000[0m
+[0;32mI (9536) MASTER_TEST: Reading holding register for CID: 69 (TOT_HD_VR1)...[0m
+[0;32mI (9576) MASTER_TEST: Characteristic #69 TOT_HD_VR1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (9576) MASTER_TEST: Final value for CID: 69 is 0.000000[0m
+[0;32mI (9576) MASTER_TEST: Reading holding register for CID: 70 (TOT_HD_VY1)...[0m
+[0;32mI (9616) MASTER_TEST: Characteristic #70 TOT_HD_VY1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (9616) MASTER_TEST: Final value for CID: 70 is 0.000000[0m
+[0;32mI (9616) MASTER_TEST: Reading holding register for CID: 71 (TOT_HD_VB1)...[0m
+[0;32mI (9656) MASTER_TEST: Characteristic #71 TOT_HD_VB1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (9656) MASTER_TEST: Final value for CID: 71 is 0.000000[0m
+[0;32mI (9656) MASTER_TEST: Reading holding register for CID: 72 (TOT_HD_IR1)...[0m
+[0;32mI (9696) MASTER_TEST: Characteristic #72 TOT_HD_IR1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (9696) MASTER_TEST: Final value for CID: 72 is 0.000000[0m
+[0;32mI (9696) MASTER_TEST: Reading holding register for CID: 73 (TOT_HD_IY1)...[0m
+[0;32mI (9736) MASTER_TEST: Characteristic #73 TOT_HD_IY1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (9736) MASTER_TEST: Final value for CID: 73 is 0.000000[0m
+[0;32mI (9746) MASTER_TEST: Reading holding register for CID: 74 (TOT_HD_IB1)...[0m
+[0;32mI (9776) MASTER_TEST: Characteristic #74 TOT_HD_IB1 (thd): value = 0.000000 float test read successfully.[0m
+[0;32mI (9776) MASTER_TEST: Final value for CID: 74 is 0.000000[0m
+[0;32mI (9786) MASTER_TEST: Reading holding register for CID: 75 (Nutral_Cur1)...[0m
+[0;32mI (9816) MASTER_TEST: Characteristic #75 Nutral_Cur1 (a): value = 0.000000 float test read successfully.[0m
+[0;32mI (9816) MASTER_TEST: Final value for CID: 75 is 0.000000[0m
+[0;32mI (9826) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15184",
+	"fr":	"SIR68326",
+	"rqi":	"m_mntSIR68326",
+	"ty":	4,
+	"ot":	"20250702T115522",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500004",
+				"astID":	"0420400001",
+				"pstID":	"0420100001",
+				"vndID":	"68",
+				"appID":	"03",
+				"msgTy":	"01",
+				"astTy":	"04",
+				"dgt":	"02072025115523",
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m

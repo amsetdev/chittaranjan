@@ -325,7 +325,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     return json_string;
 }
 
-char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, devId,astId
+char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* msgTy, char* astTy, uint8_t mon_offset) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -336,7 +336,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R39443");            // (Device to Cloud on MNTCNT container);
+    cJSON_AddStringToObject(root, "to", "R39443");                          // (Device to Cloud on MNTCNT container);
     cJSON_AddStringToObject(root, "fr", "SIR6879c");
     cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -377,104 +377,66 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", "03");
-    cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "04");
+    cJSON_AddStringToObject(con, "appID", appID);
+    cJSON_AddStringToObject(con, "msgTy", msgTy);
+    cJSON_AddStringToObject(con, "astTy", astTy);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     
     char* keys[] = {
-        // ENERGY METER 1
-        "em1_voltR",    // Voltage ( R )
-        "em1_voltY",    // Voltage ( Y )
-        "em1_voltB",    // Voltage ( B )
-        "em1_volRY",    // Voltage ( R-Y )
-        "em1_volYB",    // Voltage ( Y-B )
-        "em1_volRB",    // Voltage ( R-B )
-        "em1_currR",    // Current ( R )
-        "em1_currY",    // Current ( Y )
-        "em1_currB",    // Current ( B )
-        "em1_kwR",      // Active Power ( KW ) ( R )
-        "em1_kwY",      // Active Power ( KW ) ( Y )
-        "em1_kwB",      // Active Power ( KW ) ( B )
-        "em1_kvarR",    // Apparent Power ( Kvar ) ( R )
-        "em1_kvarY",    // Apparent Power ( Kvar ) ( Y )
-        "em1_kvarB",    // Apparent Power ( Kvar ) ( B )
-        "em1_kvaR",     // Reactive Power ( Kva ) ( R )
-        "em1_kvaY",     // Reactive Power ( Kva ) ( Y )
-        "em1_kvaB",     // Reactive Power ( Kva ) ( B )
-        "em1_powFR",    // Power Factor ( R )
-        "em1_powFY",    // Power Factor ( Y )
-        "em1_powFB",    // Power Factor ( B )
-        "em1_powFT",    // Power Factor Total ( P.F )
-        "em1_freqY",    // Frequency
-        "em1_power",    // Total Active Power ( KW )
-        "em1_kvarT",    // Total Apparent Power ( KVAR Total )
-        "em1_kvaT",     // Total Reactive Power ( KVA Total )
-        "em1_eneCn",    // Energy ( kWH ) Total Active Power Import
-        "em1_eneEx",    // Energy ( kWH ) Total Active Power Export
-        "em1_rpLg",     // Import Reactive Energy ( KVAh Total )
-        "em1_rpLd",     // Export Reactive Energy ( KVAh Total )
-        "em1_thdVR",    // THD of Voltage ( R )
-        "em1_thdVY",    // THD of Voltage ( Y )
-        "em1_thdVB",    // THD of Voltage ( B )
-        "em1_thdCR",    // THD of Current ( R )
-        "em1_thdCY",    // THD of Current ( Y )
-        "em1_thdCB",    // THD of Current ( B )
-        "em1_currN",    // Neutral Current
-
-        // ENERGY METER 2
-        "em2_voltR",    // Voltage ( R )
-        "em2_voltY",    // Voltage ( Y )
-        "em2_voltB",    // Voltage ( B )
-        "em2_volRY",    // Voltage ( R-Y )
-        "em2_volYB",    // Voltage ( Y-B )
-        "em2_volRB",    // Voltage ( R-B )
-        "em2_currR",    // Current ( R )
-        "em2_currY",    // Current ( Y )
-        "em2_currB",    // Current ( B )
-        "em2_kwR",      // Active Power ( KW ) ( R )
-        "em2_kwY",      // Active Power ( KW ) ( Y )
-        "em2_kwB",      // Active Power ( KW ) ( B )
-        "em2_kvarR",    // Apparent Power ( Kvar ) ( R )
-        "em2_kvarY",    // Apparent Power ( Kvar ) ( Y )
-        "em2_kvarB",    // Apparent Power ( Kvar ) ( B )
-        "em2_kvaR",     // Reactive Power ( Kva ) ( R )
-        "em2_kvaY",     // Reactive Power ( Kva ) ( Y )
-        "em2_kvaB",     // Reactive Power ( Kva ) ( B )
-        "em2_powFR",    // Power Factor ( R )
-        "em2_powFY",    // Power Factor ( Y )
-        "em2_powFB",    // Power Factor ( B )
-        "em2_powFT",    // Power Factor Total ( P.F )
-        "em2_freqY",    // Frequency
-        "em2_power",    // Total Active Power ( KW )
-        "em2_kvarT",    // Total Apparent Power ( KVAR Total )
-        "em2_kvaT",     // Total Reactive Power ( KVA Total )
-        "em2_eneCn",    // Energy ( kWH ) Total Active Power Import
-        "em2_eneEx",    // Energy ( kWH ) Total Active Power Export
-        "em2_rpLg",     // Import Reactive Energy ( KVAh Total )
-        "em2_rpLd",     // Export Reactive Energy ( KVAh Total )
-        "em2_thdVR",    // THD of Voltage ( R )
-        "em2_thdVY",    // THD of Voltage ( Y )
-        "em2_thdVB",    // THD of Voltage ( B )
-        "em2_thdCR",    // THD of Current ( R )
-        "em2_thdCY",    // THD of Current ( Y )
-        "em2_thdCB",    // THD of Current ( B )
-        "em2_currN"     // Neutral Current
+        "voltR",    // Voltage ( R )
+        "voltY",    // Voltage ( Y )
+        "voltB",    // Voltage ( B )
+        "volRY",    // Voltage ( R-Y )
+        "volYB",    // Voltage ( Y-B )
+        "volBR",    // Voltage ( R-B )
+        "currR",    // Current ( R )
+        "currY",    // Current ( Y )
+        "currB",    // Current ( B )
+        "kwR",      // Active Power ( KW ) ( R )
+        "kwY",      // Active Power ( KW ) ( Y )
+        "kwB",      // Active Power ( KW ) ( B )
+        "kvarR",    // Apparent Power ( Kvar ) ( R )
+        "kvarY",    // Apparent Power ( Kvar ) ( Y )
+        "kvarB",    // Apparent Power ( Kvar ) ( B )
+        "kvaR",     // Reactive Power ( Kva ) ( R )
+        "kvaY",     // Reactive Power ( Kva ) ( Y )
+        "kvaB",     // Reactive Power ( Kva ) ( B )
+        "powFR",    // Power Factor ( R )
+        "powFY",    // Power Factor ( Y )
+        "powFB",    // Power Factor ( B )
+        "powFT",    // Power Factor Total ( P.F )
+        "freqY",    // Frequency
+        "power",    // Total Active Power ( KW )
+        "kvarT",    // Total Apparent Power ( KVAR Total )
+        "kvaT",     // Total Reactive Power ( KVA Total )
+        "eneCn",    // Energy ( kWH ) Total Active Power Import
+        "eneEx",    // Energy ( kWH ) Total Active Power Export
+        "rpLg",     // Import Reactive Energy ( KVAh Total )
+        "rpLd",     // Export Reactive Energy ( KVAh Total )
+        "thdVR",    // THD of Voltage ( R )
+        "thdVY",    // THD of Voltage ( Y )
+        "thdVB",    // THD of Voltage ( B )
+        "thdCR",    // THD of Current ( R )
+        "thdCY",    // THD of Current ( Y )
+        "thdCB",    // THD of Current ( B )
+        "currN",    // Neutral Current
     };
 
+    cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
+    cJSON_AddNumberToObject(con, "eKVAh", 0.4);      // 76 Export KVAh eKVAh
 
-    // cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
-    // cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
-
-    for(int i = 0 ; i < sizeof(keys) / sizeof(keys[0]); i++) {
-        // float val = master_read_holding_register_float_Swap(i);
-        float val = master_read_holding_register_float_test(i + 8);
+    uint8_t size = (uint8_t)(sizeof(keys) / sizeof(keys[0]));
+    printf("size is %d:",size);
+    for(uint8_t i = 0 ; i < size; i++) {
+        float val = master_read_holding_register_float_test(mon_offset);
         cJSON_AddNumberToObject(con, keys[i], val);
+        mon_offset++;
     }
     cJSON_AddStringToObject(root, "rvi", "3");
     json_string = cJSON_Print(root);
     cJSON_Delete(root); 
+    printf("mon_offset %d:",mon_offset);
     return json_string;
 }
 
