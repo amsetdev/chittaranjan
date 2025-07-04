@@ -473,7 +473,7 @@ esp_err_t master_write_coil(uint16_t cid, uint8_t value) {
             // Write the value to the coil
             err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key, &coil_value, &type);
             if (err == ESP_OK) {
-                // ESP_LOGI(TAG, "Successfully wrote value %u to coil CID #%u.", coil_value, cid);
+                ESP_LOGI(TAG, "Successfully wrote value %u to coil CID #%u.", coil_value, cid);
             } else {
                 ESP_LOGE(TAG, "Failed to write value to coil CID #%u, err = 0x%x (%s).",
                          cid, (int)err, esp_err_to_name(err));
@@ -509,7 +509,7 @@ esp_err_t master_init(void) {
         return ESP_ERR_INVALID_STATE;
     }
 
-    err = uart_set_pin(MB_PORT_NUM, 17, 16, 22, UART_PIN_NO_CHANGE);
+    err = uart_set_pin(MB_PORT_NUM, 17, 16, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to set UART pins.");
         return ESP_ERR_INVALID_STATE;

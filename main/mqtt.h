@@ -14,7 +14,7 @@ void fault_task(void *pvParameters);
 void telemetry_publish(char *data);
 void attribute_publish(char *data);
 void publish_data(void *pvParameters);
-
+void send_rpc_response(uint8_t cid, uint16_t request_id);
 
 
 #endif // MQTT_H

@@ -46,19 +46,15 @@ void app_main(void)
      // Add these two lines RIGHT BEFORE Modbus initialization
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
+
     ESP_ERROR_CHECK(master_init());
-    // ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+
     // erase_nvs_flash();
     
     wifi_init();
-    
-    // xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
-    // xTaskCreate(fault_task, "FaultCheckTask", 4096, NULL, 1, NULL);
-    master_write_holding_register_float(CID_HOLD_DATA_0, 123.25);
-
-    master_write_holding_register_float(CID_HOLD_DATA_0, 123.25);
-    float val = master_read_holding_register_float_test(CID_HOLD_DATA_0);
-      ESP_LOGI("HOLD_READ", "Value read from holding register CID 39: %.2f", val);
+    xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
+    // xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
+   
 
 }
 

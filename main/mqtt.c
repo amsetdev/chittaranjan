@@ -19,6 +19,7 @@
 #include <i2cdev.h> // Include the header file for i2c_dev_t
 #include <ds3231.h> // Ensure this file is available in your project
 #include "modbus.h"
+#include <inttypes.h> // for PRIu32
 static const char *TAG = "mqtt";
 
 esp_mqtt_client_handle_t client;
@@ -129,6 +130,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         {
             printf("Data received from RPC request topic.\r\n");
             cJSON *root = cJSON_ParseWithLength(event->data, event->data_len);
+            ESP_LOGI(TAG,"Event length %d: ", event->topic_len);
             // Check if the JSON parsing succeeded
             if (root == NULL)
             {
@@ -160,9 +162,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
-                int val = value->valueint; // Now it's safe to access value->valueint
-                int cid = cidVal->valueint;
+                uint8_t val = value->valueint; // Now it's safe to access value->valueint
+                uint8_t cid = cidVal->valueint;
+                
+                
                 master_write_coil(cid, val);
+                write_response_coil(cid);
+                // uint16_t request_id = atoi(event->topic + 27); // extract ID
+                // send_rpc_response(cid, request_id);
             }
              else if (strcmp(typ, "HOLDCOIL") == 0)
             {
@@ -300,7 +307,7 @@ void mqtt_app_start(void)
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "399kawoa7g4y9ovt57p6"  // My Device
+            .username = "9LBFlJpZ1od6wlsL58pY"  // Odisa Device
         },
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
@@ -309,39 +316,7 @@ void mqtt_app_start(void)
     esp_mqtt_client_start(client);
 }
 
-#define MAX_TASK_NUM 20                         // Max number of per tasks info that it can store
-#define MAX_BLOCK_NUM 20                        // Max number of per block info that it can store
 
-static size_t s_prepopulated_num = 0;
-static heap_task_totals_t s_totals_arr[MAX_TASK_NUM];
-static heap_task_block_t s_block_arr[MAX_BLOCK_NUM];
-
-static void esp_dump_per_task_heap_info(void)
-{
-    heap_task_info_params_t heap_info = {0};
-    heap_info.caps[0] = MALLOC_CAP_8BIT;        // Gets heap with CAP_8BIT capabilities
-    heap_info.mask[0] = MALLOC_CAP_8BIT;
-    heap_info.caps[1] = MALLOC_CAP_32BIT;       // Gets heap info with CAP_32BIT capabilities
-    heap_info.mask[1] = MALLOC_CAP_32BIT;
-    heap_info.tasks = NULL;                     // Passing NULL captures heap info for all tasks
-    heap_info.num_tasks = 0;
-    heap_info.totals = s_totals_arr;            // Gets task wise allocation details
-    heap_info.num_totals = &s_prepopulated_num;
-    heap_info.max_totals = MAX_TASK_NUM;        // Maximum length of "s_totals_arr"
-    heap_info.blocks = s_block_arr;             // Gets block wise allocation details. For each block, gets owner task, address and size
-    heap_info.max_blocks = MAX_BLOCK_NUM;       // Maximum length of "s_block_arr"
-
-    heap_caps_get_per_task_info(&heap_info);
-
-    for (int i = 0 ; i < *heap_info.num_totals; i++) {
-        printf("Task: %s -> CAP_8BIT: %d CAP_32BIT: %d\n",
-                heap_info.totals[i].task ? pcTaskGetName(heap_info.totals[i].task) : "Pre-Scheduler allocs" ,
-                heap_info.totals[i].size[0],    // Heap size with CAP_8BIT capabilities
-                heap_info.totals[i].size[1]);   // Heap size with CAP32_BIT capabilities
-    }
-
-    printf("\n\n");
-}
 // Task to read Modbus addresses and update is_fault
 void fault_task(void *pvParameters) {
     while (1) {
@@ -362,7 +337,6 @@ void publish_data(void *pvParameters)
  {
     for (;;) {   
         struct tm timeinfo = getClock();
-        // esp_dump_per_task_heap_info();
         printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
 
         bool fault_copy = false;
@@ -371,8 +345,8 @@ void publish_data(void *pvParameters)
         fault_copy = is_fault;
         xSemaphoreGive(fault_mutex);
 
-        if (fault_copy || (timeinfo.tm_sec % 20 == 0)) {   
-        // if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+
+        if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
             telemetry_json(timestamp);
@@ -411,4 +385,35 @@ void attribute_publish(char *data)
     }
     free(data);
     data = NULL;
+}
+
+void send_rpc_response(uint8_t cid, uint16_t request_id)
+{
+    cJSON *root = cJSON_CreateObject();
+    if (!root)
+    {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
+
+    bool val = master_read_coil(cid);
+    cJSON_AddBoolToObject(root, device_parameters[cid].param_key, val);
+
+    char *response_str = cJSON_PrintUnformatted(root);
+    if (response_str)
+    {
+        char topic[64];
+        snprintf(topic, sizeof(topic), "v1/devices/me/rpc/response/%d", request_id);
+
+        int msg_id = esp_mqtt_client_publish(client, topic, response_str, 0, 1, 0);
+        ESP_LOGI(TAG, "Sent RPC response, msg_id=%d, response: %s", msg_id, response_str);
+
+        free(response_str);
+    }
+    else
+    {
+        ESP_LOGE(TAG, "Failed to serialize JSON");
+    }
+
+    cJSON_Delete(root);
 }
