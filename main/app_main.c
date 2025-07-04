@@ -53,9 +53,8 @@ void app_main(void)
     
     wifi_init();
     xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
-    // xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
+    xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
    
-
 }
 
 

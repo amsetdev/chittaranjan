@@ -256,7 +256,8 @@ extern const mb_parameter_descriptor_t device_parameters[] =
     {CID_HOLD_DATA_44, STR("SET_T_2S_END_B_PUMP"), STR("per"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 818, 2,
     HOLD_OFFSET(holding_data44), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
 
-     {CID_HOLD_DATA_45, STR("SET_T_HH"), STR("per"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 821, 2,
+///  Here write the value of rtc ( date and time )
+    {CID_HOLD_DATA_45, STR("SET_T_HH"), STR("per"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 821, 2,
     HOLD_OFFSET(holding_data45), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
 
     {CID_HOLD_DATA_46, STR("SET_T_MM"), STR("per"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 822, 2,

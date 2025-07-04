@@ -18,11 +18,11 @@
 static const char *TAG = "json";
 
 // Volatile string to hold the current coil states
-volatile char coil_states[20] = "0000000000000000000"; // 6 coils + null terminator
+volatile char coil_states[] = "00000000"; // 6 coils + null terminator
 
 volatile bool is_fault = true; // Flag to indicate a fault
 // Previous string to compare coil states
-static char previous_states[20] = "0000000000000000000";
+static char previous_states[] = "00000000";
 
 uint32_t preTemp = 0;
 static uint8_t telemetry_size = 0;
@@ -351,28 +351,21 @@ void telemetry_json(uint64_t timestamp)
 bool fault_check()
 {
     // Read coil states once
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < 6; i++)
     {
         coil_states[i] = master_read_coil(i) ? '1' : '0';
     }
-    for (int i = 10; i < 18; i++)
-    {
-        coil_states[i - 2] = master_read_coil(i) ? '1' : '0'; // Adjust index for coil_states
-    }
-    coil_states[16] = master_read_coil(20) ? '1' : '0'; // UG_TNK_FAULT
-    coil_states[17] = master_read_coil(29) ? '1' : '0'; // UPS_POWER_FAULT
-    coil_states[18] = master_read_coil(33) ? '1' : '0'; // UPS_POWER_FAULT
-    coil_states[19] = '\0';                             // Ensure null termination
+    coil_states[6] = master_read_coil(26) ? '1' : '0'; // UG_TNK_FAULT
 
     ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
 
-    if (strcmp(coil_states, previous_states) != 0)
+    if (strcmp((const char*)coil_states, (const char*)previous_states) != 0)
     { // Change detected
         cJSON *root = cJSON_CreateObject();
         if (!root)
         {
             ESP_LOGE(TAG, "Failed to create JSON object");
-            return true;
+            return NULL;
         }
 
         // Define Modbus Coil Names
@@ -384,27 +377,21 @@ bool fault_check()
             "UG_PUMP_TRIP_INDI",
             "UG_SEN_FAU_INDI",
             "OH_SEN_FAU_INDI",
-            "O_STR_CMD_PLS",
-            "O_STP_CMD_PLS",
-            "BOR_PUMP_A_M_SWT",
-            "UG_PUMP_A_M_SWT",
-            "O_STR_CMD-PLS",
-            "OFF_STP_CMD_PLS",
-            "PLS_RTC_SET",
-            "MOV_TME-1_SET_SWT",
-            "CHK1",
-            "MOV_TME-2_SET_SWT",
-            "CHK_ON_OFF",
-            "MOV_TME-3_SET_SWT",
-            "MOV-3_CHK",
-            "MOV_TME-4_SET_SWT",
-            "MOV-4_CHK",
-            "BOE_TME-1_SET_SWT",
-            "BOR_TIM-1-CHK",
-            "BOR_TIM-2_SET-SWT",
-            "BOR_TME-2_CHK",
-            "VALVE-STS_ON-OFF_INDI"
+            "VALVE-STS_ON-OFF_INDI",
         };
+
+        cJSON *values = cJSON_CreateObject();
+        if (!values)
+        {
+            ESP_LOGE(TAG, "Failed to create JSON object");
+            cJSON_Delete(root);
+            return NULL;
+        }
+        struct tm timeinfo = getClock();
+        uint64_t timestamp = mktime(&timeinfo) * 1000;
+
+        cJSON_AddNumberToObject(root, "ts", timestamp);
+        cJSON_AddItemToObject(root, "values", values);
 
         size_t sizeOfCoil = sizeof(keysCoil) / sizeof(keysCoil[0]);
         bool valuesCoil[sizeOfCoil];
@@ -415,17 +402,20 @@ bool fault_check()
             valuesCoil[i] = (coil_states[i] == '1'); // Use stored values
         }
 
-        ESP_LOGI(TAG, "Free heap before JSON build: %ld bytes", esp_get_free_heap_size());
+        // ESP_LOGI(TAG, "Free heap before JSON build: %ld bytes", esp_get_free_heap_size());
 
         // Add data to JSON object
         for (size_t i = 0; i < sizeOfCoil; ++i)
         {
-            cJSON_AddBoolToObject(root, keysCoil[i], valuesCoil[i]);
+            cJSON_AddBoolToObject(values, keysCoil[i], valuesCoil[i]);
         }
-        cJSON_AddBoolToObject(root, "isFault", is_fault);
-        cJSON_AddStringToObject(root, "faultMessage", coil_states);
-        cJSON_AddStringToObject(root, "previousStates", previous_states);
-
+        cJSON_AddBoolToObject(values, "isFault", is_fault);
+        cJSON_AddStringToObject(values, "faultMessage", coil_states);
+        cJSON_AddStringToObject(values, "previousStates", previous_states);
+        float ug_lvl = master_read_input(27);
+        float oh_lvl = master_read_input(28);
+        cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug_lvl);
+        cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh_lvl);
         // Generate JSON string
         char *json_string = cJSON_PrintUnformatted(root);
         if (json_string)
@@ -441,7 +431,7 @@ bool fault_check()
 
         ESP_LOGI(TAG, "Free heap after JSON publish: %ld bytes", esp_get_free_heap_size());
         // Store previous states safely
-        strncpy(previous_states, coil_states, sizeof(previous_states) - 1);
+        strncpy((char*)previous_states, (const char*)coil_states, sizeof(previous_states) - 1);
         previous_states[sizeof(previous_states) - 1] = '\0';
         return true;
     }

@@ -345,8 +345,8 @@ void publish_data(void *pvParameters)
         fault_copy = is_fault;
         xSemaphoreGive(fault_mutex);
 
-
-        if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+        // if (is_fault || (timeinfo.tm_sec % 10 == 0 && last_sent_minute != timeinfo.tm_min)){
+        if (is_fault || (timeinfo.tm_min % 1 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
             telemetry_json(timestamp);
