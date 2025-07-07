@@ -46,12 +46,13 @@ void app_main(void)
      // Add these two lines RIGHT BEFORE Modbus initialization
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-
+    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     ESP_ERROR_CHECK(master_init());
 
     // erase_nvs_flash();
     
     wifi_init();
+    // setClock();
     xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
     xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
    

@@ -53,6 +53,9 @@ enum {
     CID_COIL_24,
     CID_COIL_25, 
     CID_COIL_26,
+    CID_COIL_27,
+    CID_COIL_28,
+    CID_COIL_29,
      // ALL INPUT REGISTER
     CID_INPUT_0,
     CID_INPUT_1,

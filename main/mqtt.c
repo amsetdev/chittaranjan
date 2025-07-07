@@ -103,8 +103,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         mqtt_connected = true;
-        // process_all_files("/sdcard");
-        // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+        process_all_files("/sdcard");
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -345,8 +345,7 @@ void publish_data(void *pvParameters)
         fault_copy = is_fault;
         xSemaphoreGive(fault_mutex);
 
-        // if (is_fault || (timeinfo.tm_sec % 10 == 0 && last_sent_minute != timeinfo.tm_min)){
-        if (is_fault || (timeinfo.tm_min % 1 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+        if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
             telemetry_json(timestamp);

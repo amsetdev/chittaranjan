@@ -203,7 +203,10 @@ void telemetry_json(uint64_t timestamp)
         "BOR_TIM-1-CHK",
         "BOR_TIM-2_SET-SWT",
         "BOR_TME-2_CHK",
-        "VALVE-STS_ON-OFF_INDI"
+        "VALVE-STS_ON-OFF_INDI",
+        "valve-am",
+        "valve-open",
+        "valve-close",
 
     };
     char *keysInput[] =
