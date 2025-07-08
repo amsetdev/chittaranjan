@@ -130,7 +130,7 @@ extern const mb_parameter_descriptor_t device_parameters[] =
     {CID_INPUT_11, STR("RTC_T_SS"), STR("bit"),SLAVE_ADDRESS, MB_PARAM_INPUT , 794, 2,
         INPUT_OFFSET(input_data11), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_TRIGGER},
 
-    {CID_HOLD_DATA_0, STR("FLW_SEN_DISP"), STR("m"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 830, 2 ,
+    {CID_HOLD_DATA_0, STR("FLW_SEN_DISP"), STR("m"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 1548, 2 ,
         HOLD_OFFSET(holding_data0),PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT,PAR_PERMS_READ_WRITE_TRIGGER},
 
     {CID_HOLD_DATA_1, STR("BOR_PUMP_SET_START"), STR("v"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 773, 2,
@@ -283,6 +283,9 @@ extern const mb_parameter_descriptor_t device_parameters[] =
 
     {CID_HOLD_DATA_50, STR("SET_D_YY"), STR("per"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 835, 2,
     HOLD_OFFSET(holding_data50), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
+
+    {CID_HOLD_DATA_50, STR("CUMMULATIVE_HSB"), STR("per"),SLAVE_ADDRESS, MB_PARAM_HOLDING, 1556, 2,
+    HOLD_OFFSET(holding_data51), PARAM_TYPE_FLOAT, 4, OPTS_NO_LIMIT, PAR_PERMS_READ_WRITE_TRIGGER},
 
 };
 const uint16_t num_device_parameters = sizeof(device_parameters) / sizeof(device_parameters[0]);

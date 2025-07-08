@@ -273,7 +273,7 @@ void telemetry_json(uint64_t timestamp)
         "SET_D_DD",
         "SET_D_MM",
         "SET_D_YY",
-
+        "CUMMULATIVE_HSB",
     };
 
     // char *keysHoldings_32[] = {
@@ -307,7 +307,11 @@ void telemetry_json(uint64_t timestamp)
         float val = master_read_holding_register(CID_HOLD_DATA_0 + i);
         valuesHoldings_16[i] = val;
     }
+    float flowRate = master_read_holding_register_float_test(42);
+    valuesHoldings_16[0] = flowRate;
 
+    uint32_t totalizer = master_read_holding_register_32U(89);
+    valuesHoldings_16[sizeOfHoldings_16 - 1] = totalizer;
     // Add key-value pairs to the "values" object
     for (size_t i = 0; i < sizeOfCoil; i++)
     {
@@ -320,7 +324,7 @@ void telemetry_json(uint64_t timestamp)
     for(size_t i = 0; i < sizepofinput; i++){
         cJSON_AddNumberToObject(values, keysInput[i], valuepofinput[i]);
     }
-
+    
     telemetry_size = sizeOfCoil + sizeOfHoldings_16;
 
     cJSON_AddBoolToObject(values, "isFault", is_fault);

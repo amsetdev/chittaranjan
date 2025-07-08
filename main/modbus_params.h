@@ -59,7 +59,7 @@ typedef struct
 
 #pragma pack(push, 1)
 typedef struct {
-    uint16_t holding_data0;
+    float holding_data0;
     uint16_t holding_data1;
     uint16_t holding_data2;
     uint16_t holding_data3;
@@ -110,7 +110,7 @@ typedef struct {
     uint16_t holding_data48;
     uint16_t holding_data49;
     uint16_t holding_data50;
-    uint16_t holding_data51;
+    uint32_t holding_data51;
     uint16_t holding_data52;
     uint16_t holding_data53;
     uint16_t holding_data54;
