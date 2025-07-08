@@ -265,9 +265,9 @@ void process_all_files(const char *directory_path) {
             if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
-            if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
-                process_file(file_path);
-            }
+            // if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
+            //     process_file(file_path);
+            // }
             // Free the dynamically allocated memory
             free(file_path);
         } else {

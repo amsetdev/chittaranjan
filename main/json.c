@@ -310,8 +310,9 @@ void telemetry_json(uint64_t timestamp)
     float flowRate = master_read_holding_register_float_test(42);
     valuesHoldings_16[0] = flowRate;
 
-    uint32_t totalizer = master_read_holding_register_32U(89);
-    valuesHoldings_16[sizeOfHoldings_16 - 1] = totalizer;
+    uint32_t totalizer = master_read_holding_register_32U(90);
+
+    valuesHoldings_16[sizeOfHoldings_16 - 1] = (float)totalizer;
     // Add key-value pairs to the "values" object
     for (size_t i = 0; i < sizeOfCoil; i++)
     {
@@ -419,8 +420,8 @@ bool fault_check()
         cJSON_AddBoolToObject(values, "isFault", is_fault);
         cJSON_AddStringToObject(values, "faultMessage", coil_states);
         cJSON_AddStringToObject(values, "previousStates", previous_states);
-        float ug_lvl = master_read_input(27);
-        float oh_lvl = master_read_input(28);
+        float ug_lvl = master_read_input(30);
+        float oh_lvl = master_read_input(31);
         cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug_lvl);
         cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh_lvl);
         // Generate JSON string

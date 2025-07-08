@@ -118,7 +118,7 @@ enum {
     CID_HOLD_DATA_48,
     CID_HOLD_DATA_49,
     CID_HOLD_DATA_50,
-    // CID_HOLD_DATA_51,
+    CID_HOLD_DATA_51,
     // CID_HOLD_DATA_52,
 
     CID_COUNT
