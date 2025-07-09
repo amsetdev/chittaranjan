@@ -18,13 +18,14 @@
 static const char *TAG = "json";
 
 // Volatile string to hold the current coil states
-volatile char coil_states[] = "00000000"; // 6 coils + null terminator
+volatile char coil_states[] = "0000000"; // 6 coils + null terminator
 
 volatile bool is_fault = true; // Flag to indicate a fault
 // Previous string to compare coil states
-static char previous_states[] = "00000000";
+static char previous_states[] = "0000000";
 
 uint32_t preTemp = 0;
+uint16_t ug = 0 , oh = 0, preUG = 0, preOH = 0;
 static uint8_t telemetry_size = 0;
 volatile int isP1On = 0;
 volatile int isP2On = 0;
@@ -40,6 +41,46 @@ void log_heap_info(const char *context)
     ESP_LOGI(TAG, "  Largest free block: %d", info.largest_free_block);
     ESP_LOGI(TAG, "  Total allocated bytes: %d", info.total_allocated_bytes);
     ESP_LOGI(TAG, "  Minimum free bytes ever: %d", info.minimum_free_bytes);
+}
+
+void level_response()
+{
+    cJSON *root = cJSON_CreateObject();
+    if (!root)
+    {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
+    cJSON *values = cJSON_CreateObject();
+    if (!values)
+    {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        cJSON_Delete(root);
+        return;
+    }
+    struct tm timeinfo = getClock();
+    uint64_t timestamp = mktime(&timeinfo) * 1000;
+
+    cJSON_AddNumberToObject(root, "ts", timestamp);
+    cJSON_AddItemToObject(root, "values", values);
+    ug = master_read_input(30);
+    oh = master_read_input(31);
+    cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug);
+    cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh);
+    preUG = ug;
+    preOH = oh;
+
+    char *json_string = cJSON_Print(root);
+    if (json_string)
+    {
+        printf("JSON_DATA in json file %s\n", json_string);
+        telemetry_publish(json_string);
+    }
+    else
+    {
+        ESP_LOGE(TAG, "Failed to create JSON string");
+    }
+    cJSON_Delete(root);
 }
 
 void write_response_int(int cid)
@@ -211,8 +252,8 @@ void telemetry_json(uint64_t timestamp)
     };
     char *keysInput[] =
         {
-            "DIS_OH_LVL",
             "DIP_UG_LVL",
+            "DIS_OH_LVL",
             "TDS_SEN_DIS",
             "RTC_DATE",
             "RTC_TIME",
@@ -231,42 +272,42 @@ void telemetry_json(uint64_t timestamp)
         "UG_PUMP_PNT_START",
         "UG_PUMP_PNT_STOP",
         "TME_D_STS_TDS-SEN",
-        "SET-T_1HR_STA",
-        "SET-T_1M_STA",
-        "SET-T_1S_STA",
-        "T_1HR-END",
-        "SET-T_1M_END",
-        "SET-T_1S_END",
-        "SET T2_HR_STR",
-        "SET T2_M_STR",
-        "SET T2_S_STR",
-        "SET T2_HR_END",
-        "SET T2_M_END",
-        "SET T2_S_END",
-        "SET T3_HR_STA",
-        "SET T3_M_STA",
-        "SET T3_S_STA",
-        "SET T3_HR_END",
-        "SET T3_M_END",
-        "SET T3_S_END",
-        "SET T4_HR_STA",
-        "SET T4_M_STA",
-        "SET T4_S_STA",
-        "SET T4_HR_END",
-        "SET T4_M_END",
-        "SET T4_S_END",
-        "SET-T_1HR_STA_B_PUMP",
-        "SET_T_1MIN_STA_B_PUMP",
-        "SET_T_1S_STA_B_PUMP",
-        "SET_T_1HR_END_B_PUMP",
-        "SET_T_1M_END_B_PUMP",
-        "SET_T_1S_END_B_PUMP",
-        "SET_T_2HR_STA_B_PUMP",
-        "SET_T_2M_STA_B_PUMP",
-        "SET_T_2S_STA_B_PUMP",
-        "SET_T_2HR_END_B_PUMP",
-        "SET_T_2M_END_B_PUMP",
-        "SET_T_2S_END_B_PUMP",
+        "sch_1_hr_start",
+        "sch_1_min_start",
+        "sch_1_sec_start",
+        "sch_1_hr_end",
+        "sch_1_min_end",
+        "sch_1_sec_end",
+        "sch_2_hr_start",
+        "sch_2_min_start",
+        "sch_2_sec_start",
+        "sch_2_hr_end",
+        "sch_2_min_end",
+        "sch_2_sec_end",
+        "sch_3_hr_start",
+        "sch_3_min_start",
+        "sch_3_sec_start",
+        "sch_3_hr_end",
+        "sch_3_min_end",
+        "sch_3_sec_end",
+        "sch_4_hr_start",
+        "sch_4_min_start",
+        "sch_4_sec_start",
+        "sch_4_hr_end",
+        "sch_4_min_end",
+        "sch_4_sec_end",
+        "sch_bp_1_hr_start",
+        "sch_bp_1_min_start",
+        "sch_bp_1_sec_start",
+        "sch_bp_1_hr_end",
+        "sch_bp_1_min_end",
+        "sch_bp_1_sec_end",
+        "sch_bp_2_hr_start",
+        "sch_bp_2_min_start",
+        "sch_bp_2_sec_start",
+        "sch_bp_2_hr_end",
+        "sch_bp_2_min_end",
+        "sch_bp_2_sec_end",
         "SET_T_HH",
         "SET_T_MM",
         "SET_T_SS",
@@ -356,6 +397,8 @@ void telemetry_json(uint64_t timestamp)
     cJSON_Delete(root);
 }
 
+
+
 bool fault_check()
 {
     // Read coil states once
@@ -363,9 +406,16 @@ bool fault_check()
     {
         coil_states[i] = master_read_coil(i) ? '1' : '0';
     }
-    coil_states[6] = master_read_coil(26) ? '1' : '0'; // UG_TNK_FAULT
+    coil_states[6] = master_read_coil(26) ? '1' : '0'; 
 
     ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
+
+    ug = master_read_input(30);
+    oh = master_read_input(31);
+    if( ug != preUG || oh != preOH)
+    {
+        level_response();
+    }
 
     if (strcmp((const char*)coil_states, (const char*)previous_states) != 0)
     { // Change detected
@@ -383,7 +433,6 @@ bool fault_check()
             "BOR_PUMP_TRIP_INDI",
             "UG_PUMP_INDI",
             "UG_PUMP_TRIP_INDI",
-            "UG_SEN_FAU_INDI",
             "OH_SEN_FAU_INDI",
             "VALVE-STS_ON-OFF_INDI",
         };
@@ -420,10 +469,12 @@ bool fault_check()
         cJSON_AddBoolToObject(values, "isFault", is_fault);
         cJSON_AddStringToObject(values, "faultMessage", coil_states);
         cJSON_AddStringToObject(values, "previousStates", previous_states);
-        float ug_lvl = master_read_input(30);
-        float oh_lvl = master_read_input(31);
-        cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug_lvl);
-        cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh_lvl);
+        ug = master_read_input(30);
+        oh = master_read_input(31);
+        cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug);
+        cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh);
+        preUG = ug;
+        preOH = oh;
         // Generate JSON string
         char *json_string = cJSON_PrintUnformatted(root);
         if (json_string)
