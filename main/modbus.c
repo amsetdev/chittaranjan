@@ -361,6 +361,51 @@ float master_read_holding_register_float_test(uint16_t cid)
     ESP_LOGI(TAG, "Final value for CID: %u is %f", cid, value);
     return value;
 }   
+esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+
+    ESP_LOGI(TAG, "Start writing 16-bit holding register for CID: %u with value: 0x%" PRIx16, cid, value);
+
+    // Get parameter descriptor
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        void* temp_data_ptr = master_get_param_data(param_descriptor);
+        assert(temp_data_ptr);
+
+        ESP_LOGI(TAG, "Writing to holding register for CID #%u.", param_descriptor->cid);
+
+        // Clear buffer and set new value
+        memset(temp_data_ptr, 0xAA, param_descriptor->param_size);
+        *(uint16_t*)temp_data_ptr = value;
+
+        uint8_t type = 0; // Not used but required
+
+        // Write to Modbus register
+        err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "CID #%u %s (%s) value = 0x%" PRIx16 " write successful.",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     param_descriptor->param_units,
+                     *(uint16_t*)temp_data_ptr);
+        } else {
+            ESP_LOGE(TAG, "Write failed for CID #%u (%s), err = 0x%x (%s).",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     (int)err,
+                     esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid descriptor or not holding type for CID: %u", cid);
+    }
+
+    vTaskDelay(POLL_TIMEOUT_TICS);
+    return err;
+}
 
 esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value) {
     esp_err_t err = ESP_OK;

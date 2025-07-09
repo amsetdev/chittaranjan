@@ -226,6 +226,40 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     ESP_LOGE(TAG,"Write holding error : %s , %d", esp_err_to_name(err), err);
                 }
             } 
+            else if (strcmp(typ, "HOLDINT16") == 0) 
+            {
+                cJSON *params = cJSON_GetObjectItem(root, "params");
+                if (params == NULL || !cJSON_IsObject(params))
+                {
+                    ESP_LOGE("JSON", "No 'params' field or 'params' is not an object.");
+                    cJSON_Delete(root);
+                    return;
+                }
+
+                cJSON *value = cJSON_GetObjectItem(params, "values");
+                cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
+
+                if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
+                {
+                    ESP_LOGE("JSON", "Missing or invalid 'value' or 'cid'.");
+                    cJSON_Delete(root);
+                    return;
+                }
+
+                uint16_t val = (uint16_t)value->valueint;
+                uint16_t cid = (uint16_t)cidVal->valueint;
+
+                esp_err_t err = master_write_holding_register_int16(cid, val);
+
+                if (err == ESP_OK)
+                {
+                    write_response_int(cid);
+                }
+                else
+                {
+                    ESP_LOGE(TAG, "Write holding error: %s (%d)", esp_err_to_name(err), err);
+                }
+            }
             else if(strcmp(typ, "HOLDFLOAT") == 0)
             {
                  cJSON *params = cJSON_GetObjectItem(root, "params");
@@ -246,7 +280,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 float val = value->valuedouble; 
                 int cid = cidVal->valueint;
 
-                esp_err_t err  = master_write_holding_register_float(CID_HOLD_DATA_0, 123.25);
+                esp_err_t err  = master_write_holding_register_float(cid, val);
 
                 if (err == ESP_OK)
                 {   
