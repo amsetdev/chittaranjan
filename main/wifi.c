@@ -553,7 +553,7 @@ void wifi_init_softap(void)
              EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS, EXAMPLE_ESP_WIFI_CHANNEL);
 }
 
-void erase_nvs_flash() {
+    void erase_nvs_flash() {
     esp_err_t err = nvs_flash_erase();
     if (err == ESP_OK) {
         ESP_LOGI("NVS", "NVS flash erased successfully.");
