@@ -13,6 +13,7 @@ C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/bootlo
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/size.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/size-files.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/size-components.dir
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/gen_signed_bootloader.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/edit_cache.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/CMakeFiles/rebuild_cache.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/bootloader/esp-idf/CMakeFiles/edit_cache.dir

@@ -1,0 +1,1815 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff00c0,len:11816
+load:0x40078000,len:22044
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+load:0x40080404,len:3904
+entry 0x40080640
+[0;32mI (34) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (34) boot: compile time Jul  2 2025 11:58:05[0m
+[0;32mI (34) boot: Multicore bootloader[0m
+[0;32mI (38) boot: chip revision: v3.1[0m
+[0;32mI (42) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (47) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (51) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (56) boot: Enabling RNG early entropy source...[0m
+[0;32mI (61) boot: Partition Table:[0m
+[0;32mI (65) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (72) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (80) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (87) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (94) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (102) boot: End of partition table[0m
+[0;32mI (106) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=2f8f4h (194804) map[0m
+[0;32mI (184) esp_image: segment 1: paddr=0004f91c vaddr=3ffb0000 size=006fch (  1788) load[0m
+[0;32mI (185) esp_image: segment 2: paddr=00050020 vaddr=400d0020 size=b0e10h (724496) map[0m
+[0;32mI (447) esp_image: segment 3: paddr=00100e38 vaddr=3ffb06fc size=03770h ( 14192) load[0m
+[0;32mI (452) esp_image: segment 4: paddr=001045b0 vaddr=40080000 size=18950h (100688) load[0m
+[0;32mI (505) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (506) boot: Checking flash encryption...[0m
+[0;32mI (506) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (513) boot: Disabling RNG early entropy source...[0m
+[0;32mI (530) cpu_start: Multicore app[0m
+[0;32mI (539) cpu_start: Pro cpu start user code[0m
+[0;32mI (539) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (539) app_init: Application information:[0m
+[0;32mI (542) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (547) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (552) app_init: Compile time:     Jul  2 2025 15:29:56[0m
+[0;32mI (558) app_init: ELF file SHA256:  0ebdf6ba8...[0m
+[0;32mI (563) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (568) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (573) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (578) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (583) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (590) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (596) heap_init: At 3FFB9E78 len 00026188 (152 KiB): DRAM[0m
+[0;32mI (602) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (609) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (615) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (623) spi_flash: detected chip: generic[0m
+[0;32mI (626) spi_flash: flash io: dio[0m
+[0;33mW (630) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;33mW (643) flash_encrypt: Flash encryption mode is DEVELOPMENT (not secure)[0m
+[0;33mW (651) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (661) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (672) main_task: Started on CPU0[0m
+[0;32mI (682) main_task: Calling app_main()[0m
+[0;32mI (682) main: [APP] Startup..[0m
+[0;32mI (682) main: [APP] Free memory: 268764 bytes[0m
+[0;32mI (682) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (732) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (732) uart: queue free spaces: 20[0m
+[0;32mI (782) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (782) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (792) wifi:wifi driver task: 3ffc5968, prio:23, stack:6656, core=0[0m
+[0;32mI (812) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (812) wifi:wifi certification version: v7.0[0m
+[0;32mI (812) wifi:config NVS flash: enabled[0m
+[0;32mI (812) wifi:config nano formating: disabled[0m
+[0;32mI (812) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (822) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (822) wifi:Init management short buffer num: 32[0m
+[0;32mI (832) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (832) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (842) wifi:Init static rx buffer num: 10[0m
+[0;32mI (842) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (852) wifi_init: rx ba win: 6[0m
+[0;32mI (852) wifi_init: accept mbox: 6[0m
+[0;32mI (852) wifi_init: tcpip mbox: 32[0m
+[0;32mI (862) wifi_init: udp mbox: 6[0m
+[0;32mI (862) wifi_init: tcp mbox: 6[0m
+[0;32mI (862) wifi_init: tcp tx win: 5760[0m
+[0;32mI (872) wifi_init: tcp rx win: 5760[0m
+[0;32mI (872) wifi_init: tcp mss: 1440[0m
+[0;32mI (882) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (882) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (892) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+[0;32mI (982) wifi:mode : sta (04:83:08:6b:80:70)[0m
+[0;32mI (982) wifi:enable tsf[0m
+[0;32mI (982) wifi: wifi_init_sta finished.[0m
+[0;32mI (992) wifi:new:<3,1>, old:<1,0>, ap:<255,255>, sta:<3,1>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (992) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (1002) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (1002) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (1102) wifi:[ADDBA]RX DELBA, reason:39, delete tid:0, initiator:1(originator)[0m
+[0;32mI (1102) wifi:[ADDBA]RX DELBA, reason:39, delete tid:0, initiator:0(recipient)[0m
+[0;32mI (1102) wifi:[ADDBA]RX DELBA, reason:39, delete tid:1, initiator:1(originator)[0m
+[0;32mI (1122) wifi:connected with KCP, aid = 2, channel 3, 40U, bssid = f0:09:0d:b6:6f:28[0m
+[0;32mI (1122) wifi:security: WPA2-PSK, phy: bgn, rssi: -33[0m
+[0;32mI (1132) wifi:pm start, type: 1[0m
+
+[0;32mI (1132) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (1152) wifi:<ba-add>idx:0 (ifx:0, f0:09:0d:b6:6f:28), tid:0, ssn:3, winSize:64[0m
+[0;32mI (1152) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (2642) esp_netif_handlers: sta ip: 192.168.1.103, mask: 255.255.255.0, gw: 192.168.1.1[0m
+[0;32mI (2642) wifi: got ip:192.168.1.103[0m
+[0;32mI (2642) wifi: connected to ap SSID:KCP password:123456789[0m
+[0;32mI (2652) mqtt: [APP] Free memory: 208980 bytes[0m
+[0;32mI (2652) mqtt: Other event id:7[0m
+[0;32mI (2672) wifi:<ba-add>idx:1 (ifx:0, f0:09:0d:b6:6f:28), tid:6, ssn:1, winSize:64[0m
+[0;32mI (5262) mqtt: MQTT_EVENT_CONNECTED[0m
+[0;32mI (5262) mqtt: subscribe successful, msg_id=65228[0m
+[0;32mI (5272) mqtt: subscribe successful, msg_id=33244[0m
+[0;32mI (5272) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (5322) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=65228[0m
+[0;32mI (5382) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=33244[0m
+[0;32mI (5392) mqtt: MQTT_EVENT_PUBLISHED, msg_id=49774[0m
+[0;32mI (5392) mqtt: MQTT_EVENT_PUBLISHED, msg_id=45409[0m
+[0;32mI (5582) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800256",
+      "pi" : "R15182",
+      "ct" : "20250702T153123",
+      "lt" : "20250702T153123",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112814907",
+      "et" : "20250712T153123",
+      "st" : 15345,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5642) mqtt: [0m
+[0;32mI (5642) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5672) mqtt: MQTT_EVENT_PUBLISHED, msg_id=45111[0m
+[0;32mI (5672) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64238[0m
+[0;32mI (5672) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27321[0m
+[0;32mI (5682) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800258",
+      "pi" : "R15182",
+      "ct" : "20250702T153123",
+      "lt" : "20250702T153123",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112814909",
+      "et" : "20250712T153123",
+      "st" : 15346,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5742) mqtt: [0m
+[0;32mI (5742) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5762) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800259",
+      "pi" : "R15182",
+      "ct" : "20250702T153123",
+      "lt" : "20250702T153123",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112814910",
+      "et" : "20250712T153123",
+      "st" : 15347,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5832) mqtt: [0m
+[0;32mI (5832) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5852) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800260",
+      "pi" : "R15182",
+      "ct" : "20250702T153123",
+      "lt" : "20250702T153123",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112814911",
+      "et" : "20250712T153123",
+      "st" : 15348,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5912) mqtt: [0m
+[0;32mI (5912) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5932) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "9d117386-e400-4b20-a615-92a219bc965d",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112800262",
+            "pi" : "R39235",
+            "ct" : "20250702T153123",
+            "lt" : "20250702T153123",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112814913",
+            "et" : "20250712T153123",
+            "st" : 4115,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "020720251531231"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (6022) mqtt: [0m
+[0;32mI (6022) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (6032) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112814913"
+}
+[0;32mI (6042) mqtt: [0m
+[0;32mI (6042) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (6052) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 02
+Part 2: 07
+Part 3: 2025
+Part 4: 15
+Part 5: 31
+Part 6: 23
+Part 7: 15
+[0;32mI (6062) RTC time is : : 2025-07-02 15:31:22, 36.75 deg Cel[0m
+[0;32mI (6072) DS3213: Converted IST time: 2025-07-02 15:31:22[0m
+Timestamp in ot_stamp: 20250702T153122
+[0;32mI (7062) RTC time is : : 2025-07-02 15:31:23, 36.75 deg Cel[0m
+[0;32mI (7062) DS3213: Converted IST time: 2025-07-02 15:31:23[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (7662) main_task: Returned from app_main()[0m
+Timestamp in dgt_stamp: 02072025153123
+[0;32mI (8062) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250702T153122",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"02072025153123",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32m[0;32mI (8112) mqtt: MQTT_EVENT_DATA[0m[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800261",
+      "pi" : "R15182",
+      "ct" : "20250702T153123",
+      "lt" : "20250702T153123",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin112814912",
+      "et" : "20250712T153123",
+      "st" : 15349,
+      "cr" : "SIR6879c",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (8172) mqtt: [0m
+[0;32mI (8172) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (8192) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "38b87abc-bd87-4ad2-89bc-2b18395217ba",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112800263",
+            "pi" : "R39235",
+            "ct" : "20250702T153123",
+            "lt" : "20250702T153123",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112814914",
+            "et" : "20250712T153123",
+            "st" : 4116,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "020720251531231"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (8282) mqtt: [0m
+[0;32mI (8282) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (8292) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112814914"
+}
+[0;32mI (8292) mqtt: [0m
+[0;32mI (8302) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (8302) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 02
+Part 2: 07
+Part 3: 2025
+Part 4: 15
+Part 5: 31
+Part 6: 23
+Part 7: 15
+[0;32mI (8322) RTC time is : : 2025-07-02 15:31:24, 36.75 deg Cel[0m
+[0;32mI (8322) DS3213: Converted IST time: 2025-07-02 15:31:24[0m
+Timestamp in ot_stamp: 20250702T153124
+[0;32mI (9322) RTC time is : : 2025-07-02 15:31:25, 37.00 deg Cel[0m
+[0;32mI (9322) DS3213: Converted IST time: 2025-07-02 15:31:25[0m
+Timestamp in dgt_stamp: 02072025153125
+[0;32mI (10322) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250702T153124",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"02072025153125",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (10372) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "be19d3ad-b6b1-4ed1-b2d2-6295557416aa",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112800264",
+            "pi" : "R39235",
+            "ct" : "20250702T153123",
+            "lt" : "20250702T153123",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112814915",
+            "et" : "20250712T153123",
+            "st" : 4117,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "020720251531231"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (10462) mqtt: [0m
+[0;32mI (10462) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (10472) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112814915"
+}
+[0;32mI (10472) mqtt: [0m
+[0;32mI (10482) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (10492) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 02
+Part 2: 07
+Part 3: 2025
+Part 4: 15
+Part 5: 31
+Part 6: 23
+Part 7: 15
+[0;32mI (10502) RTC time is : : 2025-07-02 15:31:26, 36.75 deg Cel[0m
+[0;32mI (10502) DS3213: Converted IST time: 2025-07-02 15:31:26[0m
+Timestamp in ot_stamp: 20250702T153126
+[0;32mI (11502) RTC time is : : 2025-07-02 15:31:27, 36.75 deg Cel[0m
+[0;32mI (11502) DS3213: Converted IST time: 2025-07-02 15:31:27[0m
+Timestamp in dgt_stamp: 02072025153127
+[0;32mI (12502) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250702T153126",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"02072025153127",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (12552) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "e3b34f18-95f1-4b30-9747-f6bede0b9d33",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112800265",
+            "pi" : "R39235",
+            "ct" : "20250702T153123",
+            "lt" : "20250702T153123",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112814916",
+            "et" : "20250712T153123",
+            "st" : 4118,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "020720251531231"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (12632) mqtt: [0m
+[0;32mI (12642) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (12642) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112814916"
+}
+[0;32mI (12652) mqtt: [0m
+[0;32mI (12652) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (12662) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 02
+Part 2: 07
+Part 3: 2025
+Part 4: 15
+Part 5: 31
+Part 6: 23
+Part 7: 15
+[0;32mI (12672) RTC time is : : 2025-07-02 15:31:29, 36.75 deg Cel[0m
+[0;32mI (12682) DS3213: Converted IST time: 2025-07-02 15:31:29[0m
+Timestamp in ot_stamp: 20250702T153129
+[0;32mI (13672) RTC time is : : 2025-07-02 15:31:30, 37.00 deg Cel[0m
+[0;32mI (13672) DS3213: Converted IST time: 2025-07-02 15:31:30[0m
+Timestamp in dgt_stamp: 02072025153130
+[0;32mI (14672) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250702T153129",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"02072025153130",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (14722) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/CSE001/SIR6879c/json
+DATA={
+  "op" : 5,
+  "to" : "mqtts://ccsp.railsaver.gov.in/oneM2M/req/CSE001/SIR6879c/json",
+  "fr" : "/CSE001",
+  "rqi" : "f6d043e4-00bc-45ea-a778-f066e68a7587",
+  "pc" : {
+    "m2m:sgn" : {
+      "nev" : {
+        "rep" : {
+          "m2m:cin" : {
+            "ty" : 4,
+            "ri" : "D112800266",
+            "pi" : "R39235",
+            "ct" : "20250702T153123",
+            "lt" : "20250702T153123",
+            "lbl" : [ "TMSYNCNT" ],
+            "rn" : "cin112814917",
+            "et" : "20250712T153123",
+            "st" : 4119,
+            "cr" : "Scris003",
+            "cs" : 87,
+            "con" : {
+              "devID" : "0422500005",
+              "vndID" : "68",
+              "msgTy" : "04",
+              "ctlTy" : "03",
+              "serTm" : "020720251531231"
+            }
+          }
+        },
+        "net" : 3
+      },
+      "sur" : "/CSE001/R39236",
+      "cr" : "SP11001"
+    }
+  },
+  "rvi" : "3",
+  "structuredResourceId" : "IN-CSE/SIR6879c/TMSYNCNT/ci
+[0;32mI (14812) mqtt: [0m
+[0;32mI (14812) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 998[0m
+[0;32mI (14822) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=n112814917"
+}
+[0;32mI (14822) mqtt: [0m
+[0;32mI (14822) mqtt: MQTT Data Received: Current Offset: 985, Total Length: 998[0m
+[0;32mI (14832) mqtt: Label: TMSYNCNT[0m
+in timesync
+Part 1: 02
+Part 2: 07
+Part 3: 2025
+Part 4: 15
+Part 5: 31
+Part 6: 23
+Part 7: 15
+[0;32mI (14852) RTC time is : : 2025-07-02 15:31:31, 37.00 deg Cel[0m
+[0;32mI (14852) DS3213: Converted IST time: 2025-07-02 15:31:31[0m
+Timestamp in ot_stamp: 20250702T153131
+[0;32mI (15842) RTC time is : : 2025-07-02 15:31:32, 36.75 deg Cel[0m
+[0;32mI (15842) DS3213: Converted IST time: 2025-07-02 15:31:32[0m
+Timestamp in dgt_stamp: 02072025153132
+[0;32mI (16842) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15187",
+	"fr":	"SIR6879c",
+	"rqi":	"m_timeresp7633",
+	"ty":	4,
+	"ot":	"20250702T153131",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["ACKCNT", "irn:tsynR"],
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"ctlTy":	"03",
+				"dgt":	"02072025153132",
+				"ackval":	"1"
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (16892) mqtt: MQTT_EVENT_PUBLISHED, msg_id=46527[0m
+[0;32mI (16892) mqtt: MQTT_EVENT_PUBLISHED, msg_id=38620[0m
+[0;32mI (16902) mqtt: MQTT_EVENT_PUBLISHED, msg_id=29306[0m
+[0;32mI (16902) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60291[0m
+[0;32mI (16902) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800283",
+      "pi" : "R15187",
+      "ct" : "20250702T153126",
+      "lt" : "20250702T153126",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814934",
+      "et" : "20250712T153126",
+      "st" : 45391,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (16962) mqtt: [0m
+[0;32mI (16962) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (16982) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800284",
+      "pi" : "R15187",
+      "ct" : "20250702T153126",
+      "lt" : "20250702T153126",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814935",
+      "et" : "20250712T153126",
+      "st" : 45392,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17042) mqtt: [0m
+[0;32mI (17042) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17062) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800285",
+      "pi" : "R15187",
+      "ct" : "20250702T153126",
+      "lt" : "20250702T153126",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814936",
+      "et" : "20250712T153126",
+      "st" : 45393,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17112) mqtt: [0m
+[0;32mI (17112) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17132) mqtt: MQTT_EVENT_PUBLISHED, msg_id=55542[0m
+[0;32mI (17142) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800286",
+      "pi" : "R15187",
+      "ct" : "20250702T153126",
+      "lt" : "20250702T153126",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814937",
+      "et" : "20250712T153126",
+      "st" : 45394,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17192) mqtt: [0m
+[0;32mI (17192) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17212) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800288",
+      "pi" : "R15187",
+      "ct" : "20250702T153126",
+      "lt" : "20250702T153126",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814939",
+      "et" : "20250712T153126",
+      "st" : 45395,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17272) mqtt: [0m
+[0;32mI (17272) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17292) mqtt: MQTT_EVENT_PUBLISHED, msg_id=61780[0m
+[0;32mI (17292) mqtt: MQTT_EVENT_PUBLISHED, msg_id=91[0m
+[0;32mI (17302) mqtt: MQTT_EVENT_PUBLISHED, msg_id=16206[0m
+[0;32mI (17302) mqtt: MQTT_EVENT_PUBLISHED, msg_id=9377[0m
+[0;32mI (17612) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800310",
+      "pi" : "R15187",
+      "ct" : "20250702T153128",
+      "lt" : "20250702T153128",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814961",
+      "et" : "20250712T153128",
+      "st" : 45396,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153125",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17662) mqtt: [0m
+[0;32mI (17662) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17682) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800311",
+      "pi" : "R15187",
+      "ct" : "20250702T153128",
+      "lt" : "20250702T153128",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814962",
+      "et" : "20250712T153128",
+      "st" : 45397,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153125",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17742) mqtt: [0m
+[0;32mI (17742) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17762) mqtt: MQTT_EVENT_PUBLISHED, msg_id=31320[0m
+[0;32mI (17772) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800312",
+      "pi" : "R15187",
+      "ct" : "20250702T153128",
+      "lt" : "20250702T153128",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814963",
+      "et" : "20250712T153128",
+      "st" : 45398,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153125",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17822) mqtt: [0m
+[0;32mI (17822) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17842) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800313",
+      "pi" : "R15187",
+      "ct" : "20250702T153128",
+      "lt" : "20250702T153128",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814964",
+      "et" : "20250712T153128",
+      "st" : 45399,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153125",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17892) mqtt: [0m
+[0;32mI (17892) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17922) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800314",
+      "pi" : "R15187",
+      "ct" : "20250702T153128",
+      "lt" : "20250702T153128",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814965",
+      "et" : "20250712T153128",
+      "st" : 45400,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153125",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (17972) mqtt: [0m
+[0;32mI (17972) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (17992) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800315",
+      "pi" : "R15187",
+      "ct" : "20250702T153128",
+      "lt" : "20250702T153128",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814966",
+      "et" : "20250712T153128",
+      "st" : 45401,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18042) mqtt: [0m
+[0;32mI (18042) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18062) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62366[0m
+[0;32mI (18062) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44220[0m
+[0;32mI (18072) mqtt: MQTT_EVENT_PUBLISHED, msg_id=7042[0m
+[0;32mI (18082) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1667[0m
+[0;32mI (18082) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800329",
+      "pi" : "R15187",
+      "ct" : "20250702T153130",
+      "lt" : "20250702T153130",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814980",
+      "et" : "20250712T153130",
+      "st" : 45402,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153127",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18142) mqtt: [0m
+[0;32mI (18142) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18162) mqtt: MQTT_EVENT_PUBLISHED, msg_id=46368[0m
+[0;32mI (18172) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800330",
+      "pi" : "R15187",
+      "ct" : "20250702T153130",
+      "lt" : "20250702T153130",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814982",
+      "et" : "20250712T153130",
+      "st" : 45403,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153127",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18222) mqtt: [0m
+[0;32mI (18222) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18242) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800331",
+      "pi" : "R15187",
+      "ct" : "20250702T153130",
+      "lt" : "20250702T153130",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814981",
+      "et" : "20250712T153130",
+      "st" : 45404,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153127",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18292) mqtt: [0m
+[0;32mI (18302) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18322) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800332",
+      "pi" : "R15187",
+      "ct" : "20250702T153130",
+      "lt" : "20250702T153130",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814983",
+      "et" : "20250712T153130",
+      "st" : 45405,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153127",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18372) mqtt: [0m
+[0;32mI (18372) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18392) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800333",
+      "pi" : "R15187",
+      "ct" : "20250702T153130",
+      "lt" : "20250702T153130",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814984",
+      "et" : "20250712T153130",
+      "st" : 45406,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153127",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18452) mqtt: [0m
+[0;32mI (18452) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18472) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800334",
+      "pi" : "R15187",
+      "ct" : "20250702T153130",
+      "lt" : "20250702T153130",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814985",
+      "et" : "20250712T153130",
+      "st" : 45407,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18522) mqtt: [0m
+[0;32mI (18522) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18542) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41463[0m
+[0;32mI (18552) mqtt: MQTT_EVENT_PUBLISHED, msg_id=22317[0m
+[0;32mI (18552) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62511[0m
+[0;32mI (18552) mqtt: MQTT_EVENT_PUBLISHED, msg_id=26969[0m
+[0;32mI (18562) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800346",
+      "pi" : "R15187",
+      "ct" : "20250702T153132",
+      "lt" : "20250702T153132",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814997",
+      "et" : "20250712T153132",
+      "st" : 45408,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153130",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18622) mqtt: [0m
+[0;32mI (18622) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18642) mqtt: MQTT_EVENT_PUBLISHED, msg_id=33620[0m
+[0;32mI (18642) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800347",
+      "pi" : "R15187",
+      "ct" : "20250702T153132",
+      "lt" : "20250702T153132",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814998",
+      "et" : "20250712T153132",
+      "st" : 45409,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153130",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18702) mqtt: [0m
+[0;32mI (18702) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18722) mqtt: MQTT_EVENT_PUBLISHED, msg_id=4767[0m
+[0;32mI (18722) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27819[0m
+[0;32mI (18732) mqtt: MQTT_EVENT_PUBLISHED, msg_id=45363[0m
+[0;32mI (18732) mqtt: MQTT_EVENT_PUBLISHED, msg_id=58855[0m
+[0;32mI (18742) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52521[0m
+[0;32mI (18742) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800349",
+      "pi" : "R15187",
+      "ct" : "20250702T153132",
+      "lt" : "20250702T153132",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815000",
+      "et" : "20250712T153132",
+      "st" : 45410,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153130",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18802) mqtt: [0m
+[0;32mI (18802) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18832) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800348",
+      "pi" : "R15187",
+      "ct" : "20250702T153132",
+      "lt" : "20250702T153132",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112814999",
+      "et" : "20250712T153132",
+      "st" : 45411,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153130",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18882) mqtt: [0m
+[0;32mI (18882) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18902) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800352",
+      "pi" : "R15187",
+      "ct" : "20250702T153132",
+      "lt" : "20250702T153132",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815003",
+      "et" : "20250712T153132",
+      "st" : 45412,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (18952) mqtt: [0m
+[0;32mI (18962) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (18972) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800353",
+      "pi" : "R15187",
+      "ct" : "20250702T153132",
+      "lt" : "20250702T153132",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815004",
+      "et" : "20250712T153132",
+      "st" : 45413,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153130",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19032) mqtt: [0m
+[0;32mI (19032) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19052) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800367",
+      "pi" : "R15187",
+      "ct" : "20250702T153134",
+      "lt" : "20250702T153134",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815018",
+      "et" : "20250712T153134",
+      "st" : 45414,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153132",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19102) mqtt: [0m
+[0;32mI (19112) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19122) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800368",
+      "pi" : "R15187",
+      "ct" : "20250702T153134",
+      "lt" : "20250702T153134",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815019",
+      "et" : "20250712T153134",
+      "st" : 45415,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153132",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19182) mqtt: [0m
+[0;32mI (19182) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19212) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800369",
+      "pi" : "R15187",
+      "ct" : "20250702T153134",
+      "lt" : "20250702T153134",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815020",
+      "et" : "20250712T153134",
+      "st" : 45416,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153132",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19262) mqtt: [0m
+[0;32mI (19262) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19282) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800370",
+      "pi" : "R15187",
+      "ct" : "20250702T153134",
+      "lt" : "20250702T153134",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815021",
+      "et" : "20250712T153134",
+      "st" : 45417,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153132",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19332) mqtt: [0m
+[0;32mI (19332) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19352) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800371",
+      "pi" : "R15187",
+      "ct" : "20250702T153135",
+      "lt" : "20250702T153135",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815022",
+      "et" : "20250712T153135",
+      "st" : 45418,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153123",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19412) mqtt: [0m
+[0;32mI (19412) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (22052) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800372",
+      "pi" : "R15187",
+      "ct" : "20250702T153135",
+      "lt" : "20250702T153135",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815023",
+      "et" : "20250712T153135",
+      "st" : 45419,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153132",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (22102) mqtt: [0m
+[0;32mI (22112) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (22132) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR6879c/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timeresp7633",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D112800377",
+      "pi" : "R15187",
+      "ct" : "20250702T153135",
+      "lt" : "20250702T153135",
+      "lbl" : [ "ACKCNT", "irn:tsynR" ],
+      "rn" : "cin112815028",
+      "et" : "20250712T153135",
+      "st" : 45420,
+      "cr" : "SIR6879c",
+      "cs" : 97,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "ctlTy" : "03",
+        "dgt" : "02072025153127",
+        "ackval" : "1"
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (22182) mqtt: [0m
+[0;32mI (22182) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 580[0m
+Received rsc: 2001
+Valid response with rsc: 2001

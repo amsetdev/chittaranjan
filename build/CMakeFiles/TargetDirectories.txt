@@ -1,9 +1,12 @@
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/menuconfig.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/confserver.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/save-defconfig.dir
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/gen_secure_boot_keys.dir
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/gen_secure_boot_signing_key.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/bootloader.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/gen_project_binary.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/app.dir
+C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/gen_signed_project_binary.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/erase_flash.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/uf2.dir
 C:/Users/Admin/Desktop/Projects/1M2M_Lighting/build/CMakeFiles/uf2-app.dir

@@ -1,0 +1,411 @@
+&�+
+B��J���� compile time Jul 12 2025 16:0�[0;32mI (39) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (39) boot: compile time Jul 12 2025 16:08:05[0m
+[0;32mI (39) boot: Multicore bootloader[0m
+[0;32mI (42) boot: chip revision: v3.1[0m
+[0;32mI (46) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (51) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (55) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (60) boot: Enabling RNG early entropy source...[0m
+[0;32mI (65) boot: Partition Table:[0m
+[0;32mI (69) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (76) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (84) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (91) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (98) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (106) boot: End of partition table[0m
+[0;32mI (110) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=30264h (197220) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=0005028c vaddr=3ffb0000 size=03e9ch ( 16028) load[0m
+[0;32mI (196) esp_image: segment 2: paddr=00054130 vaddr=40080000 size=0bee8h ( 48872) load[0m
+[0;32mI (216) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=b1950h (727376) map[0m
+[0;32mI (476) esp_image: segment 4: paddr=00111978 vaddr=4008bee8 size=0ca68h ( 51816) load[0m
+[0;32mI (498) esp_image: segment 5: paddr=0011e3e8 vaddr=00000000 size=01be8h (  7144) [0m
+[0;32mI (500) esp_image: Verifying image signature...[0m
+[0;32mI (501) secure_boot_v2: Verifying with RSA-PSS...[0m
+[0;32mI (509) secure_boot_v2: Signature verified successfully![0m
+[0;32mI (523) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (523) secure_boot_v2: enabling secure boot v2...[0m
+[0;32mI (525) secure_boot_v2: secure boot v2 is already enabled, continuing..[0m
+[0;32mI (532) boot: Checking flash encryption...[0m
+[0;32mI (537) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (545) boot: Disabling RNG early entropy source...[0m
+[0;32mI (562) cpu_start: Multicore app[0m
+[0;32mI (570) cpu_start: Pro cpu start user code[0m
+[0;32mI (570) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (571) app_init: Application information:[0m
+[0;32mI (573) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (578) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (584) app_init: Compile time:     Jul 12 2025 16:07:44[0m
+[0;32mI (590) app_init: ELF file SHA256:  89f7a2407...[0m
+[0;32mI (595) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (600) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (605) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (610) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (615) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (622) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (628) heap_init: At 3FFB9F30 len 000260D0 (152 KiB): DRAM[0m
+[0;32mI (634) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (640) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (647) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (655) spi_flash: detected chip: gd[0m
+[0;32mI (657) spi_flash: flash io: dio[0m
+[0;33mW (661) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (675) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (686) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (698) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (709) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (719) main_task: Started on CPU0[0m
+[0;32mI (729) main_task: Calling app_main()[0m
+[0;32mI (729) main: [APP] Startup..[0m
+[0;32mI (729) main: [APP] Free memory: 268580 bytes[0m
+[0;32mI (729) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (769) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (769) uart: queue free spaces: 20[0m
+[0;32mI (829) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (829) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (839) wifi:wifi driver task: 3ffc58f8, prio:23, stack:6656, core=0[0m
+[0;32mI (849) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (849) wifi:wifi certification version: v7.0[0m
+[0;32mI (849) wifi:config NVS flash: enabled[0m
+[0;32mI (849) wifi:config nano formating: disabled[0m
+[0;32mI (859) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (859) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (869) wifi:Init management short buffer num: 32[0m
+[0;32mI (869) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (879) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (879) wifi:Init static rx buffer num: 10[0m
+[0;32mI (879) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (889) wifi_init: rx ba win: 6[0m
+[0;32mI (889) wifi_init: accept mbox: 6[0m
+[0;32mI (889) wifi_init: tcpip mbox: 32[0m
+[0;32mI (899) wifi_init: udp mbox: 6[0m
+[0;32mI (899) wifi_init: tcp mbox: 6[0m
+[0;32mI (909) wifi_init: tcp tx win: 5760[0m
+[0;32mI (909) wifi_init: tcp rx win: 5760[0m
+[0;32mI (909) wifi_init: tcp mss: 1440[0m
+[0;32mI (919) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (919) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (929) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+�[0;32mI (38) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (38) boot: compile time Jul 12 2025 16:08:05[0m
+[0;32mI (38) boot: Multicore bootloader[0m
+[0;32mI (42) boot: chip revision: v3.1[0m
+[0;32mI (46) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (50) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (55) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (59) boot: Enabling RNG early entropy source...[0m
+[0;32mI (65) boot: Partition Table:[0m
+[0;32mI (68) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (76) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (83) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (91) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (98) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (106) boot: End of partition table[0m
+[0;32mI (110) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=30264h (197220) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=0005028c vaddr=3ffb0000 size=03e9ch ( 16028) load[0m
+[0;32mI (195) esp_image: segment 2: paddr=00054130 vaddr=40080000 size=0bee8h ( 48872) load[0m
+[0;32mI (215) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=b1950h (727376) map[0m
+[0;32mI (476) esp_image: segment 4: paddr=00111978 vaddr=4008bee8 size=0ca68h ( 51816) load[0m
+[0;32mI (497) esp_image: segment 5: paddr=0011e3e8 vaddr=00000000 size=01be8h (  7144) [0m
+[0;32mI (500) esp_image: Verifying image signature...[0m
+[0;32mI (501) secure_boot_v2: Verifying with RSA-PSS...[0m
+[0;32mI (509) secure_boot_v2: Signature verified successfully![0m
+[0;32mI (522) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (523) secure_boot_v2: enabling secure boot v2...[0m
+[0;32mI (524) secure_boot_v2: secure boot v2 is already enabled, continuing..[0m
+[0;32mI (532) boot: Checking flash encryption...[0m
+[0;32mI (537) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (544) boot: Disabling RNG early entropy source...[0m
+[0;32mI (561) cpu_start: Multicore app[0m
+[0;32mI (570) cpu_start: Pro cpu start user code[0m
+[0;32mI (570) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (570) app_init: Application information:[0m
+[0;32mI (573) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (578) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (583) app_init: Compile time:     Jul 12 2025 16:07:44[0m
+[0;32mI (589) app_init: ELF file SHA256:  89f7a2407...[0m
+[0;32mI (595) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (600) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (605) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (610) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (615) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (622) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (628) heap_init: At 3FFB9F30 len 000260D0 (152 KiB): DRAM[0m
+[0;32mI (634) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (640) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (647) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (655) spi_flash: detected chip: gd[0m
+[0;32mI (657) spi_flash: flash io: dio[0m
+[0;33mW (661) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (674) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (686) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (698) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (708) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (719) main_task: Started on CPU0[0m
+[0;32mI (729) main_task: Calling app_main()[0m
+[0;32mI (729) main: [APP] Startup..[0m
+[0;32mI (729) main: [APP] Free memory: 268580 bytes[0m
+[0;32mI (729) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (769) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (769) uart: queue free spaces: 20[0m
+[0;32mI (829) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (829) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (839) wifi:wifi driver task: 3ffc58f8, prio:23, stack:6656, core=0[0m
+[0;32mI (849) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (849) wifi:wifi certification version: v7.0[0m
+[0;32mI (849) wifi:config NVS flash: enabled[0m
+[0;32mI (849) wifi:config nano formating: disabled[0m
+[0;32mI (859) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (859) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (869) wifi:Init management short buffer num: 32[0m
+[0;32mI (869) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (879) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (879) wifi:Init static rx buffer num: 10[0m
+[0;32mI (879) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (889) wifi_init: rx ba win: 6[0m
+[0;32mI (889) wifi_init: accept mbox: 6[0m
+[0;32mI (889) wifi_init: tcpip mbox: 32[0m
+[0;32mI (899) wifi_init: udp mbox: 6[0m
+[0;32mI (899) wifi_init: tcp mbox: 6[0m
+[0;32mI (909) wifi_init: tcp tx win: 5760[0m
+[0;32mI (909) wifi_init: tcp rx win: 5760[0m
+[0;32mI (909) wifi_init: tcp mss: 1440[0m
+[0;32mI (919) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (919) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (929) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+�[0;32mI (38) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (38) boot: compile time Jul 12 2025 16:08:05[0m
+[0;32mI (38) boot: Multicore bootloader[0m
+[0;32mI (42) boot: chip revision: v3.1[0m
+[0;32mI (46) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (50) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (55) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (59) boot: Enabling RNG early entropy source...[0m
+[0;32mI (65) boot: Partition Table:[0m
+[0;32mI (68) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (76) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (83) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (91) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (98) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (106) boot: End of partition table[0m
+[0;32mI (110) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=30264h (197220) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=0005028c vaddr=3ffb0000 size=03e9ch ( 16028) load[0m
+[0;32mI (195) esp_image: segment 2: paddr=00054130 vaddr=40080000 size=0bee8h ( 48872) load[0m
+[0;32mI (215) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=b1950h (727376) map[0m
+[0;32mI (476) esp_image: segment 4: paddr=00111978 vaddr=4008bee8 size=0ca68h ( 51816) load[0m
+[0;32mI (497) esp_image: segment 5: paddr=0011e3e8 vaddr=00000000 size=01be8h (  7144) [0m
+[0;32mI (500) esp_image: Verifying image signature...[0m
+[0;32mI (501) secure_boot_v2: Verifying with RSA-PSS...[0m
+[0;32mI (509) secure_boot_v2: Signature verified successfully![0m
+[0;32mI (522) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (523) secure_boot_v2: enabling secure boot v2...[0m
+[0;32mI (524) secure_boot_v2: secure boot v2 is already enabled, continuing..[0m
+[0;32mI (532) boot: Checking flash encryption...[0m
+[0;32mI (537) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (544) boot: Disabling RNG early entropy source...[0m
+[0;32mI (561) cpu_start: Multicore app[0m
+[0;32mI (570) cpu_start: Pro cpu start user code[0m
+[0;32mI (570) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (570) app_init: Application information:[0m
+[0;32mI (573) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (578) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (583) app_init: Compile time:     Jul 12 2025 16:07:44[0m
+[0;32mI (589) app_init: ELF file SHA256:  89f7a2407...[0m
+[0;32mI (595) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (600) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (605) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (610) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (615) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (622) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (628) heap_init: At 3FFB9F30 len 000260D0 (152 KiB): DRAM[0m
+[0;32mI (634) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (640) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (647) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (655) spi_flash: detected chip: gd[0m
+[0;32mI (657) spi_flash: flash io: dio[0m
+[0;33mW (661) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (674) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (686) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (698) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (708) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (719) main_task: Started on CPU0[0m
+[0;32mI (729) main_task: Calling app_main()[0m
+[0;32mI (729) main: [APP] Startup..[0m
+[0;32mI (729) main: [APP] Free memory: 268580 bytes[0m
+[0;32mI (729) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (769) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (769) uart: queue free spaces: 20[0m
+[0;32mI (829) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (829) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (839) wifi:wifi driver task: 3ffc58f8, prio:23, stack:6656, core=0[0m
+[0;32mI (849) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (849) wifi:wifi certification version: v7.0[0m
+[0;32mI (849) wifi:config NVS flash: enabled[0m
+[0;32mI (849) wifi:config nano formating: disabled[0m
+[0;32mI (859) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (859) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (869) wifi:Init management short buffer num: 32[0m
+[0;32mI (869) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (879) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (879) wifi:Init static rx buffer num: 10[0m
+[0;32mI (879) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (889) wifi_init: rx ba win: 6[0m
+[0;32mI (889) wifi_init: accept mbox: 6[0m
+[0;32mI (889) wifi_init: tcpip mbox: 32[0m
+[0;32mI (899) wifi_init: udp mbox: 6[0m
+[0;32mI (899) wifi_init: tcp mbox: 6[0m
+[0;32mI (909) wifi_init: tcp tx win: 5760[0m
+[0;32mI (909) wifi_init: tcp rx win: 5760[0m
+[0;32mI (909) wifi_init: tcp mss: 1440[0m
+[0;32mI (919) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (919) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (929) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+�[0;32mI (38) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (38) boot: compile time Jul 12 2025 16:08:05[0m
+[0;32mI (38) boot: Multicore bootloader[0m
+[0;32mI (42) boot: chip revision: v3.1[0m
+[0;32mI (46) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (50) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (55) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (59) boot: Enabling RNG early entropy source...[0m
+[0;32mI (65) boot: Partition Table:[0m
+[0;32mI (68) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (76) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (83) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (91) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (98) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (106) boot: End of partition table[0m
+[0;32mI (110) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=30264h (197220) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=0005028c vaddr=3ffb0000 size=03e9ch ( 16028) load[0m
+[0;32mI (195) esp_image: segment 2: paddr=00054130 vaddr=40080000 size=0bee8h ( 48872) load[0m
+[0;32mI (215) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=b1950h (727376) map[0m
+[0;32mI (476) esp_image: segment 4: paddr=00111978 vaddr=4008bee8 size=0ca68h ( 51816) load[0m
+[0;32mI (497) esp_image: segment 5: paddr=0011e3e8 vaddr=00000000 size=01be8h (  7144) [0m
+[0;32mI (500) esp_image: Verifying image signature...[0m
+[0;32mI (501) secure_boot_v2: Verifying with RSA-PSS...[0m
+[0;32mI (509) secure_boot_v2: Signature verified successfully![0m
+[0;32mI (522) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (523) secure_boot_v2: enabling secure boot v2...[0m
+[0;32mI (524) secure_boot_v2: secure boot v2 is already enabled, continuing..[0m
+[0;32mI (532) boot: Checking flash encryption...[0m
+[0;32mI (537) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (544) boot: Disabling RNG early entropy source...[0m
+[0;32mI (561) cpu_start: Multicore app[0m
+[0;32mI (570) cpu_start: Pro cpu start user code[0m
+[0;32mI (570) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (570) app_init: Application information:[0m
+[0;32mI (573) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (578) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (583) app_init: Compile time:     Jul 12 2025 16:07:44[0m
+[0;32mI (589) app_init: ELF file SHA256:  89f7a2407...[0m
+[0;32mI (595) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (600) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (605) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (610) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (615) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (622) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (628) heap_init: At 3FFB9F30 len 000260D0 (152 KiB): DRAM[0m
+[0;32mI (634) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (640) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (647) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (654) spi_flash: detected chip: gd[0m
+[0;32mI (657) spi_flash: flash io: dio[0m
+[0;33mW (661) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (674) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (686) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (698) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (708) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (719) main_task: Started on CPU0[0m
+[0;32mI (729) main_task: Calling app_main()[0m
+[0;32mI (729) main: [APP] Startup..[0m
+[0;32mI (729) main: [APP] Free memory: 268580 bytes[0m
+[0;32mI (729) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (769) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (769) uart: queue free spaces: 20[0m
+[0;32mI (829) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (829) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (839) wifi:wifi driver task: 3ffc58f8, prio:23, stack:6656, core=0[0m
+[0;32mI (849) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (849) wifi:wifi certification version: v7.0[0m
+[0;32mI (849) wifi:config NVS flash: enabled[0m
+[0;32mI (849) wifi:config nano formating: disabled[0m
+[0;32mI (859) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (859) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (869) wifi:Init management short buffer num: 32[0m
+[0;32mI (869) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (879) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (879) wifi:Init static rx buffer num: 10[0m
+[0;32mI (879) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (889) wifi_init: rx ba win: 6[0m
+[0;32mI (889) wifi_init: accept mbox: 6[0m
+[0;32mI (889) wifi_init: tcpip mbox: 32[0m
+[0;32mI (899) wifi_init: udp mbox: 6[0m
+[0;32mI (899) wifi_init: tcp mbox: 6[0m
+[0;32mI (909) wifi_init: tcp tx win: 5760[0m
+[0;32mI (909) wifi_init: tcp rx win: 5760[0m
+[0;32mI (909) wifi_init: tcp mss: 1440[0m
+[0;32mI (919) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (919) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (929) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+�[0;32mI (38) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (38) boot: compile time Jul 12 2025 16:08:05[0m
+[0;32mI (38) boot: Multicore bootloader[0m
+[0;32mI (42) boot: chip revision: v3.1[0m
+[0;32mI (46) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (50) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (55) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (59) boot: Enabling RNG early entropy source...[0m
+[0;32mI (65) boot: Partition Table:[0m
+[0;32mI (68) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (76) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (83) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (91) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (98) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (106) boot: End of partition table[0m
+[0;32mI (110) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=30264h (197220) map[0m
+[0;32mI (189) esp_image: segment 1: paddr=0005028c vaddr=3ffb0000 size=03e9ch ( 16028) load[0m
+[0;32mI (195) esp_image: segment 2: paddr=00054130 vaddr=40080000 size=0bee8h ( 48872) load[0m
+[0;32mI (215) esp_image: segment 3: paddr=00060020 vaddr=400d0020 size=b1950h (727376) map[0m
+[0;32mI (476) esp_image: segment 4: paddr=00111978 vaddr=4008bee8 size=0ca68h ( 51816) load[0m
+[0;32mI (497) esp_image: segment 5: paddr=0011e3e8 vaddr=00000000 size=01be8h (  7144) [0m
+[0;32mI (500) esp_image: Verifying image signature...[0m
+[0;32mI (501) secure_boot_v2: Verifying with RSA-PSS...[0m
+[0;32mI (509) secure_boot_v2: Signature verified successfully![0m
+[0;32mI (522) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (523) secure_boot_v2: enabling secure boot v2...[0m
+[0;32mI (524) secure_boot_v2: secure boot v2 is already enabled, continuing..[0m
+[0;32mI (532) boot: Checking flash encryption...[0m
+[0;32mI (537) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (544) boot: Disabling RNG early entropy source...[0m
+[0;32mI (561) cpu_start: Multicore app[0m
+[0;32mI (570) cpu_start: Pro cpu start user code[0m
+[0;32mI (570) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (570) app_init: Application information:[0m
+[0;32mI (573) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (578) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (583) app_init: Compile time:     Jul 12 2025 16:07:44[0m
+[0;32mI (589) app_init: ELF file SHA256:  89f7a2407...[0m
+[0;32mI (595) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (600) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (605) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (610) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (615) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (622) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (628) heap_init: At 3FFB9F30 len 000260D0 (152 KiB): DRAM[0m
+[0;32mI (634) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (640) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (647) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (654) spi_flash: detected chip: gd[0m
+[0;32mI (657) spi_flash: flash io: dio[0m
+[0;33mW (661) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (674) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (686) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (698) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (708) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (719) main_task: Started on CPU0[0m
+[0;32mI (729) main_task: Calling app_main()[0m
+[0;32mI (729) main: [APP] Startup..[0m
+[0;32mI (729) main: [APP] Free memory: 268580 bytes[0m
+[0;32mI (729) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (769) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (769) uart: queue free spaces: 20[0m

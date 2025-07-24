@@ -54,6 +54,7 @@ void app_main(void)
     wifi_init_sta();
 
     mqtt_app_start();
+
     vTaskDelay(5000 / portTICK_PERIOD_MS);
     if(!is_rule_sch_loaded) {
         load_nvs("rules", "rules",(void **) &rule_arr, sizeof(Rules), &rule_count);
@@ -82,7 +83,7 @@ void app_main(void)
             }
         }
     }
-    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
     xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
 }

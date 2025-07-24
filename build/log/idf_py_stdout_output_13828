@@ -1,0 +1,149 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff00c0,len:11816
+load:0x40078000,len:22044
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+load:0x40080404,len:3904
+entry 0x40080640
+[0;32mI (34) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (34) boot: compile time Jul  2 2025 11:58:05[0m
+[0;32mI (34) boot: Multicore bootloader[0m
+[0;32mI (38) boot: chip revision: v3.1[0m
+[0;32mI (42) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (47) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (51) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (56) boot: Enabling RNG early entropy source...[0m
+[0;32mI (61) boot: Partition Table:[0m
+[0;32mI (65) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (72) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (80) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (87) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (94) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (102) boot: End of partition table[0m
+[0;32mI (106) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=2f924h (194852) map[0m
+[0;32mI (184) esp_image: segment 1: paddr=0004f94c vaddr=3ffb0000 size=006cch (  1740) load[0m
+[0;32mI (185) esp_image: segment 2: paddr=00050020 vaddr=400d0020 size=b0b58h (723800) map[0m
+[0;32mI (446) esp_image: segment 3: paddr=00100b80 vaddr=3ffb06cc size=037a0h ( 14240) load[0m
+[0;32mI (452) esp_image: segment 4: paddr=00104328 vaddr=40080000 size=18950h (100688) load[0m
+[0;32mI (505) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (505) boot: Checking flash encryption...[0m
+[0;32mI (505) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (513) boot: Disabling RNG early entropy source...[0m
+[0;32mI (530) cpu_start: Multicore app[0m
+[0;32mI (538) cpu_start: Pro cpu start user code[0m
+[0;32mI (538) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (539) app_init: Application information:[0m
+[0;32mI (541) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (546) app_init: App version:      ecb9f08-dirty[0m
+[0;32mI (552) app_init: Compile time:     Jul  2 2025 15:29:56[0m
+[0;32mI (558) app_init: ELF file SHA256:  9522a568f...[0m
+[0;32mI (563) app_init: ESP-IDF:          v5.3-dirty[0m
+[0;32mI (568) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (573) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (578) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (583) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (590) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (596) heap_init: At 3FFB9E78 len 00026188 (152 KiB): DRAM[0m
+[0;32mI (602) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (608) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (615) heap_init: At 40098950 len 000076B0 (29 KiB): IRAM[0m
+[0;32mI (623) spi_flash: detected chip: generic[0m
+[0;32mI (626) spi_flash: flash io: dio[0m
+[0;33mW (630) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;33mW (643) flash_encrypt: Flash encryption mode is DEVELOPMENT (not secure)[0m
+[0;33mW (651) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (661) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (672) main_task: Started on CPU0[0m
+[0;32mI (682) main_task: Calling app_main()[0m
+[0;32mI (682) main: [APP] Startup..[0m
+[0;32mI (682) main: [APP] Free memory: 268764 bytes[0m
+[0;32mI (682) main: [APP] IDF version: v5.3-dirty[0m
+[0;32mI (732) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (732) uart: queue free spaces: 20[0m
+[0;32mI (782) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (782) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (792) wifi:wifi driver task: 3ffc5968, prio:23, stack:6656, core=0[0m
+[0;32mI (812) wifi:wifi firmware version: 0caa81945[0m
+[0;32mI (812) wifi:wifi certification version: v7.0[0m
+[0;32mI (812) wifi:config NVS flash: enabled[0m
+[0;32mI (812) wifi:config nano formating: disabled[0m
+[0;32mI (812) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (822) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (822) wifi:Init management short buffer num: 32[0m
+[0;32mI (832) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (832) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (842) wifi:Init static rx buffer num: 10[0m
+[0;32mI (842) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (842) wifi_init: rx ba win: 6[0m
+[0;32mI (852) wifi_init: accept mbox: 6[0m
+[0;32mI (852) wifi_init: tcpip mbox: 32[0m
+[0;32mI (852) wifi_init: udp mbox: 6[0m
+[0;32mI (862) wifi_init: tcp mbox: 6[0m
+[0;32mI (862) wifi_init: tcp tx win: 5760[0m
+[0;32mI (872) wifi_init: tcp rx win: 5760[0m
+[0;32mI (872) wifi_init: tcp mss: 1440[0m
+[0;32mI (872) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (882) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (892) phy_init: phy_version 4830,54550f7,Jun 20 2024,14:22:08[0m
+[0;33mW (972) phy_init: saving new calibration data because of checksum failure, mode(0)[0m
+[0;32mI (1012) wifi:mode : sta (04:83:08:6b:80:70)[0m
+[0;32mI (1012) wifi:enable tsf[0m
+[0;32mI (1012) wifi: wifi_init_sta finished.[0m
+[0;32mI (1032) wifi:new:<3,1>, old:<1,0>, ap:<255,255>, sta:<3,1>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (1032) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (1032) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (1042) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (1142) wifi:[ADDBA]RX DELBA, reason:39, delete tid:0, initiator:0(recipient)[0m
+[0;32mI (1142) wifi:[ADDBA]RX DELBA, reason:39, delete tid:1, initiator:1(originator)[0m
+[0;32mI (1152) wifi:connected with KCP, aid = 2, channel 3, 40U, bssid = f0:09:0d:b6:6f:28[0m
+[0;32mI (1162) wifi:security: WPA2-PSK, phy: bgn, rssi: -37[0m
+[0;32mI (1162) wifi:pm start, type: 1[0m
+
+[0;32mI (1162) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (1182) wifi:<ba-add>idx:0 (ifx:0, f0:09:0d:b6:6f:28), tid:0, ssn:2, winSize:64[0m
+[0;32mI (1192) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (1792) wifi:<ba-add>idx:1 (ifx:0, f0:09:0d:b6:6f:28), tid:1, ssn:1, winSize:64[0m
+[0;32mI (2672) esp_netif_handlers: sta ip: 192.168.1.103, mask: 255.255.255.0, gw: 192.168.1.1[0m
+[0;32mI (2672) wifi: got ip:192.168.1.103[0m
+[0;32mI (2672) wifi: connected to ap SSID:KCP password:123456789[0m
+[0;32mI (2682) mqtt: [APP] Free memory: 208908 bytes[0m
+[0;32mI (2682) mqtt: Other event id:7[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (7692) RTC time is : : 2025-07-02 16:45:22, 35.25 deg Cel[0m
+[0;32mI (7692) DS3213: Converted IST time: 2025-07-02 16:45:22[0m
+[0;32mI (7692) main_task: Returned from app_main()[0m
+Timestamp in ot_stamp: 20250702T164522
+[0;32mI (8692) RTC time is : : 2025-07-02 16:45:23, 35.50 deg Cel[0m
+[0;32mI (8692) DS3213: Converted IST time: 2025-07-02 16:45:23[0m
+Timestamp in dgt_stamp: 02072025164523
+size is 37:[0;32mI (9692) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;31mE (12692) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (12692) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (12702) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (12712) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;33mW (15262) esp-tls: Failed to open new connection in specified timeout[0m
+[0;31mE (15262) transport_base: Failed to open a new connection[0m
+[0;31mE (15262) mqtt_client: Error transport connect[0m
+[0;32mI (15262) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (15272) mqtt: Last error code reported from esp-tls: 0x8006[0m
+[0;32mI (15272) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (15282) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (15282) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (15722) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (15722) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (15732) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (15732) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;31mE (18742) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (18742) MASTER_TEST: Failed to read characteristic #10 (em1_voltB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (18752) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (18762) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;31mE (21772) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (21772) MASTER_TEST: Failed to read characteristic #11 (em1_volRY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (21782) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (21782) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
