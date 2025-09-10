@@ -1,0 +1,762 @@
+Command: C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe C:\Espressif\frameworks\esp-idf-v5.5\tools/idf_monitor.py -p COM3 -b 115200 --toolchain-prefix xtensa-esp32-elf- --target esp32 --revision 301 C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\mqtt_ssl.elf C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\bootloader\bootloader.elf --force-color -m 'C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe' 'C:\Espressif\frameworks\esp-idf-v5.5\tools\idf.py' '-p' 'COM3'
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:2, clock div:2
+secure boot v2 enabled
+secure boot verification succeeded
+load:0x3fff00c0 len:0x2e28
+load:0x40078000 len:0x561c
+load:0x40080400 len:0x4
+load:0x40080404 len:0xf40
+entry 0x40080640
+[0;32mI (57) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (57) boot: compile time Aug 18 2025 13:28:07[0m
+[0;32mI (57) boot: Multicore bootloader[0m
+[0;32mI (61) boot: chip revision: v3.1[0m
+[0;32mI (65) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (70) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (74) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (79) boot: Enabling RNG early entropy source...[0m
+[0;32mI (84) boot: Partition Table:[0m
+[0;32mI (88) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (95) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (103) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (110) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (118) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (125) boot: End of partition table[0m
+[0;32mI (130) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=3126ch (201324) map[0m
+[0;32mI (210) esp_image: segment 1: paddr=00051294 vaddr=3ff80000 size=00020h (    32) load[0m
+[0;32mI (210) esp_image: segment 2: paddr=000512bc vaddr=3ffb0000 size=03ffch ( 16380) load[0m
+[0;32mI (222) esp_image: segment 3: paddr=000552c0 vaddr=40080000 size=0ad58h ( 44376) load[0m
+[0;32mI (242) esp_image: segment 4: paddr=00060020 vaddr=400d0020 size=b592ch (743724) map[0m
+[0;32mI (506) esp_image: segment 5: paddr=00115954 vaddr=4008ad58 size=0e7c0h ( 59328) load[0m
+[0;32mI (530) esp_image: segment 6: paddr=0012411c vaddr=00000000 size=0beb4h ( 48820) [0m
+[0;32mI (560) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (560) boot: Checking flash encryption...[0m
+[0;32mI (560) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (568) boot: Disabling RNG early entropy source...[0m
+[0;32mI (585) cpu_start: Multicore app[0m
+[0;32mI (594) cpu_start: Pro cpu start user code[0m
+[0;32mI (594) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (594) app_init: Application information:[0m
+[0;32mI (597) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (602) app_init: App version:      2f190e1-dirty[0m
+[0;32mI (607) app_init: Compile time:     Sep  9 2025 14:34:01[0m
+[0;32mI (613) app_init: ELF file SHA256:  4b3cbe186...[0m
+[0;32mI (618) app_init: ESP-IDF:          v5.5[0m
+[0;32mI (623) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (628) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (633) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (638) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (645) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (651) heap_init: At 3FFBA248 len 00025DB8 (151 KiB): DRAM[0m
+[0;32mI (657) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (663) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (670) heap_init: At 40099518 len 00006AE8 (26 KiB): IRAM[0m
+[0;32mI (678) spi_flash: detected chip: generic[0m
+[0;32mI (681) spi_flash: flash io: dio[0m
+[0;33mW (684) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (698) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (709) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (721) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (732) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (742) main_task: Started on CPU0[0m
+[0;32mI (752) main_task: Calling app_main()[0m
+[0;32mI (752) main: [APP] Startup..[0m
+[0;32mI (752) main: [APP] Free memory: 268044 bytes[0m
+[0;32mI (752) main: [APP] IDF version: v5.5[0m
+[0;32mI (802) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (802) uart: queue free spaces: 20[0m
+[0;32mI (852) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (852) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (862) wifi:wifi driver task: 3ffc5e60, prio:23, stack:6656, core=0[0m
+[0;32mI (882) wifi:wifi firmware version: f3dbad7[0m
+[0;32mI (882) wifi:wifi certification version: v7.0[0m
+[0;32mI (882) wifi:config NVS flash: enabled[0m
+[0;32mI (882) wifi:config nano formatting: disabled[0m
+[0;32mI (892) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (892) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (892) wifi:Init management short buffer num: 32[0m
+[0;32mI (902) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (902) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (912) wifi:Init static rx buffer num: 10[0m
+[0;32mI (912) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (922) wifi_init: rx ba win: 6[0m
+[0;32mI (922) wifi_init: accept mbox: 6[0m
+[0;32mI (922) wifi_init: tcpip mbox: 32[0m
+[0;32mI (932) wifi_init: udp mbox: 6[0m
+[0;32mI (932) wifi_init: tcp mbox: 6[0m
+[0;32mI (932) wifi_init: tcp tx win: 5760[0m
+[0;32mI (942) wifi_init: tcp rx win: 5760[0m
+[0;32mI (942) wifi_init: tcp mss: 1440[0m
+[0;32mI (952) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (952) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (962) phy_init: phy_version 4860,6b7a6e5,Feb  6 2025,14:47:07[0m
+[0;32mI (1052) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)[0m
+[0;32mI (1122) wifi:mode : sta (04:83:08:6b:77:a4)[0m
+[0;32mI (1122) wifi:enable tsf[0m
+[0;32mI (1122) wifi: wifi_init_sta finished.[0m
+[0;32mI (1222) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (1222) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (2222) wifi:state: auth -> init (0x200)[0m
+[0;32mI (2232) wifi:new:<11,0>, old:<11,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (2232) wifi: retry to connect to the AP[0m
+[0;32mI (2232) wifi: connect to the AP fail[0m
+[0;32mI (4652) wifi: retry to connect to the AP[0m
+[0;32mI (4652) wifi: connect to the AP fail[0m
+[0;32mI (7062) wifi: retry to connect to the AP[0m
+[0;32mI (7062) wifi: connect to the AP fail[0m
+[0;32mI (7162) wifi:new:<11,0>, old:<11,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (7162) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (8172) wifi:state: auth -> init (0x200)[0m
+[0;32mI (8182) wifi:new:<11,0>, old:<11,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (8182) wifi: retry to connect to the AP[0m
+[0;32mI (8182) wifi: connect to the AP fail[0m
+[0;32mI (10602) wifi: retry to connect to the AP[0m
+[0;32mI (10602) wifi: connect to the AP fail[0m
+[0;32mI (13012) wifi: connect to the AP fail[0m
+[0;32mI (13012) wifi: Failed to connect to SSID:KCP, password:123456789[0m
+[0;32mI (13012) mqtt: [APP] Free memory: 206500 bytes[0m
+[0;32mI (13022) mqtt: Other event id:7[0m
+[0;31mE (13022) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (13032) esp-tls: Failed to open new connection[0m
+[0;31mE (13032) transport_base: Failed to open a new connection[0m
+[0;31mE (13042) mqtt_client: Error transport connect[0m
+[0;32mI (13042) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (13052) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (13052) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (13062) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (13072) mqtt: MQTT_EVENT_DISCONNECTED[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (18072) RTC time is : : 2025-09-09 16:56:20, 27.00 deg Cel[0m
+[0;32mI (18072) DS3213: Converted IST time: 2025-09-09 16:56:20[0m
+[0;32mI (18072) main_task: Returned from app_main()[0m
+Timestamp in ot_stamp: 20250909T165620
+[0;32mI (19072) RTC time is : : 2025-09-09 16:56:21, 27.00 deg Cel[0m
+[0;32mI (19072) DS3213: Converted IST time: 2025-09-09 16:56:21[0m
+Timestamp in dgt_stamp: 09092025165621
+size is 37:[0;31mE (20072) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (20072) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (20072) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (20082) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (20092) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (20092) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (20102) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (20112) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (20112) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (20122) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (20132) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (20132) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (20142) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (20152) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (20152) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (20162) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (20172) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;31mE (21072) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (21072) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (24072) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (24072) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (24082) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (24092) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;31mE (27072) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (27072) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (28072) mqtt: Other event id:7[0m
+[0;31mE (28072) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (28072) esp-tls: Failed to open new connection[0m
+[0;31mE (28072) transport_base: Failed to open a new connection[0m
+[0;31mE (28082) mqtt_client: Error transport connect[0m
+[0;32mI (28092) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (28092) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (28102) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (28102) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (28112) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (30072) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (30082) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (30092) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (30092) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;31mE (33082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (33082) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (36082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (36082) MASTER_TEST: Failed to read characteristic #10 (em1_voltB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (36092) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (36092) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;31mE (39082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (39082) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (42082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (42082) MASTER_TEST: Failed to read characteristic #11 (em1_volRY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (42092) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (42092) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (43112) mqtt: Other event id:7[0m
+[0;31mE (43112) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (43112) esp-tls: Failed to open new connection[0m
+[0;31mE (43112) transport_base: Failed to open a new connection[0m
+[0;31mE (43122) mqtt_client: Error transport connect[0m
+[0;32mI (43132) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (43132) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (43142) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (43142) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (43152) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (45082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (45082) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (48082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (48082) MASTER_TEST: Failed to read characteristic #12 (em1_volYB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (48092) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (48102) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;31mE (51082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (51082) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (54082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (54082) MASTER_TEST: Failed to read characteristic #13 (em1_volRB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (54092) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (54102) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;31mE (57082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (57082) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (58152) mqtt: Other event id:7[0m
+[0;31mE (58152) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (58152) esp-tls: Failed to open new connection[0m
+[0;31mE (58152) transport_base: Failed to open a new connection[0m
+[0;31mE (58162) mqtt_client: Error transport connect[0m
+[0;32mI (58172) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (58172) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (58182) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (58182) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (58192) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (60082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (60082) MASTER_TEST: Failed to read characteristic #14 (em1_currR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (60092) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (60102) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;31mE (63082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (63082) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (66082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (66082) MASTER_TEST: Failed to read characteristic #15 (em1_currY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (66092) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (66102) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;31mE (69082) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (69092) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (72092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (72092) MASTER_TEST: Failed to read characteristic #16 (em1_currB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (72102) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (72102) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (73192) mqtt: Other event id:7[0m
+[0;31mE (73192) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (73192) esp-tls: Failed to open new connection[0m
+[0;31mE (73192) transport_base: Failed to open a new connection[0m
+[0;31mE (73202) mqtt_client: Error transport connect[0m
+[0;32mI (73212) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (73212) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (73222) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (73222) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (73232) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (75092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (75092) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (78092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (78092) MASTER_TEST: Failed to read characteristic #17 (em1_kwR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (78102) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (78102) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;31mE (81092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (81092) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (84092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (84092) MASTER_TEST: Failed to read characteristic #18 (em1_kwY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (84102) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (84112) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;31mE (87092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (87092) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (88232) mqtt: Other event id:7[0m
+[0;31mE (88232) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (88232) esp-tls: Failed to open new connection[0m
+[0;31mE (88232) transport_base: Failed to open a new connection[0m
+[0;31mE (88242) mqtt_client: Error transport connect[0m
+[0;32mI (88252) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (88252) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (88262) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (88262) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (88272) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (90092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (90092) MASTER_TEST: Failed to read characteristic #19 (em1_kwB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (90102) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (90112) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;31mE (93092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (93092) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (96092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (96092) MASTER_TEST: Failed to read characteristic #20 (em1_kvarR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (96102) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (96112) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;31mE (99092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (99092) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (102092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (102092) MASTER_TEST: Failed to read characteristic #21 (em1_kvarY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (102102) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (102112) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (103272) mqtt: Other event id:7[0m
+[0;31mE (103272) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (103272) esp-tls: Failed to open new connection[0m
+[0;31mE (103272) transport_base: Failed to open a new connection[0m
+[0;31mE (103282) mqtt_client: Error transport connect[0m
+[0;32mI (103292) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (103292) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (103302) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (103302) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (103312) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (105092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (105092) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (108092) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (108102) MASTER_TEST: Failed to read characteristic #22 (em1_kvarB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (108112) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (108112) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;31mE (111102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (111102) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (114102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (114102) MASTER_TEST: Failed to read characteristic #23 (em1_kvaR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (114112) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (114112) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;31mE (117102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (117102) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (118312) mqtt: Other event id:7[0m
+[0;31mE (118312) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (118312) esp-tls: Failed to open new connection[0m
+[0;31mE (118312) transport_base: Failed to open a new connection[0m
+[0;31mE (118322) mqtt_client: Error transport connect[0m
+[0;32mI (118332) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (118332) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (118342) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (118342) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (118352) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (120102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (120102) MASTER_TEST: Failed to read characteristic #24 (em1_kvaY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (120112) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (120112) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;31mE (123102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (123102) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (126102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (126102) MASTER_TEST: Failed to read characteristic #25 (em1_kvaB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (126112) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (126122) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;31mE (129102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (129102) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (132102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (132102) MASTER_TEST: Failed to read characteristic #26 (em1_powFR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (132112) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (132122) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (133352) mqtt: Other event id:7[0m
+[0;31mE (133352) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (133352) esp-tls: Failed to open new connection[0m
+[0;31mE (133352) transport_base: Failed to open a new connection[0m
+[0;31mE (133362) mqtt_client: Error transport connect[0m
+[0;32mI (133372) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (133372) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (133382) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (133382) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (133392) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (135102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (135102) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (138102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (138102) MASTER_TEST: Failed to read characteristic #27 (em1_powFY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (138112) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (138122) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;31mE (141102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (141102) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (144102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (144112) MASTER_TEST: Failed to read characteristic #28 (em1_powFB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (144122) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (144122) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;31mE (147102) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (147112) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (148392) mqtt: Other event id:7[0m
+[0;31mE (148392) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (148392) esp-tls: Failed to open new connection[0m
+[0;31mE (148392) transport_base: Failed to open a new connection[0m
+[0;31mE (148402) mqtt_client: Error transport connect[0m
+[0;32mI (148412) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (148412) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (148422) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (148422) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (148432) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (150112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (150112) MASTER_TEST: Failed to read characteristic #29 (em1_powFT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (150122) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (150122) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;31mE (153112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (153112) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (156112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (156112) MASTER_TEST: Failed to read characteristic #30 (em1_freqY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (156122) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (156122) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;31mE (159112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (159112) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (162112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (162112) MASTER_TEST: Failed to read characteristic #31 (em1_power), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (162122) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (162132) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (163432) mqtt: Other event id:7[0m
+[0;31mE (163432) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (163432) esp-tls: Failed to open new connection[0m
+[0;31mE (163432) transport_base: Failed to open a new connection[0m
+[0;31mE (163442) mqtt_client: Error transport connect[0m
+[0;32mI (163452) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (163452) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (163462) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (163462) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (163472) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (165112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (165112) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (168112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (168112) MASTER_TEST: Failed to read characteristic #32 (em1_kvarT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (168122) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (168132) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;31mE (171112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (171112) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (174112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (174112) MASTER_TEST: Failed to read characteristic #33 (em1_kvaT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (174122) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (174132) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;31mE (177112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (177112) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (178472) mqtt: Other event id:7[0m
+[0;31mE (178472) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (178472) esp-tls: Failed to open new connection[0m
+[0;31mE (178472) transport_base: Failed to open a new connection[0m
+[0;31mE (178482) mqtt_client: Error transport connect[0m
+[0;32mI (178492) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (178492) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (178502) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (178502) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (178512) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (180112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (180112) MASTER_TEST: Failed to read characteristic #34 (em1_eneCn), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (180122) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (180132) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;31mE (183112) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (183122) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (186122) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (186122) MASTER_TEST: Failed to read characteristic #35 (em1_eneEx), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (186132) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (186132) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;31mE (189122) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (189122) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (192122) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (192122) MASTER_TEST: Failed to read characteristic #36 (em1_rpLg), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (192132) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (192142) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39443",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250909T165620",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"09092025165621",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (193512) mqtt: Other event id:7[0m
+[0;31mE (193512) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (193512) esp-tls: Failed to open new connection[0m
+[0;31mE (193512) transport_base: Failed to open a new connection[0m
+[0;31mE (193522) mqtt_client: Error transport connect[0m
+[0;32mI (193532) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (193532) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (193542) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (193542) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (193552) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (194232) RTC time is : : 2025-09-09 16:59:16, 26.75 deg Cel[0m
+[0;32mI (194232) DS3213: Converted IST time: 2025-09-09 16:59:16[0m
+[0;31mE (195122) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (195122) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+Timestamp in ot_stamp: 20250909T165916
+[0;32mI (195232) RTC time is : : 2025-09-09 16:59:17, 26.75 deg Cel[0m
+[0;32mI (195232) DS3213: Converted IST time: 2025-09-09 16:59:17[0m
+Timestamp in dgt_stamp: 09092025165917
+size is 37:[0;31mE (196232) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (196232) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (196232) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (196242) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (196252) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (196252) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (196262) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (196272) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (196272) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (196282) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (196292) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (196292) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (196302) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (196312) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (196312) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (196322) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (196332) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;31mE (199132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (199132) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (202132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (202132) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (202142) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (202142) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;31mE (205132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (205132) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (208132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (208132) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (208142) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (208152) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (208552) mqtt: Other event id:7[0m
+[0;31mE (208552) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (208552) esp-tls: Failed to open new connection[0m
+[0;31mE (208552) transport_base: Failed to open a new connection[0m
+[0;31mE (208562) mqtt_client: Error transport connect[0m
+[0;32mI (208572) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (208572) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (208582) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (208582) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (208592) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (211132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (211132) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (214132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (214132) MASTER_TEST: Failed to read characteristic #10 (em1_voltB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (214142) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (214152) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;31mE (217132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (217132) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (220132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (220132) MASTER_TEST: Failed to read characteristic #11 (em1_volRY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (220142) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (220152) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;31mE (223132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (223132) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (223592) mqtt: Other event id:7[0m
+[0;31mE (223592) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (223592) esp-tls: Failed to open new connection[0m
+[0;31mE (223592) transport_base: Failed to open a new connection[0m
+[0;31mE (223602) mqtt_client: Error transport connect[0m
+[0;32mI (223612) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (223612) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (223622) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (223622) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (223632) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (226132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (226132) MASTER_TEST: Failed to read characteristic #12 (em1_volYB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (226142) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (226152) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;31mE (229132) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (229142) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (232142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (232142) MASTER_TEST: Failed to read characteristic #13 (em1_volRB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (232152) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (232152) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;31mE (235142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (235142) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (238142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (238142) MASTER_TEST: Failed to read characteristic #14 (em1_currR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (238152) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (238152) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (238632) mqtt: Other event id:7[0m
+[0;31mE (238632) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (238632) esp-tls: Failed to open new connection[0m
+[0;31mE (238632) transport_base: Failed to open a new connection[0m
+[0;31mE (238642) mqtt_client: Error transport connect[0m
+[0;32mI (238652) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (238652) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (238662) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (238662) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (238672) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (241142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (241142) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (244142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (244142) MASTER_TEST: Failed to read characteristic #15 (em1_currY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (244152) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (244162) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;31mE (247142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (247142) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (250142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (250142) MASTER_TEST: Failed to read characteristic #16 (em1_currB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (250152) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (250162) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;31mE (253142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (253142) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (253672) mqtt: Other event id:7[0m
+[0;31mE (253672) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (253672) esp-tls: Failed to open new connection[0m
+[0;31mE (253672) transport_base: Failed to open a new connection[0m
+[0;31mE (253682) mqtt_client: Error transport connect[0m
+[0;32mI (253692) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (253692) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (253702) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (253702) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (253712) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (256142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (256142) MASTER_TEST: Failed to read characteristic #17 (em1_kwR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (256152) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (256162) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;31mE (259142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (259142) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (262142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (262142) MASTER_TEST: Failed to read characteristic #18 (em1_kwY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (262152) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (262162) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;31mE (265142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (265142) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (268142) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (268152) MASTER_TEST: Failed to read characteristic #19 (em1_kwB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (268162) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (268162) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (268712) mqtt: Other event id:7[0m
+[0;31mE (268712) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (268712) esp-tls: Failed to open new connection[0m
+[0;31mE (268712) transport_base: Failed to open a new connection[0m
+[0;31mE (268722) mqtt_client: Error transport connect[0m
+[0;32mI (268732) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (268732) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (268742) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (268742) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (268752) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (271152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (271152) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (274152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (274152) MASTER_TEST: Failed to read characteristic #20 (em1_kvarR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (274162) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (274162) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;31mE (277152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (277152) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (280152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (280152) MASTER_TEST: Failed to read characteristic #21 (em1_kvarY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (280162) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (280162) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;31mE (283152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (283152) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (283752) mqtt: Other event id:7[0m
+[0;31mE (283752) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (283752) esp-tls: Failed to open new connection[0m
+[0;31mE (283752) transport_base: Failed to open a new connection[0m
+[0;31mE (283762) mqtt_client: Error transport connect[0m
+[0;32mI (283772) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (283772) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (283782) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (283782) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (283792) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (286152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (286152) MASTER_TEST: Failed to read characteristic #22 (em1_kvarB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (286162) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (286172) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;31mE (289152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (289152) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (292152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (292152) MASTER_TEST: Failed to read characteristic #23 (em1_kvaR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (292162) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (292172) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;31mE (295152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (295152) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (298152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (298152) MASTER_TEST: Failed to read characteristic #24 (em1_kvaY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (298162) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (298172) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (298792) mqtt: Other event id:7[0m
+[0;31mE (298792) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (298792) esp-tls: Failed to open new connection[0m
+[0;31mE (298792) transport_base: Failed to open a new connection[0m
+[0;31mE (298802) mqtt_client: Error transport connect[0m
+[0;32mI (298812) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (298812) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (298822) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (298822) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (298832) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (301152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (301152) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (304152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (304162) MASTER_TEST: Failed to read characteristic #25 (em1_kvaB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (304162) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (304172) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;31mE (307152) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (307162) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (310162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (310162) MASTER_TEST: Failed to read characteristic #26 (em1_powFR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (310172) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (310172) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;31mE (313162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (313162) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (313832) mqtt: Other event id:7[0m
+[0;31mE (313832) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (313832) esp-tls: Failed to open new connection[0m
+[0;31mE (313832) transport_base: Failed to open a new connection[0m
+[0;31mE (313842) mqtt_client: Error transport connect[0m
+[0;32mI (313852) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (313852) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (313862) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (313862) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (313872) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;31mE (316162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (316162) MASTER_TEST: Failed to read characteristic #27 (em1_powFY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (316172) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (316172) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;31mE (319162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (319162) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (322162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (322162) MASTER_TEST: Failed to read characteristic #28 (em1_powFB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (322172) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (322182) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;31mE (325162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (325162) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (328162) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (328162) MASTER_TEST: Failed to read characteristic #29 (em1_powFT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (328172) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (328182) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (328872) mqtt: Other event id:7[0m
+[0;31mE (328872) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (328872) esp-tls: Failed to open new connection[0m
+[0;31mE (328872) transport_base: Failed to open a new connection[0m
+[0;31mE (328882) mqtt_client: Error transport connect[0m
+[0;32mI (328892) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (328892) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (328902) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (328902) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (328912) mqtt: MQTT_EVENT_DISCONNECTED[0m

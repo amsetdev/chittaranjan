@@ -32,6 +32,7 @@ void publish_json (char *json_resp);
 
 char* cnt_name[7] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT", "MNTBUFCNT", "ALTBUFCNT", "ACKBUFCNT"};
 char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALTBUFSUB", "ACKBUFSUB"};
+char topic_1[128], topic_2[128], topic_3[128], topic_4[128], topic_5[128], mqtt_url[128];  // enough buffer for your topic
 
 char* irId[7] = {
     "R39441",                   // DEVTMCNT
@@ -330,17 +331,19 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         mqtt_connected = true;
-        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/resp/SIR6879c/CSE001/json", 1);
+        snprintf(topic_2, sizeof(topic_2), "/oneM2M/resp/%s/CSE001/json", DEVICE_AE_ID);
+        msg_id = esp_mqtt_client_subscribe(client, topic_2, 1);
         if(msg_id < 0) {
-            ESP_LOGE(TAG, "Failed to subscribe to topic /oneM2M/resp/SIR6879c/CSE001/json");
+            ESP_LOGE(TAG, "Failed to subscribe to topic_2: %s", topic_2);
             // return;
         }
         else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
         }
-        msg_id = esp_mqtt_client_subscribe(client, "/oneM2M/req/CSE001/SIR6879c/json", 1);
+        snprintf(topic_1, sizeof(topic_1),  "/oneM2M/req/irnconn/%s/CSE001/json", DEVICE_AE_ID);
+        msg_id = esp_mqtt_client_subscribe(client, topic_1, 1);
         if(msg_id < 0) {
-            ESP_LOGE(TAG, "Failed to subscribe to topic /oneM2M/req/CSE001/SIR6879c/json");
+            ESP_LOGE(TAG, "Failed to subscribe to topic_1: %s", topic_1);
             // return;
         }
         else{
@@ -348,34 +351,34 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         
-        // if(cs_flag == 0) {
-            // for(int i = 0; i < 7; i++) {
-            //     printf("cnt_name: %s , %d\n", cnt_name[i],i);
-            //     cnt_json = create_cnt(cnt_name[i],i);
-            //     if (cnt_json == NULL) {
-            //         ESP_LOGE(TAG, "Failed to create JSON string");
-            //         return;
-            //     }else{
-            //         ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
-            //     }
-            //     publish_json(cnt_json);
-            // }
+        if(cs_flag == 0) {
+            for(int i = 0; i < 7; i++) {
+                printf("cnt_name: %s , %d\n", cnt_name[i],i);
+                cnt_json = create_cnt(cnt_name[i],i);
+                if (cnt_json == NULL) {
+                    ESP_LOGE(TAG, "Failed to create JSON string");
+                    return;
+                }else{
+                    ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
+                }
+                publish_json(cnt_json);
+            }
 
 
-            // for(int i = 0; i < 7; i++) {
-            //     printf("sub_name: %s , %d\n", sub_name[i],i);
-            //     cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
-            //     if (cnt_json == NULL) {
-            //         ESP_LOGE(TAG, "Failed to create JSON string");
-            //         return;
-            //     }else{
-            //         ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
-            //     }
-            //     publish_json(cnt_json);
-            // }
+            for(int i = 0; i < 7; i++) {
+                printf("sub_name: %s , %d\n", sub_name[i],i);
+                cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
+                if (cnt_json == NULL) {
+                    ESP_LOGE(TAG, "Failed to create JSON string");
+                    return;
+                }else{
+                    ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
+                }
+                publish_json(cnt_json);
+            }
 
-            // cs_flag = 1;
-        // }
+            cs_flag = 1;
+        }
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
         
@@ -790,17 +793,19 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 }
 
 void mqtt_app_start(void) {
+    sniprintf(mqtt_url, sizeof(mqtt_url), "mqtts://ccsp.railsaver.gov.in:%d/%s", MQTT_PORT, DEVICE_AE_ID);
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://ccsp.railsaver.gov.in:8883/SIR6879c",
+            .address.uri = mqtt_url,
             .verification.certificate = (const char *)ca_cert_pem_start,
         },
         .credentials = {
-            .client_id = "SIR6879c",
+            .client_id = DEVICE_AE_ID,
             .authentication = {
                 .certificate = (const char *)client_cert_pem_start,
                 .key = (const char *)private_key_pem_start,
             },
+
         },
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
@@ -819,50 +824,36 @@ void mqtt_app_start(void) {
 
 void monitoring1(void *pvParameter) {
     char *json_send;
-    char *dev_ID = "0422500005";
-    // char *astID[2] = {"0421500002","0421600002"};
-    char* ast_ID = NULL;                // In Loop
-    char *pst_ID = NULL;                // In Loop
-    char *appID = "04";                 // 04: 30/70 Lighting   (Note : It change for different Application)
-    char *msgTy = "01";                 //01: Energy Meter Data/Sensor Data
-    char *astTy = "15";                 //15: Switch Room Meter  (Note : It change for different Application)
+    char *dev_ID = DEVICE_ID;
+    char* ast_ID = ASSET_ID;                // In Loop
+    char *pst_ID = PASSET_ID;               // In Loop
+    char *appID = APP_TYPE;                 // 04: 30/70 Lighting   (Note : It change for different Application)
+    char *msgTy = "01";                     //01: Energy Meter Data/Sensor Data
+    char *astTy = ASSET_TYPE;               //15: Switch Room Meter  (Note : It change for different Application)
     uint8_t mon_offset = 0;
     while (1) {
-        for(uint8_t i = 0; i < 2; i++){
-            if( i == 0){
-                ast_ID = "0421500002";          // 70 % lighting asset id
-                pst_ID = "0421100002";          // 70 % passet ID
-                mon_offset = 8;
-            }else{
-                // Need to replace by 30 % lighting 
-                ast_ID = "0421500002";          // 30 % lighting asset id
-                pst_ID = "0421100002";          // 30 % passet ID
-                mon_offset = 45;
-            }
-            json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
-            publish_json(json_send);
-            free(json_send);        // Free the JSON string after publishing
-            vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
-        }
-    }
-}
-
-void sensor(void *pvParameter) {
-    char *json_send;
-    char *dev_ID = "0422500005";
-    // char *astID[2] = {"0421500002","0421600002"};
-    char* ast_ID = "0421600002";
-    char *pst_ID = "0421100002";
-    char* ast_type = "05";
-
-    while (1) {
-        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type);
+        json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
         publish_json(json_send);
-        free(json_send); // Free the JSON string after publishing
-        // Delay for the next occurrence
-        vTaskDelay(pdMS_TO_TICKS(sensor_tp));
+        free(json_send);        // Free the JSON string after publishing
+        vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
     }
 }
+
+// void sensor(void *pvParameter) {
+//     char *json_send;
+//     char *dev_ID = "0422500005";
+//     // char *astID[2] = {"0421500002","0421600002"};
+//     char* ast_ID = "0421600002";
+//     char *pst_ID = "0421100002";
+//     char* ast_type = "05";
+//     while (1) {
+//         json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type);
+//         publish_json(json_send);
+//         free(json_send); // Free the JSON string after publishing
+//         // Delay for the next occurrence
+//         vTaskDelay(pdMS_TO_TICKS(sensor_tp));
+//     }
+// }
 
 void alert_check(void *pvParameter) {
     while(1) {
@@ -871,103 +862,99 @@ void alert_check(void *pvParameter) {
     }
 }
 
-void sch_check(void *pvParameter)
-{
-    while (1)
-    {
-        for (size_t i = 0; i < sch_count; i++)
-        {
-            printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
-            struct tm raw_ts = getClock();
-            raw_ts.tm_hour -= 5; // Convert from UTC to IST
-            raw_ts.tm_min -= 30; // Convert from UTC to IST
-            uint64_t timestamp = mktime(&raw_ts);
-            timestamp *= 1000; // Convert to milliseconds
-            uint8_t w_day = raw_ts.tm_wday;
-            uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
+// void sch_check(void *pvParameter)
+// {
+//     while (1)
+//     {
+//         for (size_t i = 0; i < sch_count; i++)
+//         {
+//             printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
+//             struct tm raw_ts = getClock();
+//             raw_ts.tm_hour -= 5; // Convert from UTC to IST
+//             raw_ts.tm_min -= 30; // Convert from UTC to IST
+//             uint64_t timestamp = mktime(&raw_ts);
+//             timestamp *= 1000; // Convert to milliseconds
+//             uint8_t w_day = raw_ts.tm_wday;
+//             uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
+//             char *wkdy = sch_arr[i].wkdy;
+//             bool is_weekday = (wkdy[w_day] == '0'); // Check if today is weekday off ?
+//             if (is_weekday) continue; // Skip if today is a weekday off
+//             if (sch_arr[i].sts == 1)
+//             {
+//                 switch (sch_arr[i].schTy)
+//                 {
+//                 case 1: // NO ACTION
+//                     schedule_write_1(tms, tme, timestamp);
+//                     break;
+//                 case 2: // Time Based
+//                     schedule_write(tms, tme, timestamp);
+//                     break;
+//                 case 3: // Running Hour
+//                     schedule_write(tms, tme, timestamp);
+//                     break;
+//                 case 4: // Restricted
+//                     if(tme > timestamp){
+//                         restricted = true; // Set restricted mode if end time is greater than current time
+//                     }
+//                     restricted = false; // Reset restricted mode if end time is less than current time
+//                     break;
+//                 default:
+//                     printf("Invalid schedule type\n");
+//                     break;
+//                 }
+//             }
+//             vTaskDelay(pdMS_TO_TICKS(10));
+//         }
+//         vTaskDelay(pdMS_TO_TICKS(500));
+//     }
+// }
 
-            char *wkdy = sch_arr[i].wkdy;
-            bool is_weekday = (wkdy[w_day] == '0'); // Check if today is weekday off ?
-            if (is_weekday) continue; // Skip if today is a weekday off
-
-            if (sch_arr[i].sts == 1)
-            {
-                switch (sch_arr[i].schTy)
-                {
-                case 1: // NO ACTION
-                    schedule_write_1(tms, tme, timestamp);
-                    break;
-
-                case 2: // Time Based
-                    schedule_write(tms, tme, timestamp);
-                    break;
-
-                case 3: // Running Hour
-                    schedule_write(tms, tme, timestamp);
-                    break;
-
-                case 4: // Restricted
-                    if(tme > timestamp){
-                        restricted = true; // Set restricted mode if end time is greater than current time
-                    }
-                    restricted = false; // Reset restricted mode if end time is less than current time
-                    break;
-
-                default:
-                    printf("Invalid schedule type\n");
-                    break;
-                }
-            }
-            vTaskDelay(pdMS_TO_TICKS(10));
-        }
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
-}
-
-void rule_check(void *pvParameter) {
-    char *json_send;
-    char *ast_ID = "0420400001";
-    char *dev_ID = "0422500005";
-    char *pst_ID = "0421100002";
-    char *app_ID = "04";
-    char *ast_type = "04";
-    char *rule_id = "1";
-    char *ast_IDA = "1";
-    int acVal = 100;
-    char *ruOut = "1";
-    char *act = "1";
-    //int msg_id;
-
-
-    while(1){
-        for(size_t i = 0; i < rule_count; i++) {
-            float run_val = 58;  // read the modbus register ...perticular register value
-            if(run_val >= rule_arr[i].valH){
-                //assign reg1 value to actH
-                printf("run actH\n");
-                json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
-                publish_json(json_send);
-                free(json_resp); // Free the JSON string after publishing
-
-            }
-            else if(run_val <= rule_arr[i].valL){
-                //assign reg2 value to actL
-                printf("run actL\n");
-                json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
-            }
-            vTaskDelay(pdMS_TO_TICKS(10));
-        }
-        vTaskDelay(pdMS_TO_TICKS(1000));
-       
-    }
-
-}
+// void rule_check(void *pvParameter) {
+//     char *json_send;
+//     char *ast_ID = "0420400001";
+//     char *dev_ID = "0422500005";
+//     char *pst_ID = "0421100002";
+//     char *app_ID = "04";
+//     char *ast_type = "04";
+//     char *rule_id = "1";
+//     char *ast_IDA = "1";
+//     int acVal = 100;
+//     char *ruOut = "1";
+//     char *act = "1";
+//     //int msg_id;
+//     while(1){
+//         for(size_t i = 0; i < rule_count; i++) {
+//             float run_val = 58;  // read the modbus register ...perticular register value
+//             if(run_val >= rule_arr[i].valH){
+//                 //assign reg1 value to actH
+//                 printf("run actH\n");
+//                 json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
+//                 publish_json(json_send);
+//                 free(json_resp); // Free the JSON string after publishing
+//             }
+//             else if(run_val <= rule_arr[i].valL){
+//                 //assign reg2 value to actL
+//                 printf("run actL\n");
+//                 json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
+//             }
+//             vTaskDelay(pdMS_TO_TICKS(10));
+//         }
+//         vTaskDelay(pdMS_TO_TICKS(1000));    
+//     }
+// }
 
 void publish_json(char *json_resp) {
     ESP_LOGI(TAG, "Publishing JSON data: %s", json_resp);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnconn/SIR6879c/CSE001/json", json_resp, 0, 1, 0); 
-    esp_mqtt_client_publish(client, "/oneM2M/req/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufmnt/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
-    esp_mqtt_client_publish(client, "/oneM2M/req/irnbufaltack/SIR6879c/CSE001/json", json_resp, 0, 1, 0);
+    // Publish to multiple topics
+    snprintf(topic_5, sizeof(topic_5),  "/oneM2M/req/irnbufaltack/%s/CSE001/json", DEVICE_AE_ID);
+    snprintf(topic_4, sizeof(topic_4),  "/oneM2M/req/irnbufmnt/%s/CSE001/json", DEVICE_AE_ID);
+    snprintf(topic_3, sizeof(topic_3),  "/oneM2M/req/irnaltack/%s/CSE001/json", DEVICE_AE_ID);
+    snprintf(topic_2, sizeof(topic_2),  "/oneM2M/req/%s/CSE001/json", DEVICE_AE_ID);
+    snprintf(topic_1, sizeof(topic_1),  "/oneM2M/req/irnconn/%s/CSE001/json", DEVICE_AE_ID);
+
+    esp_mqtt_client_publish(client, topic_1, json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, topic_2, json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, topic_3, json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, topic_4, json_resp, 0, 1, 0);
+    esp_mqtt_client_publish(client, topic_5, json_resp, 0, 1, 0);
 }

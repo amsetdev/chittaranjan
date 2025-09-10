@@ -3,6 +3,16 @@
 
 #include "cJSON.h"
 #include <stdbool.h>
+
+#define DEVICE_AE_ID "SIR68aeb"
+#define DEVICE_ID "0422500006"
+#define VENDOR_ID "68"
+#define MQTT_PORT 8883
+#define ASSET_ID "0421300002"
+#define PASSET_ID "0420700004"
+#define ASSET_TYPE "13"
+#define APP_TYPE "01"
+
 char* create_cnt(char *cnt_type,int i);
 // char* create_devcnt_sub();
 char* create_cnt_sub(char* sub_type,char* nu, char* id,int i);

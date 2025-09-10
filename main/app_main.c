@@ -52,7 +52,7 @@ void app_main(void)
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     wifi_init_sta();
-
+    // setClock();
     mqtt_app_start();
 
     vTaskDelay(5000 / portTICK_PERIOD_MS);
@@ -85,5 +85,4 @@ void app_main(void)
     }
     xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
     xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
 }

@@ -10,8 +10,8 @@ static const char *TAG = "json";
 
 // Schedule and Rule Flags 
 bool restricted = false; // Flag to indicate restricted action
-volatile char alert_1[] = "000";
-volatile char alert_pre_1[] = "000";
+volatile char alert_1[] = "00";
+volatile char alert_pre_1[] = "00";
 
 void split_date_time(const char *input);
 
@@ -337,7 +337,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* ms
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R39443");                          // (Device to Cloud on MNTCNT container);
-    cJSON_AddStringToObject(root, "fr", "SIR6879c");
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -376,7 +376,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* ms
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "68");
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
     cJSON_AddStringToObject(con, "appID", appID);
     cJSON_AddStringToObject(con, "msgTy", msgTy);
     cJSON_AddStringToObject(con, "astTy", astTy);
@@ -1205,43 +1205,36 @@ void control_panel_alert() {
     // Read coil states once
     alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
     alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
-    alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
-
 
     char *json_send;                
-    char *dev_ID = "0422500005";                   
-    char *pst_ID = "0421100002";     
-    char *ast_ID[] = {"0421500002","0421600002"};   // 0421500002: Switch Room Meter, 0421600002: Switch Room Control Panel
-    char *app_ID = "04";                            // 04: 30/70 Lighting
-    char *ast_type[] = {"15","16"};                 // 15: Switch Room Meter, 16: Switch Room Control Panel
-    char *atl_val = NULL;                            // Always "1" because we send alert only when the value is 
-    char *atl_type = NULL;                                 // Alert Type        
+    char *dev_ID = DEVICE_ID;                        // Device ID
+    char *pst_ID = PASSET_ID;     
+    char *ast_ID = ASSET_ID;
+    char *app_ID = APP_TYPE;                        // 04: 30/70 Lighting
+    char *ast_type = ASSET_TYPE;                    // 16: Switch Room Control Panel
+    char *atl_val = NULL;                           // Always "1" because we send alert only when the value is 
+    char *atl_type = NULL;                          // Alert Type        
 
     
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
         alert_flag = 1;
         if(alert_flag == 1) {
-            for (uint8_t i = 0; i < 3; i++) {
+            for (uint8_t i = 0; i < 2; i++) {
                 if (alert_1[i] != alert_pre_1[i]) {
                     if (alert_1[i] == '0') {
                         atl_val = "0";
                     } else if (alert_1[i] == '1') {
                         atl_val = "1";
                     }
-
                     if (i == 0) {
                         atl_type = "09";
                         printf("Alert string: %s\n", alert_1);
                     } else if (i == 1) {
                         atl_type = "02";
                         printf("Alert string: %s\n", alert_1);
-                    } else if (i == 2) {
-                        atl_type = "06";
-                        printf("Alert string: %s\n", alert_1);
-                    }
-
-                    json_send = alert(dev_ID, ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
+                    } 
+                    json_send = alert(dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
                     publish_json(json_send);
                     free(json_send);
                 }

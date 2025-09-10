@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/Admin/Desktop/Projects/1M2M_Lighting/main/mqtt_eclipseprojects_io.pem
+/* * Data converted from C:/Users/mauli/Desktop/Projects/OneM2M_Update/main/mqtt_eclipseprojects_io.pem
  * (null byte appended)
  */
 .data
@@ -136,3 +136,7 @@ _binary_mqtt_eclipseprojects_io_pem_end: /* for objcopy compatibility */
 .global mqtt_eclipseprojects_io_pem_length
 mqtt_eclipseprojects_io_pem_length: /* not including null byte */
 .long 1856
+
+#if defined (__linux__)
+.section .note.GNU-stack,"",@progbits
+#endif

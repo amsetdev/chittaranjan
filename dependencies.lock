@@ -2,7 +2,7 @@ dependencies:
   cmd_system:
     dependencies: []
     source:
-      path: C:\Users\Admin\.espressif\frameworks\esp-idf-v5.3\examples\system\console\advanced\components\cmd_system
+      path: C:\Espressif\frameworks\esp-idf-v5.5\examples\system\console\advanced\components\cmd_system
       type: local
     version: '*'
   espressif/esp-modbus:
@@ -28,17 +28,17 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 5.3.0
+    version: 5.5.0
   mb_example_common:
     dependencies: []
     source:
-      path: C:\Users\Admin\.espressif\frameworks\esp-idf-v5.3\examples\protocols\modbus\mb_example_common
+      path: C:\Espressif\frameworks\esp-idf-v5.5\examples\protocols\modbus\mb_example_common
       type: local
     version: '*'
   protocol_examples_common:
     dependencies: []
     source:
-      path: C:\Users\Admin\.espressif\frameworks\esp-idf-v5.3\examples\common_components\protocol_examples_common
+      path: C:\Espressif\frameworks\esp-idf-v5.5\examples\common_components\protocol_examples_common
       type: local
     version: '*'
 direct_dependencies:
@@ -47,6 +47,6 @@ direct_dependencies:
 - espressif/mdns
 - mb_example_common
 - protocol_examples_common
-manifest_hash: f037eae57d433bcb9f4999cf1af0c30ae77abec1661d5413be124a4cafd3a328
+manifest_hash: a8bbf89375d28653b1de0400d909d34c6c1491b40edcff43512f2ce0b2db9dab
 target: esp32
 version: 2.0.0
