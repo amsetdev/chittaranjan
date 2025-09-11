@@ -12,6 +12,7 @@
 #include "modbus.h"
 #include "nvs_flash.h"
 #include "rtc_ds3231.h"
+#include "sd_card.h"
 static const char *TAG = "mqtt";
 #define MQTT_BUFFER_SIZE 4096  // Adjust as needed
 
@@ -29,19 +30,19 @@ extern const uint8_t ca_cert_pem_start[] asm("_binary_ca_crt_start");
 extern const uint8_t ca_cert_pem_end[] asm("_binary_ca_crt_end");
 
 void publish_json (char *json_resp);
-
+void publish_sd_card_data(void *pvParameters);
 char* cnt_name[7] = {"DEVTMCNT", "MNTCNT", "ALTCNT", "ACKCNT", "MNTBUFCNT", "ALTBUFCNT", "ACKBUFCNT"};
 char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALTBUFSUB", "ACKBUFSUB"};
 char topic_1[128], topic_2[128], topic_3[128], topic_4[128], topic_5[128], mqtt_url[128];  // enough buffer for your topic
 
 char* irId[7] = {
-    "R39441",                   // DEVTMCNT
-    "R39443",                   // MNTCNT
-    "R39447",                   // ALTCNT
-    "R39453",                   // ACKCNT
-    "R39454",                   // MNTBUFCNT
-    "R39460",                   // ALTBUFCNT
-    "R39466"                    // ACKBUFCNT
+    "R58327",                   // DEVTMCNT
+    "R58330",                   // MNTCNT
+    "R58333",                   // ALTCNT
+    "R58338",                   // ACKCNT
+    "R58341",                   // MNTBUFCNT
+    "R58344",                   // ALTBUFCNT
+    "R58349"                    // ACKBUFCNT
 };
     
     
@@ -64,7 +65,7 @@ char *ack_val;
 
 uint32_t sensor_tp = 5000;
 uint32_t ext_monitoring1_tp = 5000;
-uint32_t monitoring1_tp = 2000;
+uint32_t monitoring1_tp = 5000;
 uint32_t check_tp = 5000;
 uint32_t json_len;
 
@@ -351,37 +352,37 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         
-        if(cs_flag == 0) {
-            for(int i = 0; i < 7; i++) {
-                printf("cnt_name: %s , %d\n", cnt_name[i],i);
-                cnt_json = create_cnt(cnt_name[i],i);
-                if (cnt_json == NULL) {
-                    ESP_LOGE(TAG, "Failed to create JSON string");
-                    return;
-                }else{
-                    ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
-                }
-                publish_json(cnt_json);
-            }
+        // if(cs_flag == 0) {
+        //     for(int i = 0; i < 7; i++) {
+        //         printf("cnt_name: %s , %d\n", cnt_name[i],i);
+        //         cnt_json = create_cnt(cnt_name[i],i);
+        //         if (cnt_json == NULL) {
+        //             ESP_LOGE(TAG, "Failed to create JSON string");
+        //             return;
+        //         }else{
+        //             ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
+        //         }
+        //         publish_json(cnt_json);
+        //     }
 
 
-            for(int i = 0; i < 7; i++) {
-                printf("sub_name: %s , %d\n", sub_name[i],i);
-                cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
-                if (cnt_json == NULL) {
-                    ESP_LOGE(TAG, "Failed to create JSON string");
-                    return;
-                }else{
-                    ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
-                }
-                publish_json(cnt_json);
-            }
+        //     for(int i = 0; i < 7; i++) {
+        //         printf("sub_name: %s , %d\n", sub_name[i],i);
+        //         cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
+        //         if (cnt_json == NULL) {
+        //             ESP_LOGE(TAG, "Failed to create JSON string");
+        //             return;
+        //         }else{
+        //             ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
+        //         }
+        //         publish_json(cnt_json);
+        //     }
 
-            cs_flag = 1;
-        }
+        //     cs_flag = 1;
+        // }
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
-        
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -833,7 +834,16 @@ void monitoring1(void *pvParameter) {
     uint8_t mon_offset = 0;
     while (1) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
-        publish_json(json_send);
+        if (!mqtt_connected) {
+            // Save to file if not connected
+            char filename[32];
+            char* dgt = dgt_stamp();
+            snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
+            create_file(filename, json_send);
+        } else {
+            // Publish via MQTT if connected
+           publish_json(json_send);
+        }
         free(json_send);        // Free the JSON string after publishing
         vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
     }
@@ -951,10 +961,11 @@ void publish_json(char *json_resp) {
     snprintf(topic_3, sizeof(topic_3),  "/oneM2M/req/irnaltack/%s/CSE001/json", DEVICE_AE_ID);
     snprintf(topic_2, sizeof(topic_2),  "/oneM2M/req/%s/CSE001/json", DEVICE_AE_ID);
     snprintf(topic_1, sizeof(topic_1),  "/oneM2M/req/irnconn/%s/CSE001/json", DEVICE_AE_ID);
-
+    
     esp_mqtt_client_publish(client, topic_1, json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, topic_2, json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, topic_3, json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, topic_4, json_resp, 0, 1, 0);
     esp_mqtt_client_publish(client, topic_5, json_resp, 0, 1, 0);
+
 }

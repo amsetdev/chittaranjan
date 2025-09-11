@@ -26,7 +26,7 @@
 #include "wifi.h"
 #include "modbus.h"
 #include "rtc_ds3231.h" 
-
+#include "sd_card.h"
 static const char *TAG = "main";
 
 void app_main(void)
@@ -49,6 +49,7 @@ void app_main(void)
     	ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
+    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     wifi_init_sta();

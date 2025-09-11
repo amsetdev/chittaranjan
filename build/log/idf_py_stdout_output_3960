@@ -1,0 +1,3311 @@
+Command: C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe C:\Espressif\frameworks\esp-idf-v5.5\tools/idf_monitor.py -p COM3 -b 115200 --toolchain-prefix xtensa-esp32-elf- --target esp32 --revision 301 C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\mqtt_ssl.elf C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\bootloader\bootloader.elf --force-color -m 'C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe' 'C:\Espressif\frameworks\esp-idf-v5.5\tools\idf.py'
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:2, clock div:2
+secure boot v2 enabled
+secure boot verification succeeded
+load:0x3fff00c0 len:0x2e28
+load:0x40078000 len:0x561c
+load:0x40080400 len:0x4
+load:0x40080404 len:0xf40
+entry 0x40080640
+[0;32mI (57) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (57) boot: compile time Aug 18 2025 13:28:07[0m
+[0;32mI (57) boot: Multicore bootloader[0m
+[0;32mI (61) boot: chip revision: v3.1[0m
+[0;32mI (65) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (70) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (74) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (79) boot: Enabling RNG early entropy source...[0m
+[0;32mI (84) boot: Partition Table:[0m
+[0;32mI (88) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (95) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (103) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (110) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (118) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (125) boot: End of partition table[0m
+[0;32mI (130) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=35934h (219444) map[0m
+[0;32mI (216) esp_image: segment 1: paddr=0005595c vaddr=3ff80000 size=00020h (    32) load[0m
+[0;32mI (216) esp_image: segment 2: paddr=00055984 vaddr=3ffb0000 size=0417ch ( 16764) load[0m
+[0;32mI (228) esp_image: segment 3: paddr=00059b08 vaddr=40080000 size=06510h ( 25872) load[0m
+[0;32mI (241) esp_image: segment 4: paddr=00060020 vaddr=400d0020 size=c118ch (790924) map[0m
+[0;32mI (522) esp_image: segment 5: paddr=001211b4 vaddr=40086510 size=15058h ( 86104) load[0m
+[0;32mI (556) esp_image: segment 6: paddr=00136214 vaddr=00000000 size=09dbch ( 40380) [0m
+[0;32mI (585) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (585) boot: Checking flash encryption...[0m
+[0;32mI (585) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (592) boot: Disabling RNG early entropy source...[0m
+[0;32mI (610) cpu_start: Multicore app[0m
+[0;32mI (618) cpu_start: Pro cpu start user code[0m
+[0;32mI (618) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (618) app_init: Application information:[0m
+[0;32mI (621) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (626) app_init: App version:      78e6136-dirty[0m
+[0;32mI (632) app_init: Compile time:     Sep 10 2025 14:15:54[0m
+[0;32mI (638) app_init: ELF file SHA256:  4708bfcc0...[0m
+[0;32mI (643) app_init: ESP-IDF:          v5.5[0m
+[0;32mI (647) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (652) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (657) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (662) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (669) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (675) heap_init: At 3FFBB450 len 00024BB0 (146 KiB): DRAM[0m
+[0;32mI (681) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (688) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (694) heap_init: At 4009B568 len 00004A98 (18 KiB): IRAM[0m
+[0;32mI (702) spi_flash: detected chip: generic[0m
+[0;32mI (705) spi_flash: flash io: dio[0m
+[0;33mW (709) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (722) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (734) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (746) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (757) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (767) main_task: Started on CPU0[0m
+[0;32mI (777) main_task: Calling app_main()[0m
+[0;32mI (777) main: [APP] Startup..[0m
+[0;32mI (777) main: [APP] Free memory: 263428 bytes[0m
+[0;32mI (777) main: [APP] IDF version: v5.5[0m
+[0;32mI (827) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (827) example: Mounting filesystem[0m
+[0;32mI (837) sdspi_transaction: cmd=52, R1 response: command not supported[0m
+[0;32mI (957) sdspi_transaction: cmd=5, R1 response: command not supported[0m
+[0;32mI (1227) example: Filesystem mounted on /sdcard[0m
+[0;32mI (1227) uart: queue free spaces: 20[0m
+[0;32mI (1277) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (1277) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (1287) wifi:wifi driver task: 3ffceae8, prio:23, stack:6656, core=0[0m
+[0;32mI (1307) wifi:wifi firmware version: f3dbad7[0m
+[0;32mI (1307) wifi:wifi certification version: v7.0[0m
+[0;32mI (1307) wifi:config NVS flash: enabled[0m
+[0;32mI (1307) wifi:config nano formatting: disabled[0m
+[0;32mI (1317) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (1317) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (1317) wifi:Init management short buffer num: 32[0m
+[0;32mI (1327) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (1327) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (1337) wifi:Init static rx buffer num: 10[0m
+[0;32mI (1337) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (1347) wifi_init: rx ba win: 6[0m
+[0;32mI (1347) wifi_init: accept mbox: 6[0m
+[0;32mI (1347) wifi_init: tcpip mbox: 32[0m
+[0;32mI (1357) wifi_init: udp mbox: 6[0m
+[0;32mI (1357) wifi_init: tcp mbox: 6[0m
+[0;32mI (1367) wifi_init: tcp tx win: 5760[0m
+[0;32mI (1367) wifi_init: tcp rx win: 5760[0m
+[0;32mI (1367) wifi_init: tcp mss: 1440[0m
+[0;32mI (1377) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (1377) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (1387) phy_init: phy_version 4860,6b7a6e5,Feb  6 2025,14:47:07[0m
+[0;32mI (1487) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)[0m
+[0;32mI (1527) wifi:mode : sta (04:83:08:6b:77:a4)[0m
+[0;32mI (1527) wifi:enable tsf[0m
+[0;32mI (1527) wifi: wifi_init_sta finished.[0m
+[0;32mI (1577) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (1577) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (1587) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (1627) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (1637) wifi:connected with KCP, aid = 1, channel 11, BW20, bssid = 40:ae:30:3e:0c:51[0m
+[0;32mI (1647) wifi:security: WPA2-PSK, phy: bgn, rssi: -65[0m
+[0;32mI (1647) wifi:pm start, type: 1[0m
+
+[0;32mI (1647) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (1677) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (2677) esp_netif_handlers: sta ip: 192.168.137.65, mask: 255.255.255.0, gw: 192.168.137.1[0m
+[0;32mI (2677) wifi: got ip:192.168.137.65[0m
+[0;32mI (2677) wifi: connected to ap SSID:KCP password:123456789[0m
+[0;32mI (2687) mqtt: [APP] Free memory: 169144 bytes[0m
+[0;32mI (2687) mqtt: Other event id:7[0m
+[0;32mI (2707) wifi:<ba-add>idx:0 (ifx:0, 40:ae:30:3e:0c:51), tid:0, ssn:4, winSize:64[0m
+[0;32mI (5127) mqtt: MQTT_EVENT_CONNECTED[0m
+[0;32mI (5137) mqtt: subscribe successful, msg_id=57713[0m
+[0;32mI (5137) mqtt: subscribe successful, msg_id=27304[0m
+[0;32mI (5147) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR68aeb",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (5197) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=57713[0m
+[0;32mI (5257) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=27304[0m
+[0;32mI (5267) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR68aeb",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (5307) mqtt: [0m
+[0;32mI (5307) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 413[0m
+[0;31mE (5317) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (5327) mqtt: MQTT_EVENT_PUBLISHED, msg_id=28800[0m
+[0;32mI (5337) mqtt: MQTT_EVENT_PUBLISHED, msg_id=50088[0m
+[0;32mI (5337) mqtt: MQTT_EVENT_PUBLISHED, msg_id=5970[0m
+[0;32mI (5337) mqtt: MQTT_EVENT_PUBLISHED, msg_id=61675[0m
+[0;32mI (5347) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172636990",
+      "pi" : "R15182",
+      "ct" : "20250911T142314",
+      "lt" : "20250911T142314",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172655186",
+      "et" : "20250921T142314",
+      "st" : 15787,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5407) mqtt: [0m
+[0;32mI (5417) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5437) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1505[0m
+[0;32mI (5437) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172636991",
+      "pi" : "R15182",
+      "ct" : "20250911T142314",
+      "lt" : "20250911T142314",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172655187",
+      "et" : "20250921T142314",
+      "st" : 15788,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5497) mqtt: [0m
+[0;32mI (5507) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5527) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172636992",
+      "pi" : "R15182",
+      "ct" : "20250911T142314",
+      "lt" : "20250911T142314",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172655188",
+      "et" : "20250921T142314",
+      "st" : 15789,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5587) mqtt: [0m
+[0;32mI (5587) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5607) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172636993",
+      "pi" : "R15182",
+      "ct" : "20250911T142314",
+      "lt" : "20250911T142314",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172655190",
+      "et" : "20250921T142314",
+      "st" : 15790,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5667) mqtt: [0m
+[0;32mI (5667) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (5687) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172636994",
+      "pi" : "R15182",
+      "ct" : "20250911T142314",
+      "lt" : "20250911T142314",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172655189",
+      "et" : "20250921T142314",
+      "st" : 15791,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (5757) mqtt: [0m
+[0;32mI (5757) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (7697) RTC time is : : 2025-09-11 14:23:16, 31.75 deg Cel[0m
+[0;32mI (7697) DS3213: Converted IST time: 2025-09-11 14:23:16[0m
+[0;32mI (7697) main_task: Returned from app_main()[0m
+[0;32mI (7747) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (7787) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142316
+[0;32mI (8697) RTC time is : : 2025-09-11 14:23:17, 31.75 deg Cel[0m
+[0;32mI (8697) DS3213: Converted IST time: 2025-09-11 14:23:17[0m
+[0;32mI (8827) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (8887) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142317
+size is 37:[0;31mE (9697) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (9697) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (9697) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (9707) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (9717) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (9717) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (9727) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (9737) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (9737) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (9747) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (9757) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (9757) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (9767) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (9777) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (9777) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (9787) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (9797) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (9847) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9847) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (9857) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (9907) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (9907) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (9917) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (9957) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (10027) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (10097) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10097) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (10107) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (10167) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10167) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (10167) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (10227) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10227) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (10237) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (10297) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10297) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (10297) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (10357) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10357) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (10357) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (10417) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10417) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (10427) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (10487) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10487) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (10487) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (10547) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10547) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (10547) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (10607) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10607) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (10617) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (10667) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10667) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (10677) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (10737) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10737) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (10737) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (10797) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10797) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (10807) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (10867) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10867) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (10867) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (10927) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10927) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (10927) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (10997) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (10997) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (10997) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (11047) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11047) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (11057) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (11117) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (11157) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (11227) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11227) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (11227) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (11297) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11297) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (11297) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (11357) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11357) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (11357) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (11417) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11417) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (11427) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (11487) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11487) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (11487) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (11547) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11547) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (11547) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (11617) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11617) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (11617) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (11687) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11687) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (11697) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (11757) MASTER_TEST: Characteristic #34 em1_eneCn (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11757) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (11757) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (11827) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11827) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (11837) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (11897) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (11897) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (11897) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142316",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142317",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (12077) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142316",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142317",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (12157) mqtt: [0m
+[0;32mI (12167) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1017[0m
+[0;32mI (12167) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=			"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (12177) mqtt: [0m
+[0;32mI (12187) mqtt: MQTT Data Received: Current Offset: 977, Total Length: 1017[0m
+[0;31mE (12197) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (12207) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (12207) mqtt: MQTT_EVENT_PUBLISHED, msg_id=20399[0m
+[0;32mI (12217) mqtt: MQTT_EVENT_PUBLISHED, msg_id=13671[0m
+[0;32mI (12227) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637037",
+      "pi" : "R58330",
+      "ct" : "20250911T142321",
+      "lt" : "20250911T142321",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655233",
+      "et" : "20250921T142321",
+      "st" : 670,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142317",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (12267) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (12317) mqtt: [0m
+[0;32mI (12327) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (12337) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (12387) mqtt: [0m
+[0;32mI (12387) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (12407) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637038",
+      "pi" : "R58330",
+      "ct" : "20250911T142321",
+      "lt" : "20250911T142321",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655234",
+      "et" : "20250921T142321",
+      "st" : 671,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142317",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (12497) mqtt: [0m
+[0;32mI (12497) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (12507) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (12557) mqtt: [0m
+[0;32mI (12557) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (12577) mqtt: MQTT_EVENT_PUBLISHED, msg_id=38759[0m
+[0;32mI (12587) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637039",
+      "pi" : "R58330",
+      "ct" : "20250911T142321",
+      "lt" : "20250911T142321",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655235",
+      "et" : "20250921T142321",
+      "st" : 672,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142317",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (12677) mqtt: [0m
+[0;32mI (12677) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (12687) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (12737) mqtt: [0m
+[0;32mI (12737) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (12757) mqtt: MQTT_EVENT_PUBLISHED, msg_id=13824[0m
+[0;32mI (12767) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637042",
+      "pi" : "R58330",
+      "ct" : "20250911T142321",
+      "lt" : "20250911T142321",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655238",
+      "et" : "20250921T142321",
+      "st" : 673,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142317",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (12857) mqtt: [0m
+[0;32mI (12857) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (12867) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (12917) mqtt: [0m
+[0;32mI (12917) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (12937) mqtt: MQTT_EVENT_PUBLISHED, msg_id=13178[0m
+[0;32mI (12937) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637044",
+      "pi" : "R58330",
+      "ct" : "20250911T142321",
+      "lt" : "20250911T142321",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655240",
+      "et" : "20250921T142321",
+      "st" : 674,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142317",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (13027) mqtt: [0m
+[0;32mI (13037) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (13037) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (13087) mqtt: [0m
+[0;32mI (13097) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (13367) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (13427) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (14477) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (14517) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (15557) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (15617) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (16667) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (16727) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (17207) RTC time is : : 2025-09-11 14:23:26, 31.50 deg Cel[0m
+[0;32mI (17207) DS3213: Converted IST time: 2025-09-11 14:23:26[0m
+[0;32mI (17767) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (17827) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142326
+[0;32mI (18207) RTC time is : : 2025-09-11 14:23:27, 31.50 deg Cel[0m
+[0;32mI (18207) DS3213: Converted IST time: 2025-09-11 14:23:27[0m
+[0;32mI (18867) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (18927) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142327
+size is 37:[0;31mE (19207) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (19207) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (19207) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (19217) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (19227) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (19227) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (19237) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (19247) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (19247) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (19257) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (19267) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (19267) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (19277) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (19287) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (19287) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (19297) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (19307) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (19367) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19367) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (19377) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (19427) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19427) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (19427) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (19487) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19487) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (19497) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (19557) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19557) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (19557) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (19617) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19617) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (19627) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (19677) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19677) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (19687) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (19737) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19737) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (19747) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (19807) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19807) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (19817) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (19887) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19887) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (19897) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (19947) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (19947) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (19957) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (20007) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (20057) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (20107) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20107) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (20117) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (20177) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20177) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (20177) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (20247) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20247) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (20257) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (20317) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20317) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (20327) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (20377) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20377) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (20377) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (20437) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20437) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (20447) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (20507) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20507) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (20507) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (20567) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20567) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (20567) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (20627) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20627) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (20637) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (20697) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20697) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (20697) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (20757) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20757) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (20767) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (20817) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20817) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (20827) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (20887) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20887) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (20887) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (20947) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (20947) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (20957) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (21007) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (21007) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (21017) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (21077) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (21077) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (21077) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (21117) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (21177) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;31mE (21267) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (21267) MASTER_TEST: Failed to read characteristic #34 (em1_eneCn), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (21277) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (21287) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (21347) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (21347) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (21347) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (21407) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (21407) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (21417) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142326",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142327",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (21637) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142326",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142327",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (21727) mqtt: [0m
+[0;32mI (21727) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1017[0m
+[0;32mI (21737) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=			"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (21747) mqtt: [0m
+[0;32mI (21747) mqtt: MQTT Data Received: Current Offset: 977, Total Length: 1017[0m
+[0;31mE (21757) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (21767) mqtt: MQTT_EVENT_PUBLISHED, msg_id=61447[0m
+[0;32mI (21777) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64347[0m
+[0;32mI (21777) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637120",
+      "pi" : "R58330",
+      "ct" : "20250911T142331",
+      "lt" : "20250911T142331",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655316",
+      "et" : "20250921T142331",
+      "st" : 675,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142327",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (21867) mqtt: [0m
+[0;32mI (21877) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (21877) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (21927) mqtt: [0m
+[0;32mI (21927) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (21957) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637121",
+      "pi" : "R58330",
+      "ct" : "20250911T142331",
+      "lt" : "20250911T142331",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655317",
+      "et" : "20250921T142331",
+      "st" : 676,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142327",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (22047) mqtt: [0m
+[0;32mI (22047) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (22057) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (22107) mqtt: [0m
+[0;32mI (22107) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (22127) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1445[0m
+[0;32mI (22127) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53349[0m
+[0;32mI (22137) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637123",
+      "pi" : "R58330",
+      "ct" : "20250911T142331",
+      "lt" : "20250911T142331",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655319",
+      "et" : "20250921T142331",
+      "st" : 677,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142327",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (22217) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (22227) mqtt: [0m
+[0;32mI (22237) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (22247) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (22297) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (22297) mqtt: [0m
+[0;32mI (22307) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (22327) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637124",
+      "pi" : "R58330",
+      "ct" : "20250911T142331",
+      "lt" : "20250911T142331",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655320",
+      "et" : "20250921T142331",
+      "st" : 678,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142327",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (22417) mqtt: [0m
+[0;32mI (22417) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (22427) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (22477) mqtt: [0m
+[0;32mI (22477) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (22497) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53[0m
+[0;32mI (22497) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637125",
+      "pi" : "R58330",
+      "ct" : "20250911T142331",
+      "lt" : "20250911T142331",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655321",
+      "et" : "20250921T142331",
+      "st" : 679,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142327",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (22587) mqtt: [0m
+[0;32mI (22597) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (22597) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (22647) mqtt: [0m
+[0;32mI (22657) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (23357) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (23417) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (24467) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (24507) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (25547) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (25607) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (26637) RTC time is : : 2025-09-11 14:23:35, 31.75 deg Cel[0m
+[0;32mI (26637) DS3213: Converted IST time: 2025-09-11 14:23:35[0m
+[0;32mI (26647) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (26717) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142335
+[0;32mI (27637) RTC time is : : 2025-09-11 14:23:36, 31.50 deg Cel[0m
+[0;32mI (27637) DS3213: Converted IST time: 2025-09-11 14:23:36[0m
+[0;32mI (27757) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (27817) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142336
+size is 37:[0;31mE (28637) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (28637) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (28637) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (28647) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (28657) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (28657) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (28667) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (28677) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (28677) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (28687) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (28697) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (28697) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (28707) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (28717) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (28717) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (28727) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (28737) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (28787) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (28787) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (28797) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (28857) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (28857) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (28867) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (28897) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (28957) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (29017) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29017) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (29027) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (29087) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29087) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (29087) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (29157) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29157) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (29167) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (29227) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29227) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (29227) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (29297) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29297) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (29307) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (29367) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29367) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (29367) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (29427) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29427) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (29437) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (29497) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29497) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (29497) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (29567) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29567) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (29567) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (29627) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29627) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (29637) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;31mE (29697) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (29697) MASTER_TEST: Failed to read characteristic #20 (em1_kvarR), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (29707) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (29717) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (29777) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29777) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (29787) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (29837) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29837) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (29847) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (29927) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (29927) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (29927) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;31mE (29997) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (30007) MASTER_TEST: Failed to read characteristic #24 (em1_kvaY), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (30017) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (30017) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (30077) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (30157) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (30267) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30267) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (30267) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (30367) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30367) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (30367) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (30467) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30467) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (30477) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (30547) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30547) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (30557) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (30627) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30627) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (30627) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (30697) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30697) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (30697) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (30757) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30757) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (30767) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (30837) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (30837) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (30847) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;31mE (30907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (30917) MASTER_TEST: Failed to read characteristic #33 (em1_kvaT), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (30927) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (30927) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;31mE (30987) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x108) (ESP_ERR_INVALID_RESPONSE).[0m
+[0;31mE (30987) MASTER_TEST: Failed to read characteristic #34 (em1_eneCn), err = 0x108 (ESP_ERR_INVALID_RESPONSE).[0m
+[0;32mI (31007) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (31007) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (31067) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (31067) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (31077) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (31137) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (31137) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (31147) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142335",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142336",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (31207) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (31307) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (31317) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142335",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142336",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (31407) mqtt: [0m
+[0;32mI (31407) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1017[0m
+[0;32mI (31417) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=			"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (31427) mqtt: [0m
+[0;32mI (31427) mqtt: MQTT Data Received: Current Offset: 977, Total Length: 1017[0m
+[0;31mE (31437) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (31457) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62571[0m
+[0;32mI (31457) mqtt: MQTT_EVENT_PUBLISHED, msg_id=13179[0m
+[0;32mI (31467) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637223",
+      "pi" : "R58330",
+      "ct" : "20250911T142340",
+      "lt" : "20250911T142340",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655419",
+      "et" : "20250921T142340",
+      "st" : 680,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142336",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (31557) mqtt: [0m
+[0;32mI (31557) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (31567) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (31617) mqtt: [0m
+[0;32mI (31617) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (31637) mqtt: MQTT_EVENT_PUBLISHED, msg_id=14663[0m
+[0;32mI (31637) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637232",
+      "pi" : "R58330",
+      "ct" : "20250911T142341",
+      "lt" : "20250911T142341",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655428",
+      "et" : "20250921T142341",
+      "st" : 681,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142336",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (31727) mqtt: [0m
+[0;32mI (31737) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (31737) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (31787) mqtt: [0m
+[0;32mI (31797) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (31817) mqtt: MQTT_EVENT_PUBLISHED, msg_id=37940[0m
+[0;32mI (31827) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637239",
+      "pi" : "R58330",
+      "ct" : "20250911T142341",
+      "lt" : "20250911T142341",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655435",
+      "et" : "20250921T142341",
+      "st" : 682,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142336",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (31907) mqtt: [0m
+[0;32mI (31907) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (31917) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (31967) mqtt: [0m
+[0;32mI (31967) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (31987) mqtt: MQTT_EVENT_PUBLISHED, msg_id=946[0m
+[0;32mI (31997) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637263",
+      "pi" : "R58330",
+      "ct" : "20250911T142341",
+      "lt" : "20250911T142341",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655459",
+      "et" : "20250921T142341",
+      "st" : 683,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142336",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (32087) mqtt: [0m
+[0;32mI (32087) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (32097) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (32147) mqtt: [0m
+[0;32mI (32147) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (32347) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (32387) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (33327) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637570",
+      "pi" : "R58330",
+      "ct" : "20250911T142342",
+      "lt" : "20250911T142342",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172655766",
+      "et" : "20250921T142342",
+      "st" : 684,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142336",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (33417) mqtt: [0m
+[0;32mI (33417) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (33427) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (33437) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (33477) mqtt: [0m
+[0;32mI (33487) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (33537) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (34567) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (34617) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (35667) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (35737) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (36457) RTC time is : : 2025-09-11 14:23:45, 31.75 deg Cel[0m
+[0;32mI (36457) DS3213: Converted IST time: 2025-09-11 14:23:45[0m
+[0;32mI (36787) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (36847) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142345
+[0;32mI (37457) RTC time is : : 2025-09-11 14:23:46, 31.50 deg Cel[0m
+[0;32mI (37457) DS3213: Converted IST time: 2025-09-11 14:23:46[0m
+[0;32mI (37897) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (37957) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142346
+size is 37:[0;31mE (38457) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (38457) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (38457) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (38467) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (38477) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (38477) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (38487) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (38497) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (38497) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (38507) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (38517) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (38517) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (38527) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (38537) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (38537) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (38547) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (38557) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (38617) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38617) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (38627) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (38687) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38687) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (38687) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (38747) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38747) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (38747) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (38807) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38807) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (38817) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (38877) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38877) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (38877) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (38937) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38937) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (38947) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (38997) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (38997) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (39007) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (39037) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (39117) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (39177) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39177) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (39187) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (39237) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39237) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (39247) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (39307) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39307) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (39307) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (39367) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39367) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (39367) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (39427) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39427) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (39437) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (39487) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39487) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (39497) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (39557) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39557) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (39567) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (39617) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39627) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (39627) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (39677) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39677) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (39687) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (39747) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39747) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (39757) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (39817) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39817) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (39817) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (39877) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39877) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (39877) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (39937) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39937) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (39947) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (39997) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (39997) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (40007) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (40057) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40067) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (40067) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (40127) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40137) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (40137) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (40187) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (40257) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (40337) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40337) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (40337) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (40397) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40397) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (40407) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (40467) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40467) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (40467) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (40527) MASTER_TEST: Characteristic #34 em1_eneCn (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40527) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (40537) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (40587) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40587) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (40597) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (40657) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (40657) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (40657) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142345",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142346",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (40887) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142345",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142346",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (40977) mqtt: [0m
+[0;32mI (40977) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1017[0m
+[0;32mI (40987) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=			"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (40987) mqtt: [0m
+[0;32mI (40997) mqtt: MQTT Data Received: Current Offset: 977, Total Length: 1017[0m
+[0;31mE (41007) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (41017) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52349[0m
+[0;32mI (41017) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53651[0m
+[0;32mI (41027) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "monitoring-task",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172637944",
+      "pi" : "R58330",
+      "ct" : "20250911T142350",
+      "lt" : "20250911T142350",
+      "lbl" : [ "MNTCNT" ],
+      "rn" : "cin172656140",
+      "et" : "20250921T142350",
+      "st" : 685,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:mnt",
+      "cs" : 521,
+      "con" : {
+        "devID" : "0422500006",
+        "astID" : "0421300002",
+        "pstID" : "0420700004",
+        "vndID" : "68",
+        "appID" : "01",
+        "msgTy" : "01",
+        "astTy" : "13",
+        "dgt" : "11092025142346",
+        "iKVAh" : 0.4,
+        "eKVAh" : 0.4,
+        "voltR" : 0,
+        "voltY" : 0,
+        "voltB" : 0,
+        "volRY" : 0,
+        "volYB" : 0,
+        "volBR" : 0,
+        "currR" : 0,
+        "currY" : 0,
+        "currB" : 0,
+        "kwR" : 0,
+        "kwY" : 0,
+        "kwB" : 0,
+        "kvarR" : 0,
+        "kvarY" : 0,
+        "kvarB" : 0,
+      
+[0;32mI (41117) mqtt: [0m
+[0;32mI (41117) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1467[0m
+[0;32mI (41127) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=  "kvaR" : 0,
+        "kvaY" : 0,
+        "kvaB" : 0,
+        "powFR" : 0,
+        "powFY" : 0,
+        "powFB" : 0,
+        "powFT" : 0,
+        "freqY" : 0,
+        "power" : 0,
+        "kvarT" : 0,
+        "kvaT" : 0,
+        "eneCn" : 0,
+        "eneEx" : 0,
+        "rpLg" : 0,
+        "rpLd" : 0,
+        "thdVR" : 0,
+        "thdVY" : 0,
+        "thdVB" : 0,
+        "thdCR" : 0,
+        "thdCY" : 0,
+        "thdCB" : 0,
+        "currN" : 0
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (41177) mqtt: [0m
+[0;32mI (41177) mqtt: MQTT Data Received: Current Offset: 984, Total Length: 1467[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (41307) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (41347) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (42387) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (42447) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (43487) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (43547) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (44587) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (44647) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (45687) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (45747) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (45877) RTC time is : : 2025-09-11 14:23:54, 31.50 deg Cel[0m
+[0;32mI (45877) DS3213: Converted IST time: 2025-09-11 14:23:54[0m
+[0;32mI (46797) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (46857) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142354
+[0;32mI (46877) RTC time is : : 2025-09-11 14:23:55, 31.50 deg Cel[0m
+[0;32mI (46877) DS3213: Converted IST time: 2025-09-11 14:23:55[0m
+Timestamp in dgt_stamp: 11092025142355
+size is 37:[0;31mE (47877) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (47877) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (47877) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (47887) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (47897) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (47897) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (47907) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (47907) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (47917) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (47927) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (47937) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (47937) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (47947) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (47957) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (47967) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;32mI (47967) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;31mE (47967) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (47987) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (47987) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (48047) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48047) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (48057) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (48117) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48117) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (48117) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (48177) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48177) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (48177) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (48237) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48237) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (48247) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (48297) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48297) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (48307) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (48367) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48367) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (48377) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (48427) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48427) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (48437) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (48497) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48497) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (48497) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (48557) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48557) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (48557) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (48617) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48617) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (48627) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (48677) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48677) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (48687) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (48747) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48747) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (48747) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (48807) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48807) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (48817) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (48877) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48877) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (48877) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (48937) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48937) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (48937) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (48997) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (48997) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (49007) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (49037) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (49107) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (49177) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49177) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (49177) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (49237) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49237) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (49247) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (49297) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49297) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (49307) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (49367) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49367) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (49367) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (49427) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49427) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (49437) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (49497) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49497) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (49497) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (49557) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49557) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (49557) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (49617) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49617) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (49627) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (49687) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49687) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (49687) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (49747) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49747) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (49757) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (49807) MASTER_TEST: Characteristic #34 em1_eneCn (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49807) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (49817) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (49877) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49877) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (49877) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (49937) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (49937) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (49947) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T142354",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025142355",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (50157) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (50207) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (51247) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (51307) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (52347) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (52407) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (52457) wifi:bcn_timeout,ap_probe_send_start[0m
+[0;32mI (53457) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (53517) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (54557) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (54617) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (54957) wifi:ap_probe_send over, reset wifi status to disassoc[0m
+[0;32mI (54957) wifi:state: run -> init (0xc800)[0m
+[0;32mI (54977) wifi:pm stop, total sleep time: 32598960 us / 53325955 us[0m
+
+[0;32mI (54977) wifi:<ba-del>idx:0, tid:0[0m
+[0;32mI (54977) wifi:new:<11,0>, old:<11,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;31mE (54987) transport_base: poll_write select error 113, errno = Software caused connection abort, fd = 54[0m
+[0;32mI (54987) wifi: retry to connect to the AP[0m
+[0;33mW (54987) transport_base: Poll timeout or error, errno=Connection already in progress, fd=54, timeout_ms=10000[0m
+[0;32mI (54997) wifi: connect to the AP fail[0m
+[0;31mE (55007) mqtt_client: Writing failed: errno=119[0m
+[0;32mI (55017) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (55017) mqtt: Last error code reported from esp-tls: 0x0[0m
+[0;32mI (55027) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (55027) mqtt: Last captured errno : 113 (Software caused connection abort)[0m
+[0;31mE (55037) mqtt_client: Error to resend data [0m
+[0;32mI (55047) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (55667) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (55717) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (56757) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (56817) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (57407) wifi: retry to connect to the AP[0m
+[0;32mI (57407) wifi: connect to the AP fail[0m
+[0;32mI (57857) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (57917) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (58967) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (59017) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (59827) wifi: retry to connect to the AP[0m
+[0;32mI (59827) wifi: connect to the AP fail[0m
+[0;32mI (60047) RTC time is : : 2025-09-11 14:24:09, 31.50 deg Cel[0m
+[0;32mI (60047) DS3213: Converted IST time: 2025-09-11 14:24:09[0m
+[0;32mI (60077) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (60127) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142409
+[0;32mI (61047) RTC time is : : 2025-09-11 14:24:10, 31.75 deg Cel[0m
+[0;32mI (61047) DS3213: Converted IST time: 2025-09-11 14:24:10[0m
+[0;32mI (61167) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (61227) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142410
+size is 37:[0;31mE (62047) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (62047) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (62047) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (62057) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (62067) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (62067) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (62077) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (62087) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (62087) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (62097) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (62107) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (62107) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (62117) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (62127) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (62127) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (62137) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (62147) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (62207) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62207) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (62207) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (62237) wifi: retry to connect to the AP[0m
+[0;32mI (62237) wifi: connect to the AP fail[0m
+[0;32mI (62267) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62267) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (62267) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (62307) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (62367) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (62437) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62437) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (62437) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (62507) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62507) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (62507) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (62567) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62567) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (62567) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (62627) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62627) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (62637) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (62687) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62697) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (62697) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (62757) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62757) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (62757) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (62817) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62817) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (62817) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (62877) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62887) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (62887) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (62947) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (62947) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (62947) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (63007) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63007) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (63017) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (63067) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63067) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (63077) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (63137) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63137) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (63137) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (63197) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63197) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (63207) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (63257) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63267) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (63267) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (63327) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63327) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (63327) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (63387) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63387) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (63397) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (63427) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (63477) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (63547) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63547) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (63547) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (63607) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63607) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (63617) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (63677) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63677) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (63677) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (63737) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63737) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (63747) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (63807) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63807) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (63807) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (63867) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63867) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (63867) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (63927) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63927) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (63937) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (63987) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (63987) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (63997) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (64057) MASTER_TEST: Characteristic #34 em1_eneCn (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (64057) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (64057) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (64117) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (64117) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (64127) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (64187) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (64187) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (64197) RTC time is : : 2025-09-11 14:24:13, 31.75 deg Cel[0m
+[0;32mI (64197) DS3213: Converted IST time: 2025-09-11 14:24:13[0m
+[0;32mI (64527) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (64587) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (64657) wifi: retry to connect to the AP[0m
+[0;32mI (64667) wifi: connect to the AP fail[0m
+Timestamp in dgt_stamp: 11092025142413
+Failed to create file: /sdcard/tel_11092025142413.json (errno: 22, Invalid argument)
+[0;32mI (65627) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (65687) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (66727) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (66787) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (67077) wifi: connect to the AP fail[0m
+[0;32mI (67827) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (67897) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (68947) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (69007) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (70047) mqtt: Other event id:7[0m
+[0;32mI (70047) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (70107) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (70187) RTC time is : : 2025-09-11 14:24:19, 31.50 deg Cel[0m
+[0;32mI (70187) DS3213: Converted IST time: 2025-09-11 14:24:19[0m
+[0;32mI (71157) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142419
+[0;32mI (71187) RTC time is : : 2025-09-11 14:24:20, 31.50 deg Cel[0m
+[0;32mI (71187) DS3213: Converted IST time: 2025-09-11 14:24:20[0m
+[0;32mI (71217) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142420
+size is 37:[0;31mE (72187) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (72187) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (72187) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (72197) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (72207) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (72207) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (72217) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (72227) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (72227) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (72237) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (72247) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (72247) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;32mI (72257) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;31mE (72257) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (72277) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (72277) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (72287) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (72297) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (72317) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (72377) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72377) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (72387) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (72447) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72447) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (72457) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (72507) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72507) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (72517) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (72567) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72567) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (72577) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (72637) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72637) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (72647) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (72697) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72697) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (72707) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (72767) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72767) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (72767) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (72827) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72827) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (72837) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (72897) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72897) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (72897) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;32mI (72957) MASTER_TEST: Characteristic #17 em1_kwR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (72957) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (72957) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;32mI (73017) MASTER_TEST: Characteristic #18 em1_kwY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73017) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (73017) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;32mI (73087) MASTER_TEST: Characteristic #19 em1_kwB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73087) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (73087) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;32mI (73147) MASTER_TEST: Characteristic #20 em1_kvarR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73147) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (73147) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;32mI (73207) MASTER_TEST: Characteristic #21 em1_kvarY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73207) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (73217) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;32mI (73267) MASTER_TEST: Characteristic #22 em1_kvarB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73267) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (73277) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;32mI (73337) MASTER_TEST: Characteristic #23 em1_kvaR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73337) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (73337) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;32mI (73377) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (73437) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (73507) MASTER_TEST: Characteristic #24 em1_kvaY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73507) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (73517) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;32mI (73577) MASTER_TEST: Characteristic #25 em1_kvaB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73577) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (73577) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;32mI (73637) MASTER_TEST: Characteristic #26 em1_powFR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73637) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (73637) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;32mI (73697) MASTER_TEST: Characteristic #27 em1_powFY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73697) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (73707) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;32mI (73767) MASTER_TEST: Characteristic #28 em1_powFB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73767) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (73767) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;32mI (73827) MASTER_TEST: Characteristic #29 em1_powFT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73827) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (73827) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;32mI (73887) MASTER_TEST: Characteristic #30 em1_freqY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73887) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (73897) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;32mI (73947) MASTER_TEST: Characteristic #31 em1_power (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (73947) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (73957) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;32mI (74017) MASTER_TEST: Characteristic #32 em1_kvarT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (74017) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (74017) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;32mI (74077) MASTER_TEST: Characteristic #33 em1_kvaT (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (74077) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (74087) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;32mI (74137) MASTER_TEST: Characteristic #34 em1_eneCn (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (74137) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (74147) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;32mI (74207) MASTER_TEST: Characteristic #35 em1_eneEx (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (74207) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (74207) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;32mI (74267) MASTER_TEST: Characteristic #36 em1_rpLg (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (74267) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (74277) RTC time is : : 2025-09-11 14:24:23, 31.50 deg Cel[0m
+[0;32mI (74277) DS3213: Converted IST time: 2025-09-11 14:24:23[0m
+[0;32mI (74487) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (74547) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142423
+Failed to create file: /sdcard/tel_11092025142423.json (errno: 22, Invalid argument)
+[0;32mI (75587) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (75657) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (76697) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (76757) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;31mE (77047) esp-tls: couldn't get hostname for :ccsp.railsaver.gov.in: getaddrinfo() returns 202, addrinfo=0x0[0m
+[0;31mE (77047) esp-tls: Failed to open new connection[0m
+[0;31mE (77047) transport_base: Failed to open a new connection[0m
+[0;31mE (77057) mqtt_client: Error transport connect[0m
+[0;32mI (77057) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (77067) mqtt: Last error code reported from esp-tls: 0x8001[0m
+[0;32mI (77067) mqtt: Last tls stack error number: 0x0[0m
+[0;32mI (77077) mqtt: Last captured errno : 128 (Socket is not connected)[0m
+[0;32mI (77077) mqtt: MQTT_EVENT_DISCONNECTED[0m
+[0;32mI (77797) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (77857) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (78897) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (78987) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (80037) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (80097) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (80277) RTC time is : : 2025-09-11 14:24:29, 31.50 deg Cel[0m
+[0;32mI (80277) DS3213: Converted IST time: 2025-09-11 14:24:29[0m
+[0;32mI (81147) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+[0;32mI (81207) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+Timestamp in ot_stamp: 20250911T142429
+[0;32mI (81277) RTC time is : : 2025-09-11 14:24:30, 31.50 deg Cel[0m
+[0;32mI (81277) DS3213: Converted IST time: 2025-09-11 14:24:30[0m
+[0;32mI (82247) MASTER_TEST: Coil CID #2 (ifd_open) value = 0 read successfully.[0m
+Timestamp in dgt_stamp: 11092025142430
+size is 37:[0;31mE (82277) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (82277) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (82277) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (82287) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (82297) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (82297) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (82307) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (82317) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (82317) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (82317) MASTER_TEST: Coil CID #3 (pwr_off) value = 0 read successfully.[0m
+[0;32mI (82327) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (82337) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (82347) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (82357) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (82367) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (82367) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (82377) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (82387) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (82437) MASTER_TEST: Characteristic #8 em1_voltR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82437) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (82447) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;32mI (82507) MASTER_TEST: Characteristic #9 em1_voltY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82507) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (82507) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (82567) MASTER_TEST: Characteristic #10 em1_voltB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82567) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (82567) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;32mI (82627) MASTER_TEST: Characteristic #11 em1_volRY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82627) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (82627) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;32mI (82687) MASTER_TEST: Characteristic #12 em1_volYB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82687) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (82697) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;32mI (82757) MASTER_TEST: Characteristic #13 em1_volRB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82757) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (82757) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;32mI (82817) MASTER_TEST: Characteristic #14 em1_currR (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82817) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (82827) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;32mI (82877) MASTER_TEST: Characteristic #15 em1_currY (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82877) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (82887) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;32mI (82937) MASTER_TEST: Characteristic #16 em1_currB (m): value = 0.000000 float test read successfully.[0m
+[0;32mI (82937) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (82947) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m

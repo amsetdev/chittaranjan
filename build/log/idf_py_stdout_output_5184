@@ -1,0 +1,1955 @@
+Command: C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe C:\Espressif\frameworks\esp-idf-v5.5\tools/idf_monitor.py -p COM3 -b 115200 --toolchain-prefix xtensa-esp32-elf- --target esp32 --revision 301 C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\mqtt_ssl.elf C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\bootloader\bootloader.elf --force-color -m 'C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe' 'C:\Espressif\frameworks\esp-idf-v5.5\tools\idf.py' '-p' 'COM3'
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:2, clock div:2
+secure boot v2 enabled
+secure boot verification succeeded
+load:0x3fff00c0 len:0x2e28
+load:0x40078000 len:0x561c
+load:0x40080400 len:0x4
+load:0x40080404 len:0xf40
+entry 0x40080640
+[0;32mI (57) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (57) boot: compile time Aug 18 2025 13:28:07[0m
+[0;32mI (57) boot: Multicore bootloader[0m
+[0;32mI (61) boot: chip revision: v3.1[0m
+[0;32mI (65) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (70) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (74) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (79) boot: Enabling RNG early entropy source...[0m
+[0;32mI (84) boot: Partition Table:[0m
+[0;32mI (88) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (95) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (103) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (110) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (118) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (125) boot: End of partition table[0m
+[0;32mI (130) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=3126ch (201324) map[0m
+[0;32mI (210) esp_image: segment 1: paddr=00051294 vaddr=3ff80000 size=00020h (    32) load[0m
+[0;32mI (210) esp_image: segment 2: paddr=000512bc vaddr=3ffb0000 size=03ffch ( 16380) load[0m
+[0;32mI (222) esp_image: segment 3: paddr=000552c0 vaddr=40080000 size=0ad58h ( 44376) load[0m
+[0;32mI (242) esp_image: segment 4: paddr=00060020 vaddr=400d0020 size=b5928h (743720) map[0m
+[0;32mI (506) esp_image: segment 5: paddr=00115950 vaddr=4008ad58 size=0e7c0h ( 59328) load[0m
+[0;32mI (530) esp_image: segment 6: paddr=00124118 vaddr=00000000 size=0beb8h ( 48824) [0m
+[0;32mI (560) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (560) boot: Checking flash encryption...[0m
+[0;32mI (560) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (568) boot: Disabling RNG early entropy source...[0m
+[0;32mI (585) cpu_start: Multicore app[0m
+[0;32mI (594) cpu_start: Pro cpu start user code[0m
+[0;32mI (594) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (594) app_init: Application information:[0m
+[0;32mI (597) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (602) app_init: App version:      78e6136-dirty[0m
+[0;32mI (607) app_init: Compile time:     Sep 10 2025 14:15:54[0m
+[0;32mI (613) app_init: ELF file SHA256:  7d7cd3a7d...[0m
+[0;32mI (618) app_init: ESP-IDF:          v5.5[0m
+[0;32mI (623) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (628) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (633) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (638) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (645) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (651) heap_init: At 3FFBA248 len 00025DB8 (151 KiB): DRAM[0m
+[0;32mI (657) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (663) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (670) heap_init: At 40099518 len 00006AE8 (26 KiB): IRAM[0m
+[0;32mI (678) spi_flash: detected chip: generic[0m
+[0;32mI (681) spi_flash: flash io: dio[0m
+[0;33mW (684) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (698) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (709) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (721) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (732) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (742) main_task: Started on CPU0[0m
+[0;32mI (752) main_task: Calling app_main()[0m
+[0;32mI (752) main: [APP] Startup..[0m
+[0;32mI (752) main: [APP] Free memory: 268044 bytes[0m
+[0;32mI (752) main: [APP] IDF version: v5.5[0m
+[0;32mI (802) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (802) uart: queue free spaces: 20[0m
+[0;32mI (852) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (852) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (862) wifi:wifi driver task: 3ffc5ee4, prio:23, stack:6656, core=0[0m
+[0;32mI (882) wifi:wifi firmware version: f3dbad7[0m
+[0;32mI (882) wifi:wifi certification version: v7.0[0m
+[0;32mI (882) wifi:config NVS flash: enabled[0m
+[0;32mI (882) wifi:config nano formatting: disabled[0m
+[0;32mI (892) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (892) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (892) wifi:Init management short buffer num: 32[0m
+[0;32mI (902) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (902) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (912) wifi:Init static rx buffer num: 10[0m
+[0;32mI (912) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (922) wifi_init: rx ba win: 6[0m
+[0;32mI (922) wifi_init: accept mbox: 6[0m
+[0;32mI (922) wifi_init: tcpip mbox: 32[0m
+[0;32mI (932) wifi_init: udp mbox: 6[0m
+[0;32mI (932) wifi_init: tcp mbox: 6[0m
+[0;32mI (932) wifi_init: tcp tx win: 5760[0m
+[0;32mI (942) wifi_init: tcp rx win: 5760[0m
+[0;32mI (942) wifi_init: tcp mss: 1440[0m
+[0;32mI (952) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (952) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (962) phy_init: phy_version 4860,6b7a6e5,Feb  6 2025,14:47:07[0m
+[0;32mI (1062) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)[0m
+[0;32mI (1132) wifi:mode : sta (04:83:08:6b:77:a4)[0m
+[0;32mI (1132) wifi:enable tsf[0m
+[0;32mI (1132) wifi: wifi_init_sta finished.[0m
+[0;32mI (1142) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (1142) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (1152) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (1162) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (1172) wifi:connected with KCP, aid = 1, channel 11, BW20, bssid = 40:ae:30:3e:0c:51[0m
+[0;32mI (1172) wifi:security: WPA2-PSK, phy: bgn, rssi: -40[0m
+[0;32mI (1172) wifi:pm start, type: 1[0m
+
+[0;32mI (1182) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (1252) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (2202) esp_netif_handlers: sta ip: 192.168.137.50, mask: 255.255.255.0, gw: 192.168.137.1[0m
+[0;32mI (2202) wifi: got ip:192.168.137.50[0m
+[0;32mI (2202) wifi: connected to ap SSID:KCP password:123456789[0m
+[0;32mI (2212) mqtt: [APP] Free memory: 205596 bytes[0m
+[0;32mI (2212) mqtt: Other event id:7[0m
+[0;32mI (2232) wifi:<ba-add>idx:0 (ifx:0, 40:ae:30:3e:0c:51), tid:0, ssn:4, winSize:64[0m
+[0;32mI (4032) mqtt: MQTT_EVENT_CONNECTED[0m
+[0;32mI (4032) mqtt: subscribe successful, msg_id=46429[0m
+[0;32mI (4032) mqtt: subscribe successful, msg_id=14101[0m
+cnt_name: DEVTMCNT , 0
+itoa: 1234
+[0;32mI (4042) mqtt: container created: DEVTMCNT[0m
+[0;32mI (4042) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1234",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"DEVTMCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+cnt_name: MNTCNT , 1
+itoa: 1235
+[0;32mI (4072) mqtt: container created: MNTCNT[0m
+[0;32mI (4072) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1235",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"MNTCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+cnt_name: ALTCNT , 2
+itoa: 1236
+[0;32mI (4102) mqtt: container created: ALTCNT[0m
+[0;32mI (4102) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1236",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ALTCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+cnt_name: ACKCNT , 3
+itoa: 1237
+[0;32mI (4192) mqtt: container created: ACKCNT[0m
+[0;32mI (4192) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1237",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ACKCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+cnt_name: MNTBUFCNT , 4
+itoa: 1238
+[0;32mI (4212) mqtt: container created: MNTBUFCNT[0m
+[0;32mI (4212) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1238",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"MNTBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+cnt_name: ALTBUFCNT , 5
+itoa: 1239
+[0;32mI (4252) mqtt: container created: ALTBUFCNT[0m
+[0;32mI (4252) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1239",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ALTBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+cnt_name: ACKBUFCNT , 6
+itoa: 1240
+[0;32mI (4322) mqtt: container created: ACKBUFCNT[0m
+[0;32mI (4322) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1240",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ACKBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: DEVTMSUB , 0
+itoa: 5678
+[0;32mI (4382) mqtt: subscription created: DEVTMSUB[0m
+[0;32mI (4382) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39441",
+	"fr":	"SIR68aeb",
+	"rqi":	"5678",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"DEVTMSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: MNTSUB , 1
+itoa: 5679
+[0;32mI (4472) mqtt: subscription created: MNTSUB[0m
+[0;32mI (4472) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39443",
+	"fr":	"SIR68aeb",
+	"rqi":	"5679",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"MNTSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: ALTSUB , 2
+itoa: 5680
+[0;32mI (4552) mqtt: subscription created: ALTSUB[0m
+[0;32mI (4552) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39447",
+	"fr":	"SIR68aeb",
+	"rqi":	"5680",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ALTSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/alt/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: ACKSUB , 3
+itoa: 5681
+[0;32mI (4622) mqtt: subscription created: ACKSUB[0m
+[0;32mI (4622) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39453",
+	"fr":	"SIR68aeb",
+	"rqi":	"5681",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ACKSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/ack/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: MNTBUFSUB , 4
+itoa: 5682
+[0;32mI (4762) mqtt: subscription created: MNTBUFSUB[0m
+[0;32mI (4762) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39454",
+	"fr":	"SIR68aeb",
+	"rqi":	"5682",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"MNTBUFSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/mnt/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: ALTBUFSUB , 5
+itoa: 5683
+[0;32mI (4882) mqtt: subscription created: ALTBUFSUB[0m
+[0;32mI (4882) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39460",
+	"fr":	"SIR68aeb",
+	"rqi":	"5683",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ALTBUFSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/alt/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+sub_name: ACKBUFSUB , 6
+itoa: 5684
+[0;32mI (4922) mqtt: subscription created: ACKBUFSUB[0m
+[0;32mI (4922) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R39466",
+	"fr":	"SIR68aeb",
+	"rqi":	"5684",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ACKBUFSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/ack/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (5032) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR68aeb",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (5102) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=46429[0m
+[0;32mI (5102) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=14101[0m
+[0;32mI (5102) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1234",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"DEVTMCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (5122) mqtt: [0m
+[0;32mI (5122) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 141[0m
+[0;31mE (5132) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (5172) mqtt: MQTT_EVENT_PUBLISHED, msg_id=35402[0m
+[0;32mI (5172) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47346[0m
+[0;32mI (5172) mqtt: MQTT_EVENT_PUBLISHED, msg_id=65447[0m
+[0;32mI (5182) mqtt: MQTT_EVENT_PUBLISHED, msg_id=49905[0m
+[0;32mI (5182) mqtt: MQTT_EVENT_PUBLISHED, msg_id=78[0m
+[0;32mI (5192) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1235",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"MNTCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (5202) mqtt: [0m
+[0;32mI (5212) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 139[0m
+[0;31mE (5212) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (5222) mqtt: MQTT_EVENT_PUBLISHED, msg_id=65063[0m
+[0;32mI (5362) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1234",
+  "rvi" : "3"
+}
+[0;32mI (5362) mqtt: [0m
+[0;32mI (5362) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (5462) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1235",
+  "rvi" : "3"
+}
+[0;32mI (5472) mqtt: [0m
+[0;32mI (5472) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (5672) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1234",
+  "rvi" : "3"
+}
+[0;32mI (5672) mqtt: [0m
+[0;32mI (5672) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (5872) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1234",
+  "rvi" : "3"
+}
+[0;32mI (5872) mqtt: [0m
+[0;32mI (5872) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (5892) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1234",
+  "rvi" : "3"
+}
+[0;32mI (5902) mqtt: [0m
+[0;32mI (5902) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (6182) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1234",
+  "rvi" : "3"
+}
+[0;32mI (6182) mqtt: [0m
+[0;32mI (6182) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (6382) mqtt: MQTT_EVENT_PUBLISHED, msg_id=34200[0m
+[0;32mI (6592) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56002[0m
+[0;32mI (6592) mqtt: MQTT_EVENT_PUBLISHED, msg_id=43122[0m
+[0;32mI (6592) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27509[0m
+[0;32mI (6602) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1236",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ALTCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (6622) mqtt: [0m
+[0;32mI (6622) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 139[0m
+[0;31mE (6632) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (6642) mqtt: MQTT_EVENT_PUBLISHED, msg_id=32381[0m
+[0;32mI (6642) mqtt: MQTT_EVENT_PUBLISHED, msg_id=48767[0m
+[0;32mI (6652) mqtt: MQTT_EVENT_PUBLISHED, msg_id=3746[0m
+[0;32mI (6652) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1236",
+  "rvi" : "3"
+}
+[0;32mI (6662) mqtt: [0m
+[0;32mI (6662) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (6682) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1235",
+  "rvi" : "3"
+}
+[0;32mI (6692) mqtt: [0m
+[0;32mI (6692) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (6712) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1235",
+  "rvi" : "3"
+}
+[0;32mI (6712) mqtt: [0m
+[0;32mI (6722) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (7002) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1235",
+  "rvi" : "3"
+}
+[0;32mI (7002) mqtt: [0m
+[0;32mI (7002) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (7202) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1236",
+  "rvi" : "3"
+}
+[0;32mI (7202) mqtt: [0m
+[0;32mI (7212) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (7232) RTC time is : : 2025-09-10 14:50:58, 28.50 deg Cel[0m
+[0;32mI (7232) main_task: Returned from app_main()[0m
+[0;32mI (7232) DS3213: Converted IST time: 2025-09-10 14:50:58[0m
+[0;32mI (7412) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47816[0m
+[0;32mI (7712) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27855[0m
+[0;32mI (7722) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1237",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ACKCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (7732) mqtt: [0m
+[0;32mI (7732) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 139[0m
+[0;31mE (7742) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (7752) mqtt: MQTT_EVENT_PUBLISHED, msg_id=43828[0m
+[0;32mI (7752) mqtt: MQTT_EVENT_PUBLISHED, msg_id=17231[0m
+[0;32mI (7762) mqtt: MQTT_EVENT_PUBLISHED, msg_id=5324[0m
+[0;32mI (7762) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52835[0m
+[0;32mI (7772) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1236",
+  "rvi" : "3"
+}
+[0;32mI (7782) mqtt: [0m
+[0;32mI (7782) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (7802) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1235",
+  "rvi" : "3"
+}
+[0;32mI (7802) mqtt: [0m
+[0;32mI (7812) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (7822) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1237",
+  "rvi" : "3"
+}
+[0;32mI (7832) mqtt: [0m
+[0;32mI (7832) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (7922) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1237",
+  "rvi" : "3"
+}
+[0;32mI (7922) mqtt: [0m
+[0;32mI (7922) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (8122) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1237",
+  "rvi" : "3"
+}
+[0;32mI (8132) mqtt: [0m
+[0;32mI (8132) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+Timestamp in ot_stamp: 20250910T145058
+[0;32mI (8232) RTC time is : : 2025-09-10 14:50:59, 28.25 deg Cel[0m
+[0;32mI (8232) DS3213: Converted IST time: 2025-09-10 14:50:59[0m
+[0;32mI (8332) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39415[0m
+[0;32mI (8532) mqtt: MQTT_EVENT_PUBLISHED, msg_id=58529[0m
+[0;32mI (8542) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53836[0m
+[0;32mI (8542) mqtt: MQTT_EVENT_PUBLISHED, msg_id=7418[0m
+[0;32mI (8542) mqtt: MQTT_EVENT_PUBLISHED, msg_id=29397[0m
+[0;32mI (8552) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27724[0m
+[0;32mI (8552) mqtt: MQTT_EVENT_PUBLISHED, msg_id=12176[0m
+[0;32mI (8742) mqtt: MQTT_EVENT_PUBLISHED, msg_id=23047[0m
+[0;32mI (8842) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60292[0m
+Timestamp in dgt_stamp: 10092025145059
+size is 37:[0;31mE (9232) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (9232) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (9232) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (9242) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (9252) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (9252) mqtt: MQTT_EVENT_PUBLISHED, msg_id=30270[0m
+[0;32mI (9252) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (9262) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (9272) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (9282) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (9292) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (9292) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (9302) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (9312) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (9312) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (9322) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (9332) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (9332) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;32mI (9662) mqtt: MQTT_EVENT_PUBLISHED, msg_id=8041[0m
+[0;32mI (9972) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64502[0m
+[0;32mI (9972) mqtt: MQTT_EVENT_PUBLISHED, msg_id=42901[0m
+[0;32mI (10172) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56342[0m
+[0;31mE (10232) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (10232) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (10372) mqtt: MQTT_EVENT_PUBLISHED, msg_id=594[0m
+[0;32mI (10682) mqtt: MQTT_EVENT_PUBLISHED, msg_id=34999[0m
+[0;32mI (10992) mqtt: MQTT_EVENT_PUBLISHED, msg_id=21706[0m
+[0;32mI (12012) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60293[0m
+[0;32mI (12132) mqtt: MQTT_EVENT_PUBLISHED, msg_id=10622[0m
+[0;32mI (12132) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47791[0m
+[0;32mI (12132) mqtt: MQTT_EVENT_PUBLISHED, msg_id=26568[0m
+[0;32mI (12132) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51294[0m
+[0;32mI (12242) mqtt: MQTT_EVENT_PUBLISHED, msg_id=264[0m
+[0;32mI (12242) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39703[0m
+[0;32mI (12242) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64293[0m
+[0;32mI (12422) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56741[0m
+[0;32mI (12432) mqtt: MQTT_EVENT_PUBLISHED, msg_id=26102[0m
+[0;32mI (12432) mqtt: MQTT_EVENT_PUBLISHED, msg_id=36754[0m
+[0;32mI (12432) mqtt: MQTT_EVENT_PUBLISHED, msg_id=30647[0m
+[0;32mI (12442) mqtt: MQTT_EVENT_PUBLISHED, msg_id=15235[0m
+[0;32mI (12442) mqtt: MQTT_EVENT_PUBLISHED, msg_id=61531[0m
+[0;32mI (12532) mqtt: MQTT_EVENT_PUBLISHED, msg_id=28721[0m
+[0;32mI (12532) mqtt: MQTT_EVENT_PUBLISHED, msg_id=3469[0m
+[0;32mI (12532) mqtt: MQTT_EVENT_PUBLISHED, msg_id=6657[0m
+[0;32mI (12632) mqtt: MQTT_EVENT_PUBLISHED, msg_id=54956[0m
+[0;32mI (12632) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64951[0m
+[0;32mI (12632) mqtt: MQTT_EVENT_PUBLISHED, msg_id=17458[0m
+[0;32mI (12642) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52776[0m
+[0;32mI (12642) mqtt: MQTT_EVENT_PUBLISHED, msg_id=28318[0m
+[0;32mI (12652) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51498[0m
+[0;32mI (12652) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47276[0m
+[0;32mI (12832) mqtt: MQTT_EVENT_PUBLISHED, msg_id=37193[0m
+[0;32mI (12842) mqtt: MQTT_EVENT_PUBLISHED, msg_id=30955[0m
+[0;32mI (12842) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60164[0m
+[0;32mI (12942) mqtt: MQTT_EVENT_PUBLISHED, msg_id=46326[0m
+[0;32mI (12942) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56784[0m
+[0;32mI (12942) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44820[0m
+[0;32mI (12942) mqtt: MQTT_EVENT_PUBLISHED, msg_id=61996[0m
+[0;32mI (12952) mqtt: MQTT_EVENT_PUBLISHED, msg_id=10390[0m
+[0;32mI (12952) mqtt: MQTT_EVENT_PUBLISHED, msg_id=35626[0m
+[0;32mI (12962) mqtt: MQTT_EVENT_PUBLISHED, msg_id=57011[0m
+[0;32mI (12972) mqtt: MQTT_EVENT_PUBLISHED, msg_id=63372[0m
+[0;32mI (12972) mqtt: MQTT_EVENT_PUBLISHED, msg_id=57911[0m
+[0;32mI (12982) mqtt: MQTT_EVENT_PUBLISHED, msg_id=58531[0m
+[0;32mI (12982) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1279[0m
+[0;32mI (13142) mqtt: MQTT_EVENT_PUBLISHED, msg_id=8524[0m
+[0;32mI (13142) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1236",
+  "rvi" : "3"
+}
+[0;32mI (13152) mqtt: [0m
+[0;32mI (13152) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13172) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1236",
+  "rvi" : "3"
+}
+[0;32mI (13182) mqtt: [0m
+[0;32mI (13182) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;31mE (13232) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (13232) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (13242) mqtt: MQTT_EVENT_DATA[0m
+[0;32mI (13242) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (13252) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1238",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"MNTBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (13282) mqtt: [0m
+[0;32mI (13282) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 142[0m
+[0;31mE (13292) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (13302) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1237",
+  "rvi" : "3"
+}
+[0;32mI (13312) mqtt: [0m
+[0;32mI (13312) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13332) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1239",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ALTBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (13342) mqtt: [0m
+[0;32mI (13352) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 142[0m
+[0;31mE (13352) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (13362) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1238",
+  "rvi" : "3"
+}
+[0;32mI (13372) mqtt: [0m
+[0;32mI (13372) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13392) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1238",
+  "rvi" : "3"
+}
+[0;32mI (13402) mqtt: [0m
+[0;32mI (13402) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13422) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1239",
+  "rvi" : "3"
+}
+[0;32mI (13432) mqtt: [0m
+[0;32mI (13432) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13452) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1238",
+  "rvi" : "3"
+}
+[0;32mI (13462) mqtt: [0m
+[0;32mI (13462) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13482) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1238",
+  "rvi" : "3"
+}
+[0;32mI (13482) mqtt: [0m
+[0;32mI (13492) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13502) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1238",
+  "rvi" : "3"
+}
+[0;32mI (13512) mqtt: [0m
+[0;32mI (13512) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13532) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1237",
+  "rvi" : "3"
+}
+[0;32mI (13542) mqtt: [0m
+[0;32mI (13542) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13762) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1240",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ACKBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (13772) mqtt: [0m
+[0;32mI (13772) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 142[0m
+[0;31mE (13782) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (13792) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1239",
+  "rvi" : "3"
+}
+[0;32mI (13802) mqtt: [0m
+[0;32mI (13802) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13822) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1239",
+  "rvi" : "3"
+}
+[0;32mI (13822) mqtt: [0m
+[0;32mI (13832) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13842) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1240",
+  "rvi" : "3"
+}
+[0;32mI (13852) mqtt: [0m
+[0;32mI (13852) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13872) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1240",
+  "rvi" : "3"
+}
+[0;32mI (13882) mqtt: [0m
+[0;32mI (13882) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13902) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1239",
+  "rvi" : "3"
+}
+[0;32mI (13912) mqtt: [0m
+[0;32mI (13912) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13932) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1239",
+  "rvi" : "3"
+}
+[0;32mI (13932) mqtt: [0m
+[0;32mI (13942) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (13962) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39441",
+	"fr":	"SIR68aeb",
+	"rqi":	"5678",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"DEVTMSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (13992) mqtt: [0m
+[0;32mI (13992) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 289[0m
+[0;31mE (14002) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (14022) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1240",
+  "rvi" : "3"
+}
+[0;32mI (14022) mqtt: [0m
+[0;32mI (14022) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14042) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (14052) mqtt: [0m
+[0;32mI (14052) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14062) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (14072) mqtt: [0m
+[0;32mI (14082) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14092) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39443",
+	"fr":	"SIR68aeb",
+	"rqi":	"5679",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"MNTSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (14122) mqtt: [0m
+[0;32mI (14122) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 282[0m
+[0;31mE (14132) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (14142) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1240",
+  "rvi" : "3"
+}
+[0;32mI (14152) mqtt: [0m
+[0;32mI (14152) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14172) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1240",
+  "rvi" : "3"
+}
+[0;32mI (14182) mqtt: [0m
+[0;32mI (14182) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14202) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (14202) mqtt: [0m
+[0;32mI (14212) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14222) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (14232) mqtt: [0m
+[0;32mI (14232) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14252) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5679",
+  "rvi" : "3"
+}
+[0;32mI (14262) mqtt: [0m
+[0;32mI (14262) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14282) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (14292) mqtt: [0m
+[0;32mI (14292) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14312) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39447",
+	"fr":	"SIR68aeb",
+	"rqi":	"5680",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ALTSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/alt/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (14342) mqtt: [0m
+[0;32mI (14342) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 286[0m
+[0;31mE (14352) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (14362) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5679",
+  "rvi" : "3"
+}
+[0;32mI (14362) mqtt: [0m
+[0;32mI (14372) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14382) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5679",
+  "rvi" : "3"
+}
+[0;32mI (14392) mqtt: [0m
+[0;32mI (14392) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14412) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5680",
+  "rvi" : "3"
+}
+[0;32mI (14422) mqtt: [0m
+[0;32mI (14422) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14442) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5679",
+  "rvi" : "3"
+}
+[0;32mI (14452) mqtt: [0m
+[0;32mI (14452) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14472) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5680",
+  "rvi" : "3"
+}
+[0;32mI (14472) mqtt: [0m
+[0;32mI (14482) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14492) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5680",
+  "rvi" : "3"
+}
+[0;32mI (14502) mqtt: [0m
+[0;32mI (14502) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14522) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5679",
+  "rvi" : "3"
+}
+[0;32mI (14532) mqtt: [0m
+[0;32mI (14532) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14552) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5680",
+  "rvi" : "3"
+}
+[0;32mI (14552) mqtt: [0m
+[0;32mI (14562) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14582) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39453",
+	"fr":	"SIR68aeb",
+	"rqi":	"5681",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ACKSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/ack/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (14602) mqtt: [0m
+[0;32mI (14612) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 286[0m
+[0;31mE (14622) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (14622) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5680",
+  "rvi" : "3"
+}
+[0;32mI (14632) mqtt: [0m
+[0;32mI (14632) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14652) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39454",
+	"fr":	"SIR68aeb",
+	"rqi":	"5682",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"MNTBUFSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/mnt/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (14682) mqtt: [0m
+[0;32mI (14682) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 292[0m
+[0;31mE (14692) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (14702) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5681",
+  "rvi" : "3"
+}
+[0;32mI (14712) mqtt: [0m
+[0;32mI (14712) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14732) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5681",
+  "rvi" : "3"
+}
+[0;32mI (14742) mqtt: [0m
+[0;32mI (14742) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14762) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5681",
+  "rvi" : "3"
+}
+[0;32mI (14762) mqtt: [0m
+[0;32mI (14772) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14792) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5682",
+  "rvi" : "3"
+}
+[0;32mI (14792) mqtt: [0m
+[0;32mI (14792) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14812) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5682",
+  "rvi" : "3"
+}
+[0;32mI (14822) mqtt: [0m
+[0;32mI (14822) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14842) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5681",
+  "rvi" : "3"
+}
+[0;32mI (14852) mqtt: [0m
+[0;32mI (14852) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14872) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5681",
+  "rvi" : "3"
+}
+[0;32mI (14872) mqtt: [0m
+[0;32mI (14882) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14892) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5682",
+  "rvi" : "3"
+}
+[0;32mI (14902) mqtt: [0m
+[0;32mI (14902) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (14992) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39460",
+	"fr":	"SIR68aeb",
+	"rqi":	"5683",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ALTBUFSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/alt/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (15012) mqtt: [0m
+[0;32mI (15012) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 292[0m
+[0;31mE (15022) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (15032) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5682",
+  "rvi" : "3"
+}
+[0;32mI (15042) mqtt: [0m
+[0;32mI (15042) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15062) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5682",
+  "rvi" : "3"
+}
+[0;32mI (15072) mqtt: [0m
+[0;32mI (15072) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15092) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5683",
+  "rvi" : "3"
+}
+[0;32mI (15092) mqtt: [0m
+[0;32mI (15102) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15112) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5683",
+  "rvi" : "3"
+}
+[0;32mI (15122) mqtt: [0m
+[0;32mI (15122) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15142) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39466",
+	"fr":	"SIR68aeb",
+	"rqi":	"5684",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"ACKBUFSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/ack/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (15172) mqtt: [0m
+[0;32mI (15172) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 292[0m
+[0;31mE (15182) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (15192) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5683",
+  "rvi" : "3"
+}
+[0;32mI (15202) mqtt: [0m
+[0;32mI (15202) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15222) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5683",
+  "rvi" : "3"
+}
+[0;32mI (15232) mqtt: [0m
+[0;32mI (15232) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15252) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5683",
+  "rvi" : "3"
+}
+[0;32mI (15252) mqtt: [0m
+[0;32mI (15262) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15272) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5684",
+  "rvi" : "3"
+}
+[0;32mI (15282) mqtt: [0m
+[0;32mI (15282) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15302) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR68aeb",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (15342) mqtt: [0m
+[0;32mI (15342) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 413[0m
+[0;31mE (15352) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (15362) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5684",
+  "rvi" : "3"
+}
+[0;32mI (15372) mqtt: [0m
+[0;32mI (15372) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15392) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5684",
+  "rvi" : "3"
+}
+[0;32mI (15402) mqtt: [0m
+[0;32mI (15402) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15422) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5684",
+  "rvi" : "3"
+}
+[0;32mI (15422) mqtt: [0m
+[0;32mI (15432) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15442) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5684",
+  "rvi" : "3"
+}
+[0;32mI (15452) mqtt: [0m
+[0;32mI (15452) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15472) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D171682069",
+      "pi" : "R15182",
+      "ct" : "20250910T145057",
+      "lt" : "20250910T145057",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin171700250",
+      "et" : "20250920T145057",
+      "st" : 15705,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (15542) mqtt: [0m
+[0;32mI (15542) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (15562) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D171682070",
+      "pi" : "R15182",
+      "ct" : "20250910T145057",
+      "lt" : "20250910T145057",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin171700251",
+      "et" : "20250920T145057",
+      "st" : 15706,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (15622) mqtt: [0m
+[0;32mI (15622) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (15642) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D171682071",
+      "pi" : "R15182",
+      "ct" : "20250910T145057",
+      "lt" : "20250910T145057",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin171700252",
+      "et" : "20250920T145057",
+      "st" : 15707,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (15702) mqtt: [0m
+[0;32mI (15712) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (15722) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D171682072",
+      "pi" : "R15182",
+      "ct" : "20250910T145057",
+      "lt" : "20250910T145057",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin171700253",
+      "et" : "20250920T145057",
+      "st" : 15708,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (15792) mqtt: [0m
+[0;32mI (15792) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (15812) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D171682075",
+      "pi" : "R15182",
+      "ct" : "20250910T145057",
+      "lt" : "20250910T145057",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin171700256",
+      "et" : "20250920T145057",
+      "st" : 15709,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (15872) mqtt: [0m
+[0;32mI (15872) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (15892) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1235",
+  "rvi" : "3"
+}
+[0;32mI (15902) mqtt: [0m
+[0;32mI (15902) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15922) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1236",
+  "rvi" : "3"
+}
+[0;32mI (15922) mqtt: [0m
+[0;32mI (15932) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (15942) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1238",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"MNTBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (15962) mqtt: [0m
+[0;32mI (15962) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 142[0m
+[0;31mE (15972) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (15982) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1238",
+  "rvi" : "3"
+}
+[0;32mI (15992) mqtt: [0m
+[0;32mI (15992) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (16012) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"SIR68aeb",
+	"fr":	"SIR68aeb",
+	"rqi":	"1240",
+	"ty":	3,
+	"pc":	{
+		"m2m:cnt":	{
+			"rn":	"ACKBUFCNT"
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (16032) mqtt: [0m
+[0;32mI (16032) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 142[0m
+[0;31mE (16042) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (16042) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "1240",
+  "rvi" : "3"
+}
+[0;32mI (16052) mqtt: [0m
+[0;32mI (16062) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (16072) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R39441",
+	"fr":	"SIR68aeb",
+	"rqi":	"5678",
+	"ty":	23,
+	"pc":	{
+		"m2m:sub":	{
+			"rn":	"DEVTMSUB",
+			"enc":	{
+				"net":	[3],
+				"chty":	[4]
+			},
+			"eeno":	true,
+			"nu":	["mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json"],
+			"nct":	1
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (16102) mqtt: [0m
+[0;32mI (16112) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 289[0m
+[0;31mE (16112) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (16122) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (16132) mqtt: [0m
+[0;32mI (16132) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;32mI (16152) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4105,
+  "rqi" : "5678",
+  "rvi" : "3"
+}
+[0;32mI (16162) mqtt: [0m
+[0;32mI (16162) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 51[0m
+Received rsc: 4105
+Invalid response with rsc: 4105
+[0;31mE (16242) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (16242) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (19242) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (19242) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (19252) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (19262) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m

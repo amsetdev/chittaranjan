@@ -1,0 +1,1513 @@
+Command: C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe C:\Espressif\frameworks\esp-idf-v5.5\tools/idf_monitor.py -p COM3 -b 115200 --toolchain-prefix xtensa-esp32-elf- --target esp32 --revision 301 C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\mqtt_ssl.elf C:\Users\mauli\Desktop\Projects\OneM2M_Update\build\bootloader\bootloader.elf --force-color -m 'C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe' 'C:\Espressif\frameworks\esp-idf-v5.5\tools\idf.py'
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:2, clock div:2
+secure boot v2 enabled
+secure boot verification succeeded
+load:0x3fff00c0 len:0x2e28
+load:0x40078000 len:0x561c
+load:0x40080400 len:0x4
+load:0x40080404 len:0xf40
+entry 0x40080640
+[0;32mI (57) boot: ESP-IDF v5.3-dirty 2nd stage bootloader[0m
+[0;32mI (57) boot: compile time Aug 18 2025 13:28:07[0m
+[0;32mI (57) boot: Multicore bootloader[0m
+[0;32mI (61) boot: chip revision: v3.1[0m
+[0;32mI (65) boot.esp32: SPI Speed      : 40MHz[0m
+[0;32mI (70) boot.esp32: SPI Mode       : DIO[0m
+[0;32mI (74) boot.esp32: SPI Flash Size : 4MB[0m
+[0;32mI (79) boot: Enabling RNG early entropy source...[0m
+[0;32mI (84) boot: Partition Table:[0m
+[0;32mI (88) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (95) boot:  0 nvs              WiFi data        01 02 00011000 00008000[0m
+[0;32mI (103) boot:  1 phy_init         RF data          01 01 00019000 00001000[0m
+[0;32mI (110) boot:  2 nvs_key          NVS keys         01 04 0001a000 00001000[0m
+[0;32mI (118) boot:  3 factory          factory app      00 00 00020000 00200000[0m
+[0;32mI (125) boot: End of partition table[0m
+[0;32mI (130) esp_image: segment 0: paddr=00020020 vaddr=3f400020 size=35934h (219444) map[0m
+[0;32mI (216) esp_image: segment 1: paddr=0005595c vaddr=3ff80000 size=00020h (    32) load[0m
+[0;32mI (216) esp_image: segment 2: paddr=00055984 vaddr=3ffb0000 size=0417ch ( 16764) load[0m
+[0;32mI (228) esp_image: segment 3: paddr=00059b08 vaddr=40080000 size=06510h ( 25872) load[0m
+[0;32mI (241) esp_image: segment 4: paddr=00060020 vaddr=400d0020 size=c118ch (790924) map[0m
+[0;32mI (522) esp_image: segment 5: paddr=001211b4 vaddr=40086510 size=15058h ( 86104) load[0m
+[0;32mI (556) esp_image: segment 6: paddr=00136214 vaddr=00000000 size=09dbch ( 40380) [0m
+[0;32mI (585) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (585) boot: Checking flash encryption...[0m
+[0;32mI (585) flash_encrypt: flash encryption is enabled (0 plaintext flashes left)[0m
+[0;32mI (592) boot: Disabling RNG early entropy source...[0m
+[0;32mI (610) cpu_start: Multicore app[0m
+[0;32mI (618) cpu_start: Pro cpu start user code[0m
+[0;32mI (618) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (618) app_init: Application information:[0m
+[0;32mI (621) app_init: Project name:     mqtt_ssl[0m
+[0;32mI (626) app_init: App version:      78e6136-dirty[0m
+[0;32mI (632) app_init: Compile time:     Sep 10 2025 14:15:54[0m
+[0;32mI (638) app_init: ELF file SHA256:  929b739c0...[0m
+[0;32mI (643) app_init: ESP-IDF:          v5.5[0m
+[0;32mI (647) efuse_init: Min chip rev:     v3.1[0m
+[0;32mI (652) efuse_init: Max chip rev:     v3.99 [0m
+[0;32mI (657) efuse_init: Chip rev:         v3.1[0m
+[0;32mI (662) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (669) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM[0m
+[0;32mI (675) heap_init: At 3FFBB450 len 00024BB0 (146 KiB): DRAM[0m
+[0;32mI (681) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM[0m
+[0;32mI (688) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM[0m
+[0;32mI (694) heap_init: At 4009B568 len 00004A98 (18 KiB): IRAM[0m
+[0;32mI (702) spi_flash: detected chip: generic[0m
+[0;32mI (705) spi_flash: flash io: dio[0m
+[0;33mW (709) spi_flash: Detected size(16384k) larger than the size in the binary image header(4096k). Using the size in the binary image header.[0m
+[0;31mE (722) flash_encrypt: Flash encryption settings error: app is configured for RELEASE but efuses are set for DEVELOPMENT[0m
+[0;31mE (734) flash_encrypt: Mismatch found in security options in bootloader menuconfig and efuse settings. Device is not secure.[0m
+[0;33mW (746) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (757) nvs_sec_provider: NVS Encryption - Registering Flash encryption-based scheme...[0m
+[0;32mI (767) main_task: Started on CPU0[0m
+[0;32mI (777) main_task: Calling app_main()[0m
+[0;32mI (777) main: [APP] Startup..[0m
+[0;32mI (777) main: [APP] Free memory: 263428 bytes[0m
+[0;32mI (777) main: [APP] IDF version: v5.5[0m
+[0;32mI (827) nvs: NVS partition "nvs" is encrypted.[0m
+[0;32mI (827) example: Mounting filesystem[0m
+[0;32mI (827) sdspi_transaction: cmd=52, R1 response: command not supported[0m
+[0;32mI (957) sdspi_transaction: cmd=5, R1 response: command not supported[0m
+[0;32mI (1267) example: Filesystem mounted on /sdcard[0m
+[0;32mI (1267) uart: queue free spaces: 20[0m
+[0;32mI (1317) MASTER_TEST: Modbus master stack initialized successfully.[0m
+[0;32mI (1317) main: ESP_WIFI_MODE_STA[0m
+[0;32mI (1327) wifi:wifi driver task: 3ffceae8, prio:23, stack:6656, core=0[0m
+[0;32mI (1347) wifi:wifi firmware version: f3dbad7[0m
+[0;32mI (1347) wifi:wifi certification version: v7.0[0m
+[0;32mI (1347) wifi:config NVS flash: enabled[0m
+[0;32mI (1347) wifi:config nano formatting: disabled[0m
+[0;32mI (1357) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (1357) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (1357) wifi:Init management short buffer num: 32[0m
+[0;32mI (1367) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (1367) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (1377) wifi:Init static rx buffer num: 10[0m
+[0;32mI (1377) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (1387) wifi_init: rx ba win: 6[0m
+[0;32mI (1387) wifi_init: accept mbox: 6[0m
+[0;32mI (1387) wifi_init: tcpip mbox: 32[0m
+[0;32mI (1397) wifi_init: udp mbox: 6[0m
+[0;32mI (1397) wifi_init: tcp mbox: 6[0m
+[0;32mI (1407) wifi_init: tcp tx win: 5760[0m
+[0;32mI (1407) wifi_init: tcp rx win: 5760[0m
+[0;32mI (1407) wifi_init: tcp mss: 1440[0m
+[0;32mI (1417) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (1417) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (1427) phy_init: phy_version 4860,6b7a6e5,Feb  6 2025,14:47:07[0m
+[0;32mI (1517) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)[0m
+[0;32mI (1597) wifi:mode : sta (04:83:08:6b:77:a4)[0m
+[0;32mI (1597) wifi:enable tsf[0m
+[0;32mI (1597) wifi: wifi_init_sta finished.[0m
+[0;32mI (1607) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (1617) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (1617) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (1627) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (1637) wifi:connected with KCP, aid = 1, channel 11, BW20, bssid = 40:ae:30:3e:0c:51[0m
+[0;32mI (1647) wifi:security: WPA2-PSK, phy: bgn, rssi: -41[0m
+[0;32mI (1647) wifi:pm start, type: 1[0m
+
+[0;32mI (1647) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (1667) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (2677) esp_netif_handlers: sta ip: 192.168.137.65, mask: 255.255.255.0, gw: 192.168.137.1[0m
+[0;32mI (2677) wifi: got ip:192.168.137.65[0m
+[0;32mI (2677) wifi: connected to ap SSID:KCP password:123456789[0m
+[0;32mI (2687) mqtt: [APP] Free memory: 169140 bytes[0m
+[0;32mI (2687) mqtt: Other event id:7[0m
+[0;32mI (2707) wifi:<ba-add>idx:0 (ifx:0, 40:ae:30:3e:0c:51), tid:0, ssn:4, winSize:64[0m
+[0;31mE (2887) esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x7200[0m
+[0;32mI (2887) esp-tls-mbedtls: Certificate verified.[0m
+[0;31mE (2887) esp-tls: Failed to open new connection[0m
+[0;31mE (2897) transport_base: Failed to open a new connection[0m
+[0;31mE (2907) mqtt_client: Error transport connect[0m
+[0;32mI (2907) mqtt: MQTT_EVENT_ERROR[0m
+[0;32mI (2907) mqtt: Last error code reported from esp-tls: 0x801a[0m
+[0;32mI (2917) mqtt: Last tls stack error number: 0x7200[0m
+[0;32mI (2917) mqtt: Last captured errno : 0 (Success)[0m
+[0;32mI (2927) mqtt: MQTT_EVENT_DISCONNECTED[0m
+No stored data found for rules:rules
+No stored data found for schedules:schedules
+[0;32mI (7697) RTC time is : : 2025-09-11 12:31:06, 31.75 deg Cel[0m
+[0;32mI (7697) DS3213: Converted IST time: 2025-09-11 12:31:06[0m
+[0;32mI (7697) main_task: Returned from app_main()[0m
+Timestamp in ot_stamp: 20250911T123106
+[0;32mI (8697) RTC time is : : 2025-09-11 12:31:07, 31.75 deg Cel[0m
+[0;32mI (8697) DS3213: Converted IST time: 2025-09-11 12:31:07[0m
+Timestamp in dgt_stamp: 11092025123107
+size is 37:[0;31mE (9697) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (9697) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (9697) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (9707) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (9717) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (9717) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (9727) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (9737) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (9737) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (9747) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (9757) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (9757) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (9767) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (9777) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (9777) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (9787) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (9797) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;31mE (10697) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (10697) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (13697) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (13697) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (13707) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (13717) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;31mE (16697) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (16707) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (17927) mqtt: Other event id:7[0m
+[0;32mI (19497) mqtt: MQTT_EVENT_CONNECTED[0m
+[0;32mI (19497) mqtt: subscribe successful, msg_id=14112[0m
+[0;32mI (19507) mqtt: subscribe successful, msg_id=6214[0m
+[0;32mI (19507) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR68aeb",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (19567) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=14112[0m
+[0;32mI (19627) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=6214[0m
+[0;32mI (19627) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R15182",
+	"fr":	"SIR68aeb",
+	"rqi":	"m_timesync4634",
+	"ty":	4,
+	"msgTy":	"04",
+	"ot":	"",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["DEVTMCNT"],
+			"cnf":	"irn:tsyn",
+			"con":	{
+				"devID":	"0422500005",
+				"vndID":	"68",
+				"msgTy":	"04",
+				"imei":	"",
+				"cidFg":	"M",
+				"cid":	"08:D1:F9:A1:9C:90",
+				"fwVer":	"1.0",
+				"lat":	18.703747,
+				"lng":	73.785453
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (19667) mqtt: [0m
+[0;32mI (19667) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 413[0m
+[0;31mE (19677) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (19687) mqtt: MQTT_EVENT_PUBLISHED, msg_id=20377[0m
+[0;32mI (19697) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44908[0m
+[0;32mI (19707) mqtt: MQTT_EVENT_DATA[0m
+[0;31mE (19707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+[0;31mE (19707) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172558659",
+      "pi" : "R15182",
+      "ct" : "20250911T123119",
+      "lt" : "20250911T123119",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172576850",
+      "et" : "20250921T123119",
+      "st" : 15747,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19717) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (19787) mqtt: [0m
+[0;32mI (19787) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;32mI (19797) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19827) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51180[0m
+[0;32mI (19827) mqtt: MQTT_EVENT_PUBLISHED, msg_id=34991[0m
+[0;32mI (19827) mqtt: MQTT_EVENT_PUBLISHED, msg_id=65189[0m
+[0;32mI (19837) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172558660",
+      "pi" : "R15182",
+      "ct" : "20250911T123119",
+      "lt" : "20250911T123119",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172576851",
+      "et" : "20250921T123119",
+      "st" : 15748,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19897) mqtt: [0m
+[0;32mI (19897) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (19927) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172558661",
+      "pi" : "R15182",
+      "ct" : "20250911T123119",
+      "lt" : "20250911T123119",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172576852",
+      "et" : "20250921T123119",
+      "st" : 15749,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (19987) mqtt: [0m
+[0;32mI (19987) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (20007) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172558662",
+      "pi" : "R15182",
+      "ct" : "20250911T123119",
+      "lt" : "20250911T123119",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172576853",
+      "et" : "20250921T123119",
+      "st" : 15750,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (20067) mqtt: [0m
+[0;32mI (20067) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;32mI (20097) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 2001,
+  "rqi" : "m_timesync4634",
+  "pc" : {
+    "m2m:cin" : {
+      "ty" : 4,
+      "ri" : "D172558663",
+      "pi" : "R15182",
+      "ct" : "20250911T123119",
+      "lt" : "20250911T123119",
+      "lbl" : [ "DEVTMCNT" ],
+      "rn" : "cin172576854",
+      "et" : "20250921T123119",
+      "st" : 15751,
+      "cr" : "SIR68aeb",
+      "cnf" : "irn:tsyn",
+      "cs" : 142,
+      "con" : {
+        "devID" : "0422500005",
+        "vndID" : "68",
+        "msgTy" : "04",
+        "imei" : "",
+        "cidFg" : "M",
+        "cid" : "08:D1:F9:A1:9C:90",
+        "fwVer" : "1.0",
+        "lat" : 18.703747,
+        "lng" : 73.785453
+      }
+    }
+  },
+  "rvi" : "3"
+}
+[0;32mI (20157) mqtt: [0m
+[0;32mI (20157) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 674[0m
+Received rsc: 2001
+Valid response with rsc: 2001
+[0;31mE (22707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (22707) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (25707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (25707) MASTER_TEST: Failed to read characteristic #10 (em1_voltB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (25717) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (25727) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;31mE (28707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (28707) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (31707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (31707) MASTER_TEST: Failed to read characteristic #11 (em1_volRY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (31717) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (31727) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;31mE (34707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (34707) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (37707) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (37717) MASTER_TEST: Failed to read characteristic #12 (em1_volYB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (37727) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (37727) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;31mE (40717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (40717) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (43717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (43717) MASTER_TEST: Failed to read characteristic #13 (em1_volRB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (43727) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (43727) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;31mE (46717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (46717) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (49717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (49717) MASTER_TEST: Failed to read characteristic #14 (em1_currR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (49727) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (49737) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;31mE (52717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (52717) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (55717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (55717) MASTER_TEST: Failed to read characteristic #15 (em1_currY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (55727) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (55737) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;31mE (58717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (58717) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (61717) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (61727) MASTER_TEST: Failed to read characteristic #16 (em1_currB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (61737) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (61737) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;31mE (64727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (64727) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (67727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (67727) MASTER_TEST: Failed to read characteristic #17 (em1_kwR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (67737) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (67737) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;31mE (70727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (70727) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (73727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (73727) MASTER_TEST: Failed to read characteristic #18 (em1_kwY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (73737) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (73747) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;31mE (76727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (76727) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (79727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (79727) MASTER_TEST: Failed to read characteristic #19 (em1_kwB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (79737) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (79747) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;31mE (82727) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (82737) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (85737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (85737) MASTER_TEST: Failed to read characteristic #20 (em1_kvarR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (85747) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (85747) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;31mE (88737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (88737) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (91737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (91737) MASTER_TEST: Failed to read characteristic #21 (em1_kvarY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (91747) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (91757) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;31mE (94737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (94737) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (97737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (97737) MASTER_TEST: Failed to read characteristic #22 (em1_kvarB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (97747) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (97757) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;31mE (100737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (100737) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (103737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (103737) MASTER_TEST: Failed to read characteristic #23 (em1_kvaR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (103747) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (103757) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;31mE (106737) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (106747) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (109747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (109747) MASTER_TEST: Failed to read characteristic #24 (em1_kvaY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (109757) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (109757) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;31mE (112747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (112747) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (115747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (115747) MASTER_TEST: Failed to read characteristic #25 (em1_kvaB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (115757) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (115767) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;31mE (118747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (118747) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (121747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (121747) MASTER_TEST: Failed to read characteristic #26 (em1_powFR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (121757) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (121767) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;31mE (124747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (124747) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (127747) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (127757) MASTER_TEST: Failed to read characteristic #27 (em1_powFY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (127767) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (127767) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;31mE (130757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (130757) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (133757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (133757) MASTER_TEST: Failed to read characteristic #28 (em1_powFB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (133767) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (133767) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;31mE (136757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (136757) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (139757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (139757) MASTER_TEST: Failed to read characteristic #29 (em1_powFT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (139767) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (139777) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;31mE (142757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (142757) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (145757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (145757) MASTER_TEST: Failed to read characteristic #30 (em1_freqY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (145767) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (145777) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;31mE (148757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (148757) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (151757) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (151767) MASTER_TEST: Failed to read characteristic #31 (em1_power), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (151777) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (151777) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;31mE (154767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (154767) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (157767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (157767) MASTER_TEST: Failed to read characteristic #32 (em1_kvarT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (157777) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (157777) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;31mE (160767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (160767) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (163767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (163767) MASTER_TEST: Failed to read characteristic #33 (em1_kvaT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (163777) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (163787) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;31mE (166767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (166767) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (169767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (169767) MASTER_TEST: Failed to read characteristic #34 (em1_eneCn), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (169777) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (169787) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;31mE (172767) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (172777) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (175777) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (175777) MASTER_TEST: Failed to read characteristic #35 (em1_eneEx), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (175787) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (175787) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;31mE (178777) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (178777) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (181777) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (181777) MASTER_TEST: Failed to read characteristic #36 (em1_rpLg), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (181787) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (181797) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T123106",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025123107",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (181977) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T123106",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025123107",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (182067) mqtt: [0m
+[0;32mI (182067) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1017[0m
+[0;32mI (182077) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=			"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (182087) mqtt: [0m
+[0;32mI (182087) mqtt: MQTT Data Received: Current Offset: 977, Total Length: 1017[0m
+[0;31mE (182097) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (182117) mqtt: MQTT_EVENT_PUBLISHED, msg_id=40355[0m
+[0;32mI (182117) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56983[0m
+[0;32mI (182127) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (182127) mqtt: [0m
+[0;32mI (182137) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (182147) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (182157) mqtt: [0m
+[0;32mI (182167) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (182177) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52223[0m
+[0;32mI (182187) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (182197) mqtt: [0m
+[0;32mI (182197) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (182217) mqtt: MQTT_EVENT_PUBLISHED, msg_id=34488[0m
+[0;32mI (182217) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (182227) mqtt: [0m
+[0;32mI (182227) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (182377) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64557[0m
+[0;32mI (182387) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (182387) mqtt: [0m
+[0;32mI (182387) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;31mE (184777) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (184777) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (187117) RTC time is : : 2025-09-11 12:34:06, 31.50 deg Cel[0m
+[0;32mI (187117) DS3213: Converted IST time: 2025-09-11 12:34:06[0m
+Timestamp in ot_stamp: 20250911T123406
+[0;32mI (188117) RTC time is : : 2025-09-11 12:34:07, 31.50 deg Cel[0m
+[0;32mI (188117) DS3213: Converted IST time: 2025-09-11 12:34:07[0m
+[0;31mE (188787) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (188787) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+Timestamp in dgt_stamp: 11092025123407
+size is 37:[0;31mE (189117) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (189117) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (189117) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (189127) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (189137) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (189137) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (189147) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (189157) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (189157) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (189167) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (189177) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (189187) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (189187) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (189197) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (189207) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (189207) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (189217) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;31mE (191797) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (191797) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (194797) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (194797) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (194807) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (194817) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;31mE (197797) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (197797) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (200797) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (200807) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (200817) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (200817) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;31mE (203807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (203807) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (206807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (206807) MASTER_TEST: Failed to read characteristic #10 (em1_voltB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (206817) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (206817) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;31mE (209807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (209807) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (212807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (212807) MASTER_TEST: Failed to read characteristic #11 (em1_volRY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (212817) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (212827) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;31mE (215807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (215807) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (218807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (218807) MASTER_TEST: Failed to read characteristic #12 (em1_volYB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (218817) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (218827) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;31mE (221807) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (221817) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (224817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (224817) MASTER_TEST: Failed to read characteristic #13 (em1_volRB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (224827) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (224827) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;31mE (227817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (227817) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (230817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (230817) MASTER_TEST: Failed to read characteristic #14 (em1_currR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (230827) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (230827) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;31mE (233817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (233817) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (236817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (236817) MASTER_TEST: Failed to read characteristic #15 (em1_currY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (236827) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (236837) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;31mE (239817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (239817) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (242817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (242817) MASTER_TEST: Failed to read characteristic #16 (em1_currB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (242827) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (242837) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;31mE (245817) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (245827) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (248827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (248827) MASTER_TEST: Failed to read characteristic #17 (em1_kwR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (248837) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (248837) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;31mE (251827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (251827) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (254827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (254827) MASTER_TEST: Failed to read characteristic #18 (em1_kwY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (254837) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (254847) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;31mE (257827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (257827) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (260827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (260827) MASTER_TEST: Failed to read characteristic #19 (em1_kwB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (260837) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (260847) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;31mE (263827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (263827) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (266827) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (266837) MASTER_TEST: Failed to read characteristic #20 (em1_kvarR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (266847) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (266847) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;31mE (269837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (269837) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (272837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (272837) MASTER_TEST: Failed to read characteristic #21 (em1_kvarY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (272847) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (272847) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;31mE (275837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (275837) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (278837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (278837) MASTER_TEST: Failed to read characteristic #22 (em1_kvarB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (278847) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (278857) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;31mE (281837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (281837) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (284837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (284837) MASTER_TEST: Failed to read characteristic #23 (em1_kvaR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (284847) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (284857) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;31mE (287837) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (287847) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (290847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (290847) MASTER_TEST: Failed to read characteristic #24 (em1_kvaY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (290857) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (290857) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;31mE (293847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (293847) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (296847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (296847) MASTER_TEST: Failed to read characteristic #25 (em1_kvaB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (296857) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (296857) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;31mE (299847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (299847) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (302847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (302847) MASTER_TEST: Failed to read characteristic #26 (em1_powFR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (302857) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (302867) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;31mE (305847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (305847) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (308847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (308847) MASTER_TEST: Failed to read characteristic #27 (em1_powFY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (308857) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (308867) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;31mE (311847) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (311857) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (314857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (314857) MASTER_TEST: Failed to read characteristic #28 (em1_powFB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (314867) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (314867) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;31mE (317857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (317857) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (320857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (320857) MASTER_TEST: Failed to read characteristic #29 (em1_powFT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (320867) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (320877) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;31mE (323857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (323857) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (326857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (326857) MASTER_TEST: Failed to read characteristic #30 (em1_freqY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (326867) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (326877) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;31mE (329857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (329857) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (332857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (332857) MASTER_TEST: Failed to read characteristic #31 (em1_power), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (332867) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (332877) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;31mE (335857) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (335867) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (338867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (338867) MASTER_TEST: Failed to read characteristic #32 (em1_kvarT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (338877) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (338877) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;31mE (341867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (341867) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (344867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (344867) MASTER_TEST: Failed to read characteristic #33 (em1_kvaT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (344877) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (344887) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;31mE (347867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (347867) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (350867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (350867) MASTER_TEST: Failed to read characteristic #34 (em1_eneCn), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (350877) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (350887) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;31mE (353867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (353867) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (356867) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (356877) MASTER_TEST: Failed to read characteristic #35 (em1_eneEx), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (356887) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (356887) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;31mE (359877) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (359877) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (362877) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (362877) MASTER_TEST: Failed to read characteristic #36 (em1_rpLg), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (362887) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (362897) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T123406",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025123407",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (363077) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T123406",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025123407",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (363167) mqtt: [0m
+[0;32mI (363167) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 1017[0m
+[0;32mI (363177) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=
+DATA=			"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}
+[0;32mI (363187) mqtt: [0m
+[0;32mI (363187) mqtt: MQTT Data Received: Current Offset: 977, Total Length: 1017[0m
+[0;31mE (363197) mqtt: Missing 'm2m:sgn' in JSON[0m
+[0;32mI (363207) mqtt: MQTT_EVENT_PUBLISHED, msg_id=12109[0m
+[0;32mI (363217) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27431[0m
+[0;32mI (363217) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (363227) mqtt: [0m
+[0;32mI (363227) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (363247) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (363257) mqtt: [0m
+[0;32mI (363257) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (363277) mqtt: MQTT_EVENT_PUBLISHED, msg_id=38348[0m
+[0;32mI (363287) mqtt: MQTT_EVENT_PUBLISHED, msg_id=27780[0m
+[0;32mI (363287) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (363297) mqtt: [0m
+[0;32mI (363297) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (363317) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (363327) mqtt: [0m
+[0;32mI (363327) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;32mI (363377) mqtt: MQTT_EVENT_PUBLISHED, msg_id=30481[0m
+[0;32mI (363417) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/resp/SIR68aeb/CSE001/json
+DATA={
+  "rsc" : 4900,
+  "rqi" : "monitoring-task",
+  "rvi" : "3"
+}
+[0;32mI (363427) mqtt: [0m
+[0;32mI (363427) mqtt: MQTT Data Received: Current Offset: 0, Total Length: 62[0m
+Received rsc: 4900
+Invalid response with rsc: 4900
+[0;31mE (365877) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (365877) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (368207) RTC time is : : 2025-09-11 12:37:07, 31.25 deg Cel[0m
+[0;32mI (368207) DS3213: Converted IST time: 2025-09-11 12:37:07[0m
+[0;31mE (368887) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (368887) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+Timestamp in ot_stamp: 20250911T123707
+[0;32mI (369207) RTC time is : : 2025-09-11 12:37:08, 31.25 deg Cel[0m
+[0;32mI (369207) DS3213: Converted IST time: 2025-09-11 12:37:08[0m
+Timestamp in dgt_stamp: 11092025123708
+size is 37:[0;31mE (370207) MASTER_TEST: Invalid or missing parameter descriptor for CID: 0[0m
+[0;32mI (370207) MASTER_TEST: Final value for CID: 0 is 0.000000[0m
+[0;31mE (370207) MASTER_TEST: Invalid or missing parameter descriptor for CID: 1[0m
+[0;32mI (370217) MASTER_TEST: Final value for CID: 1 is 0.000000[0m
+[0;31mE (370227) MASTER_TEST: Invalid or missing parameter descriptor for CID: 2[0m
+[0;32mI (370227) MASTER_TEST: Final value for CID: 2 is 0.000000[0m
+[0;31mE (370237) MASTER_TEST: Invalid or missing parameter descriptor for CID: 3[0m
+[0;32mI (370247) MASTER_TEST: Final value for CID: 3 is 0.000000[0m
+[0;31mE (370247) MASTER_TEST: Invalid or missing parameter descriptor for CID: 4[0m
+[0;32mI (370257) MASTER_TEST: Final value for CID: 4 is 0.000000[0m
+[0;31mE (370267) MASTER_TEST: Invalid or missing parameter descriptor for CID: 5[0m
+[0;32mI (370277) MASTER_TEST: Final value for CID: 5 is 0.000000[0m
+[0;31mE (370277) MASTER_TEST: Invalid or missing parameter descriptor for CID: 6[0m
+[0;32mI (370287) MASTER_TEST: Final value for CID: 6 is 0.000000[0m
+[0;31mE (370297) MASTER_TEST: Invalid or missing parameter descriptor for CID: 7[0m
+[0;32mI (370297) MASTER_TEST: Final value for CID: 7 is 0.000000[0m
+[0;32mI (370307) MASTER_TEST: Reading holding register for CID: 8 (em1_voltR)...[0m
+[0;31mE (372897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (372897) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (375897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (375897) MASTER_TEST: Failed to read characteristic #8 (em1_voltR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (375907) MASTER_TEST: Final value for CID: 8 is 0.000000[0m
+[0;32mI (375917) MASTER_TEST: Reading holding register for CID: 9 (em1_voltY)...[0m
+[0;31mE (378897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (378897) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (381897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (381897) MASTER_TEST: Failed to read characteristic #9 (em1_voltY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (381907) MASTER_TEST: Final value for CID: 9 is 0.000000[0m
+[0;32mI (381917) MASTER_TEST: Reading holding register for CID: 10 (em1_voltB)...[0m
+[0;31mE (384897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (384897) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (387897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (387897) MASTER_TEST: Failed to read characteristic #10 (em1_voltB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (387907) MASTER_TEST: Final value for CID: 10 is 0.000000[0m
+[0;32mI (387917) MASTER_TEST: Reading holding register for CID: 11 (em1_volRY)...[0m
+[0;31mE (390897) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (390907) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (393907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (393907) MASTER_TEST: Failed to read characteristic #11 (em1_volRY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (393917) MASTER_TEST: Final value for CID: 11 is 0.000000[0m
+[0;32mI (393917) MASTER_TEST: Reading holding register for CID: 12 (em1_volYB)...[0m
+[0;31mE (396907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (396907) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (399907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (399907) MASTER_TEST: Failed to read characteristic #12 (em1_volYB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (399917) MASTER_TEST: Final value for CID: 12 is 0.000000[0m
+[0;32mI (399927) MASTER_TEST: Reading holding register for CID: 13 (em1_volRB)...[0m
+[0;31mE (402907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (402907) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (405907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (405907) MASTER_TEST: Failed to read characteristic #13 (em1_volRB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (405917) MASTER_TEST: Final value for CID: 13 is 0.000000[0m
+[0;32mI (405927) MASTER_TEST: Reading holding register for CID: 14 (em1_currR)...[0m
+[0;31mE (408907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (408907) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (411907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (411907) MASTER_TEST: Failed to read characteristic #14 (em1_currR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (411917) MASTER_TEST: Final value for CID: 14 is 0.000000[0m
+[0;32mI (411927) MASTER_TEST: Reading holding register for CID: 15 (em1_currY)...[0m
+[0;31mE (414907) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (414917) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (417917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (417917) MASTER_TEST: Failed to read characteristic #15 (em1_currY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (417927) MASTER_TEST: Final value for CID: 15 is 0.000000[0m
+[0;32mI (417927) MASTER_TEST: Reading holding register for CID: 16 (em1_currB)...[0m
+[0;31mE (420917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (420917) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (423917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (423917) MASTER_TEST: Failed to read characteristic #16 (em1_currB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (423927) MASTER_TEST: Final value for CID: 16 is 0.000000[0m
+[0;32mI (423937) MASTER_TEST: Reading holding register for CID: 17 (em1_kwR)...[0m
+[0;31mE (426917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (426917) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (429917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (429917) MASTER_TEST: Failed to read characteristic #17 (em1_kwR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (429927) MASTER_TEST: Final value for CID: 17 is 0.000000[0m
+[0;32mI (429937) MASTER_TEST: Reading holding register for CID: 18 (em1_kwY)...[0m
+[0;31mE (432917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (432917) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (435917) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (435917) MASTER_TEST: Failed to read characteristic #18 (em1_kwY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (435927) MASTER_TEST: Final value for CID: 18 is 0.000000[0m
+[0;32mI (435937) MASTER_TEST: Reading holding register for CID: 19 (em1_kwB)...[0m
+[0;31mE (438927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (438927) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (441927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (441927) MASTER_TEST: Failed to read characteristic #19 (em1_kwB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (441937) MASTER_TEST: Final value for CID: 19 is 0.000000[0m
+[0;32mI (441937) MASTER_TEST: Reading holding register for CID: 20 (em1_kvarR)...[0m
+[0;31mE (444927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (444927) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (447927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (447927) MASTER_TEST: Failed to read characteristic #20 (em1_kvarR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (447937) MASTER_TEST: Final value for CID: 20 is 0.000000[0m
+[0;32mI (447947) MASTER_TEST: Reading holding register for CID: 21 (em1_kvarY)...[0m
+[0;31mE (450927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (450927) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (453927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (453927) MASTER_TEST: Failed to read characteristic #21 (em1_kvarY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (453937) MASTER_TEST: Final value for CID: 21 is 0.000000[0m
+[0;32mI (453947) MASTER_TEST: Reading holding register for CID: 22 (em1_kvarB)...[0m
+[0;31mE (456927) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (456937) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (459937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (459937) MASTER_TEST: Failed to read characteristic #22 (em1_kvarB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (459947) MASTER_TEST: Final value for CID: 22 is 0.000000[0m
+[0;32mI (459947) MASTER_TEST: Reading holding register for CID: 23 (em1_kvaR)...[0m
+[0;31mE (462937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (462937) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (465937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (465937) MASTER_TEST: Failed to read characteristic #23 (em1_kvaR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (465947) MASTER_TEST: Final value for CID: 23 is 0.000000[0m
+[0;32mI (465947) MASTER_TEST: Reading holding register for CID: 24 (em1_kvaY)...[0m
+[0;31mE (468937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (468937) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (471937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (471937) MASTER_TEST: Failed to read characteristic #24 (em1_kvaY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (471947) MASTER_TEST: Final value for CID: 24 is 0.000000[0m
+[0;32mI (471957) MASTER_TEST: Reading holding register for CID: 25 (em1_kvaB)...[0m
+[0;31mE (474937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (474937) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (477937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (477937) MASTER_TEST: Failed to read characteristic #25 (em1_kvaB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (477947) MASTER_TEST: Final value for CID: 25 is 0.000000[0m
+[0;32mI (477957) MASTER_TEST: Reading holding register for CID: 26 (em1_powFR)...[0m
+[0;31mE (480937) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (480947) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (483947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (483947) MASTER_TEST: Failed to read characteristic #26 (em1_powFR), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (483957) MASTER_TEST: Final value for CID: 26 is 0.000000[0m
+[0;32mI (483957) MASTER_TEST: Reading holding register for CID: 27 (em1_powFY)...[0m
+[0;31mE (486947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (486947) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (489947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (489947) MASTER_TEST: Failed to read characteristic #27 (em1_powFY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (489957) MASTER_TEST: Final value for CID: 27 is 0.000000[0m
+[0;32mI (489967) MASTER_TEST: Reading holding register for CID: 28 (em1_powFB)...[0m
+[0;31mE (492947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (492947) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (495947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (495947) MASTER_TEST: Failed to read characteristic #28 (em1_powFB), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (495957) MASTER_TEST: Final value for CID: 28 is 0.000000[0m
+[0;32mI (495967) MASTER_TEST: Reading holding register for CID: 29 (em1_powFT)...[0m
+[0;31mE (498947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (498947) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (501947) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (501957) MASTER_TEST: Failed to read characteristic #29 (em1_powFT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (501967) MASTER_TEST: Final value for CID: 29 is 0.000000[0m
+[0;32mI (501967) MASTER_TEST: Reading holding register for CID: 30 (em1_freqY)...[0m
+[0;31mE (504957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (504957) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (507957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (507957) MASTER_TEST: Failed to read characteristic #30 (em1_freqY), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (507967) MASTER_TEST: Final value for CID: 30 is 0.000000[0m
+[0;32mI (507967) MASTER_TEST: Reading holding register for CID: 31 (em1_power)...[0m
+[0;31mE (510957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (510957) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (513957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (513957) MASTER_TEST: Failed to read characteristic #31 (em1_power), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (513967) MASTER_TEST: Final value for CID: 31 is 0.000000[0m
+[0;32mI (513977) MASTER_TEST: Reading holding register for CID: 32 (em1_kvarT)...[0m
+[0;31mE (516957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (516957) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (519957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (519957) MASTER_TEST: Failed to read characteristic #32 (em1_kvarT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (519967) MASTER_TEST: Final value for CID: 32 is 0.000000[0m
+[0;32mI (519977) MASTER_TEST: Reading holding register for CID: 33 (em1_kvaT)...[0m
+[0;31mE (522957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (522957) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (525957) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (525967) MASTER_TEST: Failed to read characteristic #33 (em1_kvaT), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (525977) MASTER_TEST: Final value for CID: 33 is 0.000000[0m
+[0;32mI (525977) MASTER_TEST: Reading holding register for CID: 34 (em1_eneCn)...[0m
+[0;31mE (528967) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (528967) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (531967) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (531967) MASTER_TEST: Failed to read characteristic #34 (em1_eneCn), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (531977) MASTER_TEST: Final value for CID: 34 is 0.000000[0m
+[0;32mI (531977) MASTER_TEST: Reading holding register for CID: 35 (em1_eneEx)...[0m
+[0;31mE (534967) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (534967) MASTER_TEST: Characteristic #3 (pwr_off) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (537967) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (537967) MASTER_TEST: Failed to read characteristic #35 (em1_eneEx), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (537977) MASTER_TEST: Final value for CID: 35 is 0.000000[0m
+[0;32mI (537987) MASTER_TEST: Reading holding register for CID: 36 (em1_rpLg)...[0m
+[0;31mE (540967) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (540967) MASTER_TEST: Characteristic #2 (ifd_open) read failed, err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;31mE (543967) MB_CONTROLLER_MASTER: mbc_master_get_parameter(74): Master get parameter failure, error=(0x107) (ESP_ERR_TIMEOUT).[0m
+[0;31mE (543967) MASTER_TEST: Failed to read characteristic #36 (em1_rpLg), err = 0x107 (ESP_ERR_TIMEOUT).[0m
+[0;32mI (543977) MASTER_TEST: Final value for CID: 36 is 0.000000[0m
+mon_offset 37:[0;32mI (543987) mqtt: Publishing JSON data: {
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T123707",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025123708",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+				"currN":	0
+			}
+		}
+	},
+	"rvi":	"3"
+}[0m
+[0;32mI (544207) mqtt: MQTT_EVENT_DATA[0m
+TOPIC=/oneM2M/req/irnconn/SIR68aeb/CSE001/json
+DATA={
+	"op":	1,
+	"to":	"R58330",
+	"fr":	"SIR68aeb",
+	"rqi":	"monitoring-task",
+	"ty":	4,
+	"ot":	"20250911T123707",
+	"pc":	{
+		"m2m:cin":	{
+			"lbl":	["MNTCNT"],
+			"cnf":	"irn:mnt",
+			"con":	{
+				"devID":	"0422500006",
+				"astID":	"0421300002",
+				"pstID":	"0420700004",
+				"vndID":	"68",
+				"appID":	"01",
+				"msgTy":	"01",
+				"astTy":	"13",
+				"dgt":	"11092025123708",
+				"iKVAh":	0.4,
+				"eKVAh":	0.4,
+				"voltR":	0,
+				"voltY":	0,
+				"voltB":	0,
+				"volRY":	0,
+				"volYB":	0,
+				"volBR":	0,
+				"currR":	0,
+				"currY":	0,
+				"currB":	0,
+				"kwR":	0,
+				"kwY":	0,
+				"kwB":	0,
+				"kvarR":	0,
+				"kvarY":	0,
+				"kvarB":	0,
+				"kvaR":	0,
+				"kvaY":	0,
+				"kvaB":	0,
+				"powFR":	0,
+				"powFY":	0,
+				"powFB":	0,
+				"powFT":	0,
+				"freqY":	0,
+				"power":	0,
+				"kvarT":	0,
+				"kvaT":	0,
+				"eneCn":	0,
+				"eneEx":	0,
+				"rpLg":	0,
+				"rpLd":	0,
+				"thdVR":	0,
+				"thdVY":	0,
+				"thdVB":	0,
+				"thdCR":	0,
+				"thdCY":	0,
+				"thdCB":	0,
+	
+[0;32mI (544297) mqtt: [0m
+[0;32mI (544307) mqtt: MQTT Data Received: Cu

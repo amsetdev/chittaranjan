@@ -20,7 +20,7 @@ void unmount_sd_card(const char *mount_point,  sdmmc_card_t *card);
 
 // Read a file and publish its contents in chunks, useful for large files
 
-void create_file(char *file_path, char *data);
+bool create_file(const char *file_path, const char *data);
 
 void process_file(const char *file_path);
 

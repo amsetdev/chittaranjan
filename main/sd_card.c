@@ -155,20 +155,14 @@ void process_file(const char *file_path) {
 
     // Check the filename and publish accordingly
     if (strstr(file_path, "tel_")) {
-        int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
-        if (msg == -1) {
-            ESP_LOGE(TAG, "Failed to publish telemetry data");
-            fclose(file);
+        // int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
+        publish_json(buffer);
+        fclose(file);
+        // Delete the file after processing
+        if (remove(file_path) == 0) {
+            printf("File deleted successfully: %s\n", file_path);
         } else {
-            ESP_LOGI(TAG, "Telemetry data published successfully");
-            fclose(file);
-
-            // Delete the file after processing
-            if (remove(file_path) == 0) {
-                printf("File deleted successfully: %s\n", file_path);
-            } else {
-                printf("Failed to delete file: %s\n", file_path);
-            }
+            printf("Failed to delete file: %s\n", file_path);
         }
     } 
     // else if (strstr(file_path, "att_")) {   
@@ -280,23 +274,46 @@ void process_all_files(const char *directory_path) {
     closedir(dir);
 }
 
-void create_file(char *file_path, char *data) {
+/**
+ * @brief Create a file with the given data
+ * @param file_path Path/filename relative to mount point
+ * @param data Data to write to file (function does NOT take ownership)
+ * @return true if file created successfully, false otherwise
+ */
+bool create_file(const char *file_path, const char *data)
+{
+    if (!file_path || !data) {
+        printf("Error: Invalid parameters for file creation\n");
+        return false;
+    }
+    
     char full_path[256];
-    snprintf(full_path, sizeof(full_path), "%s/%s", MOUNT_POINT, file_path);
+    int ret = snprintf(full_path, sizeof(full_path), "%s/%s", MOUNT_POINT, file_path);
+    if (ret >= sizeof(full_path)) {
+        printf("Error: File path too long: %s/%s\n", MOUNT_POINT, file_path);
+        return false;
+    }
 
     FILE *file = fopen(full_path, "w");
     if (!file) {
         printf("Failed to create file: %s (errno: %d, %s)\n", 
                full_path, errno, strerror(errno));
-        return;
+        return false;
     }
-    fprintf(file, "%s", data);
     
+    size_t data_len = strlen(data);
+    size_t written = fwrite(data, 1, data_len, file);
     fclose(file);
-    free(data);
-    data = NULL;
-    printf("File created successfully: %s\n", full_path);
+    
+    if (written != data_len) {
+        printf("Error: Failed to write complete data to file: %s\n", full_path);
+        return false;
+    }
+    
+    printf("File created successfully: %s (%zu bytes)\n", full_path, written);
+    return true;
 }
+
 
 esp_err_t mount_sd_card(const char *mount_point, sdmmc_card_t *card)
 {
