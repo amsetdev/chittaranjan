@@ -44,8 +44,6 @@ char* irId[7] = {
     "R58344",                   // ALTBUFCNT
     "R58349"                    // ACKBUFCNT
 };
-    
-    
 char* nu[7] = {
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json",
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/json",
@@ -380,6 +378,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         //     cs_flag = 1;
         // }
+        
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
         xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
@@ -831,13 +830,14 @@ void monitoring1(void *pvParameter) {
     char *appID = APP_TYPE;                 // 04: 30/70 Lighting   (Note : It change for different Application)
     char *msgTy = "01";                     //01: Energy Meter Data/Sensor Data
     char *astTy = ASSET_TYPE;               //15: Switch Room Meter  (Note : It change for different Application)
-    uint8_t mon_offset = 0;
+    uint8_t mon_offset = 8;
     while (1) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
         if (!mqtt_connected) {
             // Save to file if not connected
             char filename[32];
             char* dgt = dgt_stamp();
+            
             snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
             create_file(filename, json_send);
         } else {
@@ -969,3 +969,4 @@ void publish_json(char *json_resp) {
     esp_mqtt_client_publish(client, topic_5, json_resp, 0, 1, 0);
 
 }
+

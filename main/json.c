@@ -1081,6 +1081,7 @@ void wkdy_parse(char *week) {
 
 char* dgt_stamp(void) {
     struct tm raw_ts = getClock();
+    raw_ts.tm_sec = 0;
     // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
     char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
 
