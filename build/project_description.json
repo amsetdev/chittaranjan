@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "mqtt_ssl",
-    "project_version":    "78e6136-dirty",
+    "project_version":    "7bc17d9-dirty",
     "project_path":       "C:/Users/mauli/Desktop/Projects/OneM2M_Update",
     "idf_path":           "C:/Espressif/frameworks/esp-idf-v5.5",
     "build_dir":          "C:/Users/mauli/Desktop/Projects/OneM2M_Update/build",

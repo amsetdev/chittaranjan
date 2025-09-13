@@ -835,7 +835,7 @@ void monitoring1(void *pvParameter) {
         json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
         if (!mqtt_connected) {
             // Save to file if not connected
-            char filename[32];
+            char filename[50];
             char* dgt = dgt_stamp();
             
             snprintf(filename, sizeof(filename), "tel_%s.json", dgt);

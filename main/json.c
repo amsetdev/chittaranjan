@@ -421,10 +421,9 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* ms
         "thdCY",    // THD of Current ( Y )
         "thdCB",    // THD of Current ( B )
         "currN",    // Neutral Current
+        "iKVAh",    //Import KVAh iKVAh Value can be upto 2 decimal places.
+        "eKVAh",      // 76 Export KVAh eKVAh
     };
-
-    cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
-    cJSON_AddNumberToObject(con, "eKVAh", 0.4);      // 76 Export KVAh eKVAh
 
     uint8_t size = (uint8_t)(sizeof(keys) / sizeof(keys[0]));
     printf("size is %d:",size);
