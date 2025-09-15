@@ -19,6 +19,8 @@ static const char *TAG = "mqtt";
 static char mqtt_buffer[MQTT_BUFFER_SIZE]; // Buffer to hold MQTT data
 static int mqtt_len = 0; // Track received data length
 bool mqtt_connected = false; // Flag to indicate MQTT connection status
+uint8_t last_sent_minute = 0;
+uint8_t reconntect = 0;
 esp_mqtt_client_handle_t client; //= event->client;
 TaskHandle_t rule_check_handle = NULL;
 TaskHandle_t sch_check_handle = NULL;
@@ -36,14 +38,16 @@ char* sub_name[7] = {"DEVTMSUB", "MNTSUB", "ALTSUB", "ACKSUB", "MNTBUFSUB", "ALT
 char topic_1[128], topic_2[128], topic_3[128], topic_4[128], topic_5[128], mqtt_url[128];  // enough buffer for your topic
 
 char* irId[7] = {
-    "R58327",                   // DEVTMCNT
-    "R58330",                   // MNTCNT
-    "R58333",                   // ALTCNT
-    "R58338",                   // ACKCNT
-    "R58341",                   // MNTBUFCNT
-    "R58344",                   // ALTBUFCNT
-    "R58349"                    // ACKBUFCNT
+    DEVTMCNT,
+    MNTCNT,
+    ALTCNT,
+    ACKCNT,
+    MNTBUFCNT,
+    ALTBUFCNT,
+    ACKBUFCNT
 };
+
+
 char* nu[7] = {
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json",
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/json",
@@ -54,7 +58,7 @@ char* nu[7] = {
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/ack/json"
 };
 bool cs_flag = 0;
-bool alert_flag = 1;
+
 
 char *cnt_json;
 char *rec_json;
@@ -381,12 +385,23 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
+        reconntect = 0;
         xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
         mqtt_connected = false;
+        reconntect++;
+        printf("Reconnection attempt: %d\n", reconntect);
+        if(reconntect > 10) {
+            ESP_LOGI(TAG, "Rebooting after 5 failed reconnect attempts...");
+            struct tm time = getClock();
+            if(time.tm_min % 5 != 0 && (time.tm_sec > 15 && time.tm_sec < 45)) {
+                reconntect = 0;
+                esp_restart();
+            }
+        }
         break;
 
     case MQTT_EVENT_SUBSCRIBED:
@@ -832,22 +847,27 @@ void monitoring1(void *pvParameter) {
     char *astTy = ASSET_TYPE;               //15: Switch Room Meter  (Note : It change for different Application)
     uint8_t mon_offset = 8;
     while (1) {
-        json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
-        if (!mqtt_connected) {
-            // Save to file if not connected
-            char filename[50];
-            char* dgt = dgt_stamp();
-            
-            snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
-            create_file(filename, json_send);
-        } else {
-            // Publish via MQTT if connected
-           publish_json(json_send);
+        struct tm timeinfo = getClock(); 
+        if (alert_flag || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+            last_sent_minute = timeinfo.tm_min;
+            json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
+            if (!mqtt_connected) {
+                // Save to file if not connected
+                char filename[32];
+                char* dgt = dgt_stamp();
+                snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
+                create_file(filename, json_send);
+            } else {
+                // Publish via MQTT if connected
+                publish_json(json_send);
+            }
+            alert_flag = false; // Reset alert flag after sending
+            free(json_send);        // Free the JSON string after publishing
         }
-        free(json_send);        // Free the JSON string after publishing
         vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
     }
 }
+
 
 // void sensor(void *pvParameter) {
 //     char *json_send;

@@ -3,7 +3,7 @@ $flashEncKey = "my_flash_encryption_key.bin"
 $secureBootKey = "secure_boot_signing_key.pem"
 $buildDir = "build"
 $appName = "mqtt_ssl"
-$port = "COM20"  # Change this to your actual COM port if needed
+$port = "COM7"  # Change this to your actual COM port if needed
 
 # 1. Erase the flash memory
 Write-Host "`n[0/18] Erasing flash memory..."

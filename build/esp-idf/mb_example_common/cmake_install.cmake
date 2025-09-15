@@ -1,4 +1,4 @@
-# Install script for directory: C:/Espressif/frameworks/esp-idf-v5.5/examples/protocols/modbus/mb_example_common
+# Install script for directory: C:/Espressif/frameworks/esp-idf-v5.4.1/examples/protocols/modbus/mb_example_common
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

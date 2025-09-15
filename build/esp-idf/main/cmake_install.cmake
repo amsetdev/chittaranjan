@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/mauli/Desktop/Projects/OneM2M_Update/main
+# Install script for directory: C:/Users/Admin/Desktop/onem2m-update/main
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

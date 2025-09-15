@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/mauli/Desktop/Projects/OneM2M_Update/main/client.crt
+/* * Data converted from C:/Users/Admin/Desktop/onem2m-update/main/client.crt
  * (null byte appended)
  */
 .data
@@ -324,7 +324,3 @@ _binary_client_crt_end: /* for objcopy compatibility */
 .global client_crt_length
 client_crt_length: /* not including null byte */
 .long 4878
-
-#if defined (__linux__)
-.section .note.GNU-stack,"",@progbits
-#endif

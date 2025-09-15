@@ -55,7 +55,6 @@ void app_main(void)
     wifi_init_sta();
     // setClock();
     mqtt_app_start();
-
     vTaskDelay(5000 / portTICK_PERIOD_MS);
     if(!is_rule_sch_loaded) {
         load_nvs("rules", "rules",(void **) &rule_arr, sizeof(Rules), &rule_count);

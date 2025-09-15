@@ -1,4 +1,4 @@
-# Install script for directory: C:/Espressif/frameworks/esp-idf-v5.5/examples/system/console/advanced/components/cmd_system
+# Install script for directory: C:/Espressif/frameworks/esp-idf-v5.4.1/examples/system/console/advanced/components/cmd_system
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

@@ -1,9 +1,0 @@
-Command: cmake -G Ninja -DPYTHON_DEPS_CHECKED=1 -DPYTHON=C:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe -DESP_PLATFORM=1 -DCCACHE_ENABLE=1 C:\Users\mauli\Desktop\Projects\OneM2M_Update
-CMake Error at C:/Espressif/frameworks/esp-idf-v5.5/tools/cmake/build.cmake:629 (message):
-  ERROR: Manifest is not valid
-
-Call Stack (most recent call first):
-  C:/Espressif/frameworks/esp-idf-v5.5/tools/cmake/project.cmake:740 (idf_build_process)
-  CMakeLists.txt:7 (project)
-
-

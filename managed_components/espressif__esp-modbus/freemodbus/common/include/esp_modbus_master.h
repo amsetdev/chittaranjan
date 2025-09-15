@@ -9,7 +9,7 @@
 
 #include <stdint.h>                 // for standard int types definition
 #include <stddef.h>                 // for NULL and std defines
-#include "soc/soc.h"                // for BITN definitions
+#include "esp_bit_defs.h"           // for BITN definitions
 #include "esp_modbus_common.h"      // for common types
 
 #ifdef __cplusplus
@@ -100,21 +100,21 @@ typedef union {
         int opt1;                         /*!< Parameter option1 */
         int opt2;                         /*!< Parameter option2 */
         int opt3;                         /*!< Parameter option3 */
-    };
+    }; /*!< Parameter options version 1 */
     struct {
         int min;                          /*!< Parameter minimum value */
         int max;                          /*!< Parameter maximum value */
         int step;                         /*!< Step of parameter change tracking */
-    };
+    }; /*!< Parameter options version 2 */
 } mb_parameter_opt_t;
 
 /**
  * @brief Permissions for the characteristics
  */
 typedef enum {
-    PAR_PERMS_READ               = 1 << BIT0,                                   /**< the characteristic of the device are readable */
-    PAR_PERMS_WRITE              = 1 << BIT1,                                   /**< the characteristic of the device are writable*/
-    PAR_PERMS_TRIGGER            = 1 << BIT2,                                   /**< the characteristic of the device are triggerable */
+    PAR_PERMS_READ               = BIT0,                                        /**< the characteristic of the device are readable */
+    PAR_PERMS_WRITE              = BIT1,                                        /**< the characteristic of the device are writable*/
+    PAR_PERMS_TRIGGER            = BIT2,                                        /**< the characteristic of the device are triggerable */
     PAR_PERMS_READ_WRITE         = PAR_PERMS_READ | PAR_PERMS_WRITE,            /**< the characteristic of the device are readable & writable */
     PAR_PERMS_READ_TRIGGER       = PAR_PERMS_READ | PAR_PERMS_TRIGGER,          /**< the characteristic of the device are readable & triggerable */
     PAR_PERMS_WRITE_TRIGGER      = PAR_PERMS_WRITE | PAR_PERMS_TRIGGER,         /**< the characteristic of the device are writable & triggerable */
@@ -149,6 +149,17 @@ typedef struct {
     uint16_t reg_start;             /*!< Modbus start register */
     uint16_t reg_size;              /*!< Modbus number of registers */
 } mb_param_request_t;
+
+/**
+ * @brief Modbus transacion info structure
+ */
+typedef struct {
+    uint64_t trans_id;              /*!< Modbus unique transaction identificator */
+    uint16_t err_type;              /*!< Modbus last transaction error type */
+    uint8_t dest_addr;              /*!< Modbus destination short address (or UID) */
+    uint8_t func_code;              /*!< Modbus last transaction function code */
+    uint8_t exception;              /*!< Modbus last transaction exception code returned by slave */
+} mb_trans_info_t;
 
 /**
  * @brief Initialize Modbus controller and stack for TCP port
@@ -320,6 +331,18 @@ esp_err_t mbc_master_set_parameter(uint16_t cid, char* name, uint8_t* value, uin
  *     - esp_err_t ESP_ERR_NOT_SUPPORTED - the request command is not supported by slave
 */
 esp_err_t mbc_master_set_param_data(void* dest, void* src, mb_descr_type_t param_type, size_t param_size);
+
+/**
+ * @brief The helper function to expose transaction info from modbus layer
+ *
+ * @param[in] ptinfo the pointer to transaction info structure
+ *
+ * @return
+ *     - esp_err_t ESP_OK - the transaction info is saved in the appropriate parameter structure
+ *     - esp_err_t ESP_ERR_INVALID_ARG - invalid argument of function or parameter descriptor
+ *     - esp_err_t ESP_ERR_INVALID_STATE - invalid state during data processing or allocation failure
+*/
+esp_err_t mbc_master_get_transaction_info(mb_trans_info_t *ptinfo);
 
 #ifdef __cplusplus
 }

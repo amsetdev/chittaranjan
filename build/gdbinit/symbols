@@ -18,8 +18,8 @@ end
 
 # Load bootloader symbols
 set confirm off
-    add-symbol-file C:/Users/mauli/Desktop/Projects/OneM2M_Update/build/bootloader/bootloader.elf
+    add-symbol-file C:/Users/Admin/Desktop/onem2m-update/build/bootloader/bootloader.elf
 set confirm on
 
 # Load application symbols
-file C:/Users/mauli/Desktop/Projects/OneM2M_Update/build/mqtt_ssl.elf
+file C:/Users/Admin/Desktop/onem2m-update/build/mqtt_ssl.elf

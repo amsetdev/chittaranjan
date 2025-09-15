@@ -1,4 +1,4 @@
-# Install script for directory: C:/Espressif/frameworks/esp-idf-v5.5/components/mbedtls
+# Install script for directory: C:/Espressif/frameworks/esp-idf-v5.4.1/components/mbedtls
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -39,6 +39,6 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("C:/Users/mauli/Desktop/Projects/OneM2M_Update/build/esp-idf/mbedtls/mbedtls/cmake_install.cmake")
+  include("C:/Users/Admin/Desktop/onem2m-update/build/esp-idf/mbedtls/mbedtls/cmake_install.cmake")
 endif()
 

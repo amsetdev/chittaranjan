@@ -13,6 +13,16 @@
 #define ASSET_TYPE "13"
 #define APP_TYPE "01"
 
+#define DEVTMCNT     "R58327"   // DEVTMCNT
+#define MNTCNT       "R58330"   // MNTCNT
+#define ALTCNT       "R58333"   // ALTCNT
+#define ACKCNT       "R58338"   // ACKCNT
+#define MNTBUFCNT    "R58341"   // MNTBUFCNT
+#define ALTBUFCNT    "R58344"   // ALTBUFCNT
+#define ACKBUFCNT    "R58349"   // ACKBUFCNT
+
+extern bool alert_flag;
+
 char* create_cnt(char *cnt_type,int i);
 // char* create_devcnt_sub();
 char* create_cnt_sub(char* sub_type,char* nu, char* id,int i);
@@ -39,3 +49,4 @@ void control_panel_alert();
 extern bool restricted; // Flag to indicate restricted action
 extern volatile char alert_1[];
 #endif // JSON_H
+

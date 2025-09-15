@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/mauli/Desktop/Projects/OneM2M_Update/main/ca.crt
+/* * Data converted from C:/Users/Admin/Desktop/onem2m-update/main/ca.crt
  * (null byte appended)
  */
 .data
@@ -453,7 +453,3 @@ _binary_ca_crt_end: /* for objcopy compatibility */
 .global ca_crt_length
 ca_crt_length: /* not including null byte */
 .long 6940
-
-#if defined (__linux__)
-.section .note.GNU-stack,"",@progbits
-#endif

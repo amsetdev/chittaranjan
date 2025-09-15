@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/mauli/Desktop/Projects/OneM2M_Update/main/private.key
+/* * Data converted from C:/Users/Admin/Desktop/onem2m-update/main/private.key
  * (null byte appended)
  */
 .data
@@ -128,7 +128,3 @@ _binary_private_key_end: /* for objcopy compatibility */
 .global private_key_length
 private_key_length: /* not including null byte */
 .long 1732
-
-#if defined (__linux__)
-.section .note.GNU-stack,"",@progbits
-#endif

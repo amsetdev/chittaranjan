@@ -12,7 +12,7 @@ static const char *TAG = "json";
 bool restricted = false; // Flag to indicate restricted action
 volatile char alert_1[] = "00";
 volatile char alert_pre_1[] = "00";
-
+bool alert_flag = false; // Flag to indicate if an alert needs to be sent
 void split_date_time(const char *input);
 
 char* create_cnt(char *cnt_type,int i) {
@@ -336,7 +336,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* ms
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R58330");                          // (Device to Cloud on MNTCNT container);
+    cJSON_AddStringToObject(root, "to", MNTCNT);                          // (Device to Cloud on MNTCNT container);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -1218,8 +1218,8 @@ void control_panel_alert() {
     
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
-        alert_flag = 1;
-        if(alert_flag == 1) {
+        alert_flag = true;
+        if(alert_flag == true) {
             for (uint8_t i = 0; i < 2; i++) {
                 if (alert_1[i] != alert_pre_1[i]) {
                     if (alert_1[i] == '0') {
@@ -1243,14 +1243,5 @@ void control_panel_alert() {
         strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(4) - 1);
         alert_pre_1[sizeof(4) - 1] = '\0';  
     }
-    alert_flag = 0; // Reset alert flag after sending alerts
-
 }
-
- 
-
-
-
-
-
 

@@ -3,7 +3,7 @@ $flashEncKey = "my_flash_encryption_key.bin"
 $secureBootKey = "secure_boot_signing_key.pem"
 $buildDir = "build"
 $appName = "mqtt_ssl"
-$port = "COM19"  # Change this to your actual COM port if needed
+$port = "COM7"  # Change this to your actual COM port if needed
 
 # 1. Encrypt partition table
 Write-Host "`n[1/7] Encrypting partition table..."
