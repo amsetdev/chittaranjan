@@ -21,6 +21,7 @@ static int mqtt_len = 0; // Track received data length
 bool mqtt_connected = false; // Flag to indicate MQTT connection status
 uint8_t last_sent_minute = 0;
 uint8_t reconntect = 0;
+volatile bool isRestarting = false;
 esp_mqtt_client_handle_t client; //= event->client;
 TaskHandle_t rule_check_handle = NULL;
 TaskHandle_t sch_check_handle = NULL;
@@ -398,6 +399,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             ESP_LOGI(TAG, "Rebooting after 5 failed reconnect attempts...");
             struct tm time = getClock();
             if(time.tm_min % 5 != 0 && (time.tm_sec > 15 && time.tm_sec < 45)) {
+                isRestarting = true;
                 reconntect = 0;
                 esp_restart();
             }
@@ -851,7 +853,7 @@ void monitoring1(void *pvParameter) {
         if (alert_flag || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
             last_sent_minute = timeinfo.tm_min;
             json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
-            if (!mqtt_connected) {
+            if (!mqtt_connected && !isRestarting) {
                 // Save to file if not connected
                 char filename[32];
                 char* dgt = dgt_stamp();
