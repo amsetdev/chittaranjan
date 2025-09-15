@@ -852,15 +852,18 @@ void monitoring1(void *pvParameter) {
         struct tm timeinfo = getClock(); 
         if (alert_flag || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
             last_sent_minute = timeinfo.tm_min;
-            json_send = monitoring(dev_ID, ast_ID, pst_ID, appID, msgTy, astTy, mon_offset);
             if (!mqtt_connected && !isRestarting) {
                 // Save to file if not connected
                 char filename[32];
                 char* dgt = dgt_stamp();
+                char* resId = MNTBUFCNT;
+                json_send = monitoring( appID, msgTy, mon_offset, resId);
                 snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
                 create_file(filename, json_send);
             } else {
                 // Publish via MQTT if connected
+                char* resId = MNTCNT;
+                json_send = monitoring( appID, msgTy, mon_offset, resId);
                 publish_json(json_send);
             }
             alert_flag = false; // Reset alert flag after sending

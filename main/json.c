@@ -5,6 +5,7 @@
 #include "mqtt.h"
 #include "esp_log.h"
 #include "rtc_ds3231.h"
+#include "sd_card.h"
 #include "modbus.h"
 static const char *TAG = "json";
 
@@ -325,7 +326,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     return json_string;
 }
 
-char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* msgTy, char* astTy, uint8_t mon_offset) {  // changes : to, devId,astId
+char* monitoring(char* appID, char* msgTy, uint8_t mon_offset, char* resId) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -336,7 +337,7 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* ms
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", MNTCNT);                          // (Device to Cloud on MNTCNT container);
+    cJSON_AddStringToObject(root, "to", resId);                          // (Device to Cloud on MNTCNT container);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -373,13 +374,13 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* appID, char* ms
         return NULL;
     }
     
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", ASSET_ID);
+    cJSON_AddStringToObject(con, "pstID", PASSET_ID);
     cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
     cJSON_AddStringToObject(con, "appID", appID);
     cJSON_AddStringToObject(con, "msgTy", msgTy);
-    cJSON_AddStringToObject(con, "astTy", astTy);
+    cJSON_AddStringToObject(con, "astTy", ASSET_TYPE);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     
@@ -524,7 +525,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
     return json_string;
 }
 
-char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* atl_type, char* atl_val) {
+char* alert(char* ast_type, char* atl_type, char* atl_val, char* resId) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -535,7 +536,7 @@ char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_ty
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R58333");
+    cJSON_AddStringToObject(root, "to", resId);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "alert-task");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -572,13 +573,13 @@ char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_ty
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);              
-    cJSON_AddStringToObject(con, "vndID", "68");                // Vendor ID same of every device 
-    cJSON_AddStringToObject(con, "appID", "04");                // 04: 30/70 Lighting
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", ASSET_ID);
+    cJSON_AddStringToObject(con, "pstID", PASSET_ID);              
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);                // Vendor ID same of every device 
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);                // 04: 30/70 Lighting
     cJSON_AddStringToObject(con, "msgTy", "02");                // 02: Alerts Data
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", ASSET_TYPE);
     cJSON_AddStringToObject(con, "altTy", atl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -593,7 +594,7 @@ char* alert(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_ty
     return json_string;
 }
 
-char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type,char* msg_type, char* ack_val) {
+char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val,char* msg_type) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -602,44 +603,42 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
         ESP_LOGE(TAG, "Error creating cJSON object.\n");
         return NULL;
     }
-
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "fr", "SIR68326");
     cJSON_AddStringToObject(root, "rqi", "ACKKkkkkkkkkkk");
     cJSON_AddNumberToObject(root, "ty", 4);
-    char *ot = ot_stamp();
+     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
         cJSON_Delete(root);
         return NULL;
     }
-
     cin = cJSON_AddObjectToObject(pc, "m2m:cin");
     if (!cin) {
         ESP_LOGE(TAG, "Error adding object 'm2m:cin'.\n");
         cJSON_Delete(root);
         return NULL;
     }
-
+    printf("6\n");
     lbl = cJSON_AddArrayToObject(cin, "lbl");
     if (!lbl) {
         ESP_LOGE(TAG, "Error adding array 'lbl'.\n");
         cJSON_Delete(root);
         return NULL;
     }
+    printf("7\n");
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
-
+    printf("8\n");
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
         ESP_LOGE(TAG, "Error adding object 'con'.\n");
         cJSON_Delete(root);
         return NULL;
     }
-
+    printf("9\n");
     cJSON_AddStringToObject(con, "devID", dev_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
@@ -650,15 +649,14 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
-    free(dgt); // Free the dgt string after use
-   
     cJSON_AddStringToObject(con, "ackVal", ack_val);
-
+    printf("10\n");
     cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
+    printf("11\n");
     cJSON_Delete(root);
-
+    printf("12\n");
     return json_string;
 }
 
@@ -1201,20 +1199,16 @@ void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
     }
 }
 
-void control_panel_alert() {
+void control_panel_alert(){
     // Read coil states once
     alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
     alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
 
     char *json_send;                
-    char *dev_ID = DEVICE_ID;                        // Device ID
-    char *pst_ID = PASSET_ID;     
-    char *ast_ID = ASSET_ID;
     char *app_ID = APP_TYPE;                        // 04: 30/70 Lighting
     char *ast_type = ASSET_TYPE;                    // 16: Switch Room Control Panel
     char *atl_val = NULL;                           // Always "1" because we send alert only when the value is 
     char *atl_type = NULL;                          // Alert Type        
-
     
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
@@ -1234,8 +1228,20 @@ void control_panel_alert() {
                         atl_type = "02";
                         printf("Alert string: %s\n", alert_1);
                     } 
-                    json_send = alert(dev_ID, ast_ID, pst_ID, app_ID, ast_type, atl_type, atl_val);
-                    publish_json(json_send);
+                    if (!mqtt_connected && !isRestarting) {
+                        // Save to file if not connected
+                        char filename[32];
+                        char* dgt = dgt_stamp();
+                        char* resId = ALTBUFCNT;
+                        json_send = alert(ast_type, atl_type, atl_val, resId);
+                        snprintf(filename, sizeof(filename), "alt_%s.json", dgt);
+                        create_file(filename, json_send);
+                    } else {
+                        // Publish via MQTT if connected
+                        char* resId = ALTCNT;
+                        json_send = alert(ast_type, atl_type, atl_val, resId);
+                        publish_json(json_send);
+                    }
                     free(json_send);
                 }
             }

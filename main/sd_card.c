@@ -179,6 +179,14 @@ void process_file(const char *file_path) {
         } else {
             printf("Failed to delete file: %s\n", file_path);
         }
+    } 
+    if(strstr(file_path, "alt_")) {
+        publish_json(updated_json);
+        if (remove(file_path) == 0) {
+            printf("File deleted successfully: %s\n", file_path);
+        } else {
+            printf("Failed to delete file: %s\n", file_path);
+        }
     }
 
     ESP_LOGI(TAG, "After processing, Free Heap: %" PRIu32, esp_get_free_heap_size());
@@ -215,9 +223,9 @@ void publish_sd_card_data(void *pvParameters) {
             if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
-            // if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
-            //     process_file(file_path);
-            // }
+            if (strstr(entry->d_name, "alt_") && strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
             // Free the dynamically allocated memory
             free(file_path);
         } else {
@@ -258,7 +266,7 @@ void process_all_files(const char *directory_path) {
             if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
-            if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
+            if (strstr(entry->d_name, "alt_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
             // Free the dynamically allocated memory

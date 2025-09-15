@@ -52,6 +52,7 @@ void alert_check(void *pvParameter);
 void sch_check(void *pvParameter);
 void rule_check(void *pvParameter);
 extern bool mqtt_connected;
+extern volatile bool isRestarting;
 extern esp_mqtt_client_handle_t client;
 extern TaskHandle_t rule_check_handle;
 extern TaskHandle_t sch_check_handle;
