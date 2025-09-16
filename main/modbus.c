@@ -290,11 +290,11 @@ float master_read_holding_register_float_test(uint16_t cid) {
             }
 
 
-            if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
-                ESP_LOGW(TAG, "Value out of range: %f (expected: [%f, %f])",
-                    value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
-                return NAN;
-            }
+            // if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
+            //     ESP_LOGW(TAG, "Value out of range: %f (expected: [%f, %f])",
+            //         value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
+            //     return NAN;
+            // }
         } else {
             ESP_LOGE(TAG, "Failed to read characteristic #%u (%s), err = 0x%x (%s).",
                      param_descriptor->cid,

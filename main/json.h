@@ -13,13 +13,13 @@
 #define ASSET_TYPE "13"
 #define APP_TYPE "02"
 
-#define DEVTMCNT     "R58463"   // DEVTMCNT
-#define MNTCNT       "R58467"   // MNTCNT
-#define ALTCNT       "R58466"   // ALTCNT
-#define ACKCNT       "R58472"   // ACKCNT
-#define MNTBUFCNT    "R58477"   // MNTBUFCNT
-#define ALTBUFCNT    "R58473"   // ALTBUFCNT
-#define ACKBUFCNT    "R58474"   // ACKBUFCNT
+#define DEVTMCNT     "R59909"   // DEVTMCNT
+#define MNTCNT       "R59911"   // MNTCNT
+#define ALTCNT       "R59912"   // ALTCNT
+#define ACKCNT       "R59922"   // ACKCNT
+#define MNTBUFCNT    "R59921"   // MNTBUFCNT
+#define ALTBUFCNT    "R59929"   // ALTBUFCNT
+#define ACKBUFCNT    "R59928"   // ACKBUFCNT
 
 extern bool alert_flag;
 
