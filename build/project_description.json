@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "mqtt_ssl",
-    "project_version":    "a88981f-dirty",
+    "project_version":    "c040354-dirty",
     "project_path":       "C:/Users/Admin/Desktop/onem2m-update",
     "idf_path":           "C:/Espressif/frameworks/esp-idf-v5.4.1",
     "build_dir":          "C:/Users/Admin/Desktop/onem2m-update/build",
