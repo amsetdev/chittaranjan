@@ -4,12 +4,12 @@
 #include "cJSON.h"
 #include <stdbool.h>
 
-#define DEVICE_AE_ID "SIR68aee"
-#define DEVICE_ID "0422500009"
+#define DEVICE_AE_ID "SIR68aef"
+#define DEVICE_ID "0422500010"
 #define VENDOR_ID "68"
 #define MQTT_PORT 8883
-#define ASSET_ID "0421300006"
-#define PASSET_ID "0420600001"
+#define ASSET_ID "0421300007"
+#define PASSET_ID "0420600002"
 #define ASSET_TYPE "13"
 #define APP_TYPE "02"
 

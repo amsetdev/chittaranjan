@@ -355,34 +355,34 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         
-        // if(cs_flag == 0) {
-        //     for(int i = 0; i < 7; i++) {
-        //         printf("cnt_name: %s , %d\n", cnt_name[i],i);
-        //         cnt_json = create_cnt(cnt_name[i],i);
-        //         if (cnt_json == NULL) {
-        //             ESP_LOGE(TAG, "Failed to create JSON string");
-        //             return;
-        //         }else{
-        //             ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
-        //         }
-        //         publish_json(cnt_json);
-        //     }
+        if(cs_flag == 0) {
+            for(int i = 0; i < 7; i++) {
+                printf("cnt_name: %s , %d\n", cnt_name[i],i);
+                cnt_json = create_cnt(cnt_name[i],i);
+                if (cnt_json == NULL) {
+                    ESP_LOGE(TAG, "Failed to create JSON string");
+                    return;
+                }else{
+                    ESP_LOGI(TAG, "container created: %s", cnt_name[i]);
+                }
+                publish_json(cnt_json);
+            }
 
 
-        //     for(int i = 0; i < 7; i++) {
-        //         printf("sub_name: %s , %d\n", sub_name[i],i);
-        //         cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
-        //         if (cnt_json == NULL) {
-        //             ESP_LOGE(TAG, "Failed to create JSON string");
-        //             return;
-        //         }else{
-        //             ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
-        //         }
-        //         publish_json(cnt_json);
-        //     }
+            for(int i = 0; i < 7; i++) {
+                printf("sub_name: %s , %d\n", sub_name[i],i);
+                cnt_json = create_cnt_sub(sub_name[i],nu[i], irId[i],i);
+                if (cnt_json == NULL) {
+                    ESP_LOGE(TAG, "Failed to create JSON string");
+                    return;
+                }else{
+                    ESP_LOGI(TAG, "subscription created: %s", sub_name[i]);
+                }
+                publish_json(cnt_json);
+            }
 
-        //     cs_flag = 1;
-        // }
+            cs_flag = 1;
+        }
         
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
