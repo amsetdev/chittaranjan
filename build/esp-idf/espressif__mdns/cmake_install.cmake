@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/Admin/Desktop/onem2m-update/managed_components/espressif__mdns
+# Install script for directory: C:/Users/Admin/Desktop/ONEM2MALL/esc-pf4/managed_components/espressif__mdns
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

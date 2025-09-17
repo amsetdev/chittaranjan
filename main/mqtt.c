@@ -66,10 +66,10 @@ char *rec_json;
 char *alert_type = "01";
 char *ack_val;
 
-uint32_t sensor_tp = 5000;
-uint32_t ext_monitoring1_tp = 5000;
-uint32_t monitoring1_tp = 5000;
-uint32_t check_tp = 5000;
+uint32_t sensor_tp = 1000;
+uint32_t ext_monitoring1_tp = 1000;
+uint32_t monitoring1_tp = 1000;
+uint32_t check_tp = 1000;
 uint32_t json_len;
 
 cJSON *devID, *astID, *pstID, *vndID, *appID, *dgt, *msgTy;
@@ -681,9 +681,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
                 //assign ctlval to one of the timeperiod
-                monitoring1_tp = 5000;
-                ext_monitoring1_tp = 5000;
-                sensor_tp = 5000;
+                monitoring1_tp = 1000;
+                ext_monitoring1_tp = 1000;
+                sensor_tp = 1000;
                 json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
                 publish_json(json_resp);
             }
@@ -850,7 +850,7 @@ void monitoring1(void *pvParameter) {
     uint8_t mon_offset = 8;
     while (1) {
         struct tm timeinfo = getClock(); 
-        if (alert_flag || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+        if (alert_flag || (timeinfo.tm_min % 5 == 0 && last_sent_minute != timeinfo.tm_min)) {   
             last_sent_minute = timeinfo.tm_min;
             if (!mqtt_connected && !isRestarting) {
                 // Save to file if not connected

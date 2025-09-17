@@ -18,8 +18,8 @@ end
 
 # Load bootloader symbols
 set confirm off
-    add-symbol-file C:/Users/Admin/Desktop/onem2m-update/build/bootloader/bootloader.elf
+    add-symbol-file C:/Users/Admin/Desktop/ONEM2MALL/esc-pf4/build/bootloader/bootloader.elf
 set confirm on
 
 # Load application symbols
-file C:/Users/Admin/Desktop/onem2m-update/build/mqtt_ssl.elf
+file C:/Users/Admin/Desktop/ONEM2MALL/esc-pf4/build/mqtt_ssl.elf

@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/Admin/Desktop/onem2m-update/main/ca.crt
+/* * Data converted from C:/Users/Admin/Desktop/ONEM2MALL/esc-pf4/main/ca.crt
  * (null byte appended)
  */
 .data
