@@ -885,21 +885,21 @@ void monitoring1(void *pvParameter) {
 }
 
 
-// void sensor(void *pvParameter) {
-//     char *json_send;
-//     char *dev_ID = "0422500005";
-//     // char *astID[2] = {"0421500002","0421600002"};
-//     char* ast_ID = "0421600002";
-//     char *pst_ID = "0421100002";
-//     char* ast_type = "05";
-//     while (1) {
-//         json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type);
-//         publish_json(json_send);
-//         free(json_send); // Free the JSON string after publishing
-//         // Delay for the next occurrence
-//         vTaskDelay(pdMS_TO_TICKS(sensor_tp));
-//     }
-// }
+void sensor(void *pvParameter) {
+    char *json_send;
+    char *dev_ID = "0422500005";
+    // char *astID[2] = {"0421500002","0421600002"};
+    char* ast_ID = "0421600002";
+    char *pst_ID = "0421100002";
+    char* ast_type = "05";
+    while (1) {
+        json_send = sensor_values(dev_ID, ast_ID, pst_ID, ast_type);
+        publish_json(json_send);
+        free(json_send); // Free the JSON string after publishing
+        // Delay for the next occurrence
+        vTaskDelay(pdMS_TO_TICKS(sensor_tp));
+    }
+}
 
 void alert_check(void *pvParameter) {
     while(1) {

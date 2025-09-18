@@ -525,7 +525,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
     return json_string;
 }
 
-char* alert(char* ast_type, char* atl_type, char* atl_val, char* resId) {
+char* alert(char* atl_type, char* atl_val, char* resId) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -574,12 +574,12 @@ char* alert(char* ast_type, char* atl_type, char* atl_val, char* resId) {
     }
 
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", ASSET_ID);
-    cJSON_AddStringToObject(con, "pstID", PASSET_ID);              
-    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);                // Vendor ID same of every device 
-    cJSON_AddStringToObject(con, "appID", APP_TYPE);                // 04: 30/70 Lighting
-    cJSON_AddStringToObject(con, "msgTy", "02");                // 02: Alerts Data
-    cJSON_AddStringToObject(con, "astTy", ASSET_TYPE);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);              
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);                       // Vendor ID same of every device 
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);                        // 04: 30/70 Lighting
+    cJSON_AddStringToObject(con, "msgTy", "02");                            // 02: Alerts Data
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);            // Asset Type same of every device
     cJSON_AddStringToObject(con, "altTy", atl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -1199,6 +1199,28 @@ void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
     }
 }
 
+// Separate function for alert handling
+static void send_or_save_alert(const char* alert_type, const char* alert_value, bool save_to_file) {
+    char* resId = mqtt_connected ? ALTCNT : ALTBUFCNT;
+    char* json_send = alert(alert_type, alert_value, resId);
+    
+    if (json_send == NULL) {
+        ESP_LOGE(TAG, "Failed to create alert JSON string");
+        return;
+    }
+
+    if (save_to_file) {
+        char filename[32];
+        char* dgt = dgt_stamp();
+        snprintf(filename, sizeof(filename), "alt_%s.json", dgt);
+        create_file(filename, json_send);
+    } else {
+        publish_json(json_send);
+    }
+
+    free(json_send);
+}
+
 void control_panel_alert(){
     // Read coil states once
     alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
@@ -1206,42 +1228,21 @@ void control_panel_alert(){
     alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
 
     char *json_send;                
-    char *app_ID = APP_TYPE;                                    // 04: 30/70 Lighting
-    char *ast_type = NULL;                                      // 16: Switch Room Control Panel
     char *atl_val = NULL;                                       // Always "1" because we send alert only when the value is 
     char *atl_type = NULL;                                      // Alert Type        
-    
+    const char* alert_types[] = {"09", "02", "06"};
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
         alert_flag = 1;
-        if(alert_flag == 1) {
             for (uint8_t i = 0; i < 3; i++) {
                 if (alert_1[i] != alert_pre_1[i]) {
-                    if (alert_1[i] == '0') {
-                        atl_val = "0";
-                    } else if (alert_1[i] == '1') {
-                        atl_val = "1";
-                    }
-
-                    if (i == 0) {
-                        atl_type = "09";
-                        printf("Alert string: %s\n", alert_1);
-                    } else if (i == 1) {
-                        atl_type = "02";
-                        printf("Alert string: %s\n", alert_1);
-                    } else if (i == 2) {
-                        atl_type = "06";
-                        printf("Alert string: %s\n", alert_1);
-                    }
-
-                    json_send = alert(ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
-                    publish_json(json_send);
-                    free(json_send);
+                    char* atl_val = (alert_1[i] == '1') ? "1" : "0";
+                    printf("Alert string: %s\n", alert_1);
+                    send_or_save_alert(alert_types[i], atl_val, (!mqtt_connected && !isRestarting));
                 }
             }
-        }
-        strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(4) - 1);
-        alert_pre_1[sizeof(4) - 1] = '\0';  
+        strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(alert_pre_1) - 1);
+        alert_pre_1[sizeof(alert_pre_1) - 1] = '\0';  
     }
     alert_flag = 0; // Reset alert flag after sending alerts
 

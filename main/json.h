@@ -42,7 +42,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal);
 // char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID);
 char* monitoring(char* appID, char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy);
 char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type);
-char* alert(char* ast_type, char* atl_type, char* atl_val, char* resId);
+char* alert(char* atl_type, char* atl_val, char* resId);
 char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_id, char* sch_type, char* status);
 char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val,char* msg_type);
 char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val);
