@@ -839,35 +839,46 @@ void mqtt_app_start(void) {
     esp_mqtt_client_start(client);
 }
 
+static void send_or_save_json(const char* resId, DeviceConfig* device, bool save_to_file) {
+    char *json_send;
+    uint8_t mon_offset = 8;
+    json_send = monitoring(appID, "01", &mon_offset, resId, device->assetId, device->passetId, device->assetType);
+    if (json_send == NULL) {
+        ESP_LOGE(TAG, "Failed to create JSON string");
+        return; // Skip this iteration if JSON creation failed
+    }
+
+    if (save_to_file) {
+        char filename[32];
+        char* dgt = dgt_stamp();
+        snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
+        create_file(filename, json_send);
+    } else {
+        publish_json(json_send);
+    }
+
+    free(json_send); // Free the JSON string after publishing or saving
+}
+
 void monitoring1(void *pvParameter) {
     char *json_send;
-    char *dev_ID = DEVICE_ID;
-    char* ast_ID = ASSET_ID;                // In Loop
-    char *pst_ID = PASSET_ID;               // In Loop
-    char *appID = APP_TYPE;                 // 04: 30/70 Lighting   (Note : It change for different Application)
+    uint8_t devNo = 0;
+    char* ast_ID = NULL;                // In Loop
+    char *pst_ID = NULL;               // In Loop
     char *msgTy = "01";                     //01: Energy Meter Data/Sensor Data
-    char *astTy = ASSET_TYPE;               //15: Switch Room Meter  (Note : It change for different Application)
-    uint8_t mon_offset = 8;
+    char *astTy = NULL;               //15: Switch Room Meter  (Note : It change for different Application)
     while (1) {
+        uint8_t mon_offset = 8;
         struct tm timeinfo = getClock(); 
         if (alert_flag || (timeinfo.tm_min % 5 == 0 && last_sent_minute != timeinfo.tm_min)) {   
             last_sent_minute = timeinfo.tm_min;
-            if (!mqtt_connected && !isRestarting) {
-                // Save to file if not connected
-                char filename[32];
-                char* dgt = dgt_stamp();
-                char* resId = MNTBUFCNT;
-                json_send = monitoring( appID, msgTy, mon_offset, resId);
-                snprintf(filename, sizeof(filename), "tel_%s.json", dgt);
-                create_file(filename, json_send);
-            } else {
-                // Publish via MQTT if connected
-                char* resId = MNTCNT;
-                json_send = monitoring( appID, msgTy, mon_offset, resId);
-                publish_json(json_send);
+            char* resId = mqtt_connected ? MNTCNT : MNTBUFCNT;
+
+            for (uint8_t i = 1; i < 3; i++) {
+                send_or_save_json(resId, &devices[i], (!mqtt_connected && !isRestarting));
+                vTaskDelay(pdMS_TO_TICKS(200));
             }
             alert_flag = false; // Reset alert flag after sending
-            free(json_send);        // Free the JSON string after publishing
         }
         vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
     }
@@ -897,52 +908,52 @@ void alert_check(void *pvParameter) {
     }
 }
 
-// void sch_check(void *pvParameter)
-// {
-//     while (1)
-//     {
-//         for (size_t i = 0; i < sch_count; i++)
-//         {
-//             printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
-//             struct tm raw_ts = getClock();
-//             raw_ts.tm_hour -= 5; // Convert from UTC to IST
-//             raw_ts.tm_min -= 30; // Convert from UTC to IST
-//             uint64_t timestamp = mktime(&raw_ts);
-//             timestamp *= 1000; // Convert to milliseconds
-//             uint8_t w_day = raw_ts.tm_wday;
-//             uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
-//             char *wkdy = sch_arr[i].wkdy;
-//             bool is_weekday = (wkdy[w_day] == '0'); // Check if today is weekday off ?
-//             if (is_weekday) continue; // Skip if today is a weekday off
-//             if (sch_arr[i].sts == 1)
-//             {
-//                 switch (sch_arr[i].schTy)
-//                 {
-//                 case 1: // NO ACTION
-//                     schedule_write_1(tms, tme, timestamp);
-//                     break;
-//                 case 2: // Time Based
-//                     schedule_write(tms, tme, timestamp);
-//                     break;
-//                 case 3: // Running Hour
-//                     schedule_write(tms, tme, timestamp);
-//                     break;
-//                 case 4: // Restricted
-//                     if(tme > timestamp){
-//                         restricted = true; // Set restricted mode if end time is greater than current time
-//                     }
-//                     restricted = false; // Reset restricted mode if end time is less than current time
-//                     break;
-//                 default:
-//                     printf("Invalid schedule type\n");
-//                     break;
-//                 }
-//             }
-//             vTaskDelay(pdMS_TO_TICKS(10));
-//         }
-//         vTaskDelay(pdMS_TO_TICKS(500));
-//     }
-// }
+void sch_check(void *pvParameter)
+{
+    while (1)
+    {
+        for (size_t i = 0; i < sch_count; i++)
+        {
+            printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
+            struct tm raw_ts = getClock();
+            raw_ts.tm_hour -= 5; // Convert from UTC to IST
+            raw_ts.tm_min -= 30; // Convert from UTC to IST
+            uint64_t timestamp = mktime(&raw_ts);
+            timestamp *= 1000; // Convert to milliseconds
+            uint8_t w_day = raw_ts.tm_wday;
+            uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
+            char *wkdy = sch_arr[i].wkdy;
+            bool is_weekday = (wkdy[w_day] == '0'); // Check if today is weekday off ?
+            if (is_weekday) continue; // Skip if today is a weekday off
+            if (sch_arr[i].sts == 1)
+            {
+                switch (sch_arr[i].schTy)
+                {
+                case 1: // NO ACTION
+                    schedule_write_1(tms, tme, timestamp);
+                    break;
+                case 2: // Time Based
+                    schedule_write(tms, tme, timestamp);
+                    break;
+                case 3: // Running Hour
+                    schedule_write(tms, tme, timestamp);
+                    break;
+                case 4: // Restricted
+                    if(tme > timestamp){
+                        restricted = true; // Set restricted mode if end time is greater than current time
+                    }
+                    restricted = false; // Reset restricted mode if end time is less than current time
+                    break;
+                default:
+                    printf("Invalid schedule type\n");
+                    break;
+                }
+            }
+            vTaskDelay(pdMS_TO_TICKS(10));
+        }
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
 
 // void rule_check(void *pvParameter) {
 //     char *json_send;

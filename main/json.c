@@ -326,7 +326,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     return json_string;
 }
 
-char* monitoring(char* appID, char* msgTy, uint8_t mon_offset, char* resId) {  // changes : to, devId,astId
+char* monitoring(char* appID, char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -375,12 +375,12 @@ char* monitoring(char* appID, char* msgTy, uint8_t mon_offset, char* resId) {  /
     }
     
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", ASSET_ID);
-    cJSON_AddStringToObject(con, "pstID", PASSET_ID);
+    cJSON_AddStringToObject(con, "astID", astId);
+    cJSON_AddStringToObject(con, "pstID", pstId);
     cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
-    cJSON_AddStringToObject(con, "appID", appID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", msgTy);
-    cJSON_AddStringToObject(con, "astTy", ASSET_TYPE);
+    cJSON_AddStringToObject(con, "astTy", astTy);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     
@@ -429,14 +429,14 @@ char* monitoring(char* appID, char* msgTy, uint8_t mon_offset, char* resId) {  /
     uint8_t size = (uint8_t)(sizeof(keys) / sizeof(keys[0]));
     printf("size is %d:",size);
     for(uint8_t i = 0 ; i < size; i++) {
-        float val = master_read_holding_register_float_test(mon_offset);
+        float val = master_read_holding_register_float_test(*mon_offset);
         cJSON_AddNumberToObject(con, keys[i], val);
-        mon_offset++;
+        (*mon_offset)++;
     }
     cJSON_AddStringToObject(root, "rvi", "3");
     json_string = cJSON_Print(root);
     cJSON_Delete(root); 
-    printf("mon_offset %d:",mon_offset);
+    printf("mon_offset %d:",*mon_offset);
     return json_string;
 }
 
@@ -1136,11 +1136,11 @@ static bool stop_operation(){
 
 void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp) {
     char *json_send;
-    char *ast_ID = "0420400001";
-    char *dev_ID = "0422500005";
-    char *pst_ID = "0421100002";
-    char *app_ID = "04";
-    char *ast_type = "04";
+    char *ast_ID = ASSET_ID;
+    char *dev_ID = ASSET_ID;
+    char *pst_ID = PASSET_ID;
+    char *app_ID = APP_TYPE;
+    char *ast_type = ASSET_TYPE;
     char *sch_type = "1";
     char *sch_id = "1";
     char *status = "1";
@@ -1176,11 +1176,11 @@ void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp) {
 
 void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
     char *json_send;
-    char *ast_ID = "0420400001";
-    char *dev_ID = "0422500005";
-    char *pst_ID = "0421100002";
-    char *app_ID = "04";
-    char *ast_type = "04";
+    char *ast_ID = ASSET_ID;
+    char *dev_ID = DEVICE_ID;
+    char *pst_ID = PASSET_ID;
+    char *app_ID = APP_TYPE;
+    char *ast_type = ASSET_TYPE;
     char *sch_type = "1";
     char *sch_id = "1";
     char *status = "1";
@@ -1203,45 +1203,39 @@ void control_panel_alert(){
     // Read coil states once
     alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
     alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
+    alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
 
     char *json_send;                
-    char *app_ID = APP_TYPE;                        // 04: 30/70 Lighting
-    char *ast_type = ASSET_TYPE;                    // 16: Switch Room Control Panel
-    char *atl_val = NULL;                           // Always "1" because we send alert only when the value is 
-    char *atl_type = NULL;                          // Alert Type        
+    char *app_ID = APP_TYPE;                                    // 04: 30/70 Lighting
+    char *ast_type = NULL;                                      // 16: Switch Room Control Panel
+    char *atl_val = NULL;                                       // Always "1" because we send alert only when the value is 
+    char *atl_type = NULL;                                      // Alert Type        
     
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
-        alert_flag = true;
-        if(alert_flag == true) {
-            for (uint8_t i = 0; i < 2; i++) {
+        alert_flag = 1;
+        if(alert_flag == 1) {
+            for (uint8_t i = 0; i < 3; i++) {
                 if (alert_1[i] != alert_pre_1[i]) {
                     if (alert_1[i] == '0') {
                         atl_val = "0";
                     } else if (alert_1[i] == '1') {
                         atl_val = "1";
                     }
+
                     if (i == 0) {
                         atl_type = "09";
                         printf("Alert string: %s\n", alert_1);
                     } else if (i == 1) {
                         atl_type = "02";
                         printf("Alert string: %s\n", alert_1);
-                    } 
-                    if (!mqtt_connected && !isRestarting) {
-                        // Save to file if not connected
-                        char filename[32];
-                        char* dgt = dgt_stamp();
-                        char* resId = ALTBUFCNT;
-                        json_send = alert(ast_type, atl_type, atl_val, resId);
-                        snprintf(filename, sizeof(filename), "alt_%s.json", dgt);
-                        create_file(filename, json_send);
-                    } else {
-                        // Publish via MQTT if connected
-                        char* resId = ALTCNT;
-                        json_send = alert(ast_type, atl_type, atl_val, resId);
-                        publish_json(json_send);
+                    } else if (i == 2) {
+                        atl_type = "06";
+                        printf("Alert string: %s\n", alert_1);
                     }
+
+                    json_send = alert(ast_ID[1], pst_ID, app_ID, ast_type[1], atl_type, atl_val);
+                    publish_json(json_send);
                     free(json_send);
                 }
             }
@@ -1249,5 +1243,7 @@ void control_panel_alert(){
         strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(4) - 1);
         alert_pre_1[sizeof(4) - 1] = '\0';  
     }
+    alert_flag = 0; // Reset alert flag after sending alerts
+
 }
 
