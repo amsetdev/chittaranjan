@@ -21,9 +21,9 @@ extern DeviceConfig devices[];
 #define DEVTMCNT     "R61014"   // DEVTMCNT
 #define MNTCNT       "R61017"   // MNTCNT
 #define ALTCNT       "R61019"   // ALTCNT
-#define ACKCNT       "R61014"   // ACKCNT
+#define ACKCNT       "R61026"   // ACKCNT
 #define MNTBUFCNT    "R61028"   // MNTBUFCNT
-#define ALTBUFCNT    "R61041"   // ALTBUFCNT
+#define ALTBUFCNT    "R61035"   // ALTBUFCNT
 #define ACKBUFCNT    "R61041"   // ACKBUFCNT
 
 extern bool alert_flag;
@@ -38,7 +38,7 @@ char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, cha
 char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type);
 char* alert(char* atl_type, char* atl_val, char* resId);
 char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_id, char* sch_type, char* status);
-char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val,char* msg_type);
+char* control_ack(char* ctl_type, char* ack_val ,char* msg_type);
 char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val);
 char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val);
 char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_no, char* sch_id);

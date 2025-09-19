@@ -22,4 +22,4 @@ set confirm off
 set confirm on
 
 # Load application symbols
-file C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader/bootloader.elf
+file C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader/bootloader.elf

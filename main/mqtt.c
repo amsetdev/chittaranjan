@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <sys/param.h>
 #include <string.h>
+#include <inttypes.h>
 #include "mqtt.h"
 #include "json.h"
 #include <time.h>
@@ -21,6 +22,7 @@ static int mqtt_len = 0; // Track received data length
 bool mqtt_connected = false; // Flag to indicate MQTT connection status
 uint8_t last_sent_minute = 0;
 uint8_t reconntect = 0;
+uint32_t frequency; // default frequency in minutes
 volatile bool isRestarting = false;
 esp_mqtt_client_handle_t client; //= event->client;
 TaskHandle_t rule_check_handle = NULL;
@@ -128,6 +130,64 @@ uint64_t convert_to_milliseconds(const char *time_str) {
     printf("Converted time in milli: %lld\n", (uint64_t)epoch_time);
 
     return (uint64_t)epoch_time * 1000;                                              // Convert to milliseconds
+}
+
+bool save_frequency(uint32_t freq) {
+    nvs_handle_t nvs_handle;
+    esp_err_t err;
+
+    // Open NVS namespace
+    err = nvs_open("frequency", NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        printf("Error (%s) opening NVS handle!\n", esp_err_to_name(err));
+        return false;
+    }
+
+    // Store frequency
+    err = nvs_set_u32(nvs_handle, "frequency", freq);
+    if (err == ESP_OK) {
+        printf("Frequency %" PRIu32 " stored successfully!\n", freq);
+    } else {
+        printf("Error storing frequency: %s\n", esp_err_to_name(err));
+        nvs_close(nvs_handle);
+        return false;
+    }
+
+    // Commit and close
+    err = nvs_commit(nvs_handle);
+    nvs_close(nvs_handle);
+
+    if (err != ESP_OK) {
+        printf("Error committing frequency to NVS: %s\n", esp_err_to_name(err));
+        return false;
+    }
+
+    return true;
+}
+
+uint32_t load_frequency(void) {
+    nvs_handle_t nvs_handle;
+    esp_err_t err;
+    uint32_t freq = 5; // default if not found
+
+    err = nvs_open("frequency", NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        printf("Error (%s) opening NVS handle for read!\n", esp_err_to_name(err));
+        return freq;
+    }
+
+    err = nvs_get_u32(nvs_handle, "frequency", &freq);
+    if (err == ESP_OK) {
+        printf("Loaded frequency = %"PRIu32"\n", freq);
+    } else if (err == ESP_ERR_NVS_NOT_FOUND) {
+        printf("No stored frequency found, using default\n");
+        freq = 5; // or whatever your default is
+    } else {
+        printf("Error reading frequency: %s\n", esp_err_to_name(err));
+    }
+
+    nvs_close(nvs_handle);
+    return freq;
 }
 
 void store_nvs(const char *namespace, const char *key, void *data, size_t element, size_t count) {
@@ -344,7 +404,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
         }
-        snprintf(topic_1, sizeof(topic_1),  "/oneM2M/req/irnconn/%s/CSE001/json", DEVICE_AE_ID);
+        snprintf(topic_1, sizeof(topic_1),  "/oneM2M/req/CSE001/%s/json", DEVICE_AE_ID);
         msg_id = esp_mqtt_client_subscribe(client, topic_1, 1);
         if(msg_id < 0) {
             ESP_LOGE(TAG, "Failed to subscribe to topic_1: %s", topic_1);
@@ -354,8 +414,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
         }
 
-        
-        // if(cs_flag == 0) {
+
+        // // if(cs_flag == 0) {
         //     for(int i = 0; i < 7; i++) {
         //         printf("cnt_name: %s , %d\n", cnt_name[i],i);
         //         cnt_json = create_cnt(cnt_name[i],i);
@@ -577,13 +637,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                         char* ack_val = master_read_coil(7) ? "1" : "0";            // Assuming this function reads the coil value for ACK
                         if (strcmp(ack_val, "1") == 0)
                         {
-                            json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, msg_type, ack_val);
+                            json_resp = control_ack(ctl_type, ack_val, msg_type);
                             printf("json_resp: %s\n", json_resp);
                             printf(" ack_val: %s\n", ack_val);
                             publish_json(json_resp);
                         }
                     }
-                  
+                
                 }
                 else if (strcmp(ctl_Val, "0") == 0)
                 {
@@ -597,7 +657,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                         char* ack_val = master_read_coil(7) ? "1" : "0";    // Assuming this function reads the coil value for ACK
                         if (strcmp(ack_val, "0") == 0)
                         {
-                            json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, msg_type, ack_val);
+                            json_resp = control_ack(ctl_type, ack_val, msg_type);
                             printf("json_resp: %s\n", json_resp);
                             printf(" ack_val: %s\n", ack_val);
                             publish_json(json_resp);
@@ -613,8 +673,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 unt = cJSON_GetObjectItem(con, "meters");
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                char* msg_type = "03";
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
+                char* ack_val = "1";
+                json_resp = control_ack(ctl_type, ack_val, msg_type);
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "05") == 0) {
@@ -665,7 +725,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             else if(strcmp(ctl_type, "08") == 0) {
                 //reset rule
                 //rest rules via modbus
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
+                char* ack_val = "1";
+                json_resp = control_ack(ctl_type, ack_val, msg_type);
                 publish_json(json_resp);
                 clear_rules();
             }
@@ -673,29 +734,60 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 //get existing asset frequency
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
+                uint32_t freq = load_frequency();
+                char freqstr[6];
+                snprintf(freqstr, sizeof(freqstr), "%" PRIu32, freq * 60);
+                json_resp = control_ack(ctl_type, freqstr, msg_type);
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "10") == 0) {
-                //change asset frequency
+                // Change asset frequency
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                //assign ctlval to one of the timeperiod
-                monitoring1_tp = 1000;
-                ext_monitoring1_tp = 1000;
-                sensor_tp = 1000;
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
-                publish_json(json_resp);
+
+                // Extract string from ctlVal
+                char *ctlVal_str = cJSON_GetStringValue(ctlVal);
+                if (ctlVal_str == NULL) {
+                    printf("Error: ctlVal is not a valid string\n");
+                    char *ack_val = "0"; // Indicate failure
+                    json_resp = control_ack(ctl_type, ack_val, msg_type);
+                    publish_json(json_resp);
+                    return;
+                }
+
+                // Convert the string to a number
+                char *endptr;
+                uint32_t freTemp = (uint32_t) strtoul(ctlVal_str, &endptr, 10);
+                if (endptr == ctlVal_str || *endptr != '\0') {
+                    printf("Error: Invalid number in ctlVal: %s\n", ctlVal_str);
+                    char *ack_val = "0"; // Indicate failure
+                    json_resp = control_ack(ctl_type, ack_val, msg_type);
+                    publish_json(json_resp);
+                    return;
+                }
+                frequency = freTemp/60;
+                if(save_frequency(frequency)){
+                    char* ack_val = "1";
+                    json_resp = control_ack(ctl_type, ack_val, msg_type);
+                    publish_json(json_resp);
+                    printf("Frequency updated to: %"PRIu32" \n", load_frequency());
+                } else {
+                    char *ack_val = "0";                            // Indicate failure
+                    json_resp = control_ack(ctl_type, ack_val, msg_type);
+                    publish_json(json_resp);
+                    return;
+                }
+                printf("New frequency saved: %"PRIu32"\n", frequency);
             }
             else if(strcmp(ctl_type, "11") == 0) {
                 //change asset scan time
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
-                json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
+                char* ack_val = "1";
+                json_resp = control_ack(ctl_type, ack_val, msg_type);
                 publish_json(json_resp);
             }
-        }
-        
+        }        
         else if(strcmp(label, "SCHCNT") == 0) {
             ESP_LOGI(TAG, "label: %s\n", label);
             con =  cJSON_GetObjectItem(m2m_cin, "con");
@@ -771,7 +863,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             //send rule via modbus
             char* msg_type = "07";
 
-            json_resp = control_ack(dev_ID, ast_ID, pst_ID, app_ID, ctl_type, ast_type, "1", msg_type);
+            json_resp = control_ack(ctl_type, "1", msg_type);
             publish_json(json_resp);
             add_rule(rule_ID,val_H,val_L,ast_DH,act_H,ast_DL,act_L);
             if(rule_arr == NULL){
@@ -871,7 +963,7 @@ void monitoring1(void *pvParameter) {
     while (1) {
         uint8_t mon_offset = 8;
         struct tm timeinfo = getClock(); 
-        if (alert_flag || (timeinfo.tm_min % 5 == 0 && last_sent_minute != timeinfo.tm_min)) {   
+        if (alert_flag || (timeinfo.tm_min % frequency == 0 && last_sent_minute != timeinfo.tm_min)) {   
             last_sent_minute = timeinfo.tm_min;
             char* resId = mqtt_connected ? MNTCNT : MNTBUFCNT;
 

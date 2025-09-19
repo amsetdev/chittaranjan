@@ -8,7 +8,7 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "protocol_examples_common.h"
-
+#include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/event_groups.h"
@@ -83,6 +83,8 @@ void app_main(void)
             }
         }
     }
+    frequency = load_frequency();
+    printf("Frequency loaded in main: %" PRIu32 "\n", frequency);
     xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
     xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
     xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);

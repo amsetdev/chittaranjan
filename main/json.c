@@ -213,11 +213,11 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15182");              // ( Device to Cloud on “DEVTMCNT” container);
+    cJSON_AddStringToObject(root, "to", DEVTMCNT);              // ( Device to Cloud on “DEVTMCNT” container);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
-    cJSON_AddStringToObject(root, "msgTy", "04");
+    cJSON_AddStringToObject(root, "msgTy", "04");                   // Message Type 04 - Time Sync
 
     cJSON_AddStringToObject(root, "ot", "");
 
@@ -251,15 +251,15 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID","0422500005");
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
     cJSON_AddStringToObject(con, "vndID","68");
-    cJSON_AddStringToObject(con, "msgTy","04");
+    cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "imei","");
     cJSON_AddStringToObject(con, "cidFg","M");
-    cJSON_AddStringToObject(con, "cid","08:D1:F9:A1:9C:90");
+    cJSON_AddStringToObject(con, "cid", "08:D1:F9:A1:9C:90");
     cJSON_AddStringToObject(con, "fwVer","1.0");
-    cJSON_AddNumberToObject(con, "lat",18.703747);
-    cJSON_AddNumberToObject(con, "lng",73.785453);
+    cJSON_AddNumberToObject(con, "lat", 18.703747);
+    cJSON_AddNumberToObject(con, "lng", 73.785453);
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -269,7 +269,7 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
     return json_string;
 }
 
-char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : to, devId
+char* connect_timesync_ack_response(char* dev_ID, char* acVal) {        // changes : to, devId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -280,7 +280,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");              // (device to Cloud on ACKCNT container);
+    cJSON_AddStringToObject(root, "to", ACKCNT);              // (device to Cloud on ACKCNT container);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "m_timeresp7633");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -317,7 +317,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0422500005");
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
     cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "ctlTy", "03");
@@ -601,7 +601,7 @@ char* alert(char* atl_type, char* atl_val, char* resId) {
     return json_string;
 }
 
-char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val,char* msg_type) {
+char* control_ack(char* ctl_type, char* ack_val ,char* msg_type) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -611,9 +611,9 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
         return NULL;
     }
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "ACKKkkkkkkkkkk");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "rqi", "control-ack-task");
     cJSON_AddNumberToObject(root, "ty", 4);
      char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -646,24 +646,21 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
         return NULL;
     }
     printf("9\n");
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", msg_type);
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     cJSON_AddStringToObject(con, "ackVal", ack_val);
-    printf("10\n");
     cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
-    printf("11\n");
     cJSON_Delete(root);
-    printf("12\n");
     return json_string;
 }
 

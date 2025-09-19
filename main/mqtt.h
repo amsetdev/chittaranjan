@@ -36,7 +36,9 @@ extern Rules *rule_arr;
 extern Schedule *sch_arr;
 extern size_t rule_count;
 extern size_t sch_count;
+extern uint32_t frequency;
 
+uint32_t load_frequency(void);
 void load_nvs(const char *namespace, const char *key, void** arr,size_t element_size, size_t *count);
 
 void mqtt_app_start(void);

@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/managed_components/espressif__esp-modbus
+# Install script for directory: C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/managed_components/espressif__esp-modbus
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

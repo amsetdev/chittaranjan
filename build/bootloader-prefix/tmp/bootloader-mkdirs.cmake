@@ -10,18 +10,18 @@ if(NOT EXISTS "C:/Espressif/frameworks/esp-idf-v5.4.1/components/bootloader/subp
   file(MAKE_DIRECTORY "C:/Espressif/frameworks/esp-idf-v5.4.1/components/bootloader/subproject")
 endif()
 file(MAKE_DIRECTORY
-  "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader"
-  "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix"
-  "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix/tmp"
-  "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix/src/bootloader-stamp"
-  "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix/src"
-  "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix/src/bootloader-stamp"
+  "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader"
+  "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix"
+  "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix/tmp"
+  "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix/src/bootloader-stamp"
+  "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix/src"
+  "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix/src/bootloader-stamp"
 )
 
 set(configSubDirs )
 foreach(subDir IN LISTS configSubDirs)
-    file(MAKE_DIRECTORY "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix/src/bootloader-stamp/${subDir}")
+    file(MAKE_DIRECTORY "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix/src/bootloader-stamp/${subDir}")
 endforeach()
 if(cfgdir)
-  file(MAKE_DIRECTORY "C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/bootloader-prefix/src/bootloader-stamp${cfgdir}") # cfgdir has leading slash
+  file(MAKE_DIRECTORY "C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/bootloader-prefix/src/bootloader-stamp${cfgdir}") # cfgdir has leading slash
 endif()

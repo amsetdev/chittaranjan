@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/build/esp-idf/mbedtls/x509_crt_bundle
+/* * Data converted from C:/Users/Admin/Desktop/ONEM2MALL/nanded-light-pf-4/build/esp-idf/mbedtls/x509_crt_bundle
  */
 .data
 #if !defined (__APPLE__) && !defined (__linux__)
