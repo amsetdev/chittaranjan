@@ -421,9 +421,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_DATA:
         
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
-        printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
+        printf("TOPIC from ccsp=%.*s\r\n", event->topic_len, event->topic);
             
-        printf("DATA=%.*s\r\n", event->data_len, event->data);
+        printf("DATA from ccsp=%.*s\r\n", event->data_len, event->data);
         ESP_LOGI(TAG, );
         // Parse JSON data
         // Allocate a buffer with room for a null terminator
@@ -483,7 +483,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         cJSON *m2m_sgn = cJSON_GetObjectItem(pc, "m2m:sgn");
         if (!m2m_sgn) {
-            ESP_LOGE(TAG, "Missing 'm2m:sgn' in JSON");
+            // ESP_LOGE(TAG, "Missing 'm2m:sgn' in JSON");
             cJSON_Delete(root);
             return;
         }
@@ -842,7 +842,8 @@ void mqtt_app_start(void) {
 static void send_or_save_json(const char* resId, DeviceConfig* device, bool save_to_file) {
     char *json_send;
     uint8_t mon_offset = 8;
-    json_send = monitoring(appID, "01", &mon_offset, resId, device->assetId, device->passetId, device->assetType);
+    // "01" : message type for monitoring data
+    json_send = monitoring("01", &mon_offset, resId, device->assetId, device->passetId, device->assetType);
     if (json_send == NULL) {
         ESP_LOGE(TAG, "Failed to create JSON string");
         return; // Skip this iteration if JSON creation failed
@@ -923,8 +924,8 @@ void sch_check(void *pvParameter)
             uint8_t w_day = raw_ts.tm_wday;
             uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
             char *wkdy = sch_arr[i].wkdy;
-            bool is_weekday = (wkdy[w_day] == '0'); // Check if today is weekday off ?
-            if (is_weekday) continue; // Skip if today is a weekday off
+            bool is_weekday = (wkdy[w_day] == '0');             // Check if today is weekday off ?
+            if (is_weekday) continue;                           // Skip if today is a weekday off
             if (sch_arr[i].sts == 1)
             {
                 switch (sch_arr[i].schTy)

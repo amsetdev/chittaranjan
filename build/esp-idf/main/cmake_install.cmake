@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/Admin/Desktop/ONEM2MALL/esc-pf4/main
+# Install script for directory: C:/Users/Admin/Desktop/ONEM2MALL/SIR68b23/main
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

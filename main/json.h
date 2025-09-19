@@ -10,13 +10,7 @@ typedef struct {
     const char *passetId;
 } DeviceConfig;
 
-// List of devices
-DeviceConfig devices[] = {
-    { "16", "0421600013", "0421100023" }, // Device 1
-    { "15", "0421500022", "0421100022" }, // Device 2
-    { "15", "0421500023", "0421100023" }  // Device 3
-};
-
+extern DeviceConfig devices[];
 
 #define DEVICE_AE_ID "SIR68b2b"
 #define DEVICE_ID "0422500030"
@@ -24,13 +18,13 @@ DeviceConfig devices[] = {
 #define MQTT_PORT 8883
 #define APP_TYPE "04"
 
-#define DEVTMCNT     "R60093"   // DEVTMCNT
-#define MNTCNT       "R60090"   // MNTCNT
-#define ALTCNT       "R60091"   // ALTCNT
-#define ACKCNT       "R60103"   // ACKCNT
-#define MNTBUFCNT    "R60108"   // MNTBUFCNT
-#define ALTBUFCNT    "R60112"   // ALTBUFCNT
-#define ACKBUFCNT    "R60115"   // ACKBUFCNT
+#define DEVTMCNT     "R61014"   // DEVTMCNT
+#define MNTCNT       "R61017"   // MNTCNT
+#define ALTCNT       "R61019"   // ALTCNT
+#define ACKCNT       "R61014"   // ACKCNT
+#define MNTBUFCNT    "R61028"   // MNTBUFCNT
+#define ALTBUFCNT    "R61041"   // ALTBUFCNT
+#define ACKBUFCNT    "R61041"   // ACKBUFCNT
 
 extern bool alert_flag;
 
@@ -40,7 +34,7 @@ char* create_cnt_sub(char* sub_type,char* nu, char* id,int i);
 char* connect_timesync_payload(char* dev_ID);
 char* connect_timesync_ack_response(char* dev_ID, char* acVal);
 // char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID);
-char* monitoring(char* appID, char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy);
+char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy);
 char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type);
 char* alert(char* atl_type, char* atl_val, char* resId);
 char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_id, char* sch_type, char* status);

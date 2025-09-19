@@ -9,10 +9,17 @@
 #include "modbus.h"
 static const char *TAG = "json";
 
+// List of devices
+DeviceConfig devices[] = {
+    { "16", "0421600013", "0421100023" }, // Device 1
+    { "15", "0421500022", "0421100022" }, // Device 2
+    { "15", "0421500023", "0421100023" }  // Device 3
+};
+
 // Schedule and Rule Flags 
 bool restricted = false; // Flag to indicate restricted action
-volatile char alert_1[] = "00";
-volatile char alert_pre_1[] = "00";
+volatile char alert_1[] = "000";
+volatile char alert_pre_1[] = "000";
 bool alert_flag = false; // Flag to indicate if an alert needs to be sent
 void split_date_time(const char *input);
 
@@ -326,7 +333,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     return json_string;
 }
 
-char* monitoring(char* appID, char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy) {  // changes : to, devId,astId
+char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -1136,11 +1143,11 @@ static bool stop_operation(){
 
 void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp) {
     char *json_send;
-    char *ast_ID = ASSET_ID;
-    char *dev_ID = ASSET_ID;
-    char *pst_ID = PASSET_ID;
+    char *ast_ID = devices[0].assetId;
+    char *dev_ID = DEVICE_ID;
+    char *pst_ID = devices[0].passetId;
     char *app_ID = APP_TYPE;
-    char *ast_type = ASSET_TYPE;
+    char *ast_type = devices[0].assetType;
     char *sch_type = "1";
     char *sch_id = "1";
     char *status = "1";
@@ -1176,11 +1183,11 @@ void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp) {
 
 void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
     char *json_send;
-    char *ast_ID = ASSET_ID;
+    char *ast_ID = devices[0].assetId;
     char *dev_ID = DEVICE_ID;
-    char *pst_ID = PASSET_ID;
+    char *pst_ID = devices[0].passetId;
     char *app_ID = APP_TYPE;
-    char *ast_type = ASSET_TYPE;
+    char *ast_type = devices[0].assetType;
     char *sch_type = "1";
     char *sch_id = "1";
     char *status = "1";
@@ -1233,6 +1240,7 @@ void control_panel_alert(){
     const char* alert_types[] = {"09", "02", "06"};
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
+        printf("Alert state changed: %s == %s\n", alert_1, alert_pre_1);
         alert_flag = 1;
             for (uint8_t i = 0; i < 3; i++) {
                 if (alert_1[i] != alert_pre_1[i]) {
