@@ -80,6 +80,8 @@ void app_main(void)
                 printf("Schedule %zu: %d\n", i, sch_arr[i].dwkdy);
                 printf("Schedule %zu: %lld\n", i, sch_arr[i].tmpS);
                 printf("Schedule %zu: %lld\n", i, sch_arr[i].tmpE);
+                printf("Schedule %zu: %d\n", i, sch_arr[i].startExecuted);
+                printf("Schedule %zu: %d\n", i, sch_arr[i].endExecuted);
             }
         }
     }

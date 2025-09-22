@@ -3,7 +3,7 @@
 
 #include "cJSON.h"
 #include <stdbool.h>
-
+#include "mqtt.h"
 typedef struct {
     const char *assetType;
     const char *assetId;
@@ -37,18 +37,18 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal);
 char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy);
 char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type);
 char* alert(char* atl_type, char* atl_val, char* resId);
-char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_id, char* sch_type, char* status);
+char* schedule_done(char* sch_id, char* sch_type, char* status);
 char* control_ack(char* ctl_type, char* ack_val ,char* msg_type);
-char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val);
-char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val);
-char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_no, char* sch_id);
+char* schedule_resp(char* ctl_type, char* ack_val);
+char* sch_reset_resp( char* ack_val);
+char* sch_list_resp( char* sch_no, char* sch_id);
 char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* rule_id, char* ast_IDA, int acVal, char* ruOut, char* act);
 void split_date_time(const char *input);
 void wkdy_parse(char *week);
 char* dgt_stamp(void);
 char* ot_stamp(void);
-void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp);
-void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp);
+void no_action(Schedule* sch);
+void timebase_running(Schedule* sch);
 void control_panel_alert();
 
 extern bool restricted; // Flag to indicate restricted action

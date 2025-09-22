@@ -664,7 +664,7 @@ char* control_ack(char* ctl_type, char* ack_val ,char* msg_type) {
     return json_string;
 }
 
-char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
+char* schedule_resp(char* ctl_type, char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
     root = cJSON_CreateObject();
@@ -674,9 +674,9 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
-    cJSON_AddStringToObject(root, "rqi", "SCHCNTTTTTTTTTT");
+    cJSON_AddStringToObject(root, "rqi", "Schedule-response-task");
     cJSON_AddNumberToObject(root, "ty", 4);   
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -707,13 +707,13 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
         cJSON_Delete(root);
         return NULL;
     }
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");   // when i use vnd_ID it gives error (Guru meditatuion)
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -726,7 +726,7 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
     return json_string;
 }
 
-char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_id, char* sch_type, char* status) {
+char* schedule_done(char* sch_id, char* sch_type, char* status) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -737,9 +737,9 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
-    cJSON_AddStringToObject(root, "rqi", "schedule-executed");
+    cJSON_AddStringToObject(root, "rqi", "schedule-done-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -774,13 +774,13 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");                                // Vendor ID same of every device
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);                            // 04: 30/70 Lighting
     cJSON_AddStringToObject(con, "msgTy", "05");                                // for schedule executed msg type is 05 for each device
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);                // Asset Type same of every device
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     free(dgt); // Free the dgt string after use
@@ -796,7 +796,7 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     return json_string;
 }
 
-char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
+char* sch_reset_resp( char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -807,7 +807,7 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "SCH_RESET_RESP");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -843,13 +843,13 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", "05");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -864,7 +864,7 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
     return json_string;
 }
 
-char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_no, char* sch_id) {
+char* sch_list_resp( char* sch_no, char* sch_id) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -875,7 +875,7 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "SCH_LIST_RESP_GET");
     cJSON_AddNumberToObject(root, "ty", 4);
@@ -912,13 +912,13 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "06");                                                // 06: Get Existing Schedule List Response
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", "06");                                                // 06: Get Existing Schedule List
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -1118,88 +1118,184 @@ char* ot_stamp(void) {
 }
 
 
-static bool start_operation(){
-    uint8_t value = master_read_holding_register(82);
-    if (value == 0)
-    {
-        master_write_holding_register_int(82,1);
+static uint8_t start_operation(){
+    bool val = master_read_coil(CID_COIL_7);
+    if(val){
+        return 2;
+    }else{
+        master_write_holding_register_int(CID_HOLD_DATA_78,1);
+        bool val = master_read_coil(CID_COIL_7);
+        if(val) return 1;
+        else return 2;
     }
-    bool val = master_read_coil(7);
-    return val;
 }                        
 
 static bool stop_operation(){
-    uint8_t value = master_read_holding_register(82);
-    if (value == 1)
-    {
-        master_write_holding_register_int(82,0);
+    bool val = master_read_coil(CID_COIL_7);
+    if(!val){
+        return 2;
+    }else{
+        master_write_holding_register_int(CID_HOLD_DATA_78,0);
+        bool val = master_read_coil(CID_COIL_7);
+        if(!val) return 0;
+        else return 2;
     }
-    bool val = master_read_coil(7);
-    return val;
 }
 
-void schedule_write(uint64_t tms, uint64_t tme, uint64_t timestamp) {
+void timebase_running(Schedule *sch) {
     char *json_send;
     char *ast_ID = devices[0].assetId;
     char *dev_ID = DEVICE_ID;
     char *pst_ID = devices[0].passetId;
     char *app_ID = APP_TYPE;
     char *ast_type = devices[0].assetType;
-    char *sch_type = "1";
-    char *sch_id = "1";
-    char *status = "1";
-
+    char sch_type[5];
+    char sch_id[5];
+    char status[5];
+    struct tm raw_ts = getClock();
     
-    printf("tms: %lld\n", tms);
-    printf("tme: %lld\n", tme);
-    printf("timestamp: %lld\n", timestamp);
 
+
+    snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
+    snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
+
+    time_t sch_start_time = (time_t)(sch->tmpS / 1000);
+    time_t sch_end_time = (time_t)(sch->tmpE / 1000);
+    struct tm start_tm, end_tm;
+    localtime_r(&sch_start_time, &start_tm);  // thread-safe
+    localtime_r(&sch_end_time,   &end_tm);
+
+    printf("end_time: %lld\n", sch->tmpE);
+    printf("start_time: %lld\n", sch->tmpS);
+
+    // Reset execution flags if current minute has moved past schedule minute
+    if (start_tm.tm_min < raw_ts.tm_min)
+        sch->startExecuted = false;
+
+    if (end_tm.tm_min < raw_ts.tm_min)
+        sch->endExecuted = false;
+    printf("is restricted: %d\n", restricted);
     if (restricted) return; // If restricted, skip to next schedule
 
-    if (tms - timestamp <= 5000)
+    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
+    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
+    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
+    printf("Start Executed: %d\n", sch->startExecuted);
+    printf("End Executed:   %d\n", sch->endExecuted);
+
+    if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
+    start_tm.tm_min  == raw_ts.tm_min)
     {
-        bool val = start_operation();
-        if(val) {
-            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-            publish_json(json_send);
+        uint8_t val = start_operation();
+        printf("Start operation returned: %d\n", val);
+        if(val == 1) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            printf("Schedule Started\n");
+            if(json_send != NULL) {
+                publish_json(json_send);
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
         } else {
-            printf("Failed to start operation\n");
+            printf("No action performed in start operation\n");
         }
+        sch->startExecuted= true; // Mark this schedule as executed
     }
-    if (tme - timestamp <= 5000)
+    if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
+    end_tm.tm_min  == raw_ts.tm_min)
     {
-        bool val = stop_operation();
-        if(!val) {
-            json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-            publish_json(json_send);
+        uint8_t val = stop_operation();
+        if(val == 0) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            printf("Start operation returned: %d\n", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            if(json_send != NULL) {
+                publish_json(json_send);
+                printf("Schedule Stopped\n");
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
         } else {
-            printf("Failed to stop operation\n");
+            printf("No action performed in stop operation\n");
         }
+        sch->endExecuted = true; // Mark this schedule as executed
     }
 }
 
-void schedule_write_1(uint64_t tms, uint64_t tme, uint64_t timestamp) {
+void no_action(Schedule *sch) {
     char *json_send;
     char *ast_ID = devices[0].assetId;
     char *dev_ID = DEVICE_ID;
     char *pst_ID = devices[0].passetId;
     char *app_ID = APP_TYPE;
     char *ast_type = devices[0].assetType;
-    char *sch_type = "1";
-    char *sch_id = "1";
-    char *status = "1";
-
+    char sch_type[5];
+    char sch_id[5];
+    char status[5];
+    struct tm raw_ts = getClock();
     
-    printf("tms: %lld\n", tms);
-    printf("tme: %lld\n", tme);
-    printf("timestamp: %lld\n", timestamp);
+    
+    snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
+    snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
+    snprintf(status,   sizeof(status),   "%d", sch->sts);
 
+    time_t sch_start_time = (time_t)(sch->tmpS / 1000);
+    time_t sch_end_time = (time_t)(sch->tmpE / 1000);
+    struct tm start_tm, end_tm;
+    localtime_r(&sch_start_time, &start_tm);  // thread-safe
+    localtime_r(&sch_end_time,   &end_tm);
+
+    printf("end_time: %lld\n", sch->tmpE);
+    printf("start_time: %lld\n", sch->tmpS);
+
+    // Reset execution flags if current minute has moved past schedule minute
+    if (start_tm.tm_min < raw_ts.tm_min)
+        sch->startExecuted = false;
+
+    if (end_tm.tm_min < raw_ts.tm_min)
+        sch->endExecuted = false;
+
+    printf("is restricted: %d\n", restricted);
     if (restricted) return; // If restricted, skip to next schedule
-    if (tms - timestamp <= 5000)
+    // if (sch->tmpS - timestamp <= 5000)
+    // {
+    //     printf("tms: %lld\n", sch->tmpS);
+    //     printf("tme: %lld\n", sch->tmpE);
+    //     printf("timestamp: %lld\n", timestamp);
+    //     uint8_t val = start_operation();
+    //     if(val == 1) {
+    //         snprintf(status,   sizeof(status),   "%d", val);
+    //         json_send = schedule_done(sch_id, sch_type, status);
+    //         publish_json(json_send);
+    //     } else {
+    //         printf("No action performed in start operation\n");
+    //     }
+    // }
+    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
+    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
+    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
+    printf("Start Executed: %d\n", sch->startExecuted);
+    printf("End Executed:   %d\n", sch->endExecuted);
+    if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
+    end_tm.tm_min  == raw_ts.tm_min)
     {
-        start_operation();
-        json_send = schedule_done(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_id, sch_type, status);
-        publish_json(json_send);
+        printf("End time matched current time\n");
+        uint8_t val = stop_operation();
+        if(val == 0) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            printf("Start operation returned: %d\n", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            if(json_send != NULL) {
+                publish_json(json_send);
+                printf("Schedule Stopped\n");
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
+        } else {
+            printf("No action performed in stop operation\n");
+        }
+        sch->endExecuted = true; // Mark this schedule as executed
     }
 }
 

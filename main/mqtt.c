@@ -2,6 +2,8 @@
 #include <sys/param.h>
 #include <string.h>
 #include <inttypes.h>
+#include <time.h>
+#include <sys/time.h>
 #include "mqtt.h"
 #include "json.h"
 #include <time.h>
@@ -118,9 +120,6 @@ uint64_t convert_to_milliseconds(const char *time_str) {
     return 0;
     }
 
-    tm_time.tm_hour -= 5;                                                           // Adjust for IST
-    tm_time.tm_min -= 30;                                                           // Adjust for IST
-
     epoch_time = mktime(&tm_time);
     if (epoch_time == -1) {
         printf("Failed to convert time: %s\n", formatted_time);
@@ -190,31 +189,43 @@ uint32_t load_frequency(void) {
     return freq;
 }
 
-void store_nvs(const char *namespace, const char *key, void *data, size_t element, size_t count) {
+bool store_nvs(const char *namespace, const char *key, void *data, size_t element, size_t count) {
     nvs_handle_t nvs_handle;
     esp_err_t err;
+
     // Open NVS in the given namespace
-    printf("Data: %p\n", data);
     err = nvs_open(namespace, NVS_READWRITE, &nvs_handle);
     if (err != ESP_OK) {
         printf("Error (%s) opening NVS handle!\n", esp_err_to_name(err));
-        return;
+        return false;
     }
-    printf("Data: %p\n", data);
+
+    // Store blob
     err = nvs_set_blob(nvs_handle, key, data, element * count);
     if (err != ESP_OK) {
         printf("Error storing data: %s\n", esp_err_to_name(err));
-    } else {
-        printf("Data stored successfully in %s namespace!\n", namespace);
+        nvs_close(nvs_handle);
+        return false;
     }
-    if(strcmp(namespace,"rules") == 0) {
+
+    // Commit changes
+    err = nvs_commit(nvs_handle);
+    nvs_close(nvs_handle);
+    if (err != ESP_OK) {
+        printf("Error committing NVS data: %s\n", esp_err_to_name(err));
+        return false;
+    }
+
+    printf("Data stored successfully in %s namespace!\n", namespace);
+
+    // Reload after store (if needed)
+    if (strcmp(namespace, "rules") == 0) {
         load_nvs(namespace, key, (void **)&rule_arr, element, &count);
-    } else if(strcmp(namespace,"schedules") == 0) {
+    } else if (strcmp(namespace, "schedules") == 0) {
         load_nvs(namespace, key, (void **)&sch_arr, element, &count);
     }
-    // Commit & close
-    nvs_commit(nvs_handle);
-    nvs_close(nvs_handle);
+
+    return true;
 }
 
 void load_nvs(const char *namespace, const char *key, void** arr, size_t element_size, size_t *count) {
@@ -305,31 +316,38 @@ static void add_rule(char* id, float valH, float valL, char* astIDH, char* actH,
         store_nvs("rules", "rules", rule_arr, sizeof(Rules), rule_count);
 }
 
-static void add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, char* tmpS, char* tmpE, char* astId) {
+static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, char* tmpS, char* tmpE, char* astId) {
     Schedule sch = {
         .schID = (uint8_t)atoi(schID),
         .sts = (uint8_t)atoi(sts),
         .schTy = (uint8_t)atoi(schTy),
         .dwkdy = (uint8_t)atoi(dwkdy),
         .tmpS = convert_to_milliseconds(tmpS),  // Convert start time to milliseconds
-        .tmpE = convert_to_milliseconds(tmpE)   // Convert end time to milliseconds
+        .tmpE = convert_to_milliseconds(tmpE),   // Convert end time to milliseconds
+        .startExecuted = false,
+        .endExecuted = false
     };
     // Copy wkdy, tmpS, and tmpE into the fixed-size arrays
     strncpy(sch.wkdy, wkdy, sizeof(sch.wkdy) - 1); // Leave room for null terminator
     sch.wkdy[sizeof(sch.wkdy) - 1] = '\0'; // Ensure null-terminated
     strncpy(sch.astId, astId, sizeof(sch.astId) - 1); // Leave room for null terminator
     sch.astId[sizeof(sch.astId) - 1] = '\0'; // Ensure null-terminated
-    Schedule* temp = realloc(sch_arr, (sch_count + 1) * sizeof(Schedule));
+    Schedule* temp = realloc(sch_arr, (sch_count + 1) * sizeof(Schedule));  
     if (temp == NULL) {
         printf("Memory allocation failed\n");
-        return;
+        return false;
     }
     sch_arr = temp;
 
     // Add the new schedule
     sch_arr[sch_count] = sch;
     sch_count++;
-    store_nvs("schedules", "schedules", sch_arr, sizeof(Schedule), sch_count);
+    if(store_nvs("schedules", "schedules", sch_arr, sizeof(Schedule), sch_count)){
+        is_rule_sch_loaded = true;
+        return true;
+    }else{
+        return false;
+    }
 }
 
 esp_err_t clear_nvs_namespace(const char* namespace) {
@@ -371,6 +389,7 @@ esp_err_t clear_nvs_namespace(const char* namespace) {
     {
         vTaskSuspend(sch_check_handle);
         sch_count = 0;
+
         free(sch_arr);
         sch_arr = NULL;
     }
@@ -378,12 +397,20 @@ esp_err_t clear_nvs_namespace(const char* namespace) {
 }
 
 // Usage in your code
-void clear_rules() {
-    clear_nvs_namespace("rules"); // Wipes all keys in "rules" namespace
+bool clear_rules() {
+    esp_err_t err = clear_nvs_namespace("rules"); // Wipes all keys in "rules" namespace
+    if(err == ESP_OK) {
+        return true;
+    }
+    return false;
 }
 
-void clear_schedules() {
-    clear_nvs_namespace("schedules"); // Wipes all keys in "schedules" namespace
+bool clear_schedules() {
+    esp_err_t err = clear_nvs_namespace("schedules"); // Wipes all keys in "schedules" namespace
+    if(err == ESP_OK) {
+        return true;
+    }
+    return false;
 }
 
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data) {
@@ -399,7 +426,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, topic_2, 1);
         if(msg_id < 0) {
             ESP_LOGE(TAG, "Failed to subscribe to topic_2: %s", topic_2);
-            // return;
         }
         else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
@@ -408,7 +434,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, topic_1, 1);
         if(msg_id < 0) {
             ESP_LOGE(TAG, "Failed to subscribe to topic_1: %s", topic_1);
-            // return;
         }
         else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
@@ -447,7 +472,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         cnt_json = connect_timesync_payload(dev_ID);
         publish_json(cnt_json);
         reconntect = 0;
-        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+        // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -622,9 +647,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             char *ctl_Val = ctlVal->valuestring;
 
             if(strcmp(ctl_type, "01") == 0) {
-                printf("json_resp 111 ");
                 // relay control
-
                 if (strcmp(ctl_Val, "1") == 0)
                 {
                     printf("comparing ctl_Val: %s\n", ctl_Val);
@@ -635,13 +658,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                         vTaskDelay(1000 / portTICK_PERIOD_MS);
                         res = master_write_coil(0, 0);                              // Turn off the relay after pulse
                         char* ack_val = master_read_coil(7) ? "1" : "0";            // Assuming this function reads the coil value for ACK
-                        if (strcmp(ack_val, "1") == 0)
-                        {
-                            json_resp = control_ack(ctl_type, ack_val, msg_type);
-                            printf("json_resp: %s\n", json_resp);
-                            printf(" ack_val: %s\n", ack_val);
-                            publish_json(json_resp);
-                        }
+                        printf("light status is: %s\n", ack_val);
+                        json_resp = control_ack(ctl_type, ack_val, msg_type);
+                        publish_json(json_resp);
                     }
                 
                 }
@@ -655,13 +674,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                         vTaskDelay(1000 / portTICK_PERIOD_MS);
                         master_write_coil(1, 0);                                    // Turn off the relay after pulse
                         char* ack_val = master_read_coil(7) ? "1" : "0";    // Assuming this function reads the coil value for ACK
-                        if (strcmp(ack_val, "0") == 0)
-                        {
-                            json_resp = control_ack(ctl_type, ack_val, msg_type);
-                            printf("json_resp: %s\n", json_resp);
-                            printf(" ack_val: %s\n", ack_val);
-                            publish_json(json_resp);
-                        }
+                        printf("light status is: %s\n", ack_val);
+                        json_resp = control_ack(ctl_type, ack_val, msg_type);
+                        publish_json(json_resp);
+                    
                     }
                 }
                 
@@ -681,9 +697,18 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 //reset schedule via modbus
                 //send reset modbus command
                 // 16: Switch Room control panel 
-                json_resp = sch_reset_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
-                publish_json(json_resp);
-                clear_schedules();
+                // printf("Reset schedules command received\n");
+                printf("in schedule reset\n");
+                if(clear_schedules()){
+                    char* ack_val = "1";
+                    json_resp = sch_reset_resp(ack_val);
+                    publish_json(json_resp);
+                }
+                else{
+                    char* ack_val = "0";
+                    json_resp = sch_reset_resp(ack_val);
+                    publish_json(json_resp);
+                }
             }
             else if(strcmp(ctl_type, "06") == 0) {
                 //get existing schedule list
@@ -719,7 +744,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                         }
                     }
                 }
-                json_resp = sch_list_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, sch_no, sch_id);
+                json_resp = sch_list_resp(sch_no, sch_id);
                 publish_json(json_resp);
             }
             else if(strcmp(ctl_type, "08") == 0) {
@@ -821,12 +846,17 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             dwkdy = dwk_Dy->valuestring;
 
             //set schedule via modbus
-
-            json_resp = schedule_resp(vnd_ID, ctl_type, dev_ID, ast_ID, pst_ID, app_ID, ast_type, "1");
+            
+            if(add_schedule(sch_id, status, schTy, weekday, dwkdy, time_start, time_end, ast_ID)){
+                char* ack_val = "1";
+                json_resp = schedule_resp(ctl_type, ack_val);
+            }
+            else{
+                char* ack_val = "0";
+                json_resp = schedule_resp(ctl_type, ack_val);
+            }
             publish_json(json_resp);
-            add_schedule(sch_id, status, schTy, weekday, dwkdy, time_start, time_end, ast_ID);
-           
-            if(sch_arr == NULL){
+            if(sch_arr != NULL){
                 vTaskResume(sch_check_handle); // Resume schedule check task
             }
         }
@@ -1011,10 +1041,7 @@ void sch_check(void *pvParameter)
             struct tm raw_ts = getClock();
             raw_ts.tm_hour -= 5; // Convert from UTC to IST
             raw_ts.tm_min -= 30; // Convert from UTC to IST
-            uint64_t timestamp = mktime(&raw_ts);
-            timestamp *= 1000; // Convert to milliseconds
             uint8_t w_day = raw_ts.tm_wday;
-            uint64_t tms = sch_arr[i].tmpS, tme = sch_arr[i].tmpE;
             char *wkdy = sch_arr[i].wkdy;
             bool is_weekday = (wkdy[w_day] == '0');             // Check if today is weekday off ?
             if (is_weekday) continue;                           // Skip if today is a weekday off
@@ -1023,16 +1050,18 @@ void sch_check(void *pvParameter)
                 switch (sch_arr[i].schTy)
                 {
                 case 1: // NO ACTION
-                    schedule_write_1(tms, tme, timestamp);
+                    no_action(&sch_arr[i]);
                     break;
                 case 2: // Time Based
-                    schedule_write(tms, tme, timestamp);
+                    timebase_running(&sch_arr[i]);
                     break;
                 case 3: // Running Hour
-                    schedule_write(tms, tme, timestamp);
+                    timebase_running(&sch_arr[i]);
                     break;
                 case 4: // Restricted
-                    if(tme > timestamp){
+                    uint64_t timestamp = mktime(&raw_ts);
+                    timestamp *= 1000; // Convert to milliseconds
+                    if(sch_arr[i].tmpS >= timestamp && sch_arr[i].tmpE < timestamp) {
                         restricted = true; // Set restricted mode if end time is greater than current time
                     }
                     restricted = false; // Reset restricted mode if end time is less than current time
@@ -1044,7 +1073,7 @@ void sch_check(void *pvParameter)
             }
             vTaskDelay(pdMS_TO_TICKS(10));
         }
-        vTaskDelay(pdMS_TO_TICKS(500));
+        vTaskDelay(pdMS_TO_TICKS(100)); // Check schedules every minute
     }
 }
 

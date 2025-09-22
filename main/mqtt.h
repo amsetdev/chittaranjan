@@ -23,6 +23,8 @@ typedef struct {
     uint64_t tmpS;       // Start time in milliseconds
     uint64_t tmpE;       // End time in milliseconds
     char astId[12];      // Associated AST ID
+    bool startExecuted;       // <-- runtime flag
+    bool endExecuted;         // <-- runtime flag
 } Schedule;
 
 // External variable declarations (no memory allocated here)
@@ -45,14 +47,11 @@ void mqtt_app_start(void);
 //void publish_data(void);
 void publish_json(char *json_resp);
 esp_err_t clear_nvs_namespace(const char* namespace);
-void clear_rules();
-void clear_schedules();
 void monitoring1(void *pvParameter);
-void ext_monitoring1(void *pvParameter);
+
 void sensor(void *pvParameter);
 void alert_check(void *pvParameter);
 void sch_check(void *pvParameter);
-void rule_check(void *pvParameter);
 extern bool mqtt_connected;
 extern volatile bool isRestarting;
 extern esp_mqtt_client_handle_t client;
