@@ -49,6 +49,7 @@ char* dgt_stamp(void);
 char* ot_stamp(void);
 void no_action(Schedule* sch);
 void timebase_running(Schedule* sch);
+void restricted_sch(Schedule* sch);
 void control_panel_alert();
 
 extern bool restricted; // Flag to indicate restricted action

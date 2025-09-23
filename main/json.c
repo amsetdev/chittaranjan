@@ -1299,6 +1299,91 @@ void no_action(Schedule *sch) {
     }
 }
 
+
+void restricted_sch(Schedule *sch) {
+    char *json_send;
+    char *ast_ID = devices[0].assetId;
+    char *dev_ID = DEVICE_ID;
+    char *pst_ID = devices[0].passetId;
+    char *app_ID = APP_TYPE;
+    char *ast_type = devices[0].assetType;
+    char sch_type[5];
+    char sch_id[5];
+    char status[5];
+    struct tm raw_ts = getClock();
+    
+    
+    snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
+    snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
+    snprintf(status,   sizeof(status),   "%d", sch->sts);
+
+    time_t sch_start_time = (time_t)(sch->tmpS / 1000);
+    time_t sch_end_time = (time_t)(sch->tmpE / 1000);
+    struct tm start_tm, end_tm;
+    localtime_r(&sch_start_time, &start_tm);  // thread-safe
+    localtime_r(&sch_end_time,   &end_tm);
+
+    printf("end_time: %lld\n", sch->tmpE);
+    printf("start_time: %lld\n", sch->tmpS);
+
+    // Reset execution flags if current minute has moved past schedule minute
+    if (start_tm.tm_min < raw_ts.tm_min)
+        sch->startExecuted = false;
+
+    if (end_tm.tm_min < raw_ts.tm_min)
+        sch->endExecuted = false;
+
+    
+    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
+    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
+    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
+    printf("Start Executed: %d\n", sch->startExecuted);
+    printf("End Executed:   %d\n", sch->endExecuted);
+
+       if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
+    start_tm.tm_min  == raw_ts.tm_min)
+    {
+        uint8_t val = start_operation();
+        printf("Start operation returned: %d\n", val);
+        if(val == 1) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            printf("Schedule Started\n");
+            if(json_send != NULL) {
+                publish_json(json_send);
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
+        } else {
+            printf("No action performed in start operation\n");
+        }
+        sch->startExecuted= true; // Mark this schedule as executed
+        restricted = true;
+    }
+    if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
+    end_tm.tm_min  == raw_ts.tm_min)
+    {
+        printf("End time matched current time\n");
+        uint8_t val = stop_operation();
+        if(val == 0) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            printf("Start operation returned: %d\n", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            if(json_send != NULL) {
+                publish_json(json_send);
+                printf("Schedule Stopped\n");
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
+        } else {
+            printf("No action performed in stop operation\n");
+        }
+        sch->endExecuted = true; // Mark this schedule as executed
+        restricted = false;
+    }
+}
+
+
 // Separate function for alert handling
 static void send_or_save_alert(const char* alert_type, const char* alert_value, bool save_to_file) {
     char* resId = mqtt_connected ? ALTCNT : ALTBUFCNT;

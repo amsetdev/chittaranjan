@@ -1059,12 +1059,7 @@ void sch_check(void *pvParameter)
                     timebase_running(&sch_arr[i]);
                     break;
                 case 4: // Restricted
-                    uint64_t timestamp = mktime(&raw_ts);
-                    timestamp *= 1000; // Convert to milliseconds
-                    if(sch_arr[i].tmpS >= timestamp && sch_arr[i].tmpE < timestamp) {
-                        restricted = true; // Set restricted mode if end time is greater than current time
-                    }
-                    restricted = false; // Reset restricted mode if end time is less than current time
+                    restricted_sch(&sch_arr[i]);
                     break;
                 default:
                     printf("Invalid schedule type\n");
