@@ -1039,11 +1039,12 @@ void sch_check(void *pvParameter)
         {
             printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
             struct tm raw_ts = getClock();
-            raw_ts.tm_hour -= 5; // Convert from UTC to IST
-            raw_ts.tm_min -= 30; // Convert from UTC to IST
-            uint8_t w_day = raw_ts.tm_wday;
+            time_t ts = mktime(&raw_ts);
+            raw_ts = *localtime(&ts);
+            uint8_t w_day = raw_ts.tm_wday + 1;
             char *wkdy = sch_arr[i].wkdy;
             bool is_weekday = (wkdy[w_day] == '0');             // Check if today is weekday off ?
+            printf("is_weekday: %s\n", wkdy);
             if (is_weekday) continue;                           // Skip if today is a weekday off
             if (sch_arr[i].sts == 1)
             {
@@ -1068,7 +1069,6 @@ void sch_check(void *pvParameter)
             }
             vTaskDelay(pdMS_TO_TICKS(10));
         }
-        vTaskDelay(pdMS_TO_TICKS(100)); // Check schedules every minute
     }
 }
 

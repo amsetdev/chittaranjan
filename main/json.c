@@ -1154,7 +1154,7 @@ void timebase_running(Schedule *sch) {
     char status[5];
     struct tm raw_ts = getClock();
     
-
+    printf("in timebase running\n");
 
     snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
     snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
@@ -1343,41 +1343,12 @@ void restricted_sch(Schedule *sch) {
        if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
     start_tm.tm_min  == raw_ts.tm_min)
     {
-        uint8_t val = start_operation();
-        printf("Start operation returned: %d\n", val);
-        if(val == 1) {
-            snprintf(status,   sizeof(status),   "%d", val);
-            json_send = schedule_done(sch_id, sch_type, status);
-            printf("Schedule Started\n");
-            if(json_send != NULL) {
-                publish_json(json_send);
-            } else {
-                printf("Failed to create schedule done JSON\n");
-            }
-        } else {
-            printf("No action performed in start operation\n");
-        }
         sch->startExecuted= true; // Mark this schedule as executed
         restricted = true;
     }
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
     end_tm.tm_min  == raw_ts.tm_min)
     {
-        printf("End time matched current time\n");
-        uint8_t val = stop_operation();
-        if(val == 0) {
-            snprintf(status,   sizeof(status),   "%d", val);
-            printf("Start operation returned: %d\n", val);
-            json_send = schedule_done(sch_id, sch_type, status);
-            if(json_send != NULL) {
-                publish_json(json_send);
-                printf("Schedule Stopped\n");
-            } else {
-                printf("Failed to create schedule done JSON\n");
-            }
-        } else {
-            printf("No action performed in stop operation\n");
-        }
         sch->endExecuted = true; // Mark this schedule as executed
         restricted = false;
     }
