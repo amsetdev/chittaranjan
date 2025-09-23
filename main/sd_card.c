@@ -129,7 +129,6 @@ void process_file(const char *file_path) {
     long file_size = ftell(file);
     rewind(file);
 
-    // Check if file fits in the static buffer
     if (file_size >= sizeof(buffer)) {
         ESP_LOGE(TAG, "File %s too large (%ld bytes) for buffer (%d bytes)", 
                  file_path, file_size, sizeof(buffer));
@@ -137,62 +136,65 @@ void process_file(const char *file_path) {
         return;
     }
 
-    ESP_LOGI(TAG, "Available heap before processing: %" PRIu32, esp_get_free_heap_size());
-
-    // Read file into the static buffer
     size_t bytes_read = fread(buffer, 1, file_size, file);
+    fclose(file);
+
     if (bytes_read != file_size) {
         ESP_LOGE(TAG, "Failed to read full file %s: expected %ld, read %d", 
                  file_path, file_size, bytes_read);
-        fclose(file);
         return;
     }
-    buffer[file_size] = '\0'; // Null-terminate the string
+    buffer[file_size] = '\0'; // Null terminate
 
-    // Process the JSON data here
-    ESP_LOGI(TAG, "Processing file: %s, Size: %ld, Heap: %" PRIu32, 
-             file_path, file_size, esp_get_free_heap_size());
+    ESP_LOGI(TAG, "Processing file: %s, Size: %ld", file_path, file_size);
 
-    // Check the filename and publish accordingly
+    // Parse JSON
+    cJSON *root = cJSON_Parse(buffer);
+    if (!root) {
+        ESP_LOGE(TAG, "Failed to parse JSON in %s", file_path);
+        return;
+    }
+
+    // Update "ot" field
+    char *new_ot = ot_stamp();
+    if (new_ot) {
+        cJSON_ReplaceItemInObject(root, "ot", cJSON_CreateString(new_ot));
+        free(new_ot);
+    }
+
+    // Convert JSON back to string
+    char *updated_json = cJSON_PrintUnformatted(root);
+    cJSON_Delete(root);
+
+    if (!updated_json) {
+        ESP_LOGE(TAG, "Failed to generate updated JSON");
+        return;
+    }
+
+    // Publish or save
     if (strstr(file_path, "tel_")) {
-        int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
-        if (msg == -1) {
-            ESP_LOGE(TAG, "Failed to publish telemetry data");
-            fclose(file);
+        publish_json(updated_json);
+        if (remove(file_path) == 0) {
+            printf("File deleted successfully: %s\n", file_path);
         } else {
-            ESP_LOGI(TAG, "Telemetry data published successfully");
-            fclose(file);
-
-            // Delete the file after processing
-            if (remove(file_path) == 0) {
-                printf("File deleted successfully: %s\n", file_path);
-            } else {
-                printf("Failed to delete file: %s\n", file_path);
-            }
+            printf("Failed to delete file: %s\n", file_path);
         }
     } 
-    // else if (strstr(file_path, "att_")) {   
-    //     int msg = esp_mqtt_client_publish(client, "v1/devices/me/attributes", buffer, strlen(buffer), 0, 0);
-    //     if (msg == -1) {
-    //         ESP_LOGE(TAG, "Failed to publish attribute data");
-    //         fclose(file);
-    //     } else {
-    //         ESP_LOGI(TAG, "Attribute data published successfully");
-    //         fclose(file);
+    if(strstr(file_path, "alt_")) {
+        publish_json(updated_json);
+        if (remove(file_path) == 0) {
+            printf("File deleted successfully: %s\n", file_path);
+        } else {
+            printf("Failed to delete file: %s\n", file_path);
+        }
+    }
 
-    //         // Delete the file after processing
-    //         if (remove(file_path) == 0) {
-    //             printf("File deleted successfully: %s\n", file_path);
-    //         } else {
-    //             printf("Failed to delete file: %s\n", file_path);
-    //         }
-    //     }
-    // }
-
-    // No need to free the buffer since it's static
     ESP_LOGI(TAG, "After processing, Free Heap: %" PRIu32, esp_get_free_heap_size());
-    vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+
+    free(updated_json);  // free cJSON output
+    vTaskDelay(pdMS_TO_TICKS(1000));
 }
+
 // Function to list and process files in a directory
 void publish_sd_card_data(void *pvParameters) {
     const char* directory_path = (const char*)pvParameters;
@@ -221,9 +223,9 @@ void publish_sd_card_data(void *pvParameters) {
             if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
-            // if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
-            //     process_file(file_path);
-            // }
+            if (strstr(entry->d_name, "alt_") && strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
             // Free the dynamically allocated memory
             free(file_path);
         } else {
@@ -264,7 +266,7 @@ void process_all_files(const char *directory_path) {
             if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
-            if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
+            if (strstr(entry->d_name, "alt_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
             // Free the dynamically allocated memory
@@ -280,23 +282,46 @@ void process_all_files(const char *directory_path) {
     closedir(dir);
 }
 
-void create_file(const char *file_path, char *data) {
+/**
+ * @brief Create a file with the given data
+ * @param file_path Path/filename relative to mount point
+ * @param data Data to write to file (function does NOT take ownership)
+ * @return true if file created successfully, false otherwise
+ */
+bool create_file(const char *file_path, const char *data)
+{
+    if (!file_path || !data) {
+        printf("Error: Invalid parameters for file creation\n");
+        return false;
+    }
+    
     char full_path[256];
-    snprintf(full_path, sizeof(full_path), "%s/%s", MOUNT_POINT, file_path);
+    int ret = snprintf(full_path, sizeof(full_path), "%s/%s", MOUNT_POINT, file_path);
+    if (ret >= sizeof(full_path)) {
+        printf("Error: File path too long: %s/%s\n", MOUNT_POINT, file_path);
+        return false;
+    }
 
     FILE *file = fopen(full_path, "w");
     if (!file) {
         printf("Failed to create file: %s (errno: %d, %s)\n", 
                full_path, errno, strerror(errno));
-        return;
+        return false;
     }
-    fprintf(file, "%s", data);
     
+    size_t data_len = strlen(data);
+    size_t written = fwrite(data, 1, data_len, file);
     fclose(file);
-    free(data);
-    data = NULL;
-    printf("File created successfully: %s\n", full_path);
+    
+    if (written != data_len) {
+        printf("Error: Failed to write complete data to file: %s\n", full_path);
+        return false;
+    }
+    
+    printf("File created successfully: %s (%zu bytes)\n", full_path, written);
+    return true;
 }
+
 
 esp_err_t mount_sd_card(const char *mount_point, sdmmc_card_t *card)
 {

@@ -22,6 +22,9 @@ typedef struct {
     uint8_t dwkdy;       // Day of the week (0-6)
     uint64_t tmpS;       // Start time in milliseconds
     uint64_t tmpE;       // End time in milliseconds
+    char astId[12];      // Associated AST ID
+    bool startExecuted;       // <-- runtime flag
+    bool endExecuted;         // <-- runtime flag
 } Schedule;
 
 // External variable declarations (no memory allocated here)
@@ -35,32 +38,23 @@ extern Rules *rule_arr;
 extern Schedule *sch_arr;
 extern size_t rule_count;
 extern size_t sch_count;
+extern uint32_t frequency;
 
+uint32_t load_frequency(void);
 void load_nvs(const char *namespace, const char *key, void** arr,size_t element_size, size_t *count);
 
 void mqtt_app_start(void);
 void publish_json(char *json_resp);
 esp_err_t clear_nvs_namespace(const char* namespace);
-void clear_rules();
-void clear_schedules();
 void monitoring1(void *pvParameter);
-void ext_monitoring1(void *pvParameter);
+
 void sensor(void *pvParameter);
 void alert_check(void *pvParameter);
 void sch_check(void *pvParameter);
-void rule_check(void *pvParameter);
+extern bool mqtt_connected;
+extern volatile bool isRestarting;
 extern esp_mqtt_client_handle_t client;
-
-void mqtt_app_start(void);
-
-extern esp_mqtt_client_handle_t client;
-extern SemaphoreHandle_t fault_mutex;
-
 extern TaskHandle_t rule_check_handle;
 extern TaskHandle_t sch_check_handle;
-
-
-extern int last_sent_minute;
-extern volatile bool mqtt_connected;
 
 #endif // MQTT_H

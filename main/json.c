@@ -7,19 +7,29 @@
 #include "rtc_ds3231.h"
 #include <stdbool.h>
 #include <time.h>
-
-#include "cJSON.h"
 #include "json.h"
 #include "mqtt.h"
+#include "esp_log.h"
+#include "rtc_ds3231.h"
+#include "sd_card.h"
 #include "modbus.h"
 #include "modbus_params.h"
 #include "sd_card.h"
 #include "wifi.h"
 static const char *TAG = "json";
 
+// List of devices
+DeviceConfig devices[] = {
+    { "16", "0421600013", "0421100023" }, // Device 1
+    { "15", "0421500022", "0421100022" }, // Device 2
+    { "15", "0421500023", "0421100023" }  // Device 3
+};
 
-uint32_t preTemp = 0;
-
+// Schedule and Rule Flags 
+bool restricted = false; // Flag to indicate restricted action
+volatile char alert_1[] = "000";
+volatile char alert_pre_1[] = "000";
+bool alert_flag = false; // Flag to indicate if an alert needs to be sent
 void split_date_time(const char *input);
 
 char* create_cnt(char *cnt_type,int i) {
@@ -38,8 +48,8 @@ char* create_cnt(char *cnt_type,int i) {
     itoa(num, str, 10);  // Convert to base 10 string
     printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "SIR68326");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 3);
 
@@ -69,6 +79,54 @@ char* create_cnt(char *cnt_type,int i) {
     return json_string;
 }
 
+char* create_devcnt_sub() {
+    cJSON *root, *pc, *sub, *nu;
+    char *json_string = NULL;
+
+    root = cJSON_CreateObject();
+    if (!root) {
+        ESP_LOGE(TAG, "Error creating cJSON object.\n");
+        return NULL;
+    }
+
+    cJSON_AddNumberToObject(root, "op", 1);
+    cJSON_AddStringToObject(root, "to", "<container-ResourceId>");
+    cJSON_AddStringToObject(root, "fr", "<DEVICE-AE-ID>");
+    cJSON_AddStringToObject(root, "rqi", "<unique-Request-Identifier>");
+    cJSON_AddNumberToObject(root, "ty", 23);
+
+    pc = cJSON_AddObjectToObject(root, "pc");
+    if (!pc) {
+        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
+
+    sub = cJSON_AddObjectToObject(pc, "m2m:sub");
+    if (!sub) {
+        ESP_LOGE(TAG, "Error adding object 'm2m:sub'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
+
+    nu = cJSON_AddArrayToObject(sub, "nu");
+    if (!nu) {
+        ESP_LOGE(TAG, "Error adding array 'nu'.\n");
+        cJSON_Delete(root);
+        return NULL;
+    }
+    cJSON_AddItemToArray(nu, cJSON_CreateString("<registrarUrl>/oneM2M/req/irn/conn/json"));
+
+    cJSON_AddNumberToObject(sub, "nct", 1);
+
+    cJSON_AddStringToObject(pc, "rvi", "3");
+
+    json_string = cJSON_Print(root);
+    cJSON_Delete(root);
+
+    return json_string;
+}
+
 char* create_cnt_sub(char* sub_type, char* nu, char* id, int i){
     cJSON *root, *pc, *sub, *enc, *net_array, *chty_array, *nu_array;
     char *json_string = NULL;
@@ -86,7 +144,7 @@ char* create_cnt_sub(char* sub_type, char* nu, char* id, int i){
     printf("itoa: %s\n", str);
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", id);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", str);
     cJSON_AddNumberToObject(root, "ty", 23);
 
@@ -164,14 +222,11 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15182");   // ( Device to Cloud on “DEVTMCNT” container);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", DEVTMCNT);              // ( Device to Cloud on “DEVTMCNT” container);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "m_timesync4634");
     cJSON_AddNumberToObject(root, "ty", 4);
-    cJSON_AddStringToObject(root, "msgTy", "04");
-    // char ot_buffer[50];  // Adjust size as needed
-    // snprintf(ot_buffer, sizeof(ot_buffer), "\"%s\"", ot_stamp());
-    // cJSON_AddStringToObject(root, "ot", ot_buffer);
+    cJSON_AddStringToObject(root, "msgTy", "04");                   // Message Type 04 - Time Sync
 
     cJSON_AddStringToObject(root, "ot", "");
 
@@ -205,15 +260,15 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID","0422500004");
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
     cJSON_AddStringToObject(con, "vndID","68");
-    cJSON_AddStringToObject(con, "msgTy","04");
+    cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "imei","");
     cJSON_AddStringToObject(con, "cidFg","M");
-    cJSON_AddStringToObject(con, "cid","08:D1:F9:A1:9C:90");
+    cJSON_AddStringToObject(con, "cid", "08:D1:F9:A1:9C:90");
     cJSON_AddStringToObject(con, "fwVer","1.0");
-    cJSON_AddNumberToObject(con, "lat",18.703747);
-    cJSON_AddNumberToObject(con, "lng",73.785453);
+    cJSON_AddNumberToObject(con, "lat", 18.703747);
+    cJSON_AddNumberToObject(con, "lng", 73.785453);
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -223,7 +278,7 @@ char* connect_timesync_payload(char* dev_ID) {   // chnages : to, devId
     return json_string;
 }
 
-char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : to, devId
+char* connect_timesync_ack_response(char* dev_ID, char* acVal) {        // changes : to, devId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -234,8 +289,8 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");              // (device to Cloud on ACKCNT container);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", ACKCNT);              // (device to Cloud on ACKCNT container);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "m_timeresp7633");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -271,7 +326,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", "0422500004");
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
     cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "msgTy", "04");
     cJSON_AddStringToObject(con, "ctlTy", "03");
@@ -287,7 +342,7 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal) {  // changes : t
     return json_string;
 }
 
-char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, devId,astId
+char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy) {  // changes : to, devId,astId
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -298,9 +353,9 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15184");            // (Device to Cloud on MNTCNT container);
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "m_mntSIR68326");
+    cJSON_AddStringToObject(root, "to", resId);                          // (Device to Cloud on MNTCNT container);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "rqi", "monitoring-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -335,153 +390,69 @@ char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID) {  // changes : to, d
         return NULL;
     }
     
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", "03");
-    cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "04");
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", astId);
+    cJSON_AddStringToObject(con, "pstID", pstId);
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
+    cJSON_AddStringToObject(con, "msgTy", msgTy);
+    cJSON_AddStringToObject(con, "astTy", astTy);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     
     char* keys[] = {
-        "voltR",
-        "voltY",
-        "voltB",
-        "volRY",
-        "volYB",
-        "volBR",
-        "currR",
-        "currY",
-        "currB",
-        "kwR",
-        "kwY",
-        "kwB",
-        "kvarR",
-        "kvarY",
-        "kvarB",
-        "kvaR",
-        "kvaY",
-        "kvaB",
-        "powFR",
-        "powFY",
-        "powFB",
-        "powFT",
-        "freqY",
-        "power",
-        "kvarT",
-        "kvaT",
-        "eneCn",
-        "eneEx",
-        "rpLg",
-        "rpLd",
-        "thdVR",
-        "thdVY",
-        "thdVB",
-        "thdCR",
-        "thdCY",
-        "thdCB",
-        "currN"
+        "voltR",    // Voltage ( R )
+        "voltY",    // Voltage ( Y )
+        "voltB",    // Voltage ( B )
+        "volRY",    // Voltage ( R-Y )
+        "volYB",    // Voltage ( Y-B )
+        "volBR",    // Voltage ( R-B )
+        "currR",    // Current ( R )
+        "currY",    // Current ( Y )
+        "currB",    // Current ( B )
+        "kwR",      // Active Power ( KW ) ( R )
+        "kwY",      // Active Power ( KW ) ( Y )
+        "kwB",      // Active Power ( KW ) ( B )
+        "kvarR",    // Apparent Power ( Kvar ) ( R )
+        "kvarY",    // Apparent Power ( Kvar ) ( Y )
+        "kvarB",    // Apparent Power ( Kvar ) ( B )
+        "kvaR",     // Reactive Power ( Kva ) ( R )
+        "kvaY",     // Reactive Power ( Kva ) ( Y )
+        "kvaB",     // Reactive Power ( Kva ) ( B )
+        "powFR",    // Power Factor ( R )
+        "powFY",    // Power Factor ( Y )
+        "powFB",    // Power Factor ( B )
+        "powFT",    // Power Factor Total ( P.F )
+        "freqY",    // Frequency
+        "power",    // Total Active Power ( KW )
+        "kvarT",    // Total Apparent Power ( KVAR Total )
+        "kvaT",     // Total Reactive Power ( KVA Total )
+        "eneCn",    // Energy ( kWH ) Total Active Power Import
+        "eneEx",    // Energy ( kWH ) Total Active Power Export
+        "rpLg",     // Import Reactive Energy ( KVAh Total )
+        "rpLd",     // Export Reactive Energy ( KVAh Total )
+        "thdVR",    // THD of Voltage ( R )
+        "thdVY",    // THD of Voltage ( Y )
+        "thdVB",    // THD of Voltage ( B )
+        "thdCR",    // THD of Current ( R )
+        "thdCY",    // THD of Current ( Y )
+        "thdCB",    // THD of Current ( B )
+        "currN",    // Neutral Current
+        "iKVAh",    //Import KVAh iKVAh Value can be upto 2 decimal places.
+        "eKVAh",      // 76 Export KVAh eKVAh
     };
 
-    //cJSON_AddNumberToObject(con, "iKVAh", 0.4);      //Import KVAh iKVAh Value can be upto 2 decimal places.
-    //cJSON_AddNumberToObject(con, "eKVAh", 0.4);    // 76 Export KVAh eKVAh
-
-    for(int i = 0 ; i < sizeof(keys) / sizeof(keys[0]); i++) {
-        // float val = master_read_holding_register_float_Swap(i);
-        float val = master_read_holding_register_float_test(i + 39);
+    uint8_t size = (uint8_t)(sizeof(keys) / sizeof(keys[0]));
+    printf("size is %d:",size);
+    for(uint8_t i = 0 ; i < size; i++) {
+        float val = master_read_holding_register_float_test(*mon_offset);
         cJSON_AddNumberToObject(con, keys[i], val);
+        (*mon_offset)++;
     }
     cJSON_AddStringToObject(root, "rvi", "3");
     json_string = cJSON_Print(root);
-    cJSON_Delete(root);
-    return json_string;
-}
-
-char* ext_monitoring(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type, uint8_t count, char* ty_values[], char* val_values[]) {
-    cJSON *root, *pc, *cin, *con, *lbl, *extObj, *extObj_item;
-    char *json_string = NULL;
-
-    root = cJSON_CreateObject();
-    if (!root) {
-        ESP_LOGE(TAG, "Error creating cJSON object.\n");
-        return NULL;
-    }
-
-    cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R13911");//R12954
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "m_extmntSIR68326");
-    cJSON_AddNumberToObject(root, "ty", 4);
-    char* ot = ot_stamp();
-    cJSON_AddStringToObject(root, "ot", ot);
-
-    pc = cJSON_AddObjectToObject(root, "pc");
-    if (!pc) {
-        ESP_LOGE(TAG, "Error adding object 'pc'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    cin = cJSON_AddObjectToObject(pc, "m2m:cin");
-    if (!cin) {
-        ESP_LOGE(TAG, "Error adding object 'm2m:cin'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    lbl = cJSON_AddArrayToObject(cin, "lbl");
-    if (!lbl) {
-        ESP_LOGE(TAG, "Error adding array 'lbl'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-    cJSON_AddItemToArray(lbl, cJSON_CreateString("MNTCNT"));
-    cJSON_AddStringToObject(cin, "cnf", "irn:exMnt");
-
-
-    con = cJSON_AddObjectToObject(cin, "con");
-    if (!con) {
-        ESP_LOGE(TAG, "Error adding object 'con'.\n");
-        cJSON_Delete(root);
-        return NULL;
-    }
-
-    cJSON_AddStringToObject(con, "devID", "0422500004");
-    cJSON_AddStringToObject(con, "astID", "0421300001");
-    cJSON_AddStringToObject(con, "pstID", "0420700003");
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", "01");
-    cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", "13");
-    char* dgt = dgt_stamp();
-    cJSON_AddStringToObject(con, "dgt", dgt);
-
-    extObj = cJSON_AddArrayToObject(con, "extObj");
-    if (!extObj) {
-        ESP_LOGE(TAG, "Failed to add 'extObj' array");
-        cJSON_Delete(con);
-        return NULL;
-    }
-
-    for (uint8_t i = 0; i < count; ++i) {
-        extObj_item = cJSON_CreateObject();
-        if (!extObj_item) {
-            ESP_LOGE(TAG, "Failed to create 'extObj' item at index %zu", i);
-            cJSON_Delete(con);
-            return NULL;
-        }
-        cJSON_AddStringToObject(extObj_item, "ty", ty_values[i]);
-        cJSON_AddStringToObject(extObj_item, "val", val_values[i]);
-        cJSON_AddItemToArray(extObj, extObj_item);
-    }
-
-    cJSON_AddStringToObject(root, "rvi", "3");
-
-    json_string = cJSON_Print(root);
-    cJSON_Delete(root);
-
+    cJSON_Delete(root); 
+    printf("mon_offset %d:",*mon_offset);
     return json_string;
 }
 
@@ -498,7 +469,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R13911");
     cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "ppppppppppppppppppppp");
+    cJSON_AddStringToObject(root, "rqi", "sensor-vlaues-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -570,7 +541,7 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
     return json_string;
 }
 
-char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* atl_type, char* atl_val) {
+char* alert(char* atl_type, char* atl_val, char* resId) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -581,13 +552,13 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15186");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "ALTCNTTTTTTTTTTT");
+    cJSON_AddStringToObject(root, "to", resId);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "rqi", "alert-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -618,16 +589,17 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "02");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);              
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);                       // Vendor ID same of every device 
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);                        // 04: 30/70 Lighting
+    cJSON_AddStringToObject(con, "msgTy", "02");                            // 02: Alerts Data
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);            // Asset Type same of every device
     cJSON_AddStringToObject(con, "altTy", atl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "altVal", atl_val);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -637,8 +609,8 @@ char* alert(char* ot_tmp, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID
 
     return json_string;
 }
-// char* control_ack(char* ot_tmp,char* cmd_ID, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val)
-char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ctl_type, char* ast_type, char* ack_val,char* msg_type) {
+
+char* control_ack(char* ctl_type, char* ack_val ,char* msg_type) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -648,9 +620,9 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
         return NULL;
     }
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "ACKKkkkkkkkkkk");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "rqi", "control-ack-task");
     cJSON_AddNumberToObject(root, "ty", 4);
      char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
@@ -683,28 +655,26 @@ char* control_ack(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* 
         return NULL;
     }
     printf("9\n");
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", msg_type);
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     cJSON_AddStringToObject(con, "ackVal", ack_val);
-    printf("10\n");
     cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
     printf("11\n");
     cJSON_Delete(root);
-    printf("12\n");
     return json_string;
 }
 
-char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
+char* schedule_resp(char* ctl_type, char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
     root = cJSON_CreateObject();
@@ -714,12 +684,13 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "SCHCNTTTTTTTTTT");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "rqi", "Schedule-response-task");
     cJSON_AddNumberToObject(root, "ty", 4);   
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -746,16 +717,17 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
         cJSON_Delete(root);
         return NULL;
     }
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");   // when i use vnd_ID it gives error (Guru meditatuion)
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ackVal", ack_val);
     cJSON_AddStringToObject(root, "rvi", "3");
     json_string = cJSON_Print(root);
@@ -764,7 +736,7 @@ char* schedule_resp(char* vnd_ID, char* ctl_type, char* dev_ID, char* ast_ID, ch
     return json_string;
 }
 
-char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_id, char* sch_type, char* status) {
+char* schedule_done(char* sch_id, char* sch_type, char* status) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -775,13 +747,13 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
-    cJSON_AddStringToObject(root, "rqi", "SCHCNTRRRRRRRR");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
+    cJSON_AddStringToObject(root, "rqi", "schedule-done-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -812,15 +784,16 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "vndID", "68");                                // Vendor ID same of every device
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);                            // 04: 30/70 Lighting
+    cJSON_AddStringToObject(con, "msgTy", "05");                                // for schedule executed msg type is 05 for each device
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);                // Asset Type same of every device
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "schID", sch_id);
     cJSON_AddStringToObject(con, "schTy", sch_type);
     cJSON_AddStringToObject(con, "sts", status);
@@ -833,7 +806,7 @@ char* schedule_done(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     return json_string;
 }
 
-char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* ack_val) {
+char* sch_reset_resp( char* ack_val) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -844,13 +817,13 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "SCH_RESET_RESP");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -880,16 +853,17 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     cJSON_AddStringToObject(con, "ctlTy", "05");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ackVal", ack_val);
 
     cJSON_AddStringToObject(root, "rvi", "3");
@@ -900,7 +874,7 @@ char* sch_reset_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, cha
     return json_string;
 }
 
-char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* sch_no, char* sch_id) {
+char* sch_list_resp( char* sch_no, char* sch_id) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -911,13 +885,13 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "SCH_LIST_RESP_GET");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -948,16 +922,17 @@ char* sch_list_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
-    cJSON_AddStringToObject(con, "appID", app_ID);
-    cJSON_AddStringToObject(con, "msgTy", "06");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
-    cJSON_AddStringToObject(con, "ctlTy", "06");
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
+    cJSON_AddStringToObject(con, "msgTy", "06");                                                // 06: Get Existing Schedule List Response
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
+    cJSON_AddStringToObject(con, "ctlTy", "06");                                                // 06: Get Existing Schedule List
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "schNo", sch_no);
     cJSON_AddStringToObject(con, "schId", sch_id);
 
@@ -981,12 +956,12 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
 
     cJSON_AddNumberToObject(root, "op", 1);
     cJSON_AddStringToObject(root, "to", "R15187");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "RULE_EXECUTED_RESP");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-
+    free(ot); // Free the ot string after use
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -1025,6 +1000,7 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
     cJSON_AddStringToObject(con, "astTy", ast_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
+    free(dgt); // Free the dgt string after use
     cJSON_AddStringToObject(con, "ruleID", rule_id);
     cJSON_AddStringToObject(con, "astIDA", ast_IDA);
     cJSON_AddNumberToObject(con, "acVal", acVal);
@@ -1116,13 +1092,14 @@ void wkdy_parse(char *week) {
 
 char* dgt_stamp(void) {
     struct tm raw_ts = getClock();
+    raw_ts.tm_sec = 0;
     // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
     char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
 
-    // if (timestamp == NULL) {
-    //     printf("Memory allocation failed\n");
-    //     return 1;
-    // }
+    if (timestamp == NULL) {
+        printf("Memory allocation failed\n");
+        return NULL;
+    }
     raw_ts.tm_year = raw_ts.tm_year + 1900;
     // Format the timestamp as DDMMYYYYHH24MISS
     sprintf(timestamp, "%02d%02d%04d%02d%02d%02d", 
@@ -1137,10 +1114,10 @@ char* ot_stamp(void) {
     // Allocate memory for the timestamp (DDMMYYYYHH24MISS)
     char *timestamp = (char *)malloc(70); // "DDMMYYYYHH24MISS\0" needs 15 bytes
 
-    // if (timestamp == NULL) {
-    //     printf("Memory allocation failed\n");
-    //     return 1;
-    // }
+    if (timestamp == NULL) {
+        printf("Memory allocation failed\n");
+        return NULL;
+    }
     raw_ts.tm_year = raw_ts.tm_year + 1900;
 
     // Format the timestamp as DDMMYYYYHH24MISS
@@ -1151,12 +1128,291 @@ char* ot_stamp(void) {
     return timestamp;
 }
 
-void log_heap_info(const char *context) {
-    multi_heap_info_t info;
-    heap_caps_get_info(&info, MALLOC_CAP_8BIT); // Default heap for most allocations
-    ESP_LOGI(TAG, "Heap info at %s:", context);
-    ESP_LOGI(TAG, "  Total free bytes: %d", info.total_free_bytes);
-    ESP_LOGI(TAG, "  Largest free block: %d", info.largest_free_block);
-    ESP_LOGI(TAG, "  Total allocated bytes: %d", info.total_allocated_bytes);
-    ESP_LOGI(TAG, "  Minimum free bytes ever: %d", info.minimum_free_bytes);
+
+static uint8_t start_operation(){
+    bool val = master_read_coil(CID_COIL_7);
+    if(val){
+        return 2;
+    }else{
+        master_write_holding_register_int(CID_HOLD_DATA_78,1);
+        bool val = master_read_coil(CID_COIL_7);
+        if(val) return 1;
+        else return 2;
+    }
+}                        
+
+static bool stop_operation(){
+    bool val = master_read_coil(CID_COIL_7);
+    if(!val){
+        return 2;
+    }else{
+        master_write_holding_register_int(CID_HOLD_DATA_78,0);
+        bool val = master_read_coil(CID_COIL_7);
+        if(!val) return 0;
+        else return 2;
+    }
 }
+
+void timebase_running(Schedule *sch) {
+    char *json_send;
+    char *ast_ID = devices[0].assetId;
+    char *dev_ID = DEVICE_ID;
+    char *pst_ID = devices[0].passetId;
+    char *app_ID = APP_TYPE;
+    char *ast_type = devices[0].assetType;
+    char sch_type[5];
+    char sch_id[5];
+    char status[5];
+    struct tm raw_ts = getClock();
+    
+    printf("in timebase running\n");
+
+    snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
+    snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
+
+    time_t sch_start_time = (time_t)(sch->tmpS / 1000);
+    time_t sch_end_time = (time_t)(sch->tmpE / 1000);
+    struct tm start_tm, end_tm;
+    localtime_r(&sch_start_time, &start_tm);  // thread-safe
+    localtime_r(&sch_end_time,   &end_tm);
+
+    printf("end_time: %lld\n", sch->tmpE);
+    printf("start_time: %lld\n", sch->tmpS);
+
+    // Reset execution flags if current minute has moved past schedule minute
+    if (start_tm.tm_min < raw_ts.tm_min)
+        sch->startExecuted = false;
+
+    if (end_tm.tm_min < raw_ts.tm_min)
+        sch->endExecuted = false;
+    printf("is restricted: %d\n", restricted);
+    if (restricted) return; // If restricted, skip to next schedule
+
+    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
+    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
+    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
+    printf("Start Executed: %d\n", sch->startExecuted);
+    printf("End Executed:   %d\n", sch->endExecuted);
+
+    if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
+    start_tm.tm_min  == raw_ts.tm_min)
+    {
+        uint8_t val = start_operation();
+        printf("Start operation returned: %d\n", val);
+        if(val == 1) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            printf("Schedule Started\n");
+            if(json_send != NULL) {
+                publish_json(json_send);
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
+        } else {
+            printf("No action performed in start operation\n");
+        }
+        sch->startExecuted= true; // Mark this schedule as executed
+    }
+    if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
+    end_tm.tm_min  == raw_ts.tm_min)
+    {
+        uint8_t val = stop_operation();
+        if(val == 0) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            printf("Start operation returned: %d\n", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            if(json_send != NULL) {
+                publish_json(json_send);
+                printf("Schedule Stopped\n");
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
+        } else {
+            printf("No action performed in stop operation\n");
+        }
+        sch->endExecuted = true; // Mark this schedule as executed
+    }
+}
+
+void no_action(Schedule *sch) {
+    char *json_send;
+    char *ast_ID = devices[0].assetId;
+    char *dev_ID = DEVICE_ID;
+    char *pst_ID = devices[0].passetId;
+    char *app_ID = APP_TYPE;
+    char *ast_type = devices[0].assetType;
+    char sch_type[5];
+    char sch_id[5];
+    char status[5];
+    struct tm raw_ts = getClock();
+    
+    
+    snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
+    snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
+    snprintf(status,   sizeof(status),   "%d", sch->sts);
+
+    time_t sch_start_time = (time_t)(sch->tmpS / 1000);
+    time_t sch_end_time = (time_t)(sch->tmpE / 1000);
+    struct tm start_tm, end_tm;
+    localtime_r(&sch_start_time, &start_tm);  // thread-safe
+    localtime_r(&sch_end_time,   &end_tm);
+
+    printf("end_time: %lld\n", sch->tmpE);
+    printf("start_time: %lld\n", sch->tmpS);
+
+    // Reset execution flags if current minute has moved past schedule minute
+    if (start_tm.tm_min < raw_ts.tm_min)
+        sch->startExecuted = false;
+
+    if (end_tm.tm_min < raw_ts.tm_min)
+        sch->endExecuted = false;
+
+    printf("is restricted: %d\n", restricted);
+    if (restricted) return; // If restricted, skip to next schedule
+    // if (sch->tmpS - timestamp <= 5000)
+    // {
+    //     printf("tms: %lld\n", sch->tmpS);
+    //     printf("tme: %lld\n", sch->tmpE);
+    //     printf("timestamp: %lld\n", timestamp);
+    //     uint8_t val = start_operation();
+    //     if(val == 1) {
+    //         snprintf(status,   sizeof(status),   "%d", val);
+    //         json_send = schedule_done(sch_id, sch_type, status);
+    //         publish_json(json_send);
+    //     } else {
+    //         printf("No action performed in start operation\n");
+    //     }
+    // }
+    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
+    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
+    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
+    printf("Start Executed: %d\n", sch->startExecuted);
+    printf("End Executed:   %d\n", sch->endExecuted);
+    if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
+    end_tm.tm_min  == raw_ts.tm_min)
+    {
+        printf("End time matched current time\n");
+        uint8_t val = stop_operation();
+        if(val == 0) {
+            snprintf(status,   sizeof(status),   "%d", val);
+            printf("Start operation returned: %d\n", val);
+            json_send = schedule_done(sch_id, sch_type, status);
+            if(json_send != NULL) {
+                publish_json(json_send);
+                printf("Schedule Stopped\n");
+            } else {
+                printf("Failed to create schedule done JSON\n");
+            }
+        } else {
+            printf("No action performed in stop operation\n");
+        }
+        sch->endExecuted = true; // Mark this schedule as executed
+    }
+}
+
+
+void restricted_sch(Schedule *sch) {
+    char *json_send;
+    char *ast_ID = devices[0].assetId;
+    char *dev_ID = DEVICE_ID;
+    char *pst_ID = devices[0].passetId;
+    char *app_ID = APP_TYPE;
+    char *ast_type = devices[0].assetType;
+    char sch_type[5];
+    char sch_id[5];
+    char status[5];
+    struct tm raw_ts = getClock();
+    
+    
+    snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
+    snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
+    snprintf(status,   sizeof(status),   "%d", sch->sts);
+
+    time_t sch_start_time = (time_t)(sch->tmpS / 1000);
+    time_t sch_end_time = (time_t)(sch->tmpE / 1000);
+    struct tm start_tm, end_tm;
+    localtime_r(&sch_start_time, &start_tm);  // thread-safe
+    localtime_r(&sch_end_time,   &end_tm);
+
+    printf("end_time: %lld\n", sch->tmpE);
+    printf("start_time: %lld\n", sch->tmpS);
+
+    // Reset execution flags if current minute has moved past schedule minute
+    if (start_tm.tm_min < raw_ts.tm_min)
+        sch->startExecuted = false;
+
+    if (end_tm.tm_min < raw_ts.tm_min)
+        sch->endExecuted = false;
+
+    
+    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
+    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
+    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
+    printf("Start Executed: %d\n", sch->startExecuted);
+    printf("End Executed:   %d\n", sch->endExecuted);
+
+       if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
+    start_tm.tm_min  == raw_ts.tm_min)
+    {
+        sch->startExecuted= true; // Mark this schedule as executed
+        restricted = true;
+    }
+    if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
+    end_tm.tm_min  == raw_ts.tm_min)
+    {
+        sch->endExecuted = true; // Mark this schedule as executed
+        restricted = false;
+    }
+}
+
+
+// Separate function for alert handling
+static void send_or_save_alert(const char* alert_type, const char* alert_value, bool save_to_file) {
+    char* resId = mqtt_connected ? ALTCNT : ALTBUFCNT;
+    char* json_send = alert(alert_type, alert_value, resId);
+    
+    if (json_send == NULL) {
+        ESP_LOGE(TAG, "Failed to create alert JSON string");
+        return;
+    }
+
+    if (save_to_file) {
+        char filename[32];
+        char* dgt = dgt_stamp();
+        snprintf(filename, sizeof(filename), "alt_%s.json", dgt);
+        create_file(filename, json_send);
+    } else {
+        publish_json(json_send);
+    }
+
+    free(json_send);
+}
+
+void control_panel_alert(){
+    // Read coil states once
+    alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
+    alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
+    alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
+
+    char *json_send;                
+    char *atl_val = NULL;                                       // Always "1" because we send alert only when the value is 
+    char *atl_type = NULL;                                      // Alert Type        
+    const char* alert_types[] = {"09", "02", "06"};
+    if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
+        // Change detected
+        printf("Alert state changed: %s == %s\n", alert_1, alert_pre_1);
+        alert_flag = 1;
+            for (uint8_t i = 0; i < 3; i++) {
+                if (alert_1[i] != alert_pre_1[i]) {
+                    char* atl_val = (alert_1[i] == '1') ? "1" : "0";
+                    printf("Alert string: %s\n", alert_1);
+                    send_or_save_alert(alert_types[i], atl_val, (!mqtt_connected && !isRestarting));
+                }
+            }
+        strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(alert_pre_1) - 1);
+        alert_pre_1[sizeof(alert_pre_1) - 1] = '\0';  
+    }
+    alert_flag = 0; // Reset alert flag after sending alerts
+
+}
+

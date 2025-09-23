@@ -8,7 +8,7 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "protocol_examples_common.h"
-
+#include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/event_groups.h"
@@ -26,7 +26,7 @@
 #include "wifi.h"
 #include "modbus.h"
 #include "rtc_ds3231.h" 
-
+#include "sd_card.h"
 static const char *TAG = "main";
 
 void app_main(void)
@@ -49,10 +49,10 @@ void app_main(void)
     	ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
-    // ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
-    wifi_init();
+    wifi_init_sta();
     // setClock();
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);
@@ -80,15 +80,14 @@ void app_main(void)
                 printf("Schedule %zu: %d\n", i, sch_arr[i].dwkdy);
                 printf("Schedule %zu: %lld\n", i, sch_arr[i].tmpS);
                 printf("Schedule %zu: %lld\n", i, sch_arr[i].tmpE);
+                printf("Schedule %zu: %d\n", i, sch_arr[i].startExecuted);
+                printf("Schedule %zu: %d\n", i, sch_arr[i].endExecuted);
             }
         }
     }
+    frequency = load_frequency();
+    printf("Frequency loaded in main: %" PRIu32 "\n", frequency);
     xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&ext_monitoring1, "ext_monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&sensor, "sensor1", 4096, NULL, 5, NULL);
     xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
     xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
-    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, &rule_check_handle);
-    
-
 }

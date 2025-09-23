@@ -78,7 +78,7 @@ static void* master_get_param_data(const mb_parameter_descriptor_t* param_descri
     return instance_ptr;
 }
 
-float master_read_coil(uint16_t cid) {
+bool master_read_coil(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
     bool coil_value = false;  // Default to false, representing either 0 or an error state
@@ -212,7 +212,7 @@ float master_read_holding_register_float(uint16_t cid) {
 uint32_t master_read_holding_register_32U(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
-    uint32_t value = UINT32_MAX;  // Default to NaN to indicate an erroridf.py buil
+    uint32_t value = UINT32_MAX;  // Default to NaN to indicate an error
 
     // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);
@@ -291,11 +291,11 @@ float master_read_holding_register_float_test(uint16_t cid) {
             }
 
 
-            if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
-                ESP_LOGW(TAG, "Value out of range: %f (expected: [%f, %f])",
-                    value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
-                return NAN;
-            }
+            // if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
+            //     ESP_LOGW(TAG, "Value out of range: %f (expected: [%f, %f])",
+            //         value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
+            //     return NAN;
+            // }
         } else {
             ESP_LOGE(TAG, "Failed to read characteristic #%u (%s), err = 0x%x (%s).",
                      param_descriptor->cid,
@@ -458,7 +458,7 @@ esp_err_t master_init(void) {
         return ESP_ERR_INVALID_STATE;
     }
 
-    err = uart_set_pin(MB_PORT_NUM, 17, 16, 22, UART_PIN_NO_CHANGE);
+    err = uart_set_pin(MB_PORT_NUM, 17, 16, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to set UART pins.");
         return ESP_ERR_INVALID_STATE;
