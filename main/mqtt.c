@@ -1069,6 +1069,7 @@ void sch_check(void *pvParameter)
             }
             vTaskDelay(pdMS_TO_TICKS(10));
         }
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
 
