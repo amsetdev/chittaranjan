@@ -1,11 +1,5 @@
 #include <stdio.h>
 #include <string.h>
-#include "esp_log.h"
-#include <math.h>
-#include <i2cdev.h> // Include the header file for i2c_dev_t
-#include <ds3231.h> // Ensure this file is available in your project
-#include "rtc_ds3231.h"
-#include <stdbool.h>
 #include <time.h>
 #include "json.h"
 #include "mqtt.h"
@@ -13,9 +7,6 @@
 #include "rtc_ds3231.h"
 #include "sd_card.h"
 #include "modbus.h"
-#include "modbus_params.h"
-#include "sd_card.h"
-#include "wifi.h"
 static const char *TAG = "json";
 
 // List of devices
@@ -669,7 +660,6 @@ char* control_ack(char* ctl_type, char* ack_val ,char* msg_type) {
     cJSON_AddStringToObject(root, "rvi", "3");
 
     json_string = cJSON_Print(root);
-    printf("11\n");
     cJSON_Delete(root);
     return json_string;
 }
@@ -1105,7 +1095,7 @@ char* dgt_stamp(void) {
     sprintf(timestamp, "%02d%02d%04d%02d%02d%02d", 
             raw_ts.tm_mday, raw_ts.tm_mon + 1, raw_ts.tm_year, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);
 
-    //printf("Timestamp: %s\n", timestamp);
+    printf("Timestamp in dgt_stamp: %s\n", timestamp);
     return timestamp;
 }
 
@@ -1119,7 +1109,6 @@ char* ot_stamp(void) {
         return NULL;
     }
     raw_ts.tm_year = raw_ts.tm_year + 1900;
-
     // Format the timestamp as DDMMYYYYHH24MISS
     sprintf(timestamp, "%04d%02d%02dT%02d%02d%02d", 
             raw_ts.tm_year, raw_ts.tm_mon + 1, raw_ts.tm_mday, raw_ts.tm_hour, raw_ts.tm_min, raw_ts.tm_sec);

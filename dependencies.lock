@@ -42,6 +42,7 @@ dependencies:
       type: local
     version: '*'
 direct_dependencies:
+- cmd_system
 - espressif/esp-modbus
 - espressif/mdns
 - mb_example_common

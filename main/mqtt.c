@@ -17,7 +17,7 @@
 #include "rtc_ds3231.h"
 #include "sd_card.h"
 static const char *TAG = "mqtt";
-#define MQTT_BUFFER_SIZE 4096 // Adjust as needed
+#define MQTT_BUFFER_SIZE 4096  // Adjust as needed
 
 static char mqtt_buffer[MQTT_BUFFER_SIZE]; // Buffer to hold MQTT data
 static int mqtt_len = 0; // Track received data length
@@ -60,7 +60,8 @@ char* nu[7] = {
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/ack/json",
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/mnt/json",
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/alt/json",
-    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/ack/json"};
+    "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irnbuf/ack/json"
+};
 bool cs_flag = 0;
 
 
@@ -77,18 +78,18 @@ uint32_t json_len;
 
 cJSON *devID, *astID, *pstID, *vndID, *appID, *dgt, *msgTy;
 cJSON *con, *serTm, *ctlTy, *astTy, *ttl, *ctlVal, *min, *max, *unt, *cmdID;
-// schedule
+//schedule
 cJSON *schID, *wkdy, *tmpS, *tmpE, *sch_Ty, *dwk_Dy;
-// rule
+//rule
 cJSON *ruleID, *valH, *valL, *astIDH, *actH, *astDL, *actL, *sts;
 
-char *dev_ID, *pst_ID, *ast_ID, *app_ID, *msg_type, *tmstp, *vnd_ID, *schTy;
+char *dev_ID, *pst_ID, *ast_ID, *app_ID, *msg_type, *tmstp , *vnd_ID , *schTy;
 char *label, *ctl_type, *ser_time, *ctl_Val, *ast_type, *cmd_ID;
-// schedule
-char *weekday, *time_start, *time_end, *dwkdy;
+//schedule
+char *weekday, *time_start, *time_end , *dwkdy;
 char *sch_id = "1-2-3";
 char *sch_no = "3";
-// rule
+//rule
 char *status, *rule_ID, *ast_DH, *act_H, *ast_DL, *act_L;
 
 char *json_resp;
@@ -98,12 +99,14 @@ size_t rule_count = 0;                      // Assume we need space for 5 rules
 size_t sch_count = 0;                       // Assume we need space for 5 schedules
 Rules *rule_arr = NULL;                     // Dynamic array for rules
 Schedule *sch_arr = NULL;
+
+
+
 // Function to convert "DD-MM-YYYY HH:MM:SS" to milliseconds
-uint64_t convert_to_milliseconds(const char *time_str)
-{
+uint64_t convert_to_milliseconds(const char *time_str) {
     struct tm tm_time = {0};
     time_t epoch_time;
-    char formatted_time[20]; // Buffer for reformatted time
+    char formatted_time[20];  // Buffer for reformatted time
 
     // Reformat "DDMMYYYYHHMMSS" → "DD-MM-YYYY HH:MM:SS"
     snprintf(formatted_time, sizeof(formatted_time), 
@@ -112,15 +115,13 @@ uint64_t convert_to_milliseconds(const char *time_str)
     time_str + 8, time_str + 10, time_str + 12);                                    // HH:MM:SS
 
     // Convert formatted time
-    if (strptime(formatted_time, "%d-%m-%Y %H:%M:%S", &tm_time) == NULL)
-    {
-        printf("Failed to parse time: %s\n", formatted_time);
-        return 0;
+    if (strptime(formatted_time, "%d-%m-%Y %H:%M:%S", &tm_time) == NULL) {
+    printf("Failed to parse time: %s\n", formatted_time);
+    return 0;
     }
 
     epoch_time = mktime(&tm_time);
-    if (epoch_time == -1)
-    {
+    if (epoch_time == -1) {
         printf("Failed to convert time: %s\n", formatted_time);
         return 0;
     }
@@ -194,16 +195,14 @@ bool store_nvs(const char *namespace, const char *key, void *data, size_t elemen
 
     // Open NVS in the given namespace
     err = nvs_open(namespace, NVS_READWRITE, &nvs_handle);
-    if (err != ESP_OK)
-    {
+    if (err != ESP_OK) {
         printf("Error (%s) opening NVS handle!\n", esp_err_to_name(err));
         return false;
     }
 
     // Store blob
     err = nvs_set_blob(nvs_handle, key, data, element * count);
-    if (err != ESP_OK)
-    {
+    if (err != ESP_OK) {
         printf("Error storing data: %s\n", esp_err_to_name(err));
         nvs_close(nvs_handle);
         return false;
@@ -229,8 +228,7 @@ bool store_nvs(const char *namespace, const char *key, void *data, size_t elemen
     return true;
 }
 
-void load_nvs(const char *namespace, const char *key, void **arr, size_t element_size, size_t *count)
-{
+void load_nvs(const char *namespace, const char *key, void** arr, size_t element_size, size_t *count) {
     nvs_handle_t nvs_handle;
     esp_err_t err;
     size_t required_size = 0;
@@ -238,16 +236,14 @@ void load_nvs(const char *namespace, const char *key, void **arr, size_t element
 
     // Open the NVS storage
     err = nvs_open(namespace, NVS_READWRITE, &nvs_handle);
-    if (err != ESP_OK)
-    {
+    if (err != ESP_OK) {
         printf("Error opening NVS: %s\n", esp_err_to_name(err));
         return;
     }
 
     // Get the size of the stored blob
     err = nvs_get_blob(nvs_handle, key, NULL, &required_size);
-    if (err == ESP_ERR_NVS_NOT_FOUND || required_size == 0)
-    {
+    if (err == ESP_ERR_NVS_NOT_FOUND || required_size == 0) {
         printf("No stored data found for %s:%s\n", namespace, key);
         nvs_close(nvs_handle);
         *count = 0;
@@ -256,8 +252,7 @@ void load_nvs(const char *namespace, const char *key, void **arr, size_t element
 
     // Allocate memory based on the stored data size
     data = malloc(required_size);
-    if (!data)
-    {
+    if (!data) {
         printf("Memory allocation failed!\n");
         nvs_close(nvs_handle);
         return;
@@ -265,34 +260,25 @@ void load_nvs(const char *namespace, const char *key, void **arr, size_t element
 
     // Read the stored data
     err = nvs_get_blob(nvs_handle, key, data, &required_size);
-    if (err == ESP_OK)
-    {
-        *count = required_size / element_size; // Calculate number of elements
+    if (err == ESP_OK) {
+        *count = required_size / element_size;  // Calculate number of elements
         printf("Loaded %zu elements from NVS (%s:%s)\n", *count, namespace, key);
         // Free old memory if arr is already allocated
-        if (*arr && heap_caps_check_integrity_all(true))
-        {
+        if (*arr && heap_caps_check_integrity_all(true)) {
             printf("Freeing valid heap memory at %p\n", *arr);
             free(*arr);
-            *arr = NULL; // Avoid dangling pointers
-        }
-        else
-        {
+            *arr = NULL;  // Avoid dangling pointers
+        } else {
             printf("Skipping free: Pointer is invalid or corrupted!\n");
         }
         // Allocate memory correctly and copy data
         *arr = malloc(required_size);
-        if (*arr)
-        {
+        if (*arr) {
             memcpy(*arr, data, required_size);
-        }
-        else
-        {
+        } else {
             printf("Memory allocation failed for arr\n");
         }
-    }
-    else
-    {
+    } else {
         printf("Failed to load data: %s\n", esp_err_to_name(err));
         data = NULL;
         *count = 0;
@@ -302,8 +288,7 @@ void load_nvs(const char *namespace, const char *key, void **arr, size_t element
     return;
 }
 
-static void add_rule(char *id, float valH, float valL, char *astIDH, char *actH, char *astIDL, char *actL)
-{
+static void add_rule(char* id, float valH, float valL, char* astIDH, char* actH, char* astIDL, char* actL) {
     Rules rule = {
         .id = (uint8_t)atoi(id),
         .valH = valH,
@@ -313,13 +298,12 @@ static void add_rule(char *id, float valH, float valL, char *astIDH, char *actH,
     };
     // Copy astIDH and astIDL into the fixed-size arrays
     strncpy(rule.astIDH, astIDH, sizeof(rule.astIDH) - 1); // Leave room for null terminator
-    rule.astIDH[sizeof(rule.astIDH) - 1] = '\0';           // Ensure null-terminated
+    rule.astIDH[sizeof(rule.astIDH) - 1] = '\0'; // Ensure null-terminated
     strncpy(rule.astIDL, astIDL, sizeof(rule.astIDL) - 1);
     rule.astIDL[sizeof(rule.astIDL) - 1] = '\0';
     // Reallocate rule_arr to increase size by one Rules element
-    Rules *temp = realloc(rule_arr, (rule_count + 1) * sizeof(Rules));
-    if (temp == NULL)
-    {
+    Rules* temp = realloc(rule_arr, (rule_count + 1) * sizeof(Rules));
+    if (temp == NULL) {
         printf("Memory allocation failed\n");
         return;
     }
@@ -329,7 +313,7 @@ static void add_rule(char *id, float valH, float valL, char *astIDH, char *actH,
     rule_arr[rule_count] = rule;
     rule_count++;
     // rule_arr[sizeof(rule_arr) - 1] = rule;
-    store_nvs("rules", "rules", rule_arr, sizeof(Rules), rule_count);
+        store_nvs("rules", "rules", rule_arr, sizeof(Rules), rule_count);
 }
 
 static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, char* tmpS, char* tmpE, char* astId) {
@@ -366,35 +350,29 @@ static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* 
     }
 }
 
-esp_err_t clear_nvs_namespace(const char *namespace)
-{
+esp_err_t clear_nvs_namespace(const char* namespace) {
     nvs_handle_t handle;
     esp_err_t err;
 
     // Open the NVS namespace
     err = nvs_open(namespace, NVS_READWRITE, &handle);
-    if (err != ESP_OK)
-    {
+    if (err != ESP_OK) {
         printf("Error opening NVS namespace '%s': %s\n", namespace, esp_err_to_name(err));
         return err;
     }
 
     // Erase the entire namespace
     err = nvs_erase_all(handle);
-    if (err != ESP_OK)
-    {
+    if (err != ESP_OK) {
         printf("Error erasing namespace '%s': %s\n", namespace, esp_err_to_name(err));
         return err;
-    }
-    else
-    {
+    } else {
         printf("Namespace '%s' erased\n", namespace);
     }
 
     // Commit the change
     err = nvs_commit(handle);
-    if (err != ESP_OK)
-    {
+    if (err != ESP_OK) {
         printf("Error committing NVS changes: %s\n", esp_err_to_name(err));
         return err;
     }
@@ -435,14 +413,12 @@ bool clear_schedules() {
     return false;
 }
 
-static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
-{
+static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data) {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
     esp_mqtt_event_handle_t event = event_data;
     int msg_id;
-
-    switch ((esp_mqtt_event_id_t)event_id)
-    {
+    
+    switch ((esp_mqtt_event_id_t)event_id) {
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         mqtt_connected = true;
@@ -451,8 +427,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         if(msg_id < 0) {
             ESP_LOGE(TAG, "Failed to subscribe to topic_2: %s", topic_2);
         }
-        else
-        {
+        else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
         }
         snprintf(topic_1, sizeof(topic_1),  "/oneM2M/req/CSE001/%s/json", DEVICE_AE_ID);
@@ -460,8 +435,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         if(msg_id < 0) {
             ESP_LOGE(TAG, "Failed to subscribe to topic_1: %s", topic_1);
         }
-        else
-        {
+        else{
             ESP_LOGI(TAG, "subscribe successful, msg_id=%d", msg_id);
         }
 
@@ -530,7 +504,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         break;
 
     case MQTT_EVENT_DATA:
-
+        
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
         printf("TOPIC from ccsp=%.*s\r\n", event->topic_len, event->topic);
             
@@ -540,12 +514,11 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         // Allocate a buffer with room for a null terminator
         // Allocate a buffer with room for a null terminator
 
-        ESP_LOGI(TAG, "MQTT Data Received: Current Offset: %d, Total Length: %d",
-                 event->current_data_offset, event->total_data_len);
+        ESP_LOGI(TAG, "MQTT Data Received: Current Offset: %d, Total Length: %d", 
+            event->current_data_offset, event->total_data_len);
 
         // Ensure we don't exceed buffer size
-        if (event->current_data_offset + event->data_len >= MQTT_BUFFER_SIZE)
-        {
+        if (event->current_data_offset + event->data_len >= MQTT_BUFFER_SIZE) {
             ESP_LOGE(TAG, "MQTT buffer overflow. Message too large!");
             mqtt_len = 0; // Reset buffer
             return;
@@ -556,8 +529,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         mqtt_len = event->current_data_offset + event->data_len;
 
         // Check if we've received the full message
-        if (mqtt_len != event->total_data_len)
-        {
+        if (mqtt_len != event->total_data_len) {
             return; // Wait for more data
         }
 
@@ -565,36 +537,30 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         // Parse JSON data
         cJSON *root = cJSON_Parse(mqtt_buffer);
-        if (root == NULL)
-        {
+        if (root == NULL) {
             ESP_LOGE(TAG, "JSON Parse Error: [%s]", cJSON_GetErrorPtr());
             return;
         }
 
         // Check if "rsc" exists in the JSON
         cJSON *rsc = cJSON_GetObjectItem(root, "rsc");
-        if (rsc && cJSON_IsNumber(rsc))
-        {
+        if (rsc && cJSON_IsNumber(rsc)) {
             printf("Received rsc: %d\n", rsc->valueint);
 
-            if (rsc->valueint >= 4000 && rsc->valueint < 7000)
-            {
+            if (rsc->valueint >= 4000 && rsc->valueint < 7000) {
                 printf("Invalid response with rsc: %d\n", rsc->valueint);
                 cJSON_Delete(root);
-                return; // Exit function properly
-            }
-            else
-            {
+                return;  // Exit function properly
+            }else{
                 printf("Valid response with rsc: %d\n", rsc->valueint);
                 cJSON_Delete(root);
-                return; // Exit function properly
+                return;  // Exit function properly
             }
         }
 
         // Navigate JSON structure
         cJSON *pc = cJSON_GetObjectItem(root, "pc");
-        if (!pc)
-        {
+        if (!pc) {
             ESP_LOGE(TAG, "Missing 'pc' in JSON");
             cJSON_Delete(root);
             return;
@@ -608,32 +574,28 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }
 
         cJSON *nev = cJSON_GetObjectItem(m2m_sgn, "nev");
-        if (!nev)
-        {
+        if (!nev) {
             ESP_LOGE(TAG, "Missing 'nev' in JSON");
             cJSON_Delete(root);
             return;
         }
 
         cJSON *rep = cJSON_GetObjectItem(nev, "rep");
-        if (!rep)
-        {
+        if (!rep) {
             ESP_LOGE(TAG, "Missing 'rep' in JSON");
             cJSON_Delete(root);
             return;
         }
 
         cJSON *m2m_cin = cJSON_GetObjectItem(rep, "m2m:cin");
-        if (!m2m_cin)
-        {
+        if (!m2m_cin) {
             ESP_LOGE(TAG, "Missing 'm2m:cin' in JSON");
             cJSON_Delete(root);
             return;
         }
 
         cJSON *lbl = cJSON_GetObjectItem(m2m_cin, "lbl");
-        if (!lbl || !cJSON_IsArray(lbl))
-        {
+        if (!lbl || !cJSON_IsArray(lbl)) {
             ESP_LOGE(TAG, "'lbl' is missing or not an array");
             cJSON_Delete(root);
             return;
@@ -641,31 +603,26 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
         // Get first label from the array
         cJSON *first_label = cJSON_GetArrayItem(lbl, 0);
-
-        if (first_label && cJSON_IsString(first_label))
-        {
+        
+        if (first_label && cJSON_IsString(first_label)) {
             ESP_LOGI(TAG, "Label: %s", first_label->valuestring);
             label = first_label->valuestring;
-        }
-        else
-        {
+        } else {
             ESP_LOGE(TAG, "Invalid or missing label in 'lbl' array");
         }
 
-        if (strcmp(label, "TMSYNCNT") == 0)
-        {
+        if(strcmp(label, "TMSYNCNT") == 0) {
             printf("in timesync\n");
-            con = cJSON_GetObjectItem(m2m_cin, "con");
+            con =  cJSON_GetObjectItem(m2m_cin, "con");
             msgTy = cJSON_GetObjectItem(con, "msgTy");
             msg_type = msgTy->valuestring;
-            if (strcmp(msg_type, "04") == 0)
-            {
+            if(strcmp(msg_type, "04") == 0) {
                 devID = cJSON_GetObjectItem(con, "devID");
                 dev_ID = devID->valuestring;
                 serTm = cJSON_GetObjectItem(con, "serTm");
                 ser_time = serTm->valuestring;
                 split_date_time(ser_time);
-                // set date and time via modbus or on board rtc
+                //set date and time via modbus or on board rtc
                 json_resp = connect_timesync_ack_response(dev_ID, "1");
                 publish_json(json_resp);
             }
@@ -725,9 +682,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 }
                 
             }
-            else if (strcmp(ctl_type, "02") == 0)
-            {
-                // sensor calibration command via modbus
+            else if(strcmp(ctl_type, "02") == 0) {
+                //sensor calibration command via modbus
                 min = cJSON_GetObjectItem(con, "min");
                 max = cJSON_GetObjectItem(con, "max");
                 unt = cJSON_GetObjectItem(con, "meters");
@@ -799,9 +755,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 publish_json(json_resp);
                 clear_rules();
             }
-            else if (strcmp(ctl_type, "09") == 0)
-            {
-                // get existing asset frequency
+            else if(strcmp(ctl_type, "09") == 0) {
+                //get existing asset frequency
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
                 uint32_t freq = load_frequency();
@@ -849,9 +804,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 }
                 printf("New frequency saved: %"PRIu32"\n", frequency);
             }
-            else if (strcmp(ctl_type, "11") == 0)
-            {
-                // change asset scan time
+            else if(strcmp(ctl_type, "11") == 0) {
+                //change asset scan time
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
                 char* ack_val = "1";
@@ -861,7 +815,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         }        
         else if(strcmp(label, "SCHCNT") == 0) {
             ESP_LOGI(TAG, "label: %s\n", label);
-            con = cJSON_GetObjectItem(m2m_cin, "con");
+            con =  cJSON_GetObjectItem(m2m_cin, "con");
             devID = cJSON_GetObjectItem(con, "devID");
             dev_ID = devID->valuestring;
             astID = cJSON_GetObjectItem(con, "astID");
@@ -907,10 +861,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             }
         }
 
-        else if (strcmp(label, "RULECNT") == 0)
-        {
+        else if(strcmp(label, "RULECNT") == 0) {
             ESP_LOGI(TAG, "label: %s\n", label);
-            con = cJSON_GetObjectItem(m2m_cin, "con");
+            con =  cJSON_GetObjectItem(m2m_cin, "con");
             devID = cJSON_GetObjectItem(con, "devID");
             dev_ID = devID->valuestring;
             astID = cJSON_GetObjectItem(con, "astID");
@@ -937,8 +890,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             ast_DL = astDL->valuestring;
             actL = cJSON_GetObjectItem(con, "actL");
             act_L = actL->valuestring;
-            // send rule via modbus
-            char *msg_type = "07";
+            //send rule via modbus
+            char* msg_type = "07";
 
             json_resp = control_ack(ctl_type, "1", msg_type);
             publish_json(json_resp);
@@ -961,19 +914,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
-        if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT)
-        {
+        if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
             ESP_LOGI(TAG, "Last error code reported from esp-tls: 0x%x", event->error_handle->esp_tls_last_esp_err);
             ESP_LOGI(TAG, "Last tls stack error number: 0x%x", event->error_handle->esp_tls_stack_err);
-            ESP_LOGI(TAG, "Last captured errno : %d (%s)", event->error_handle->esp_transport_sock_errno,
+            ESP_LOGI(TAG, "Last captured errno : %d (%s)",  event->error_handle->esp_transport_sock_errno,
                      strerror(event->error_handle->esp_transport_sock_errno));
-        }
-        else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED)
-        {
+        } else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
             ESP_LOGI(TAG, "Connection refused error: 0x%x", event->error_handle->connect_return_code);
-        }
-        else
-        {
+        } else {
             ESP_LOGW(TAG, "Unknown error type: 0x%x", event->error_handle->error_type);
         }
         break;
@@ -998,7 +946,13 @@ void mqtt_app_start(void) {
             },
 
         },
-        .session = {.last_will.topic = "/oneM2M/req/irn/willMessage/json", .last_will.msg = "offline", .last_will.qos = 1, .last_will.retain = 0}};
+        .session = {
+            .last_will.topic = "/oneM2M/req/irn/willMessage/json",
+            .last_will.msg = "offline",
+            .last_will.qos = 1,
+            .last_will.retain = 0
+        }
+    };
 
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
 
@@ -1054,8 +1008,7 @@ void monitoring1(void *pvParameter) {
 }
 
 
-void sensor(void *pvParameter)
-{
+void sensor(void *pvParameter) {
     char *json_send;
     char *dev_ID = "0422500005";
     // char *astID[2] = {"0421500002","0421600002"};
@@ -1082,7 +1035,7 @@ void sch_check(void *pvParameter)
 {
     while (1)
     {
-        if (rule_flag)
+        for (size_t i = 0; i < sch_count; i++)
         {
             printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
             struct tm raw_ts = getClock();
@@ -1113,14 +1066,6 @@ void sch_check(void *pvParameter)
                     printf("Invalid schedule type\n");
                     break;
                 }
-                else if (run_val <= rule_arr[i].valL)
-                {
-                    // assign reg2 value to actL
-                    printf("run actL\n");
-                    json_send = rule_executed_resp(dev_ID, ast_ID, pst_ID, app_ID, ast_type, rule_id, ast_IDA, acVal, ruOut, act);
-                    publish_json(json_send);
-                }
-                vTaskDelay(pdMS_TO_TICKS(10));
             }
             vTaskDelay(pdMS_TO_TICKS(10));
         }
