@@ -790,6 +790,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     publish_json(json_resp);
                     return;
                 }
+                if(freTemp < 60) {
+                    char *ack_val = "0"; // Indicate failure
+                    json_resp = control_ack(ctl_type, ack_val, msg_type);
+                    publish_json(json_resp);
+                    ESP_LOGE("FREQUENCY","Error: Frequency must be at least 60 seconds\n");
+                    return;
+                }
                 frequency = freTemp/60;
                 if(save_frequency(frequency)){
                     char* ack_val = "1";

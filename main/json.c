@@ -1154,7 +1154,6 @@ void timebase_running(Schedule *sch) {
     char status[5];
     struct tm raw_ts = getClock();
     
-    printf("in timebase running\n");
 
     snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
     snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
@@ -1165,15 +1164,20 @@ void timebase_running(Schedule *sch) {
     localtime_r(&sch_start_time, &start_tm);  // thread-safe
     localtime_r(&sch_end_time,   &end_tm);
 
+    if(raw_ts.tm_mday < start_tm.tm_mday){
+        printf("Schedule day not reached yet\n");
+        return;
+    }
     printf("end_time: %lld\n", sch->tmpE);
     printf("start_time: %lld\n", sch->tmpS);
 
     // Reset execution flags if current minute has moved past schedule minute
-    if (start_tm.tm_min < raw_ts.tm_min)
+    if (raw_ts.tm_min - start_tm.tm_min > 2)
         sch->startExecuted = false;
 
-    if (end_tm.tm_min < raw_ts.tm_min)
+    if (raw_ts.tm_min - end_tm.tm_min > 2)
         sch->endExecuted = false;
+        
     printf("is restricted: %d\n", restricted);
     if (restricted) return; // If restricted, skip to next schedule
 
@@ -1184,7 +1188,7 @@ void timebase_running(Schedule *sch) {
     printf("End Executed:   %d\n", sch->endExecuted);
 
     if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
-    start_tm.tm_min  == raw_ts.tm_min)
+    ((raw_ts.tm_min - start_tm.tm_min) >=0 && (raw_ts.tm_min - start_tm.tm_min) < 2))
     {
         uint8_t val = start_operation();
         printf("Start operation returned: %d\n", val);
@@ -1203,7 +1207,7 @@ void timebase_running(Schedule *sch) {
         sch->startExecuted= true; // Mark this schedule as executed
     }
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
-    end_tm.tm_min  == raw_ts.tm_min)
+    ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
         uint8_t val = stop_operation();
         if(val == 0) {
@@ -1246,14 +1250,19 @@ void no_action(Schedule *sch) {
     localtime_r(&sch_start_time, &start_tm);  // thread-safe
     localtime_r(&sch_end_time,   &end_tm);
 
+    if(raw_ts.tm_mday < start_tm.tm_mday){
+        printf("Schedule day not reached yet\n");
+        return;
+    }
+
     printf("end_time: %lld\n", sch->tmpE);
     printf("start_time: %lld\n", sch->tmpS);
 
     // Reset execution flags if current minute has moved past schedule minute
-    if (start_tm.tm_min < raw_ts.tm_min)
+    if (raw_ts.tm_min - start_tm.tm_min > 2)
         sch->startExecuted = false;
 
-    if (end_tm.tm_min < raw_ts.tm_min)
+    if (raw_ts.tm_min - end_tm.tm_min > 2)
         sch->endExecuted = false;
 
     printf("is restricted: %d\n", restricted);
@@ -1278,7 +1287,7 @@ void no_action(Schedule *sch) {
     printf("Start Executed: %d\n", sch->startExecuted);
     printf("End Executed:   %d\n", sch->endExecuted);
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
-    end_tm.tm_min  == raw_ts.tm_min)
+    ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
         printf("End time matched current time\n");
         uint8_t val = stop_operation();
@@ -1323,14 +1332,19 @@ void restricted_sch(Schedule *sch) {
     localtime_r(&sch_start_time, &start_tm);  // thread-safe
     localtime_r(&sch_end_time,   &end_tm);
 
+    if(raw_ts.tm_mday < start_tm.tm_mday){
+        printf("Schedule day not reached yet\n");
+        return;
+    }
+
     printf("end_time: %lld\n", sch->tmpE);
     printf("start_time: %lld\n", sch->tmpS);
 
     // Reset execution flags if current minute has moved past schedule minute
-    if (start_tm.tm_min < raw_ts.tm_min)
+    if (raw_ts.tm_min - start_tm.tm_min > 2)
         sch->startExecuted = false;
 
-    if (end_tm.tm_min < raw_ts.tm_min)
+    if (raw_ts.tm_min - end_tm.tm_min > 2)
         sch->endExecuted = false;
 
     
@@ -1340,14 +1354,14 @@ void restricted_sch(Schedule *sch) {
     printf("Start Executed: %d\n", sch->startExecuted);
     printf("End Executed:   %d\n", sch->endExecuted);
 
-       if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
-    start_tm.tm_min  == raw_ts.tm_min)
+    if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
+    ((raw_ts.tm_min - start_tm.tm_min) >=0 && (raw_ts.tm_min - start_tm.tm_min) < 2))
     {
         sch->startExecuted= true; // Mark this schedule as executed
         restricted = true;
     }
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
-    end_tm.tm_min  == raw_ts.tm_min)
+    ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
         sch->endExecuted = true; // Mark this schedule as executed
         restricted = false;

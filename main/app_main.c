@@ -52,6 +52,7 @@ void app_main(void)
     ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
+    
     wifi_init_sta();
     // setClock();
     mqtt_app_start();
