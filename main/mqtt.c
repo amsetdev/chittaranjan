@@ -203,7 +203,15 @@ freq_type_t get_frequency_type_from_asset(const char* astTy) {
     }
     return FREQ_TYPE_PUMP; // Default fallback
 }
-
+// List of devices
+DeviceConfig devices[] = {
+    { "08", "0420800003", "0420100003" },  // Pump control panel
+    { "08", "0420800002", "0420100002" },  // Pump control panel            
+    { "04", "0420400002", "0420100002" },  // Pump meter
+    { "04", "0420400003", "0420100003" },  // Pump meter
+    { "05", "0420500004", "0420200002" },  // Pump sensor   : oh_lvl
+    { "05", "0420500003", "0420300002" }   // Pump sensor 2 : ug_lvl
+};
 
 bool store_nvs(const char *namespace, const char *key, void *data, size_t element, size_t count) {
 
@@ -300,8 +308,49 @@ void load_nvs(const char *namespace, const char *key, void** arr, size_t element
     return;
 }
 
+// static bool add_rule(char* id, float valH, float valL, 
+//                      char* astIDH, char* actH, char* astIDL, char* actL, char* ast_ID) {
+//     Rules rule = {
+//         .id   = (uint8_t)atoi(id),
+//         .valH = valH,
+//         .valL = valL,
+//         .actH = (uint16_t)atoi(actH),
+//         .actL = (uint16_t)atoi(actL),
+//     };
+
+//     // Copy astID, astIDH, and astIDL safely using strlcpy
+//     strlcpy(rule.astID,  ast_ID,  sizeof(rule.astID));
+//     strlcpy(rule.astIDH, astIDH,  sizeof(rule.astIDH));
+//     strlcpy(rule.astIDL, astIDL,  sizeof(rule.astIDL));
+
+//     // Reallocate rule_arr to increase size by one Rules element
+//     Rules* temp = realloc(rule_arr, (rule_count + 1) * sizeof(Rules));
+//     if (temp == NULL) {
+//         printf("Memory allocation failed\n");
+//         return false;
+//     }
+//     rule_arr = temp;
+
+//     // Add the new rule
+//     rule_arr[rule_count] = rule;
+//     rule_count++;
+
+//     // Store in NVS
+//     if (store_nvs("rules", "rules", rule_arr, sizeof(Rules), rule_count)) {
+//         is_rule_sch_loaded = true;  // for consistency with add_schedule
+//         return true;
+//     } else {
+//         return false;
+//     }
+// }
+Rules* rule_arr_A = NULL;
+Rules* rule_arr_B = NULL;
+size_t rule_count_A = 0;
+size_t rule_count_B = 0;
+
 static bool add_rule(char* id, float valH, float valL, 
                      char* astIDH, char* actH, char* astIDL, char* actL, char* ast_ID) {
+    
     Rules rule = {
         .id   = (uint8_t)atoi(id),
         .valH = valH,
@@ -310,67 +359,147 @@ static bool add_rule(char* id, float valH, float valL,
         .actL = (uint16_t)atoi(actL),
     };
 
-    // Copy astID, astIDH, and astIDL safely using strlcpy
     strlcpy(rule.astID,  ast_ID,  sizeof(rule.astID));
     strlcpy(rule.astIDH, astIDH,  sizeof(rule.astIDH));
     strlcpy(rule.astIDL, astIDL,  sizeof(rule.astIDL));
 
-    // Reallocate rule_arr to increase size by one Rules element
-    Rules* temp = realloc(rule_arr, (rule_count + 1) * sizeof(Rules));
-    if (temp == NULL) {
-        printf("Memory allocation failed\n");
+    // Choose correct array and counter based on ast_ID
+    Rules** target_arr;
+    size_t* target_count;
+    const char* nvs_key;
+
+    if (strcmp(ast_ID, devices[0].assetId) == 0) {
+        target_arr = &rule_arr_A;
+        target_count = &rule_count_A;
+        nvs_key = "rules_A";
+    } else if (strcmp(ast_ID, devices[1].assetId) == 0) {
+        target_arr = &rule_arr_B;
+        target_count = &rule_count_B;
+        nvs_key = "rules_B";
+    } else {
+        printf("Unknown ast_ID: %s\n", ast_ID);
         return false;
     }
-    rule_arr = temp;
 
-    // Add the new rule
-    rule_arr[rule_count] = rule;
-    rule_count++;
+    // Reallocate the appropriate rule array
+    Rules* temp = realloc(*target_arr, (*target_count + 1) * sizeof(Rules));
+    if (temp == NULL) {
+        printf("Memory allocation failed for ast_ID %s\n", ast_ID);
+        return false;
+    }
+
+    *target_arr = temp;
+    (*target_arr)[*target_count] = rule;
+    (*target_count)++;
 
     // Store in NVS
-    if (store_nvs("rules", "rules", rule_arr, sizeof(Rules), rule_count)) {
-        is_rule_sch_loaded = true;  // for consistency with add_schedule
+    if (store_nvs("rules", nvs_key, *target_arr, sizeof(Rules), *target_count)) {
+        is_rule_sch_loaded = true;
         return true;
     } else {
+        printf("Failed to store rules for ast_ID %s\n", ast_ID);
         return false;
     }
 }
 
 
+// static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, 
+//                          char* tmpS, char* tmpE, char* astId) {
+    
+    
+//     Schedule sch = {
+//         .schID = (uint8_t)atoi(schID),
+//         .sts   = (uint8_t)atoi(sts),
+//         .schTy = (uint8_t)atoi(schTy),
+//         .dwkdy = (uint8_t)atoi(dwkdy),
+//         .tmpS  = convert_to_milliseconds(tmpS),  // Convert start time to milliseconds
+//         .tmpE  = convert_to_milliseconds(tmpE),  // Convert end time to milliseconds
+//         .startExecuted = false,
+//         .endExecuted   = false
+//     };
+
+//     // Safe copies using strlcpy
+//     strlcpy(sch.wkdy,  wkdy,  sizeof(sch.wkdy));
+//     strlcpy(sch.astId, astId, sizeof(sch.astId));
+
+//     // Reallocate schedule array
+//     Schedule* temp = realloc(sch_arr, (sch_count + 1) * sizeof(Schedule));  
+//     if (temp == NULL) {
+//         printf("Memory allocation failed\n");
+//         return false;
+//     }
+//     sch_arr = temp;
+
+//     // Add the new schedule
+//     sch_arr[sch_count] = sch;
+//     sch_count++;
+
+//     // Store in NVS
+//     if (store_nvs("schedules", "schedules", sch_arr, sizeof(Schedule), sch_count)) {
+//         is_rule_sch_loaded = true;
+//         return true;
+//     } else {
+//         return false;
+//     }
+// }
+
+Schedule* sch_arr_A = NULL;
+Schedule* sch_arr_B = NULL;
+size_t sch_count_A = 0;
+size_t sch_count_B = 0;
+
 static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, 
                          char* tmpS, char* tmpE, char* astId) {
+
     Schedule sch = {
         .schID = (uint8_t)atoi(schID),
         .sts   = (uint8_t)atoi(sts),
         .schTy = (uint8_t)atoi(schTy),
         .dwkdy = (uint8_t)atoi(dwkdy),
-        .tmpS  = convert_to_milliseconds(tmpS),  // Convert start time to milliseconds
-        .tmpE  = convert_to_milliseconds(tmpE),  // Convert end time to milliseconds
+        .tmpS  = convert_to_milliseconds(tmpS),
+        .tmpE  = convert_to_milliseconds(tmpE),
         .startExecuted = false,
         .endExecuted   = false
     };
 
-    // Safe copies using strlcpy
     strlcpy(sch.wkdy,  wkdy,  sizeof(sch.wkdy));
     strlcpy(sch.astId, astId, sizeof(sch.astId));
 
-    // Reallocate schedule array
-    Schedule* temp = realloc(sch_arr, (sch_count + 1) * sizeof(Schedule));  
-    if (temp == NULL) {
-        printf("Memory allocation failed\n");
+    // Choose correct array and counter based on astId
+    Schedule** target_arr;
+    size_t* target_count;
+    const char* nvs_key;
+
+    if (strcmp(astId, devices[0].assetId) == 0) {
+        target_arr = &sch_arr_A;
+        target_count = &sch_count_A;
+        nvs_key = "schedules_A";
+    } else if (strcmp(astId, devices[1].assetId) == 0) {
+        target_arr = &sch_arr_B;
+        target_count = &sch_count_B;
+        nvs_key = "schedules_B";
+    } else {
+        printf("Unknown astId: %s\n", astId);
         return false;
     }
-    sch_arr = temp;
 
-    // Add the new schedule
-    sch_arr[sch_count] = sch;
-    sch_count++;
+    // Reallocate the appropriate array
+    Schedule* temp = realloc(*target_arr, (*target_count + 1) * sizeof(Schedule));
+    if (temp == NULL) {
+        printf("Memory allocation failed for astId %s\n", astId);
+        return false;
+    }
 
-    // Store in NVS
-    if (store_nvs("schedules", "schedules", sch_arr, sizeof(Schedule), sch_count)) {
+    *target_arr = temp;
+    (*target_arr)[*target_count] = sch;
+    (*target_count)++;
+
+    // Store to NVS
+    if (store_nvs("schedules", nvs_key, *target_arr, sizeof(Schedule), *target_count)) {
         is_rule_sch_loaded = true;
         return true;
     } else {
+        printf("Failed to store to NVS for astId %s\n", astId);
         return false;
     }
 }
@@ -423,21 +552,103 @@ esp_err_t clear_nvs_namespace(const char* namespace) {
     return err;
 }
 
-// Usage in your code
-bool clear_rules() {
-    esp_err_t err = clear_nvs_namespace("rules"); // Wipes all keys in "rules" namespace
-    if(err == ESP_OK) {
-        return true;
+// // Usage in your code
+// bool clear_rules() {
+//     esp_err_t err = clear_nvs_namespace("rules"); // Wipes all keys in "rules" namespace
+//     if(err == ESP_OK) {
+//         return true;
+//     }
+//     return false;
+// }
+
+bool clear_rules_by_astID(const char* ast_ID) {
+    const char* key = NULL;
+
+    if (strcmp(ast_ID, devices[0].assetId) == 0) {
+        key = "rules_A";
+    } else if (strcmp(ast_ID, devices[1].assetId) == 0) {
+        key = "rules_B";
+    } else {
+        printf("Unknown ast_ID: %s\n", ast_ID);
+        return false;
     }
-    return false;
+
+    // Open NVS handle
+    nvs_handle_t nvs_handle;
+    esp_err_t err = nvs_open("rules", NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        printf("Failed to open NVS namespace 'rules': %s\n", esp_err_to_name(err));
+        return false;
+    }
+
+    // Erase the specific key
+    err = nvs_erase_key(nvs_handle, key);
+    if (err != ESP_OK) {
+        printf("Failed to erase key '%s': %s\n", key, esp_err_to_name(err));
+        nvs_close(nvs_handle);
+        return false;
+    }
+
+    // Commit the erase
+    err = nvs_commit(nvs_handle);
+    nvs_close(nvs_handle);
+
+    if (err == ESP_OK) {
+        printf("Successfully erased rules for ast_ID %s\n", ast_ID);
+        return true;
+    } else {
+        printf("Failed to commit erase: %s\n", esp_err_to_name(err));
+        return false;
+    }
 }
 
-bool clear_schedules() {
-    esp_err_t err = clear_nvs_namespace("schedules"); // Wipes all keys in "schedules" namespace
-    if(err == ESP_OK) {
-        return true;
+
+// bool clear_schedules() {
+//     esp_err_t err = clear_nvs_namespace("schedules"); // Wipes all keys in "schedules" namespace
+//     if(err == ESP_OK) {
+//         return true;
+//     }
+//     return false;
+// }
+bool clear_schedules_by_astID(const char* ast_ID) {
+    const char* key = NULL;
+
+    if (strcmp(ast_ID, devices[0].assetId) == 0) {
+        key = "schedules_A";
+    } else if (strcmp(ast_ID, devices[1].assetId) == 0) {
+        key = "schedules_B";
+    } else {
+        printf("Unknown ast_ID: %s\n", ast_ID);
+        return false;
     }
-    return false;
+
+    // Open NVS handle for "schedules" namespace
+    nvs_handle_t nvs_handle;
+    esp_err_t err = nvs_open("schedules", NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        printf("Failed to open NVS namespace 'schedules': %s\n", esp_err_to_name(err));
+        return false;
+    }
+
+    // Erase the specific key (e.g., "schedules_A" or "schedules_B")
+    err = nvs_erase_key(nvs_handle, key);
+    if (err != ESP_OK) {
+        printf("Failed to erase key '%s': %s\n", key, esp_err_to_name(err));
+        nvs_close(nvs_handle);
+        return false;
+    }
+
+    // Commit the change
+    err = nvs_commit(nvs_handle);
+    nvs_close(nvs_handle);
+
+    if (err == ESP_OK) {
+        printf("Successfully erased schedules for ast_ID %s\n", ast_ID);
+        return true;
+    } else {
+        printf("Failed to commit erase: %s\n", esp_err_to_name(err));
+        return false;
+    }
 }
 
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data) {
