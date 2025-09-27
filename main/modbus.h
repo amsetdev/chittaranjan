@@ -27,14 +27,16 @@
 enum { 
 
     // COILS 
-    CID_COIL_0 = 0, 
-    CID_COIL_1,
-    CID_COIL_2,  
-    CID_COIL_3, 
-    CID_COIL_4,
-    CID_COIL_5,
-    CID_COIL_6,
-    CID_COIL_7,
+    PUMP1_ON = 0, 
+    PUMP1_OFF,
+    PUMP2_ON,  
+    PUMP2_OFF, 
+    IFD_OPEN,
+    PWR_OFF,
+    PUMP1_TRIP,
+    PUMP1_RUNNING,
+    PUMP2_TRIP,
+    PUMP2_RUNNING,
 
     // ENERGY METER 1
     CID_HOLD_DATA_0,
@@ -117,8 +119,16 @@ enum {
     CID_HOLD_DATA_75,
     CID_HOLD_DATA_76,
     CID_HOLD_DATA_77,
+    // RULES HOLDING REGISTERS 
+    OH_LEVEL,                   // Over head tank current level 
+    UG_LEVEL,                   // Under ground tank current level
+    OH_LOW_SET,                 //  Over head tank low level setting : start pump
+    OH_HIGH_SET,                // Over head tank high level setting  : stop pump
+    UG_LOW_SET,                 // Under ground tank low level setting  : stop pump
+    UG_HIGH_SET,                // Under ground tank high level setting  : start pump  
     // SCHEDULE HOLDING REGISTERS
-    CID_HOLD_DATA_78,
+    PUMP1_SCH,
+    PUMP2_SCH,
     CID_COUNT
 };
 

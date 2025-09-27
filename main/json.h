@@ -4,27 +4,40 @@
 #include "cJSON.h"
 #include <stdbool.h>
 #include "mqtt.h"
+
+// Device indices (based on your devices array)
+#define PUMP1_CONTROL_IDX    0  // "08", "0420800003", "0420100003"
+#define PUMP2_CONTROL_IDX    1  // "08", "0420800002", "0420100002"  
+#define OH_SENSOR_IDX        4  // "05", "0420500004", "0420200002" - oh_lvl
+#define UG_SENSOR_IDX        5  // "05", "0420500003", "0420300002" - ug_lvl
+
 typedef struct {
     const char *assetType;
     const char *assetId;
     const char *passetId;
 } DeviceConfig;
 
+typedef enum {
+    FREQ_TYPE_PUMP = 0,
+    FREQ_TYPE_SENSOR = 1
+} freq_type_t;
+
+
 extern DeviceConfig devices[];
 
-#define DEVICE_AE_ID "SIR68b2b"
-#define DEVICE_ID "0422500030"
+#define DEVICE_AE_ID "SIR68ba6"
+#define DEVICE_ID "0422500036"
 #define VENDOR_ID "68"
 #define MQTT_PORT 8883
-#define APP_TYPE "04"
+#define APP_TYPE "03"
 
-#define DEVTMCNT     "R61014"   // DEVTMCNT
-#define MNTCNT       "R61017"   // MNTCNT
-#define ALTCNT       "R61019"   // ALTCNT
-#define ACKCNT       "R61026"   // ACKCNT
-#define MNTBUFCNT    "R61028"   // MNTBUFCNT
-#define ALTBUFCNT    "R61035"   // ALTBUFCNT
-#define ACKBUFCNT    "R61041"   // ACKBUFCNT
+#define DEVTMCNT     "R63535"   // DEVTMCNT
+#define MNTCNT       "R63539"   // MNTCNT
+#define ALTCNT       "R63544"   // ALTCNT
+#define ACKCNT       "R63549"   // ACKCNT
+#define MNTBUFCNT    "R63553"   // MNTBUFCNT
+#define ALTBUFCNT    "R63556"   // ALTBUFCNT
+#define ACKBUFCNT    "R63558"   // ACKBUFCNT
 
 extern bool alert_flag;
 
@@ -35,23 +48,24 @@ char* connect_timesync_payload(char* dev_ID);
 char* connect_timesync_ack_response(char* dev_ID, char* acVal);
 // char* monitoring(char* dev_ID, char* ast_ID, char* pst_ID);
 char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy);
-char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type);
+char* sensor_values(char* ast_ID, char* pst_ID, uint8_t i);
 char* alert(char* atl_type, char* atl_val, char* resId);
 char* schedule_done(char* sch_id, char* sch_type, char* status);
-char* control_ack(char* ctl_type, char* ack_val ,char* msg_type);
+char* control_ack(char* ctl_type, char* ack_val ,char* msg_type, uint8_t pumpNo);
 char* schedule_resp(char* ctl_type, char* ack_val);
 char* sch_reset_resp( char* ack_val);
 char* sch_list_resp( char* sch_no, char* sch_id);
-char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* rule_id, char* ast_IDA, int acVal, char* ruOut, char* act);
+char* rule_executed_resp(RuleExecutionResponse *rule);
 void split_date_time(const char *input);
 void wkdy_parse(char *week);
 char* dgt_stamp(void);
 char* ot_stamp(void);
-void no_action(Schedule* sch);
-void timebase_running(Schedule* sch);
+void no_action(Schedule* sch, uint16_t paramNo);
+void timebase_running(Schedule* sch, uint16_t paramNo);
 void restricted_sch(Schedule* sch);
 void control_panel_alert();
-
+esp_err_t instant_control_pump1(bool turn_on, char* ctl_val, char* msg_type);
+esp_err_t instant_control_pump2(bool turn_on, char* ctl_val, char* msg_type);
 extern bool restricted; // Flag to indicate restricted action
 extern volatile char alert_1[];
 #endif // JSON_H

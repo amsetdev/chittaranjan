@@ -86,9 +86,11 @@ void app_main(void)
             }
         }
     }
-    frequency = load_frequency();
-    printf("Frequency loaded in main: %" PRIu32 "\n", frequency);
-    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
+    // frequency = load_pump_frequency();
+    // printf("Frequency loaded in main: %" PRIu32 "\n", frequency);
+    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    // xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
+    xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, &rule_check_handle);
+    // xTaskCreate(&sensor, "sensor", 4096, NULL, 5, NULL);
 }

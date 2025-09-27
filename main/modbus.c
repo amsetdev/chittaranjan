@@ -265,6 +265,7 @@ float master_read_holding_register_float_test(uint16_t cid) {
     err = mbc_master_get_cid_info(cid, &param_descriptor);
 
     if ((err == ESP_OK) && param_descriptor != NULL && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        printf("Params name : %s and params add : %d", param_descriptor->param_key,param_descriptor->mb_reg_start);
         uint16_t temp_data[2] = {0};  // Array to hold two 16-bit registers
         void* temp_data_ptr = (void*)temp_data;
 

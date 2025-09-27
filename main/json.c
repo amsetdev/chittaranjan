@@ -11,15 +11,19 @@ static const char *TAG = "json";
 
 // List of devices
 DeviceConfig devices[] = {
-    { "16", "0421600013", "0421100023" }, // Device 1
-    { "15", "0421500022", "0421100022" }, // Device 2
-    { "15", "0421500023", "0421100023" }  // Device 3
+    { "08", "0420800003", "0420100003" },  // Pump control panel
+    { "08", "0420800002", "0420100002" },  // Pump control panel            
+    { "04", "0420400002", "0420100002" },  // Pump meter
+    { "04", "0420400003", "0420100003" },  // Pump meter
+    { "05", "0420500004", "0420200002" },  // Pump sensor   : oh_lvl
+    { "05", "0420500003", "0420300002" }   // Pump sensor 2 : ug_lvl
 };
+
 
 // Schedule and Rule Flags 
 bool restricted = false; // Flag to indicate restricted action
-volatile char alert_1[] = "000";
-volatile char alert_pre_1[] = "000";
+volatile char alert_1[] = "0000";
+volatile char alert_pre_1[] = "0000";
 bool alert_flag = false; // Flag to indicate if an alert needs to be sent
 void split_date_time(const char *input);
 
@@ -447,7 +451,7 @@ char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, cha
     return json_string;
 }
 
-char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
+char* sensor_values(char* ast_ID, char* pst_ID, uint8_t i) {
     cJSON *root, *pc, *cin, *con, *lbl, *senObj_item, *senObj;
     char *json_string = NULL;
 
@@ -458,8 +462,8 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R13911");
-    cJSON_AddStringToObject(root, "fr", "SIR68326");
+    cJSON_AddStringToObject(root, "to", MNTCNT);
+    cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "sensor-vlaues-task");
     cJSON_AddNumberToObject(root, "ty", 4);
     char* ot = ot_stamp();
@@ -494,14 +498,14 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
         cJSON_Delete(root);
         return NULL;
     }
-
-    cJSON_AddStringToObject(con, "devID", dev_ID);
+    uint8_t sensorIndx = (i == 0 ? 4 : 5);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "11");
-    cJSON_AddStringToObject(con, "appID", "01");
-    cJSON_AddStringToObject(con, "msgTy", "01");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
+    cJSON_AddStringToObject(con, "msgTy", "01");                        // 01: Sensor Data
+    cJSON_AddStringToObject(con, "astTy", devices[sensorIndx].assetType);        // Asset Type same of every sensor "05"
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
 
@@ -518,9 +522,9 @@ char* sensor_values(char* dev_ID, char* ast_ID, char* pst_ID, char* ast_type) {
         cJSON_Delete(con);
         return NULL;
     }
-    cJSON_AddStringToObject(senObj_item, "ty", "01");
-    float val = master_read_coil(12); // Read the value from the sensor
-    cJSON_AddNumberToObject(senObj_item, "val", val);
+    cJSON_AddStringToObject(senObj_item, "ty", "01");                      // 01: LELVEL Sensor Type
+    uint8_t level = ( i == 0 ? master_read_holding_register(OH_LEVEL) : master_read_holding_register(UG_LEVEL) );
+    cJSON_AddNumberToObject(senObj_item, "val", level);
     cJSON_AddItemToArray(senObj, senObj_item);
 
 
@@ -601,7 +605,7 @@ char* alert(char* atl_type, char* atl_val, char* resId) {
     return json_string;
 }
 
-char* control_ack(char* ctl_type, char* ack_val ,char* msg_type) {
+char* control_ack(char* ctl_type, char* ack_val ,char* msg_type, uint8_t pumpNo) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -645,14 +649,13 @@ char* control_ack(char* ctl_type, char* ack_val ,char* msg_type) {
         cJSON_Delete(root);
         return NULL;
     }
-    printf("9\n");
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
-    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
-    cJSON_AddStringToObject(con, "vndID", "68");
+    cJSON_AddStringToObject(con, "astID", devices[pumpNo].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[pumpNo].passetId);
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
     cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", msg_type);
-    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
+    cJSON_AddStringToObject(con, "astTy", devices[pumpNo].assetType);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -934,7 +937,10 @@ char* sch_list_resp( char* sch_no, char* sch_id) {
     return json_string;
 }
 
-char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID, char* ast_type, char* rule_id, char* ast_IDA, int acVal, char* ruOut, char* act) {
+/**
+ * Complete rule_executed_resp function
+ */
+char* rule_executed_resp(RuleExecutionResponse *rule_response) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -945,13 +951,14 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
     }
 
     cJSON_AddNumberToObject(root, "op", 1);
-    cJSON_AddStringToObject(root, "to", "R15187");
+    cJSON_AddStringToObject(root, "to", ACKCNT);
     cJSON_AddStringToObject(root, "fr", DEVICE_AE_ID);
     cJSON_AddStringToObject(root, "rqi", "RULE_EXECUTED_RESP");
     cJSON_AddNumberToObject(root, "ty", 4);
     char *ot = ot_stamp();
     cJSON_AddStringToObject(root, "ot", ot);
-    free(ot); // Free the ot string after use
+    free(ot);
+    
     pc = cJSON_AddObjectToObject(root, "pc");
     if (!pc) {
         ESP_LOGE(TAG, "Error adding object 'pc'.\n");
@@ -981,21 +988,22 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
         return NULL;
     }
 
-    cJSON_AddStringToObject(con, "devID", dev_ID);
-    cJSON_AddStringToObject(con, "astID", ast_ID);
-    cJSON_AddStringToObject(con, "pstID", pst_ID);
-    cJSON_AddStringToObject(con, "vndID", "11");
-    cJSON_AddStringToObject(con, "appID", app_ID);
+    cJSON_AddStringToObject(con, "devID", DEVICE_ID);
+    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
+    cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "07");
-    cJSON_AddStringToObject(con, "astTy", ast_type);
+    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
-    free(dgt); // Free the dgt string after use
-    cJSON_AddStringToObject(con, "ruleID", rule_id);
-    cJSON_AddStringToObject(con, "astIDA", ast_IDA);
-    cJSON_AddNumberToObject(con, "acVal", acVal);
-    cJSON_AddStringToObject(con, "ruOut", ruOut);
-    cJSON_AddStringToObject(con, "act", act);
+    free(dgt);
+    
+    cJSON_AddStringToObject(con, "ruleID", rule_response->ruleID);
+    cJSON_AddStringToObject(con, "astIDA", rule_response->astIDA);
+    cJSON_AddNumberToObject(con, "acVal", rule_response->acVal);
+    cJSON_AddStringToObject(con, "ruOut", rule_response->ruOut);  // RULE OUTCOME
+    cJSON_AddStringToObject(con, "act", rule_response->act);      // ACTION
 
     cJSON_AddStringToObject(root, "rvi", "3");
 
@@ -1004,7 +1012,6 @@ char* rule_executed_resp(char* dev_ID, char* ast_ID, char* pst_ID, char* app_ID,
 
     return json_string;
 }
-
 void split_date_time(const char *input) {
     char dd[3];  // "26"
     char mm[3];  // "10"
@@ -1118,31 +1125,31 @@ char* ot_stamp(void) {
 }
 
 
-static uint8_t start_operation(){
-    bool val = master_read_coil(CID_COIL_7);
+static uint8_t start_operation(uint16_t paramNo){
+    bool val = master_read_coil(PUMP1_RUNNING);
     if(val){
         return 2;
     }else{
-        master_write_holding_register_int(CID_HOLD_DATA_78,1);
-        bool val = master_read_coil(CID_COIL_7);
+        master_write_holding_register_int(paramNo,1);
+        bool val = master_read_coil(PUMP1_RUNNING);
         if(val) return 1;
         else return 2;
     }
 }                        
 
-static bool stop_operation(){
-    bool val = master_read_coil(CID_COIL_7);
+static bool stop_operation(uint16_t paramNo){
+    bool val = master_read_coil(PUMP1_RUNNING);
     if(!val){
         return 2;
     }else{
-        master_write_holding_register_int(CID_HOLD_DATA_78,0);
-        bool val = master_read_coil(CID_COIL_7);
+        master_write_holding_register_int(paramNo,0);
+        bool val = master_read_coil(PUMP1_RUNNING);
         if(!val) return 0;
         else return 2;
     }
 }
 
-void timebase_running(Schedule *sch) {
+void timebase_running(Schedule *sch, uint16_t paramNo) {
     char *json_send;
     char *ast_ID = devices[0].assetId;
     char *dev_ID = DEVICE_ID;
@@ -1190,7 +1197,7 @@ void timebase_running(Schedule *sch) {
     if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
     ((raw_ts.tm_min - start_tm.tm_min) >=0 && (raw_ts.tm_min - start_tm.tm_min) < 2))
     {
-        uint8_t val = start_operation();
+        uint8_t val = start_operation(paramNo);
         printf("Start operation returned: %d\n", val);
         if(val == 1) {
             snprintf(status,   sizeof(status),   "%d", val);
@@ -1209,7 +1216,7 @@ void timebase_running(Schedule *sch) {
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
     ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
-        uint8_t val = stop_operation();
+        uint8_t val = stop_operation(paramNo);
         if(val == 0) {
             snprintf(status,   sizeof(status),   "%d", val);
             printf("Start operation returned: %d\n", val);
@@ -1227,7 +1234,7 @@ void timebase_running(Schedule *sch) {
     }
 }
 
-void no_action(Schedule *sch) {
+void no_action(Schedule *sch, uint16_t paramNo) {
     char *json_send;
     char *ast_ID = devices[0].assetId;
     char *dev_ID = DEVICE_ID;
@@ -1267,20 +1274,7 @@ void no_action(Schedule *sch) {
 
     printf("is restricted: %d\n", restricted);
     if (restricted) return; // If restricted, skip to next schedule
-    // if (sch->tmpS - timestamp <= 5000)
-    // {
-    //     printf("tms: %lld\n", sch->tmpS);
-    //     printf("tme: %lld\n", sch->tmpE);
-    //     printf("timestamp: %lld\n", timestamp);
-    //     uint8_t val = start_operation();
-    //     if(val == 1) {
-    //         snprintf(status,   sizeof(status),   "%d", val);
-    //         json_send = schedule_done(sch_id, sch_type, status);
-    //         publish_json(json_send);
-    //     } else {
-    //         printf("No action performed in start operation\n");
-    //     }
-    // }
+
     printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
     printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
     printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
@@ -1290,7 +1284,7 @@ void no_action(Schedule *sch) {
     ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
         printf("End time matched current time\n");
-        uint8_t val = stop_operation();
+        uint8_t val = stop_operation(paramNo);
         if(val == 0) {
             snprintf(status,   sizeof(status),   "%d", val);
             printf("Start operation returned: %d\n", val);
@@ -1393,29 +1387,107 @@ static void send_or_save_alert(const char* alert_type, const char* alert_value, 
 
 void control_panel_alert(){
     // Read coil states once
-    alert_1[0] = master_read_coil(2) ? '1' : '0';              //   ifd_open
-    alert_1[1] = master_read_coil(3) ? '1' : '0';              //   pwr_off
-    alert_1[2] = master_read_coil(6) ? '1' : '0';              //   L70_trip
+
+    alert_1[0] = master_read_coil(IFD_OPEN) ? '1' : '0';              //   ifd_open
+    alert_1[1] = master_read_coil(PWR_OFF) ? '1' : '0';              //   pwr_off
+    alert_1[2] = master_read_coil(PUMP1_TRIP) ? '1' : '0';              //   P1_trip 
+    alert_1[3] = master_read_coil(PUMP2_TRIP) ? '1' : '0';              //   P2_trip
 
     char *json_send;                
     char *atl_val = NULL;                                       // Always "1" because we send alert only when the value is 
     char *atl_type = NULL;                                      // Alert Type        
-    const char* alert_types[] = {"09", "02", "06"};
+    const char* alert_types[] = {"09", "02", "06", "06"};
+    uint8_t size = (uint8_t)sizeof(alert_pre_1);
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
         printf("Alert state changed: %s == %s\n", alert_1, alert_pre_1);
         alert_flag = 1;
-            for (uint8_t i = 0; i < 3; i++) {
+            for (uint8_t i = 0; i < size; i++) {
                 if (alert_1[i] != alert_pre_1[i]) {
                     char* atl_val = (alert_1[i] == '1') ? "1" : "0";
                     printf("Alert string: %s\n", alert_1);
                     send_or_save_alert(alert_types[i], atl_val, (!mqtt_connected && !isRestarting));
                 }
             }
-        strncpy((char*) alert_pre_1, (const char*) alert_1, sizeof(alert_pre_1) - 1);
-        alert_pre_1[sizeof(alert_pre_1) - 1] = '\0';  
+        strncpy((char*) alert_pre_1, (const char*) alert_1, size - 1);
+        alert_pre_1[size - 1] = '\0';  
     }
     alert_flag = 0; // Reset alert flag after sending alerts
-
 }
 
+
+esp_err_t instant_control_pump1(bool turn_on, char* ctl_val, char* msg_type) {
+    uint8_t coil_id = turn_on ? PUMP1_ON : PUMP1_OFF;  // p1_on : p1_off
+    
+    // Check if pump is tripped
+    if (master_read_coil(PUMP1_TRIP)) {  // p1_trip
+        printf("Warning: Pump1 is tripped! Cannot control pump.\n");
+        
+        // Create response for no action case
+        char* ack_val = master_read_coil(PUMP1_RUNNING) ? "1" : "0";
+        char* json_resp = control_ack(ctl_val, ack_val, msg_type, PUMP1_CONTROL_IDX);
+        if (json_resp) {
+            publish_json(json_resp);
+            free(json_resp);
+        }
+        return ESP_FAIL;
+    }
+    
+    // Send pulse to control relay
+    esp_err_t res = master_write_coil(coil_id, 0);
+    if (res == ESP_OK) {
+        res = master_write_coil(coil_id, 1);
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+        res = master_write_coil(coil_id, 0);  // Turn off after pulse
+        
+        // Read pump status
+        char* ack_val = master_read_coil(PUMP1_RUNNING) ? "1" : "0";
+        printf("Pump1 status: %s\n", ack_val);
+        
+        char* json_resp = control_ack(ctl_val, ack_val, msg_type, PUMP1_CONTROL_IDX);
+        if (json_resp) {
+            publish_json(json_resp);
+            free(json_resp);
+        }
+    }
+    
+    return res;
+}
+
+esp_err_t instant_control_pump2(bool turn_on, char* ctl_val, char* msg_type) {
+    uint8_t coil_id = turn_on ? PUMP2_ON : PUMP2_OFF;  // p2_on : p2_off
+    
+    // Check if pump is tripped
+    if (master_read_coil(PUMP2_TRIP)) {  // p2_trip
+        printf("Warning: Pump2 is tripped! Cannot control pump.\n");
+        
+        // Create response for no action case
+        char* ack_val = master_read_coil(PUMP2_RUNNING) ? "1" : "0";
+        char* json_resp = control_ack(ctl_val, ack_val, msg_type, PUMP2_CONTROL_IDX);
+        if (json_resp) {
+            publish_json(json_resp);
+            free(json_resp);
+        }
+        return ESP_FAIL;
+    }
+    
+    // Send pulse to control relay
+    esp_err_t res = master_write_coil(coil_id, 0);
+    if (res == ESP_OK) {
+        res = master_write_coil(coil_id, 1);
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+        res = master_write_coil(coil_id, 0);  // Turn off after pulse
+        
+        // Read pump status
+        char* ack_val = master_read_coil(PUMP2_RUNNING) ? "1" : "0";
+        printf("Pump2 status: %s\n", ack_val);
+        
+        char* json_resp = control_ack(ctl_val, ack_val, msg_type, PUMP2_CONTROL_IDX);
+        if (json_resp) {
+            publish_json(json_resp);
+            free(json_resp);
+        }
+    }
+    
+    return res;
+}
