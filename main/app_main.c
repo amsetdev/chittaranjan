@@ -29,6 +29,8 @@
 #include "sd_card.h"
 static const char *TAG = "main";
 
+
+
 void app_main(void)
 {
     ESP_LOGI(TAG, "[APP] Startup..");
@@ -57,40 +59,15 @@ void app_main(void)
     // setClock();
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);
-    if(!is_rule_sch_loaded) {
-        load_nvs("rules", "rules",(void **) &rule_arr, sizeof(Rules), &rule_count);
-        load_nvs("schedules", "schedules",(void **) &sch_arr, sizeof(Schedule), &sch_count);
-        is_rule_sch_loaded = true;
-        if(rule_count > 0){
-            for(size_t i = 0; i < rule_count; i++) {
-                printf("Rule %zu: %d\n", i, rule_arr[i].id);
-                printf("Rule %zu: %f\n", i, rule_arr[i].valH);
-                printf("Rule %zu: %f\n", i, rule_arr[i].valL);
-                printf("Rule %zu: %s\n", i, rule_arr[i].astIDH);
-                printf("Rule %zu: %d\n", i, rule_arr[i].actH);
-                printf("Rule %zu: %s\n", i, rule_arr[i].astIDL);
-                printf("Rule %zu: %d\n", i, rule_arr[i].actL);
-            }
-        }
-        if(sch_count > 0){
-            for(size_t i = 0; i < sch_count; i++) {
-                printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
-                printf("Schedule %zu: %d\n", i, sch_arr[i].sts);
-                printf("Schedule %zu: %d\n", i, sch_arr[i].schTy);
-                printf("Schedule %zu: %s\n", i, sch_arr[i].wkdy);
-                printf("Schedule %zu: %d\n", i, sch_arr[i].dwkdy);
-                printf("Schedule %zu: %lld\n", i, sch_arr[i].tmpS);
-                printf("Schedule %zu: %lld\n", i, sch_arr[i].tmpE);
-                printf("Schedule %zu: %d\n", i, sch_arr[i].startExecuted);
-                printf("Schedule %zu: %d\n", i, sch_arr[i].endExecuted);
-            }
-        }
-    }
-    // frequency = load_pump_frequency();
-    // printf("Frequency loaded in main: %" PRIu32 "\n", frequency);
-    // xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
-    // xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
-    // xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
+    load_rule_schedule_once();
+    pumpFreq = load_frequency(FREQ_TYPE_PUMP);
+    sensorFreq = load_frequency(FREQ_TYPE_SENSOR);
+    printf("Frequency of pump loaded in main: %d\n", pumpFreq);
+    printf("Frequency of sensor loaded in main: %d\n", sensorFreq);
+
+    xTaskCreate(&monitoring1, "monitoring1", 4096, NULL, 5, NULL);
+    xTaskCreate(&alert_check, "alert_check", 4096, NULL, 5, NULL);
+    xTaskCreate(&sch_check, "sch_check", 4096, NULL, 5, &sch_check_handle);
     xTaskCreate(&rule_check, "rule_check", 4096, NULL, 5, &rule_check_handle);
-    // xTaskCreate(&sensor, "sensor", 4096, NULL, 5, NULL);
+    xTaskCreate(&sensor, "sensor", 4096, NULL, 5, NULL);
 }

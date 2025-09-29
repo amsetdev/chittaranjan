@@ -17,12 +17,6 @@ typedef struct {
     const char *passetId;
 } DeviceConfig;
 
-typedef enum {
-    FREQ_TYPE_PUMP = 0,
-    FREQ_TYPE_SENSOR = 1
-} freq_type_t;
-
-
 extern DeviceConfig devices[];
 
 #define DEVICE_AE_ID "SIR68ba6"
@@ -50,22 +44,23 @@ char* connect_timesync_ack_response(char* dev_ID, char* acVal);
 char* monitoring(char* msgTy, uint8_t *mon_offset, char* resId, char* astId, char* pstId, char* astTy);
 char* sensor_values(char* ast_ID, char* pst_ID, uint8_t i);
 char* alert(char* atl_type, char* atl_val, char* resId);
-char* schedule_done(char* sch_id, char* sch_type, char* status);
+char* schedule_done(char* sch_id, char* sch_type, char* status, uint8_t sensorIdx);
 char* control_ack(char* ctl_type, char* ack_val ,char* msg_type, uint8_t pumpNo);
-char* schedule_resp(char* ctl_type, char* ack_val);
-char* sch_reset_resp( char* ack_val);
-char* sch_list_resp( char* sch_no, char* sch_id);
-char* rule_executed_resp(RuleExecutionResponse *rule);
+char* schedule_resp(char* ctl_type, char* ack_val, uint8_t pumpIdx);
+char* sch_reset_resp( char* ack_val , uint8_t sensorIdx);
+char* sch_list_resp( char* sch_no, char* sch_id, uint8_t pumpIdx);
+char* rule_executed_resp(RuleExecutionResponse *rule, uint8_t sensorIdx);
 void split_date_time(const char *input);
 void wkdy_parse(char *week);
 char* dgt_stamp(void);
 char* ot_stamp(void);
-void no_action(Schedule* sch, uint16_t paramNo);
-void timebase_running(Schedule* sch, uint16_t paramNo);
+void no_action(Schedule* sch, uint8_t paramNo);
+void timebase_running(Schedule* sch, uint8_t paramNo);
 void restricted_sch(Schedule* sch);
 void control_panel_alert();
 esp_err_t instant_control_pump1(bool turn_on, char* ctl_val, char* msg_type);
 esp_err_t instant_control_pump2(bool turn_on, char* ctl_val, char* msg_type);
+void load_rule_schedule_once(void);
 extern bool restricted; // Flag to indicate restricted action
 extern volatile char alert_1[];
 #endif // JSON_H

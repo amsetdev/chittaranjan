@@ -22,9 +22,10 @@ static const char *TAG = "mqtt";
 static char mqtt_buffer[MQTT_BUFFER_SIZE]; // Buffer to hold MQTT data
 static int mqtt_len = 0; // Track received data length
 bool mqtt_connected = false; // Flag to indicate MQTT connection status
-uint8_t last_sent_minute = 0;
+uint8_t last_sent_minute = 0,last_sent_minute_sen = 0 ;
 uint8_t reconntect = 0;
-uint32_t frequency; // default frequency in minutes
+uint8_t pumpFreq;
+uint8_t sensorFreq;
 volatile bool isRestarting = false;
 esp_mqtt_client_handle_t client; //= event->client;
 TaskHandle_t rule_check_handle = NULL;
@@ -52,6 +53,23 @@ char* irId[7] = {
     ACKBUFCNT
 };
 
+Rules* rule_arr_A = NULL;
+Rules* rule_arr_B = NULL;
+size_t rule_count_A = 0;
+size_t rule_count_B = 0;
+
+Schedule* sch_arr_A = NULL;
+Schedule* sch_arr_B = NULL;
+size_t sch_count_A = 0;
+size_t sch_count_B = 0;
+
+
+nvs_map_t mappings[] = {
+    { "rules_A", (void **)&rule_arr_A, &rule_count_A },
+    { "rules_B", (void **)&rule_arr_B, &rule_count_B },
+    { "sch_A",   (void **)&sch_arr_A,  &sch_count_A  },
+    { "sch_B",   (void **)&sch_arr_B,  &sch_count_B  }
+};
 
 char* nu[7] = {
     "mqtts://ccsp.railsaver.gov.in/oneM2M/req/irn/conn/json",
@@ -99,8 +117,6 @@ size_t rule_count = 0;                      // Assume we need space for 5 rules
 size_t sch_count = 0;                       // Assume we need space for 5 schedules
 Rules *rule_arr = NULL;                     // Dynamic array for rules
 Schedule *sch_arr = NULL;
-nvs_handle_t nvs_handle;
-esp_err_t err;
 
 // Function to convert "DD-MM-YYYY HH:MM:SS" to milliseconds
 uint64_t convert_to_milliseconds(const char *time_str) {
@@ -133,30 +149,32 @@ uint64_t convert_to_milliseconds(const char *time_str) {
 
 // Modular frequency save function
 bool save_frequency(freq_type_t freq_type, uint8_t freq) {
+    esp_err_t err;
+    nvs_handle_t my_nvs_handle;
     const char* namespace_name = (freq_type == FREQ_TYPE_PUMP) ? "pumpFreq" : "sensorFreq";
     const char* key_name = (freq_type == FREQ_TYPE_PUMP) ? "pumpFreq" : "sensorFreq";
     const char* type_name = (freq_type == FREQ_TYPE_PUMP) ? "pump" : "sensor";
 
     // Open NVS namespace
-    err = nvs_open(namespace_name, NVS_READWRITE, &nvs_handle);
+    err = nvs_open(namespace_name, NVS_READWRITE, &my_nvs_handle);
     if (err != ESP_OK) {
         printf("Error (%s) opening NVS handle for %s frequency!\n", esp_err_to_name(err), type_name);
         return false;
     }
 
     // Store frequency
-    err = nvs_set_u8(nvs_handle, key_name, freq);
+    err = nvs_set_u8(my_nvs_handle, key_name, freq);
     if (err == ESP_OK) {
         printf("%s frequency %d stored successfully!\n", type_name, freq);
     } else {
         printf("Error storing %s frequency: %s\n", type_name, esp_err_to_name(err));
-        nvs_close(nvs_handle);
+        nvs_close(my_nvs_handle);
         return false;
     }
 
     // Commit and close
-    err = nvs_commit(nvs_handle);
-    nvs_close(nvs_handle);
+    err = nvs_commit(my_nvs_handle);
+    nvs_close(my_nvs_handle);
 
     if (err != ESP_OK) {
         printf("Error committing %s frequency to NVS: %s\n", type_name, esp_err_to_name(err));
@@ -168,19 +186,21 @@ bool save_frequency(freq_type_t freq_type, uint8_t freq) {
 
 // Modular frequency load function
 uint8_t load_frequency(freq_type_t freq_type) {
+    esp_err_t err;
+    nvs_handle_t my_nvs_handle;
     const char* namespace_name = (freq_type == FREQ_TYPE_PUMP) ? "pumpFreq" : "sensorFreq";
     const char* key_name = (freq_type == FREQ_TYPE_PUMP) ? "pumpFreq" : "sensorFreq";
     const char* type_name = (freq_type == FREQ_TYPE_PUMP) ? "pump" : "sensor";
-    uint8_t default_freq = (freq_type == FREQ_TYPE_PUMP) ? 5 : 1;
+    uint8_t default_freq = (freq_type == FREQ_TYPE_PUMP) ? 5 : 2;
     uint8_t frequency = default_freq;
 
-    err = nvs_open(namespace_name, NVS_READWRITE, &nvs_handle);
+    err = nvs_open(namespace_name, NVS_READWRITE, &my_nvs_handle);
     if (err != ESP_OK) {
         printf("Error (%s) opening NVS handle for %s frequency read!\n", esp_err_to_name(err), type_name);
         return frequency;
     }
 
-    err = nvs_get_u8(nvs_handle, key_name, &frequency);
+    err = nvs_get_u8(my_nvs_handle, key_name, &frequency);
     if (err == ESP_OK) {
         printf("Loaded %s frequency = %"PRIu8"\n", type_name, frequency);
     } else if (err == ESP_ERR_NVS_NOT_FOUND) {
@@ -190,7 +210,7 @@ uint8_t load_frequency(freq_type_t freq_type) {
         printf("Error reading %s frequency: %s\n", type_name, esp_err_to_name(err));
     }
 
-    nvs_close(nvs_handle);
+    nvs_close(my_nvs_handle);
     return frequency;
 }
 
@@ -203,36 +223,29 @@ freq_type_t get_frequency_type_from_asset(const char* astTy) {
     }
     return FREQ_TYPE_PUMP; // Default fallback
 }
-// List of devices
-DeviceConfig devices[] = {
-    { "08", "0420800003", "0420100003" },  // Pump control panel
-    { "08", "0420800002", "0420100002" },  // Pump control panel            
-    { "04", "0420400002", "0420100002" },  // Pump meter
-    { "04", "0420400003", "0420100003" },  // Pump meter
-    { "05", "0420500004", "0420200002" },  // Pump sensor   : oh_lvl
-    { "05", "0420500003", "0420300002" }   // Pump sensor 2 : ug_lvl
-};
+
 
 bool store_nvs(const char *namespace, const char *key, void *data, size_t element, size_t count) {
-
+    esp_err_t err;
+    nvs_handle_t my_nvs_handle;
     // Open NVS in the given namespace
-    err = nvs_open(namespace, NVS_READWRITE, &nvs_handle);
+    err = nvs_open(namespace, NVS_READWRITE, &my_nvs_handle);
     if (err != ESP_OK) {
         printf("Error (%s) opening NVS handle!\n", esp_err_to_name(err));
         return false;
     }
 
     // Store blob
-    err = nvs_set_blob(nvs_handle, key, data, element * count);
+    err = nvs_set_blob(my_nvs_handle, key, data, element * count);
     if (err != ESP_OK) {
         printf("Error storing data: %s\n", esp_err_to_name(err));
-        nvs_close(nvs_handle);
+        nvs_close(my_nvs_handle);
         return false;
     }
 
     // Commit changes
-    err = nvs_commit(nvs_handle);
-    nvs_close(nvs_handle);
+    err = nvs_commit(my_nvs_handle);
+    nvs_close(my_nvs_handle);
     if (err != ESP_OK) {
         printf("Error committing NVS data: %s\n", esp_err_to_name(err));
         return false;
@@ -241,31 +254,34 @@ bool store_nvs(const char *namespace, const char *key, void *data, size_t elemen
     printf("Data stored successfully in %s namespace!\n", namespace);
 
     // Reload after store (if needed)
-    if (strcmp(namespace, "rules") == 0) {
-        load_nvs(namespace, key, (void **)&rule_arr, element, &count);
-    } else if (strcmp(namespace, "schedules") == 0) {
-        load_nvs(namespace, key, (void **)&sch_arr, element, &count);
+    for (size_t i = 0; i < sizeof(mappings)/sizeof(mappings[0]); i++) {
+        if (strcmp(namespace, mappings[i].namespace) == 0) {
+            load_nvs(namespace, key, mappings[i].arr_ptr, element, mappings[i].count_ptr);
+            break;
+        }
     }
 
     return true;
 }
 
 void load_nvs(const char *namespace, const char *key, void** arr, size_t element_size, size_t *count) {
+    esp_err_t err;
+    nvs_handle_t my_nvs_handle;
     size_t required_size = 0;
     void *data = NULL;
 
     // Open the NVS storage
-    err = nvs_open(namespace, NVS_READWRITE, &nvs_handle);
+    err = nvs_open(namespace, NVS_READWRITE, &my_nvs_handle);
     if (err != ESP_OK) {
         printf("Error opening NVS: %s\n", esp_err_to_name(err));
         return;
     }
 
     // Get the size of the stored blob
-    err = nvs_get_blob(nvs_handle, key, NULL, &required_size);
+    err = nvs_get_blob(my_nvs_handle, key, NULL, &required_size);
     if (err == ESP_ERR_NVS_NOT_FOUND || required_size == 0) {
         printf("No stored data found for %s:%s\n", namespace, key);
-        nvs_close(nvs_handle);
+        nvs_close(my_nvs_handle);
         *count = 0;
         return;
     }
@@ -274,17 +290,17 @@ void load_nvs(const char *namespace, const char *key, void** arr, size_t element
     data = malloc(required_size);
     if (!data) {
         printf("Memory allocation failed!\n");
-        nvs_close(nvs_handle);
+        nvs_close(my_nvs_handle);
         return;
     }
 
     // Read the stored data
-    err = nvs_get_blob(nvs_handle, key, data, &required_size);
+    err = nvs_get_blob(my_nvs_handle, key, data, &required_size);
     if (err == ESP_OK) {
         *count = required_size / element_size;  // Calculate number of elements
         printf("Loaded %zu elements from NVS (%s:%s)\n", *count, namespace, key);
         // Free old memory if arr is already allocated
-        if (*arr && heap_caps_check_integrity_all(true)) {
+        if (*arr) {
             printf("Freeing valid heap memory at %p\n", *arr);
             free(*arr);
             *arr = NULL;  // Avoid dangling pointers
@@ -304,7 +320,7 @@ void load_nvs(const char *namespace, const char *key, void** arr, size_t element
         *count = 0;
     }
     free(data);
-    nvs_close(nvs_handle);
+    nvs_close(my_nvs_handle);
     return;
 }
 
@@ -343,10 +359,7 @@ void load_nvs(const char *namespace, const char *key, void** arr, size_t element
 //         return false;
 //     }
 // }
-Rules* rule_arr_A = NULL;
-Rules* rule_arr_B = NULL;
-size_t rule_count_A = 0;
-size_t rule_count_B = 0;
+
 
 static bool add_rule(char* id, float valH, float valL, 
                      char* astIDH, char* actH, char* astIDL, char* actL, char* ast_ID) {
@@ -368,11 +381,11 @@ static bool add_rule(char* id, float valH, float valL,
     size_t* target_count;
     const char* nvs_key;
 
-    if (strcmp(ast_ID, devices[0].assetId) == 0) {
+    if (strcmp(ast_ID, devices[OH_SENSOR_IDX].assetId) == 0) {
         target_arr = &rule_arr_A;
         target_count = &rule_count_A;
         nvs_key = "rules_A";
-    } else if (strcmp(ast_ID, devices[1].assetId) == 0) {
+    } else if (strcmp(ast_ID, devices[UG_SENSOR_IDX].assetId) == 0) {
         target_arr = &rule_arr_B;
         target_count = &rule_count_B;
         nvs_key = "rules_B";
@@ -393,7 +406,7 @@ static bool add_rule(char* id, float valH, float valL,
     (*target_count)++;
 
     // Store in NVS
-    if (store_nvs("rules", nvs_key, *target_arr, sizeof(Rules), *target_count)) {
+    if (store_nvs(nvs_key, nvs_key, *target_arr, sizeof(Rules), *target_count)) {
         is_rule_sch_loaded = true;
         return true;
     } else {
@@ -443,10 +456,6 @@ static bool add_rule(char* id, float valH, float valL,
 //     }
 // }
 
-Schedule* sch_arr_A = NULL;
-Schedule* sch_arr_B = NULL;
-size_t sch_count_A = 0;
-size_t sch_count_B = 0;
 
 static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* dwkdy, 
                          char* tmpS, char* tmpE, char* astId) {
@@ -470,11 +479,11 @@ static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* 
     size_t* target_count;
     const char* nvs_key;
 
-    if (strcmp(astId, devices[0].assetId) == 0) {
+    if (strcmp(astId, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
         target_arr = &sch_arr_A;
         target_count = &sch_count_A;
         nvs_key = "schedules_A";
-    } else if (strcmp(astId, devices[1].assetId) == 0) {
+    } else if (strcmp(astId, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
         target_arr = &sch_arr_B;
         target_count = &sch_count_B;
         nvs_key = "schedules_B";
@@ -495,7 +504,7 @@ static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* 
     (*target_count)++;
 
     // Store to NVS
-    if (store_nvs("schedules", nvs_key, *target_arr, sizeof(Schedule), *target_count)) {
+    if (store_nvs(nvs_key, nvs_key, *target_arr, sizeof(Schedule), *target_count)) {
         is_rule_sch_loaded = true;
         return true;
     } else {
@@ -505,103 +514,84 @@ static bool add_schedule(char* schID, char* sts, char* schTy, char* wkdy, char* 
 }
 
 
-
-esp_err_t clear_nvs_namespace(const char* namespace) {
-    nvs_handle_t handle;
+esp_err_t clear_nvs_namespace(const char* nvs_namespace) {
     esp_err_t err;
+    nvs_handle_t handle;
 
     // Open the NVS namespace
-    err = nvs_open(namespace, NVS_READWRITE, &handle);
+    err = nvs_open(nvs_namespace, NVS_READWRITE, &handle);
     if (err != ESP_OK) {
-        printf("Error opening NVS namespace '%s': %s\n", namespace, esp_err_to_name(err));
+        printf("Error opening NVS namespace '%s': %s\n", nvs_namespace, esp_err_to_name(err));
         return err;
     }
 
     // Erase the entire namespace
     err = nvs_erase_all(handle);
     if (err != ESP_OK) {
-        printf("Error erasing namespace '%s': %s\n", namespace, esp_err_to_name(err));
+        printf("Error erasing namespace '%s': %s\n", nvs_namespace, esp_err_to_name(err));
+        nvs_close(handle);
         return err;
     } else {
-        printf("Namespace '%s' erased\n", namespace);
+        printf("Namespace '%s' erased\n", nvs_namespace);
     }
 
     // Commit the change
     err = nvs_commit(handle);
     if (err != ESP_OK) {
-        printf("Error committing NVS changes: %s\n", esp_err_to_name(err));
+        printf("Error committing NVS changes for '%s': %s\n", nvs_namespace, esp_err_to_name(err));
+        nvs_close(handle);
         return err;
     }
-    // Close the handle
-    nvs_close(handle);
-    if (strcmp(namespace, "rules") == 0)
-    {
-        vTaskSuspend(rule_check_handle);
-        rule_count = 0;
-        free(rule_arr);
-        rule_arr = NULL;
-    }
-    else if (strcmp(namespace, "schedules") == 0)
-    {
-        vTaskSuspend(sch_check_handle);
-        sch_count = 0;
 
-        free(sch_arr);
-        sch_arr = NULL;
+    // Close the nvs handle
+    nvs_close(handle);
+
+    // Clear in-memory copies: find mapping and free/reset
+    size_t mappings_count = sizeof(mappings) / sizeof(mappings[0]);
+    for (size_t i = 0; i < mappings_count; i++) {
+        if (strcmp(nvs_namespace, mappings[i].namespace) == 0) {
+            if (*mappings[i].arr_ptr) {
+                free(*mappings[i].arr_ptr);
+                *mappings[i].arr_ptr = NULL;
+            }
+            *mappings[i].count_ptr = 0;
+            break;
+        }
     }
-    return err;
+
+    // Suspend the checker tasks ONLY if their handle is valid (non-NULL).
+    // Also check that the arrays really are NULL (double-safe).
+    if (sch_arr_A == NULL && sch_arr_B == NULL) {
+        if (sch_check_handle != NULL) {
+            vTaskSuspend(sch_check_handle);
+            // Optionally set to NULL so you don't suspend it again accidentally:
+            // sch_check_handle = NULL;
+        } else {
+            // Don't suspend caller by accident; log instead.
+            ESP_LOGW(TAG, "sch_check_handle NULL — not suspending other task");
+        }
+    }
+
+    if (rule_arr_A == NULL && rule_arr_B == NULL) {
+        if (rule_check_handle != NULL) {
+            vTaskSuspend(rule_check_handle);
+            // rule_check_handle = NULL;
+        } else {
+            ESP_LOGW(TAG, "rule_check_handle NULL — not suspending other task");
+        }
+    }
+
+    return ESP_OK;
 }
 
-// // Usage in your code
-// bool clear_rules() {
-//     esp_err_t err = clear_nvs_namespace("rules"); // Wipes all keys in "rules" namespace
+// Usage in your code
+// bool clear_rules(const char* namespace) {
+//     esp_err_t err = clear_nvs_namespace(namespace); // Wipes all keys in "rules" namespace
 //     if(err == ESP_OK) {
 //         return true;
 //     }
 //     return false;
 // }
-
-bool clear_rules_by_astID(const char* ast_ID) {
-    const char* key = NULL;
-
-    if (strcmp(ast_ID, devices[0].assetId) == 0) {
-        key = "rules_A";
-    } else if (strcmp(ast_ID, devices[1].assetId) == 0) {
-        key = "rules_B";
-    } else {
-        printf("Unknown ast_ID: %s\n", ast_ID);
-        return false;
-    }
-
-    // Open NVS handle
-    nvs_handle_t nvs_handle;
-    esp_err_t err = nvs_open("rules", NVS_READWRITE, &nvs_handle);
-    if (err != ESP_OK) {
-        printf("Failed to open NVS namespace 'rules': %s\n", esp_err_to_name(err));
-        return false;
-    }
-
-    // Erase the specific key
-    err = nvs_erase_key(nvs_handle, key);
-    if (err != ESP_OK) {
-        printf("Failed to erase key '%s': %s\n", key, esp_err_to_name(err));
-        nvs_close(nvs_handle);
-        return false;
-    }
-
-    // Commit the erase
-    err = nvs_commit(nvs_handle);
-    nvs_close(nvs_handle);
-
-    if (err == ESP_OK) {
-        printf("Successfully erased rules for ast_ID %s\n", ast_ID);
-        return true;
-    } else {
-        printf("Failed to commit erase: %s\n", esp_err_to_name(err));
-        return false;
-    }
-}
-
 
 // bool clear_schedules() {
 //     esp_err_t err = clear_nvs_namespace("schedules"); // Wipes all keys in "schedules" namespace
@@ -610,46 +600,6 @@ bool clear_rules_by_astID(const char* ast_ID) {
 //     }
 //     return false;
 // }
-bool clear_schedules_by_astID(const char* ast_ID) {
-    const char* key = NULL;
-
-    if (strcmp(ast_ID, devices[0].assetId) == 0) {
-        key = "schedules_A";
-    } else if (strcmp(ast_ID, devices[1].assetId) == 0) {
-        key = "schedules_B";
-    } else {
-        printf("Unknown ast_ID: %s\n", ast_ID);
-        return false;
-    }
-
-    // Open NVS handle for "schedules" namespace
-    nvs_handle_t nvs_handle;
-    esp_err_t err = nvs_open("schedules", NVS_READWRITE, &nvs_handle);
-    if (err != ESP_OK) {
-        printf("Failed to open NVS namespace 'schedules': %s\n", esp_err_to_name(err));
-        return false;
-    }
-
-    // Erase the specific key (e.g., "schedules_A" or "schedules_B")
-    err = nvs_erase_key(nvs_handle, key);
-    if (err != ESP_OK) {
-        printf("Failed to erase key '%s': %s\n", key, esp_err_to_name(err));
-        nvs_close(nvs_handle);
-        return false;
-    }
-
-    // Commit the change
-    err = nvs_commit(nvs_handle);
-    nvs_close(nvs_handle);
-
-    if (err == ESP_OK) {
-        printf("Successfully erased schedules for ast_ID %s\n", ast_ID);
-        return true;
-    } else {
-        printf("Failed to commit erase: %s\n", esp_err_to_name(err));
-        return false;
-    }
-}
 
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data) {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
@@ -886,25 +836,27 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             if(strcmp(ctl_type, "01") == 0) {
                 // relay control
                         // Check which pump to control
+                printf("ctl value is :%s ", ctl_type);
                 if(strcmp(ctl_Val, "1") == 0){
                     if (strcmp(ast_ID, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
-                        instant_control_pump1(true, ctl_Val, msg_type);
+                        instant_control_pump1(true, ctl_type, msg_type);
                     } 
                     else if (strcmp(ast_ID, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
-                        instant_control_pump2(true, ctl_Val, msg_type);
+                        instant_control_pump2(true, ctl_type, msg_type);
                     }
                 } 
                 else if (strcmp(ctl_Val, "0") == 0)
                 {
                     if (strcmp(ast_ID, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
-                        instant_control_pump1(false, ctl_Val, msg_type);
+                        instant_control_pump1(false, ctl_type, msg_type);
                     } 
                     else if (strcmp(ast_ID, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
-                        instant_control_pump2(false, ctl_Val, msg_type);
+                        instant_control_pump2(false, ctl_type, msg_type);
                     }
                 }
                 
             }
+            
             else if(strcmp(ctl_type, "02") == 0) {
                 //sensor calibration command via modbus
                 min = cJSON_GetObjectItem(con, "min");
@@ -916,75 +868,105 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 // json_resp = control_ack(ctl_type, ack_val, msg_type);
                 // publish_json(json_resp);
             }
+            
             else if(strcmp(ctl_type, "05") == 0) {
                 //reset schedule via modbus
                 //send reset modbus command
                 // 16: Switch Room control panel 
                 // printf("Reset schedules command received\n");
                 printf("in schedule reset\n");
-                if(clear_schedules()){
+                bool pumpIdx = strcmp(ast_ID , devices[PUMP1_CONTROL_IDX].assetId) == 0 ? PUMP1_CONTROL_IDX : PUMP2_CONTROL_IDX;
+                const char* namespace = pumpIdx == PUMP1_CONTROL_IDX ? "sch_A" : "sch_B";
+                bool schClered = clear_nvs_namespace(namespace) == ESP_OK ? true : false;
+                if(schClered){
                     char* ack_val = "1";
-                    json_resp = sch_reset_resp(ack_val);
+                    json_resp = sch_reset_resp(ack_val, pumpIdx);
                     publish_json(json_resp);
                 }
                 else{
                     char* ack_val = "0";
-                    json_resp = sch_reset_resp(ack_val);
+                    json_resp = sch_reset_resp(ack_val, pumpIdx);
                     publish_json(json_resp);
                 }
             }
+            
             else if(strcmp(ctl_type, "06") == 0) {
-                //get existing schedule list
-                //retrieve number of schedules and schedule Ids via modbus, store in variables sch_no, sch_id
-                //concat all ids in form 1-2-3 in sch_id
-                if(sch_arr == NULL)
-                {
+                // get existing schedule list for the asset
+                printf("in schedule list\n");
+
+                // Pick which array to use based on ast_ID
+                uint8_t pumpIdx = strcmp(ast_ID , devices[PUMP1_CONTROL_IDX].assetId) == 0 ? PUMP1_CONTROL_IDX : PUMP2_CONTROL_IDX;
+                Schedule* sch_arr = (pumpIdx == PUMP1_CONTROL_IDX) ? sch_arr_A : sch_arr_B;
+                size_t sch_count  = (pumpIdx == PUMP1_CONTROL_IDX) ? sch_count_A : sch_count_B;
+
+                char *sch_no = NULL;
+                char *sch_id = NULL;
+
+                if(sch_arr == NULL || sch_count == 0) {
                     sch_no = "0";
                     sch_id = "";
-                }else{
+                } else {
                     uint8_t schNo = 0;
+                    // count schedules for this ast_ID
                     for(size_t i = 0; i < sch_count; i++) {
                         if(strcmp(ast_ID, sch_arr[i].astId) == 0) {
                             schNo++;
                         }
                     }
-                    char temp[4]; // Buffer to hold the string representation of the schedule ID
-                    snprintf(temp, sizeof(temp), "%d", (uint8_t)sch_count);
-                    sch_no = temp; // Assign the string representation of sch_count to sch_no
-                    sch_id = malloc(schNo * 2); // Allocate enough space for sch_no * 2 characters (1 digit + hyphen)
+
+                    char temp[8];
+                    snprintf(temp, sizeof(temp), "%d", schNo);
+                    sch_no = strdup(temp); // duplicate string for safe return
+
+                    // Allocate memory for concatenated IDs ("1-2-3...")
+                    // Worst case: 4 chars per ID + 1 hyphen
+                    sch_id = malloc(schNo * 6);
                     if (sch_id == NULL) {
                         ESP_LOGE(TAG, "Memory allocation failed for sch_id");
                         return;
                     }
-                    sch_id[0] = '\0'; // Initialize as an empty string
-                    for (size_t i = 0; i < schNo; i++) {
+                    sch_id[0] = '\0';
+
+                    uint8_t idAdded = 0;
+                    for (size_t i = 0; i < sch_count; i++) {
                         if(strcmp(ast_ID, sch_arr[i].astId) == 0) {
                             snprintf(temp, sizeof(temp), "%d", sch_arr[i].schID);
-                            if (i > 0) {
-                                strcat(sch_id, "-"); // Add hyphen before appending the next ID
+                            if (idAdded > 0) {
+                                strcat(sch_id, "-");
                             }
-                            strcat(sch_id, temp); // Append the schedule ID to sch_id
+                            strcat(sch_id, temp);
+                            idAdded++;
                         }
                     }
                 }
-                json_resp = sch_list_resp(sch_no, sch_id);
+
+                json_resp = sch_list_resp(sch_no, sch_id, pumpIdx);
                 publish_json(json_resp);
+
+                // free if allocated
+                if (sch_no && sch_no[0] != '0') free(sch_no);
+                if (sch_id && strlen(sch_id) > 0) free(sch_id);
             }
+            
             else if(strcmp(ctl_type, "08") == 0) {
                 //reset rule
                 //rest rules via modbus
-                printf("in rule reset\n");
-                if(clear_rules()){
+                uint8_t sensorIdx = (strcmp(ast_ID , devices[OH_SENSOR_IDX].assetId) == 0) ? OH_SENSOR_IDX : UG_SENSOR_IDX;
+                const char* namespace = (sensorIdx == OH_SENSOR_IDX) ? "rules_A" : "rules_B";
+                bool rulesClered = clear_nvs_namespace(namespace) == ESP_OK ? true : false;
+                printf("sensorIdx:%d , oh_sensor_idx: %d\n",sensorIdx, OH_SENSOR_IDX);
+                if(rulesClered){
                     char* ack_val = "1";
-                    // json_resp = control_ack(ctl_type, ack_val, msg_type);
-                    // publish_json(json_resp);
+                    json_resp = control_ack(ctl_type, ack_val, msg_type, sensorIdx);
+                    publish_json(json_resp);
                 }
                 else{
                     char* ack_val = "0";
-                    // json_resp = control_ack(ctl_type, ack_val, msg_type);
-                    // publish_json(json_resp);
+                    json_resp = control_ack(ctl_type, ack_val, msg_type, sensorIdx);
+                    publish_json(json_resp);
                 }
             }
+            
             else if(strcmp(ctl_type, "09") == 0) {
                     // Get existing asset frequency (for both pump meters and sensors)
                     ttl = cJSON_GetObjectItem(con, "ttl");
@@ -1019,7 +1001,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     
                     printf("Retrieved %s frequency: %" PRIu32 " seconds (%" PRIu32 " minutes)\n", 
                         asset_name, freq * 60, freq);
-            }else if(strcmp(ctl_type, "10") == 0) { 
+            }
+            
+            else if(strcmp(ctl_type, "10") == 0) { 
                 // Change asset frequency (for both pump meters and sensors)
                 ttl = cJSON_GetObjectItem(con, "ttl"); 
 
@@ -1082,13 +1066,15 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 } 
                 printf("New %s frequency saved: %"PRIu8" minutes\n", asset_name, frequency); 
             }
+            
             else if(strcmp(ctl_type, "11") == 0) {
                 //change asset scan time
                 ttl = cJSON_GetObjectItem(con, "ttl");
                 ctlVal = cJSON_GetObjectItem(con, "ctlVal");
                 char* ack_val = "1";
-                // json_resp = control_ack(ctl_type, ack_val, msg_type);
-                // publish_json(json_resp);
+                uint8_t assetIdx = (strcmp(ast_type , "04") == 0 ? 2 : 5);
+                json_resp = control_ack(ctl_type, ack_val, msg_type, assetIdx);
+                publish_json(json_resp);
             }
         }        
         else if(strcmp(label, "SCHCNT") == 0) {
@@ -1124,17 +1110,19 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             dwkdy = dwk_Dy->valuestring;
 
             //set schedule via modbus
-            
+            uint8_t pumpIdx = strcmp(ast_ID , devices[PUMP1_CONTROL_IDX].assetId) == 0 ? PUMP1_CONTROL_IDX : PUMP2_CONTROL_IDX;
+
             if(add_schedule(sch_id, status, schTy, weekday, dwkdy, time_start, time_end, ast_ID)){
                 char* ack_val = "1";
-                json_resp = schedule_resp(ctl_type, ack_val);
+                json_resp = schedule_resp(ctl_type, ack_val, pumpIdx);
             }
             else{   
                 char* ack_val = "0";
-                json_resp = schedule_resp(ctl_type, ack_val);
+                json_resp = schedule_resp(ctl_type, ack_val, pumpIdx);
             }
             publish_json(json_resp);
-            if(sch_count == 1){
+            
+            if(sch_arr_A == 1 || sch_arr_B == 1){
                 vTaskResume(sch_check_handle); // Resume schedule check task
             }
         }
@@ -1171,19 +1159,21 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             //send rule via modbus
             char* msg_type = "07";
 
+            uint8_t sensorIdx = strcmp(ast_ID , devices[OH_SENSOR_IDX].assetId) == 0 ? OH_SENSOR_IDX : UG_SENSOR_IDX;
 
-            // if(add_rule(rule_ID,val_H,val_L,ast_DH,act_H,ast_DL,act_L, ast_ID)){
-            //     char* ack_val = "1";
-            //     json_resp = control_ack(ctl_type, ack_val , msg_type);
-            // }
-            // else{   
-            //     char* ack_val = "0";
-            //     json_resp = control_ack(ctl_type, ack_val, msg_type);
-            // }
-            // publish_json(json_resp);
-            // if(rule_count == 1){
-            //     vTaskResume(rule_check_handle); // Resume schedule check task
-            // }           
+            if(add_rule(rule_ID,val_H,val_L,ast_DH,act_H,ast_DL,act_L, ast_ID)){
+                char* ack_val = "1";
+                json_resp = control_ack(ctl_type, ack_val , msg_type, sensorIdx);
+            }
+            else{   
+                char* ack_val = "0";
+                json_resp = control_ack(ctl_type, ack_val, msg_type, sensorIdx);
+            }
+            publish_json(json_resp);
+            if(rule_count_A == 1 || rule_count_B == 1){
+                printf("\nstarting rule\n");
+                vTaskResume(rule_check_handle); // Resume schedule check task
+            }           
             
         }
         cJSON_Delete(root);
@@ -1275,7 +1265,7 @@ void monitoring1(void *pvParameter){
     while (1){
         uint8_t mon_offset = CID_HOLD_DATA_0;
         struct tm timeinfo = getClock(); 
-        if (alert_flag || (timeinfo.tm_min % frequency == 0 && last_sent_minute != timeinfo.tm_min)){   
+        if (alert_flag || (timeinfo.tm_min % pumpFreq == 0 && last_sent_minute != timeinfo.tm_min)){   
             last_sent_minute = timeinfo.tm_min;
             char* resId = mqtt_connected ? MNTCNT : MNTBUFCNT;
 
@@ -1290,23 +1280,30 @@ void monitoring1(void *pvParameter){
 }
 
 
+
 void sensor(void *pvParameter) {
     char *json_send;
     char* ast_ID = NULL;
     char *pst_ID = NULL;
     while (1) {
-        for(uint8_t i = 0; i < 2; i++){
-            ast_ID = (i == 0 ? devices[4].assetId : devices[5].assetId);
-            pst_ID = (i == 0 ? devices[4].passetId : devices[5].passetId);
-            json_send = sensor_values(ast_ID, pst_ID, i);
-            publish_json(json_send);
-            free(json_send); // Free the JSON string after publishing
-            vTaskDelay(pdMS_TO_TICKS(1000));
+        struct tm timeinfo = getClock(); 
+        if (alert_flag || (timeinfo.tm_min % sensorFreq == 0 && last_sent_minute_sen != timeinfo.tm_min)){   
+            last_sent_minute_sen = timeinfo.tm_min;
+            for(uint8_t i = 0; i < 2; i++){
+                ast_ID = (i == 0 ? devices[4].assetId : devices[5].assetId);
+                pst_ID = (i == 0 ? devices[4].passetId : devices[5].passetId);
+                json_send = sensor_values(ast_ID, pst_ID, i);
+                publish_json(json_send);
+                free(json_send); // Free the JSON string after publishing
+                vTaskDelay(pdMS_TO_TICKS(1000));
+            }
+            alert_flag = false; // Reset alert flag after sending
         }
         // Delay for the next occurrence
         vTaskDelay(pdMS_TO_TICKS(sensor_tp));
     }
 }
+
 
 void alert_check(void *pvParameter) {
     while(1) {
@@ -1315,54 +1312,50 @@ void alert_check(void *pvParameter) {
     }
 }
 
-void sch_pump(uint16_t paramNo, uint8_t i){
-    printf("Schedule %zu: %d\n", i, sch_arr[i].schID);
-    {struct tm raw_ts = getClock();
+void sch_pump(Schedule* schedule , uint8_t pumpIdx){
+    struct tm raw_ts = getClock();
     time_t ts = mktime(&raw_ts);
     raw_ts = *localtime(&ts);
     uint8_t w_day = raw_ts.tm_wday + 1;
-    char *wkdy = sch_arr[i].wkdy;
+    char *wkdy = schedule->wkdy;
     bool is_weekday = (wkdy[w_day] == '0');             // Check if today is weekday off ?
     printf("is_weekday: %s\n", wkdy);
     if (is_weekday) return;                           // Skip if today is a weekday off
-    if (sch_arr[i].sts == 1)
+    if (schedule->sts == 1)
     {
-        switch (sch_arr[i].schTy)
+        switch (schedule->schTy)
         {
         case 1: // NO ACTION
-            no_action(&sch_arr[i] , paramNo);
+            no_action(schedule , pumpIdx);
             break;
         case 2: // Time Based
-            timebase_running(&sch_arr[i] , paramNo);
+            timebase_running(schedule , pumpIdx);
             break;
         case 3: // Running Hour
-            timebase_running(&sch_arr[i] , paramNo);
+            timebase_running(schedule , pumpIdx);
             break;
         case 4: // Restricted
-            restricted_sch(&sch_arr[i]);
+            restricted_sch(schedule);
             break;
         default:
             printf("Invalid schedule type\n");
             break;
         }
     }
-    vTaskDelay(pdMS_TO_TICKS(10));}
+    vTaskDelay(pdMS_TO_TICKS(10));
 }
 
 void sch_check(void *pvParameter)
 {
     while (1)
     {
-        for (size_t i = 0; i < sch_count; i++)
-        {
-            // Check which pump to control
-            if (strcmp(sch_arr[i].astId, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
-                sch_pump(PUMP1_SCH , i);
-            } 
-            else if (strcmp(sch_arr[i].astId, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
-                sch_pump(PUMP2_SCH , i);
-            }
-            
+        for(size_t i = 0 ; i < sch_count_A ; i++){
+            sch_pump(&sch_arr_A[i] , PUMP1_SCH);
+            vTaskDelay(pdMS_TO_TICKS(10));
+        }
+        for(size_t i = 0 ; i < sch_count_B ; i++){
+            sch_pump(&sch_arr_B[i], PUMP2_SCH);
+            vTaskDelay(pdMS_TO_TICKS(10));
         }
         vTaskDelay(pdMS_TO_TICKS(100));
     }
@@ -1374,22 +1367,31 @@ static RuleExecutionResponse create_rule_response(const Rules* original_rule,
                                                  int actual_value,
                                                  const char* rule_outcome,
                                                  const char* action_performed) {
+    
+    // Initialize all fields to zero/null
     RuleExecutionResponse response = {0};
     
-    // Convert rule ID to string
+    // STEP 1: Convert rule ID from integer to string
+    // Example: if original_rule->id = 1, then response.ruleID = "1"
     snprintf(response.ruleID, sizeof(response.ruleID), "%u", original_rule->id);
     
-    // Copy asset ID where action was performed
+    // STEP 2: Copy the asset ID where action was performed
+    // This could be pump ID or sensor ID depending on success/failure
     if (asset_id_action) {
         strncpy(response.astIDA, asset_id_action, sizeof(response.astIDA) - 1);
+        // Note: strncpy doesn't guarantee null termination, but {0} initialization covers this
     }
     
+    // STEP 3: Set actual value (direct assignment)
+    // This could be pump status (0/1) or sensor reading
     response.acVal = actual_value;
     
-    // Copy rule outcome and action as strings
+    // STEP 4: Copy rule outcome description  
     if (rule_outcome) {
         strncpy(response.ruOut, rule_outcome, sizeof(response.ruOut) - 1);
     }
+    
+    // STEP 5: Copy action performed code
     if (action_performed) {
         strncpy(response.act, action_performed, sizeof(response.act) - 1);
     }
@@ -1398,22 +1400,264 @@ static RuleExecutionResponse create_rule_response(const Rules* original_rule,
 }
 
 
-static const char* get_rule_outcome(float current_level, float low_threshold, float high_threshold) {
-    if (current_level == low_threshold) {
-        return "0";  // Lower Threshold reached
-    } else if (current_level == high_threshold) {
-        return "1";  // Upper Threshold reached
-    } else if (current_level < low_threshold) {
-        return "3";  // Value below Lower boundary
-    } else if (current_level > high_threshold) {
-        return "4";  // Value above Upper Boundary
-    } else {
-        return "2";  // Normal or default value
+
+
+// static esp_err_t control_pump1(bool turn_on, const Rules *original_rule, const char* rule_outcome) {
+//     int coil_id = turn_on ? PUMP1_ON : PUMP1_OFF;  // p1_on : p1_off
+    
+//     // Check if pump is tripped
+//     if (master_read_coil(PUMP1_TRIP)) {  // p1_trip
+//         printf("Warning: Pump1 is tripped! Cannot control pump.\n");
+        
+//         // Create response for no action case
+//         RuleExecutionResponse response = create_rule_response(
+//             original_rule,
+//             devices[OH_SENSOR_IDX].assetId,
+//             0,  // No actual value change
+//             rule_outcome,
+//             "2"  // No action is performed on Output
+//         );
+        
+//         char* json_resp = rule_executed_resp(&response, OH_SENSOR_IDX);
+//         if (json_resp) {
+//             publish_json(json_resp);
+//             free(json_resp);
+//         }
+//         return ESP_FAIL;
+//     }
+    
+//     // Send pulse to control relay
+//     esp_err_t res = master_write_coil(coil_id, 0);
+//     if (res == ESP_OK) {
+//         res = master_write_coil(coil_id, 1);
+//         vTaskDelay(1000 / portTICK_PERIOD_MS);
+//         res = master_write_coil(coil_id, 0);  // Turn off after pulse
+        
+//         // Read pump status
+//         bool is_running = master_read_coil(PUMP1_RUNNING);  // p1_running
+//         printf("Pump1 status: %s\n", is_running ? "1" : "0");
+        
+//         // Create response for successful action
+//         RuleExecutionResponse response = create_rule_response(
+//             original_rule,
+//             devices[PUMP1_CONTROL_IDX].assetId,
+//             is_running ? 1 : 0,  // Actual pump status
+//             rule_outcome,
+//             turn_on ? "1" : "0"  // Output is turned ON/OFF
+//         );
+        
+//         char* json_resp = rule_executed_resp(&response , OH_SENSOR_IDX);
+//         if (json_resp) {
+//             publish_json(json_resp);
+//             free(json_resp);
+//         }
+//     }
+    
+//     return res;
+// }
+
+// static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const char* rule_outcome) {
+//     int coil_id = turn_on ? PUMP2_ON : PUMP2_OFF;  // p2_on : p2_off
+    
+//     // Check if pump is tripped
+//     if (master_read_coil(PUMP2_TRIP)) {  // p2_trip
+//         printf("Warning: Pump2 is tripped! Cannot control pump.\n");
+        
+//         // Create response for no action case
+//         RuleExecutionResponse response = create_rule_response(
+//             original_rule,
+//             devices[UG_SENSOR_IDX].assetId,
+//             0,  // No actual value change
+//             rule_outcome,
+//             "2"  // No action is performed on Output
+//         );
+        
+//         char* json_resp = rule_executed_resp(&response, UG_SENSOR_IDX);
+//         if (json_resp) {
+//             publish_json(json_resp);
+//             free(json_resp);
+//         }
+//         return ESP_FAIL;
+//     }
+    
+//     // Send pulse to control relay
+//     esp_err_t res = master_write_coil(coil_id, 0);
+//     if (res == ESP_OK) {
+//         res = master_write_coil(coil_id, 1);
+//         vTaskDelay(1000 / portTICK_PERIOD_MS);
+//         res = master_write_coil(coil_id, 0);  // Turn off after pulse
+        
+//         // Read pump status
+//         bool is_running = master_read_coil(PUMP2_RUNNING);  // p2_running
+//         printf("Pump2 status: %s\n", is_running ? "1" : "0");
+        
+//         // Create response for successful action
+//         RuleExecutionResponse response = create_rule_response(
+//             original_rule,
+//             devices[PUMP2_CONTROL_IDX].assetId,
+//             is_running ? 1 : 0,  // Actual pump status
+//             rule_outcome,
+//             turn_on ? "1" : "0"  // Output is turned ON/OFF
+//         );
+        
+//         char* json_resp = rule_executed_resp(&response, UG_SENSOR_IDX);
+//         if (json_resp) {
+//             publish_json(json_resp);
+//             free(json_resp);
+//         }
+//     }
+    
+//     return res;
+// }
+
+
+// static void process_oh_tank_rule(const Rules* rule, bool use_high_sensor) {
+//     char* sensor_id = use_high_sensor ? (char*)rule->astIDH : (char*)rule->astIDL;
+//     // Check if this rule is for OH sensor
+//     if (strcmp(sensor_id, devices[OH_SENSOR_IDX].assetId) != 0) {
+//         return;
+//     }
+    
+//     float oh_level = master_read_holding_register(OH_LEVEL);
+//     float trigger_value = use_high_sensor ? rule->valH : rule->valL;
+//     uint16_t action_val = use_high_sensor ? rule->actH : rule->actL;
+    
+//     // Get thresholds for rule outcome determination
+//     float low_threshold = master_read_holding_register(OH_LOW_SET);
+//     float high_threshold = master_read_holding_register(OH_HIGH_SET);
+//     const char* rule_outcome = get_rule_outcome(oh_level, low_threshold, high_threshold);
+    
+//     if (oh_level == trigger_value) {
+//         bool turn_on = (action_val == 1);
+        
+//         // Check which pump to control
+//         if (strcmp(rule->astID, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
+//             control_pump1(turn_on, rule, rule_outcome);
+//         } 
+//         else if (strcmp(rule->astID, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
+//             control_pump2(turn_on, rule, rule_outcome);
+//         }
+//     }
+// }
+
+
+// static void process_ug_tank_rule(const Rules* rule, bool use_high_sensor) {
+//     char* sensor_id = use_high_sensor ? (char*)rule->astIDH : (char*)rule->astIDL;
+//     // Check if this rule is for UG sensor
+//     if (strcmp(sensor_id, devices[UG_SENSOR_IDX].assetId) != 0) {
+//         return;
+//     }
+    
+//     float ug_level = master_read_holding_register(UG_LEVEL);
+//     float trigger_value = use_high_sensor ? rule->valH : rule->valL;
+//     uint16_t action_val = use_high_sensor ? rule->actH : rule->actL;
+    
+//     // Get thresholds for rule outcome determination
+//     float low_threshold = master_read_holding_register(UG_LOW_SET);
+//     float high_threshold = master_read_holding_register(UG_HIGH_SET);
+//     const char* rule_outcome = get_rule_outcome(ug_level, low_threshold, high_threshold);
+
+//     printf("UG level : %f == trigger level : %f\n", ug_level, trigger_value);
+    
+//     if (ug_level == trigger_value) {
+//         bool turn_on = (action_val == 1);
+        
+//         // Check which pump to control
+//         if (strcmp(rule->astID, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
+//             control_pump1(turn_on, rule, rule_outcome);
+//         } 
+//         else if (strcmp(rule->astID, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
+//             control_pump2(turn_on, rule, rule_outcome);
+//         }
+//     } 
+// }
+
+// static void process_rule(const Rules* rule) {
+//     // Process high sensor rules
+//     process_oh_tank_rule(rule, true);   // astIDH
+//     process_ug_tank_rule(rule, true);   // astIDH
+    
+//     // Process low sensor rules
+//     process_oh_tank_rule(rule, false);  // astIDL
+//     process_ug_tank_rule(rule, false);  // astIDL
+// }
+
+// void process_all_rules(void) {
+//     if(rule_arr_A != NULL){
+//         for (size_t i = 0; i < rule_count_A; i++){
+//             process_rule(&rule_arr_A[i]);
+//         }
+//     }
+//     if(rule_arr_B != NULL){
+//         for(size_t i = 0; i < rule_count_B; i++){
+//             process_rule(&rule_arr_B[i]);
+//         }
+//     }
+// }
+
+// Tank-specific rule outcome functions
+
+typedef enum {
+    RULE_OUTCOME_LOWER_THRESHOLD = 0,    // Lower Threshold reached
+    RULE_OUTCOME_UPPER_THRESHOLD = 1,    // Upper Threshold reached  
+    RULE_OUTCOME_NORMAL = 2,             // Normal or default value
+    RULE_OUTCOME_BELOW_LOWER = 3,        // Value below Lower boundary
+    RULE_OUTCOME_ABOVE_UPPER = 4         // Value above Upper Boundary
+} RuleOutcome;
+
+/**
+ * ACTION CODES (act field)
+ */
+typedef enum {
+    ACTION_OUTPUT_OFF = 0,               // Output is turned OFF
+    ACTION_OUTPUT_ON = 1,                // Output is turned ON
+    ACTION_NO_ACTION = 2                 // No action is performed on Output
+} ActionCode;
+
+/**
+ * Updated tank-specific rule outcome functions to return numeric codes
+ */
+const char* get_oh_tank_rule_outcome(int current_level, int low_threshold, int high_threshold) {
+    if (current_level < low_threshold) {
+        return "3";    // Value below Lower boundary
     }
+    
+    if (current_level == low_threshold) {
+        return "0";    // Lower Threshold reached (need to start pump)
+    }
+    
+    if (current_level == high_threshold) {
+        return "1";    // Upper Threshold reached (need to stop pump)
+    }
+    
+    if (current_level > high_threshold) {
+        return "4";    // Value above Upper Boundary
+    }
+    
+    return "2";        // Normal or default value
 }
 
+const char* get_ug_tank_rule_outcome(int current_level, int low_threshold, int high_threshold) {
+    if (current_level < low_threshold) {
+        return "3";    // Value below Lower boundary
+    }
+    
+    if (current_level == low_threshold) {
+        return "0";    // Lower Threshold reached (need to stop pump)
+    }
+    
+    if (current_level == high_threshold) {  
+        return "1";    // Upper Threshold reached (need to start pump)
+    }
+    
+    if (current_level > high_threshold) {
+        return "4";    // Value above Upper Boundary  
+    }
+    
+    return "2";        // Normal or default value
+}
 
-static esp_err_t control_pump1(bool turn_on, const Rules *original_rule, const char* rule_outcome) {
+static esp_err_t control_pump1(bool turn_on, const Rules *original_rule, const char* rule_outcome, int response_sensor_idx) {
     int coil_id = turn_on ? PUMP1_ON : PUMP1_OFF;  // p1_on : p1_off
     
     // Check if pump is tripped
@@ -1423,20 +1667,22 @@ static esp_err_t control_pump1(bool turn_on, const Rules *original_rule, const c
         // Create response for no action case
         RuleExecutionResponse response = create_rule_response(
             original_rule,
-            devices[PUMP1_CONTROL_IDX].assetId,
+            devices[response_sensor_idx].assetId,
             0,  // No actual value change
             rule_outcome,
             "2"  // No action is performed on Output
         );
         
-        char* json_resp = rule_executed_resp(&response);
+        char* json_resp = rule_executed_resp(&response, response_sensor_idx);
         if (json_resp) {
             publish_json(json_resp);
             free(json_resp);
         }
         return ESP_FAIL;
     }
-    
+
+    if(master_read_coil(PUMP1_RUNNING)) return ESP_OK;
+
     // Send pulse to control relay
     esp_err_t res = master_write_coil(coil_id, 0);
     if (res == ESP_OK) {
@@ -1457,7 +1703,7 @@ static esp_err_t control_pump1(bool turn_on, const Rules *original_rule, const c
             turn_on ? "1" : "0"  // Output is turned ON/OFF
         );
         
-        char* json_resp = rule_executed_resp(&response);
+        char* json_resp = rule_executed_resp(&response, response_sensor_idx);
         if (json_resp) {
             publish_json(json_resp);
             free(json_resp);
@@ -1467,7 +1713,7 @@ static esp_err_t control_pump1(bool turn_on, const Rules *original_rule, const c
     return res;
 }
 
-static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const char* rule_outcome) {
+static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const char* rule_outcome, int response_sensor_idx) {
     int coil_id = turn_on ? PUMP2_ON : PUMP2_OFF;  // p2_on : p2_off
     
     // Check if pump is tripped
@@ -1477,13 +1723,13 @@ static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const c
         // Create response for no action case
         RuleExecutionResponse response = create_rule_response(
             original_rule,
-            devices[PUMP2_CONTROL_IDX].assetId,
+            devices[response_sensor_idx].assetId,
             0,  // No actual value change
             rule_outcome,
             "2"  // No action is performed on Output
         );
         
-        char* json_resp = rule_executed_resp(&response);
+        char* json_resp = rule_executed_resp(&response, response_sensor_idx);
         if (json_resp) {
             publish_json(json_resp);
             free(json_resp);
@@ -1491,6 +1737,7 @@ static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const c
         return ESP_FAIL;
     }
     
+    if(master_read_coil(PUMP2_RUNNING)) return ESP_OK;
     // Send pulse to control relay
     esp_err_t res = master_write_coil(coil_id, 0);
     if (res == ESP_OK) {
@@ -1511,7 +1758,7 @@ static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const c
             turn_on ? "1" : "0"  // Output is turned ON/OFF
         );
         
-        char* json_resp = rule_executed_resp(&response);
+        char* json_resp = rule_executed_resp(&response, response_sensor_idx);
         if (json_resp) {
             publish_json(json_resp);
             free(json_resp);
@@ -1521,112 +1768,102 @@ static esp_err_t control_pump2(bool turn_on, const Rules *original_rule, const c
     return res;
 }
 
-
-static void process_oh_tank_rule(const Rules* rule, bool use_high_sensor) {
-    char* sensor_id = use_high_sensor ? (char*)rule->astIDH : (char*)rule->astIDL;
-    
-    // Check if this rule is for OH sensor
-    if (strcmp(sensor_id, devices[OH_SENSOR_IDX].assetId) != 0) {
+static void process_rule_for_sensor(const Rules* rule, const char* sensor_asset_id, int sensor_idx, 
+                                   int current_level, int low_threshold, int high_threshold) {
+    // Check if this rule applies to the current sensor
+    if (strcmp(rule->astID, sensor_asset_id) != 0) {
         return;
     }
     
-    float oh_level = master_read_holding_register(OH_LEVEL);
-    float trigger_value = use_high_sensor ? rule->valH : rule->valL;
-    uint16_t action_val = use_high_sensor ? rule->actH : rule->actL;
-    
-    // Get thresholds for rule outcome determination
-    float low_threshold = master_read_holding_register(OH_LOW_SET);
-    float high_threshold = master_read_holding_register(OH_HIGH_SET);
-    const char* rule_outcome = get_rule_outcome(oh_level, low_threshold, high_threshold);
-    
-    if (oh_level == trigger_value) {
-        bool turn_on = (action_val == 1);
-        
-        // Check which pump to control
-        if (strcmp(rule->astID, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
-            control_pump1(turn_on, rule, rule_outcome);
-        } 
-        else if (strcmp(rule->astID, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
-            control_pump2(turn_on, rule, rule_outcome);
-        }
+    // Get tank-specific rule outcome
+    const char* rule_outcome;
+    if (sensor_idx == OH_SENSOR_IDX) {
+        rule_outcome = get_oh_tank_rule_outcome(current_level, low_threshold, high_threshold);
+    } else if (sensor_idx == UG_SENSOR_IDX) {
+        rule_outcome = get_ug_tank_rule_outcome(current_level, low_threshold, high_threshold);
     } else {
-        // No action required, but still send response
-        RuleExecutionResponse response = create_rule_response(
-            rule,
-            rule->astID,
-            0,  // No actual value change
-            rule_outcome,
-            "2"  // No action is performed on Output
-        );
-        
-        char* json_resp = rule_executed_resp(&response);
-        if (json_resp) {
-            publish_json(json_resp);
-            free(json_resp);
-        }
-    }
-}
-
-
-static void process_ug_tank_rule(const Rules* rule, bool use_high_sensor) {
-    char* sensor_id = use_high_sensor ? (char*)rule->astIDH : (char*)rule->astIDL;
-    
-    // Check if this rule is for UG sensor
-    if (strcmp(sensor_id, devices[UG_SENSOR_IDX].assetId) != 0) {
-        return;
+        rule_outcome = "UNKNOWN_TANK";
     }
     
-    float ug_level = master_read_holding_register(UG_LEVEL);
-    float trigger_value = use_high_sensor ? rule->valH : rule->valL;
-    uint16_t action_val = use_high_sensor ? rule->actH : rule->actL;
+    bool action_triggered = false;
     
-    // Get thresholds for rule outcome determination
-    float low_threshold = master_read_holding_register(UG_LOW_SET);
-    float high_threshold = master_read_holding_register(UG_HIGH_SET);
-    const char* rule_outcome = get_rule_outcome(ug_level, low_threshold, high_threshold);
+    printf("Processing rule for sensor %s: Current level = %d, ValH = %d, ValL = %d\n", 
+           sensor_asset_id, current_level, (int)rule->valH, (int)rule->valL);
     
-    if (ug_level == trigger_value) {
-        bool turn_on = (action_val == 1);
+    // Check HIGH level condition: HL == L (High Level equals current Level)
+    if (current_level == (int)rule->valH) {
+        printf("High level condition met: %d == %d\n", current_level, (int)rule->valH);
+
+        bool turn_on = (rule->actH == 1);
         
-        // Check which pump to control
-        if (strcmp(rule->astID, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
-            control_pump1(turn_on, rule, rule_outcome);
+        // Determine which pump to control based on astIDH
+        if (strcmp(rule->astIDH, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
+            control_pump1(turn_on, rule, rule_outcome, sensor_idx);
+            action_triggered = true;
         } 
-        else if (strcmp(rule->astID, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
-            control_pump2(turn_on, rule, rule_outcome);
+        else if (strcmp(rule->astIDH, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
+            control_pump2(turn_on, rule, rule_outcome, sensor_idx);
+            action_triggered = true;
         }
-    } else {
-        // No action required, but still send response
-        RuleExecutionResponse response = create_rule_response(
-            rule,
-            rule->astID,
-            0,  // No actual value change
-            rule_outcome,
-            "2"  // No action is performed on Output
-        );
+    }
+    
+    // Check LOW level condition: LL <= L (Low Level less than or equal to current Level)
+    if (current_level <= (int)rule->valL) {
+        printf("Low level condition met: %d <= %d\n", current_level, (int)rule->valL);
         
-        char* json_resp = rule_executed_resp(&response);
-        if (json_resp) {
-            publish_json(json_resp);
-            free(json_resp);
+        bool turn_on = (rule->actL == 1);
+        
+        // Determine which pump to control based on astIDL
+        if (strcmp(rule->astIDL, devices[PUMP1_CONTROL_IDX].assetId) == 0) {
+            control_pump1(turn_on, rule, rule_outcome, sensor_idx);
+            action_triggered = true;
+        } 
+        else if (strcmp(rule->astIDL, devices[PUMP2_CONTROL_IDX].assetId) == 0) {
+            control_pump2(turn_on, rule, rule_outcome, sensor_idx);
+            action_triggered = true;
         }
+    }
+    
+    if (!action_triggered) {
+        printf("No action triggered for rule. Current level: %d not matching conditions\n", current_level);
     }
 }
 
 static void process_rule(const Rules* rule) {
-    // Process high sensor rules
-    process_oh_tank_rule(rule, true);   // astIDH
-    process_ug_tank_rule(rule, true);   // astIDH
+    // Get current levels and thresholds (convert to integers)
+    int oh_level = (int)master_read_holding_register(OH_LEVEL);
+    int ug_level = (int)master_read_holding_register(UG_LEVEL);
     
-    // Process low sensor rules
-    process_oh_tank_rule(rule, false);  // astIDL
-    process_ug_tank_rule(rule, false);  // astIDL
+    int oh_low_threshold = (int)master_read_holding_register(OH_LOW_SET);
+    int oh_high_threshold = (int)master_read_holding_register(OH_HIGH_SET);
+    int ug_low_threshold = (int)master_read_holding_register(UG_LOW_SET);
+    int ug_high_threshold = (int)master_read_holding_register(UG_HIGH_SET);
+    
+    // Process rule for OH tank sensor
+    process_rule_for_sensor(rule, devices[OH_SENSOR_IDX].assetId, OH_SENSOR_IDX, 
+                           oh_level, oh_low_threshold, oh_high_threshold);
+    
+    // Process rule for UG tank sensor  
+    process_rule_for_sensor(rule, devices[UG_SENSOR_IDX].assetId, UG_SENSOR_IDX, 
+                           ug_level, ug_low_threshold, ug_high_threshold);
 }
 
 void process_all_rules(void) {
-    for (size_t i = 0; i < rule_count; i++){
-        process_rule(&rule_arr[i]);
+    
+    if(rule_arr_A != NULL){
+        for (size_t i = 0; i < rule_count_A; i++){
+            printf("--- Processing Rule A[%zu] ---\n", i);
+            process_rule(&rule_arr_A[i]);
+        }
     }
+    
+    if(rule_arr_B != NULL){
+        for(size_t i = 0; i < rule_count_B; i++){
+            printf("--- Processing Rule B[%zu] ---\n", i);
+            process_rule(&rule_arr_B[i]);
+        }
+    }
+    
 }
 
 void rule_check(void *pvParameter) {

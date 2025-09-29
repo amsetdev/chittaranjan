@@ -667,7 +667,7 @@ char* control_ack(char* ctl_type, char* ack_val ,char* msg_type, uint8_t pumpNo)
     return json_string;
 }
 
-char* schedule_resp(char* ctl_type, char* ack_val) {
+char* schedule_resp(char* ctl_type, char* ack_val, uint8_t pumpIdx) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
     root = cJSON_CreateObject();
@@ -711,12 +711,12 @@ char* schedule_resp(char* ctl_type, char* ack_val) {
         return NULL;
     }
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
-    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "astID", devices[pumpIdx].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[pumpIdx].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");   // when i use vnd_ID it gives error (Guru meditatuion)
     cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
+    cJSON_AddStringToObject(con, "astTy", devices[pumpIdx].assetType);
     cJSON_AddStringToObject(con, "ctlTy", ctl_type);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -729,7 +729,7 @@ char* schedule_resp(char* ctl_type, char* ack_val) {
     return json_string;
 }
 
-char* schedule_done(char* sch_id, char* sch_type, char* status) {
+char* schedule_done(char* sch_id, char* sch_type, char* status, uint8_t sensorIdx) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -778,12 +778,12 @@ char* schedule_done(char* sch_id, char* sch_type, char* status) {
     }
 
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
-    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "astID", devices[sensorIdx].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[sensorIdx].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");                                // Vendor ID same of every device
     cJSON_AddStringToObject(con, "appID", APP_TYPE);                            // 04: 30/70 Lighting
     cJSON_AddStringToObject(con, "msgTy", "05");                                // for schedule executed msg type is 05 for each device
-    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);                // Asset Type same of every device
+    cJSON_AddStringToObject(con, "astTy", devices[sensorIdx].assetType);                // Asset Type same of every device
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     free(dgt); // Free the dgt string after use
@@ -799,7 +799,7 @@ char* schedule_done(char* sch_id, char* sch_type, char* status) {
     return json_string;
 }
 
-char* sch_reset_resp( char* ack_val) {
+char* sch_reset_resp( char* ack_val, uint8_t sensorIdx) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -847,12 +847,12 @@ char* sch_reset_resp( char* ack_val) {
     }
 
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
-    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "astID", devices[sensorIdx].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[sensorIdx].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "03");
-    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
+    cJSON_AddStringToObject(con, "astTy", devices[sensorIdx].assetType);
     cJSON_AddStringToObject(con, "ctlTy", "05");
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -867,7 +867,7 @@ char* sch_reset_resp( char* ack_val) {
     return json_string;
 }
 
-char* sch_list_resp( char* sch_no, char* sch_id) {
+char* sch_list_resp( char* sch_no, char* sch_id, uint8_t pumpIdx) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -916,12 +916,12 @@ char* sch_list_resp( char* sch_no, char* sch_id) {
     }
 
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
-    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "astID", devices[pumpIdx].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[pumpIdx].passetId);
     cJSON_AddStringToObject(con, "vndID", "68");
     cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "06");                                                // 06: Get Existing Schedule List Response
-    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
+    cJSON_AddStringToObject(con, "astTy", devices[pumpIdx].assetType);
     cJSON_AddStringToObject(con, "ctlTy", "06");                                                // 06: Get Existing Schedule List
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
@@ -940,7 +940,7 @@ char* sch_list_resp( char* sch_no, char* sch_id) {
 /**
  * Complete rule_executed_resp function
  */
-char* rule_executed_resp(RuleExecutionResponse *rule_response) {
+char* rule_executed_resp(RuleExecutionResponse *rule_response, uint8_t sensorIdx) {
     cJSON *root, *pc, *cin, *con, *lbl;
     char *json_string = NULL;
 
@@ -981,6 +981,8 @@ char* rule_executed_resp(RuleExecutionResponse *rule_response) {
     }
     cJSON_AddItemToArray(lbl, cJSON_CreateString("ACKCNT"));
 
+    cJSON_AddStringToObject(cin, "cnf", "irn:ruleER");
+
     con = cJSON_AddObjectToObject(cin, "con");
     if (!con) {
         ESP_LOGE(TAG, "Error adding object 'con'.\n");
@@ -989,12 +991,12 @@ char* rule_executed_resp(RuleExecutionResponse *rule_response) {
     }
 
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
-    cJSON_AddStringToObject(con, "astID", devices[0].assetId);
-    cJSON_AddStringToObject(con, "pstID", devices[0].passetId);
+    cJSON_AddStringToObject(con, "astID", devices[sensorIdx].assetId);
+    cJSON_AddStringToObject(con, "pstID", devices[sensorIdx].passetId);
     cJSON_AddStringToObject(con, "vndID", VENDOR_ID);
     cJSON_AddStringToObject(con, "appID", APP_TYPE);
     cJSON_AddStringToObject(con, "msgTy", "07");
-    cJSON_AddStringToObject(con, "astTy", devices[0].assetType);
+    cJSON_AddStringToObject(con, "astTy", devices[sensorIdx].assetType);
     char* dgt = dgt_stamp();
     cJSON_AddStringToObject(con, "dgt", dgt);
     free(dgt);
@@ -1042,15 +1044,6 @@ void split_date_time(const char *input) {
 
     strncpy(wom, input + 14, 1);
     wom[1] = '\0';
-
-    // Print the parts to verify
-    printf("Part 1: %s\n", dd);
-    printf("Part 2: %s\n", mm);
-    printf("Part 3: %s\n", yy);
-    printf("Part 4: %s\n", hr);
-    printf("Part 5: %s\n", min);
-    printf("Part 6: %s\n", sec);
-    printf("Part 7: %s\n", hr);
 }
 
 void wkdy_parse(char *week) {
@@ -1126,41 +1119,38 @@ char* ot_stamp(void) {
 
 
 static uint8_t start_operation(uint16_t paramNo){
-    bool val = master_read_coil(PUMP1_RUNNING);
+    uint8_t isPumpRunning = (paramNo == PUMP1_SCH ? PUMP1_RUNNING : PUMP2_RUNNING);
+    bool val = master_read_coil(isPumpRunning);
     if(val){
         return 2;
     }else{
         master_write_holding_register_int(paramNo,1);
-        bool val = master_read_coil(PUMP1_RUNNING);
+        bool val = master_read_coil(isPumpRunning);
         if(val) return 1;
         else return 2;
     }
 }                        
 
-static bool stop_operation(uint16_t paramNo){
-    bool val = master_read_coil(PUMP1_RUNNING);
+static bool stop_operation(uint8_t paramNo){
+    uint8_t isPumpRunning = (paramNo == PUMP1_SCH ? PUMP1_RUNNING : PUMP2_RUNNING);
+    bool val = master_read_coil(isPumpRunning);
     if(!val){
         return 2;
     }else{
         master_write_holding_register_int(paramNo,0);
-        bool val = master_read_coil(PUMP1_RUNNING);
+        bool val = master_read_coil(isPumpRunning);
         if(!val) return 0;
         else return 2;
     }
 }
 
-void timebase_running(Schedule *sch, uint16_t paramNo) {
+void timebase_running(Schedule *sch, uint8_t pumpIdx) {
     char *json_send;
-    char *ast_ID = devices[0].assetId;
-    char *dev_ID = DEVICE_ID;
-    char *pst_ID = devices[0].passetId;
-    char *app_ID = APP_TYPE;
-    char *ast_type = devices[0].assetType;
     char sch_type[5];
     char sch_id[5];
     char status[5];
     struct tm raw_ts = getClock();
-    
+    uint8_t pumpNo = pumpIdx == PUMP1_SCH ? PUMP1_CONTROL_IDX : PUMP2_CONTROL_IDX;
 
     snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
     snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
@@ -1188,20 +1178,16 @@ void timebase_running(Schedule *sch, uint16_t paramNo) {
     printf("is restricted: %d\n", restricted);
     if (restricted) return; // If restricted, skip to next schedule
 
-    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
-    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
-    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
-    printf("Start Executed: %d\n", sch->startExecuted);
-    printf("End Executed:   %d\n", sch->endExecuted);
+
 
     if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
     ((raw_ts.tm_min - start_tm.tm_min) >=0 && (raw_ts.tm_min - start_tm.tm_min) < 2))
     {
-        uint8_t val = start_operation(paramNo);
+        uint8_t val = start_operation(pumpIdx);
         printf("Start operation returned: %d\n", val);
         if(val == 1) {
             snprintf(status,   sizeof(status),   "%d", val);
-            json_send = schedule_done(sch_id, sch_type, status);
+            json_send = schedule_done(sch_id, sch_type, status, pumpNo);
             printf("Schedule Started\n");
             if(json_send != NULL) {
                 publish_json(json_send);
@@ -1216,11 +1202,11 @@ void timebase_running(Schedule *sch, uint16_t paramNo) {
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
     ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
-        uint8_t val = stop_operation(paramNo);
+        uint8_t val = stop_operation(pumpIdx);
         if(val == 0) {
             snprintf(status,   sizeof(status),   "%d", val);
             printf("Start operation returned: %d\n", val);
-            json_send = schedule_done(sch_id, sch_type, status);
+            json_send = schedule_done(sch_id, sch_type, status, pumpNo);
             if(json_send != NULL) {
                 publish_json(json_send);
                 printf("Schedule Stopped\n");
@@ -1234,18 +1220,14 @@ void timebase_running(Schedule *sch, uint16_t paramNo) {
     }
 }
 
-void no_action(Schedule *sch, uint16_t paramNo) {
+void no_action(Schedule *sch, uint8_t pumpIdx ) {
     char *json_send;
-    char *ast_ID = devices[0].assetId;
-    char *dev_ID = DEVICE_ID;
-    char *pst_ID = devices[0].passetId;
-    char *app_ID = APP_TYPE;
-    char *ast_type = devices[0].assetType;
     char sch_type[5];
     char sch_id[5];
     char status[5];
     struct tm raw_ts = getClock();
     
+    uint8_t pumpNo = pumpIdx == PUMP1_SCH ? PUMP1_CONTROL_IDX : PUMP2_CONTROL_IDX;
     
     snprintf(sch_type, sizeof(sch_type), "%d", sch->schTy);
     snprintf(sch_id,   sizeof(sch_id),   "%d", sch->schID);
@@ -1275,23 +1257,16 @@ void no_action(Schedule *sch, uint16_t paramNo) {
     printf("is restricted: %d\n", restricted);
     if (restricted) return; // If restricted, skip to next schedule
 
-    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
-    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
-    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
-    printf("Start Executed: %d\n", sch->startExecuted);
-    printf("End Executed:   %d\n", sch->endExecuted);
+
     if (!sch->endExecuted && end_tm.tm_hour == raw_ts.tm_hour &&
     ((raw_ts.tm_min - end_tm.tm_min) >=0 && (raw_ts.tm_min - end_tm.tm_min) < 2))
     {
-        printf("End time matched current time\n");
-        uint8_t val = stop_operation(paramNo);
+        uint8_t val = stop_operation(pumpIdx);
         if(val == 0) {
             snprintf(status,   sizeof(status),   "%d", val);
-            printf("Start operation returned: %d\n", val);
-            json_send = schedule_done(sch_id, sch_type, status);
+            json_send = schedule_done(sch_id, sch_type, status, pumpNo);
             if(json_send != NULL) {
                 publish_json(json_send);
-                printf("Schedule Stopped\n");
             } else {
                 printf("Failed to create schedule done JSON\n");
             }
@@ -1305,11 +1280,6 @@ void no_action(Schedule *sch, uint16_t paramNo) {
 
 void restricted_sch(Schedule *sch) {
     char *json_send;
-    char *ast_ID = devices[0].assetId;
-    char *dev_ID = DEVICE_ID;
-    char *pst_ID = devices[0].passetId;
-    char *app_ID = APP_TYPE;
-    char *ast_type = devices[0].assetType;
     char sch_type[5];
     char sch_id[5];
     char status[5];
@@ -1341,12 +1311,6 @@ void restricted_sch(Schedule *sch) {
     if (raw_ts.tm_min - end_tm.tm_min > 2)
         sch->endExecuted = false;
 
-    
-    printf("Current Time: %02d:%02d\n", raw_ts.tm_hour, raw_ts.tm_min);
-    printf("Start Time:   %02d:%02d\n", start_tm.tm_hour, start_tm.tm_min);
-    printf("End Time:     %02d:%02d\n", end_tm.tm_hour, end_tm.tm_min);
-    printf("Start Executed: %d\n", sch->startExecuted);
-    printf("End Executed:   %d\n", sch->endExecuted);
 
     if ( !sch->startExecuted && start_tm.tm_hour == raw_ts.tm_hour &&
     ((raw_ts.tm_min - start_tm.tm_min) >=0 && (raw_ts.tm_min - start_tm.tm_min) < 2))
@@ -1442,7 +1406,7 @@ esp_err_t instant_control_pump1(bool turn_on, char* ctl_val, char* msg_type) {
         
         // Read pump status
         char* ack_val = master_read_coil(PUMP1_RUNNING) ? "1" : "0";
-        printf("Pump1 status: %s\n", ack_val);
+        printf("Pump1 status: %s & ctl type : %s\n", ack_val, ctl_val);
         
         char* json_resp = control_ack(ctl_val, ack_val, msg_type, PUMP1_CONTROL_IDX);
         if (json_resp) {
@@ -1490,4 +1454,56 @@ esp_err_t instant_control_pump2(bool turn_on, char* ctl_val, char* msg_type) {
     }
     
     return res;
+}
+
+
+static void print_rules(Rules *rules, size_t count) {
+    if (count == 0) {
+        printf("No rules found.\n");
+        return;
+    }
+
+    for (size_t i = 0; i < count; i++) {
+        printf("---- Rule %zu ----\n", i);
+        printf("ID        : %d\n", rules[i].id);
+        printf("Asset ID  : %s\n", rules[i].astID);
+        printf("ValH      : %f\n", rules[i].valH);
+        printf("ValL      : %f\n", rules[i].valL);
+        printf("AstIDH    : %s\n", rules[i].astIDH);
+        printf("ActH      : %d\n", rules[i].actH);
+        printf("AstIDL    : %s\n", rules[i].astIDL);
+        printf("ActL      : %d\n", rules[i].actL);
+    }
+}
+
+static void print_schedules(Schedule *schedules, size_t count) {
+    if (count == 0) {
+        printf("No schedules found.\n");
+        return;
+    }
+
+    for (size_t i = 0; i < count; i++) {
+        printf("---- Schedule %zu ----\n", i);
+        printf("SchID     : %d\n", schedules[i].schID);
+        printf("Status    : %d\n", schedules[i].sts);
+        printf("Type      : %d\n", schedules[i].schTy);
+        printf("Weekday   : %s\n", schedules[i].wkdy);
+        printf("Day Wkdy  : %d\n", schedules[i].dwkdy);
+        printf("StartTime : %lld\n", (long long)schedules[i].tmpS);
+        printf("EndTime   : %lld\n", (long long)schedules[i].tmpE);
+        printf("StartExec : %d\n", schedules[i].startExecuted);
+        printf("EndExec   : %d\n", schedules[i].endExecuted);
+    }
+}
+
+void load_rule_schedule_once(void) {
+    for (uint8_t i = 0; i < 4; i++) {
+            if( i == 0 || i ==1 ){
+                load_nvs(mappings[i].namespace, mappings[i].namespace, mappings[i].arr_ptr, sizeof(Rules), mappings[i].count_ptr);
+                print_rules(*mappings[i].arr_ptr, *mappings[i].count_ptr);
+            }else{
+                load_nvs(mappings[i].namespace, mappings[i].namespace, mappings[i].arr_ptr, sizeof(Schedule), mappings[i].count_ptr);
+                print_schedules(*mappings[i].arr_ptr, *mappings[i].count_ptr);
+            }
+    }
 }

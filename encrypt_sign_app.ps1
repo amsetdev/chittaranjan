@@ -3,7 +3,7 @@ $flashEncKey = "my_flash_encryption_key.bin"
 $secureBootKey = "secure_boot_signing_key.pem"
 $buildDir = "build"
 $appName = "mqtt_ssl"
-$port = "COM11"  # Change this to your actual COM port if needed
+$port = "COM12"  # Change this to your actual COM port if needed
 
 #   TP-Link_A83A
 #   20832605 

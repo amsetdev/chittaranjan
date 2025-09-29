@@ -36,6 +36,18 @@ typedef struct {
     bool endExecuted;         // <-- runtime flag
 } Schedule;
 
+typedef struct {
+    const char *namespace;
+    void **arr_ptr;
+    size_t *count_ptr;
+} nvs_map_t;
+
+
+typedef enum {
+    FREQ_TYPE_PUMP = 0,
+    FREQ_TYPE_SENSOR = 1
+} freq_type_t;
+
 // External variable declarations (no memory allocated here)
 extern uint32_t sensor_tp;
 extern uint32_t ext_monitoring1_tp;
@@ -47,22 +59,27 @@ extern Rules *rule_arr;
 extern Schedule *sch_arr;
 extern size_t rule_count;
 extern size_t sch_count;
-extern uint32_t frequency;
 
-uint8_t load_pump_frequency(void);
+extern uint8_t pumpFreq; // default frequency in minutes
+extern uint8_t sensorFreq;
+
+
 void load_nvs(const char *namespace, const char *key, void** arr,size_t element_size, size_t *count);
 
+uint8_t load_frequency(freq_type_t freq_type);
 void mqtt_app_start(void);
 void publish_json(char *json_resp);
 esp_err_t clear_nvs_namespace(const char* namespace);
 void monitoring1(void *pvParameter);
-
 void sensor(void *pvParameter);
 void alert_check(void *pvParameter);
 void sch_check(void *pvParameter);
 void rule_check(void *pvParameter);
+
 extern bool mqtt_connected;
 extern volatile bool isRestarting;
+extern nvs_map_t mappings[];
+
 extern esp_mqtt_client_handle_t client;
 extern TaskHandle_t rule_check_handle;
 extern TaskHandle_t sch_check_handle;
