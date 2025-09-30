@@ -1269,9 +1269,9 @@ void monitoring1(void *pvParameter){
             last_sent_minute = timeinfo.tm_min;
             char* resId = mqtt_connected ? MNTCNT : MNTBUFCNT;
 
-            for (uint8_t i = 1; i < 3; i++){
+            for (uint8_t i = 2; i < 4; i++){
                 send_or_save_json(&mon_offset,resId, &devices[i], (!mqtt_connected && !isRestarting));
-                vTaskDelay(pdMS_TO_TICKS(200));
+                vTaskDelay(pdMS_TO_TICKS(10));
             }
             alert_flag = false; // Reset alert flag after sending
         }
