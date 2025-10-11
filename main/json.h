@@ -8,8 +8,10 @@
 // Device indices (based on your devices array)
 #define PUMP1_CONTROL_IDX    0  // "08", "0420800003", "0420100003"
 #define PUMP2_CONTROL_IDX    1  // "08", "0420800002", "0420100002"  
-#define OH_SENSOR_IDX        4  // "05", "0420500004", "0420200002" - oh_lvl
-#define UG_SENSOR_IDX        5  // "05", "0420500003", "0420300002" - ug_lvl
+#define OH_SENSOR_IDX        2  // "05", "0420500004", "0420200002" - oh_lvl
+#define UG_SENSOR_IDX        3  // "05", "0420500003", "0420300002" - ug_lvl
+
+#define PUMP1_METER_IDX   1  // "04", "0420400003", "0420000003" - p1_meter
 
 typedef struct {
     const char *assetType;
@@ -19,8 +21,8 @@ typedef struct {
 
 extern DeviceConfig devices[];
 
-#define DEVICE_AE_ID "SIR68ba6"
-#define DEVICE_ID "0422500036"
+#define DEVICE_AE_ID "SIR68326"
+#define DEVICE_ID "0422500004"
 #define VENDOR_ID "68"
 #define MQTT_PORT 8883
 #define APP_TYPE "03"

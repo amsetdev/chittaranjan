@@ -1269,10 +1269,10 @@ void monitoring1(void *pvParameter){
             last_sent_minute = timeinfo.tm_min;
             char* resId = mqtt_connected ? MNTCNT : MNTBUFCNT;
 
-            for (uint8_t i = 2; i < 4; i++){
-                send_or_save_json(&mon_offset,resId, &devices[i], (!mqtt_connected && !isRestarting));
+            // for (uint8_t i = 2; i < 4; i++){
+                send_or_save_json(&mon_offset,resId, &devices[PUMP1_METER_IDX], (!mqtt_connected && !isRestarting));
                 vTaskDelay(pdMS_TO_TICKS(10));
-            }
+            // }
             alert_flag = false; // Reset alert flag after sending
         }
         vTaskDelay(pdMS_TO_TICKS(monitoring1_tp));
@@ -1290,8 +1290,8 @@ void sensor(void *pvParameter) {
         if (alert_flag || (timeinfo.tm_min % sensorFreq == 0 && last_sent_minute_sen != timeinfo.tm_min)){   
             last_sent_minute_sen = timeinfo.tm_min;
             for(uint8_t i = 0; i < 2; i++){
-                ast_ID = (i == 0 ? devices[4].assetId : devices[5].assetId);
-                pst_ID = (i == 0 ? devices[4].passetId : devices[5].passetId);
+                ast_ID = (i == 0 ? devices[OH_SENSOR_IDX].assetId  : devices[UG_SENSOR_IDX].assetId);
+                pst_ID = (i == 0 ? devices[OH_SENSOR_IDX].passetId : devices[UG_SENSOR_IDX].passetId);
                 json_send = sensor_values(ast_ID, pst_ID, i);
                 publish_json(json_send);
                 free(json_send); // Free the JSON string after publishing

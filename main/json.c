@@ -11,19 +11,17 @@ static const char *TAG = "json";
 
 // List of devices
 DeviceConfig devices[] = {
-    { "08", "0420800003", "0420100003" },  // Pump control panel
-    { "08", "0420800002", "0420100002" },  // Pump control panel            
-    { "04", "0420400002", "0420100002" },  // Pump meter
-    { "04", "0420400003", "0420100003" },  // Pump meter
-    { "05", "0420500004", "0420200002" },  // Pump sensor   : oh_lvl
-    { "05", "0420500003", "0420300002" }   // Pump sensor 2 : ug_lvl
+    { "08", "0420800001", "0420100001" },  // Pump control panel
+    { "04", "0420400001", "0420100001" },  // Pump meter
+    { "05", "0420500002", "0420200001" },  // Pump sensor   : oh_lvl
+    { "05", "0420500001", "0420300001" }   // Pump sensor 2 : ug_lvl
 };
 
 
 // Schedule and Rule Flags 
 bool restricted = false; // Flag to indicate restricted action
-volatile char alert_1[] = "0000";
-volatile char alert_pre_1[] = "0000";
+volatile char alert_1[] = "000";
+volatile char alert_pre_1[] = "000";
 bool alert_flag = false; // Flag to indicate if an alert needs to be sent
 void split_date_time(const char *input);
 
@@ -498,7 +496,7 @@ char* sensor_values(char* ast_ID, char* pst_ID, uint8_t i) {
         cJSON_Delete(root);
         return NULL;
     }
-    uint8_t sensorIndx = (i == 0 ? 4 : 5);
+    uint8_t sensorIndx = (i == 0 ? OH_SENSOR_IDX : UG_SENSOR_IDX);
     cJSON_AddStringToObject(con, "devID", DEVICE_ID);
     cJSON_AddStringToObject(con, "astID", ast_ID);
     cJSON_AddStringToObject(con, "pstID", pst_ID);
@@ -1355,12 +1353,12 @@ void control_panel_alert(){
     alert_1[0] = master_read_coil(IFD_OPEN) ? '1' : '0';              //   ifd_open
     alert_1[1] = master_read_coil(PWR_OFF) ? '1' : '0';              //   pwr_off
     alert_1[2] = master_read_coil(PUMP1_TRIP) ? '1' : '0';              //   P1_trip 
-    alert_1[3] = master_read_coil(PUMP2_TRIP) ? '1' : '0';              //   P2_trip
+    // alert_1[3] = master_read_coil(PUMP2_TRIP) ? '1' : '0';              //   P2_trip
 
     char *json_send;                
     char *atl_val = NULL;                                       // Always "1" because we send alert only when the value is 
     char *atl_type = NULL;                                      // Alert Type        
-    const char* alert_types[] = {"09", "02", "06", "06"};
+    const char* alert_types[] = {"09", "02", "06"};
     uint8_t size = (uint8_t)sizeof(alert_pre_1);
     if (strcmp((const char*) alert_1, (const char*) alert_pre_1) != 0) {  
         // Change detected
