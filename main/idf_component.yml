@@ -1,15 +1,12 @@
 dependencies:
   lioff/ds3231: "*"
   eil/i2cdev: "*"
-  espressif/mdns: "*"
+  espressif/mdns: "^1.0.3"
   protocol_examples_common:
     path: ${IDF_PATH}/examples/common_components/protocol_examples_common
   espressif/esp-modbus:
-    version: ^1.0
+    version: "^1.0.0"
   mb_example_common:
     path: ${IDF_PATH}/examples/protocols/modbus/mb_example_common
-  espressif/mdns: ^1.0.3
   cmd_system:
     path: ${IDF_PATH}/examples/system/console/advanced/components/cmd_system
-  # eil/i2cdev: '*'
-  # lioff/ds3231: '*'

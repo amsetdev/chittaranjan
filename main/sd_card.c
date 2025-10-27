@@ -19,7 +19,7 @@
 #include <dirent.h>
 #include <sys/dirent.h>
 #include <sys/unistd.h>
-#include "json.h"
+//#include "json.h"
 #include "mqtt.h"
 #include "sd_card.h"
 #include <i2cdev.h> // Include the header file for i2c_dev_t
@@ -156,7 +156,8 @@ void process_file(const char *file_path) {
 
     // Check the filename and publish accordingly
     if (strstr(file_path, "tel_")) {
-        int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
+        int msg = -1;
+        // int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
         if (msg == -1) {
             ESP_LOGE(TAG, "Failed to publish telemetry data");
             fclose(file);
@@ -204,7 +205,7 @@ void publish_sd_card_data(void *pvParameters) {
     }
 
     struct dirent *entry;
-    while (mqtt_connected && (entry = readdir(dir)) != NULL) {
+    while ((entry = readdir(dir)) != NULL) {
         // Skip `.` and `..`
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
             continue;
@@ -247,7 +248,7 @@ void process_all_files(const char *directory_path) {
     }
 
     struct dirent *entry;
-    while (mqtt_connected && (entry = readdir(dir)) != NULL) {
+    while ((entry = readdir(dir)) != NULL) {
         // Skip `.` and `..`
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
             continue;
