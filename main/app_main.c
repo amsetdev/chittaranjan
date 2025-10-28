@@ -25,7 +25,7 @@
 #include "wifi.h"
 #include "cJSON.h"
 //#include "json.h"
-#include "sd_card.h"
+// #include "sd_card.h"
 #include "parameters.h"
 #include "rtc_ds3231.h"
 static const char *TAG = "main";
@@ -47,7 +47,7 @@ void app_main(void)
      // Add these two lines RIGHT BEFORE Modbus initialization
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-   // ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+  // ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
   // ESP_ERROR_CHECK(master_init());
     // erase_nvs_flash();
     
@@ -57,8 +57,8 @@ void app_main(void)
         vTaskDelay(pdMS_TO_TICKS(10000));
         ESP_LOGD(TAG, "Main task alive, free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
     }
-    // xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
-    // xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
+    xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
+    //  xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
    
 }
 
