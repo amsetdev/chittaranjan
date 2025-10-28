@@ -18,14 +18,14 @@
 #include "esp_tls.h"
 #include "esp_ota_ops.h"
 #include <sys/param.h>
-#include <i2cdev.h> // Include the header file for i2c_dev_t
-#include <ds3231.h>  // Ensure this file is available in your project
+#include <i2cdev.h> 
+#include <ds3231.h> 
 #include "mqtt.h"
 #include "modbus.h"
 #include "wifi.h"
 #include "cJSON.h"
-//#include "json.h"
-// #include "sd_card.h"
+#include "json.h"
+#include "sd_card.h"
 #include "parameters.h"
 #include "rtc_ds3231.h"
 static const char *TAG = "main";
@@ -44,16 +44,14 @@ void app_main(void)
     esp_log_level_set("transport", ESP_LOG_VERBOSE);
     esp_log_level_set("outbox", ESP_LOG_VERBOSE);
     esp_log_level_set("wifi", ESP_LOG_ERROR);
-     // Add these two lines RIGHT BEFORE Modbus initialization
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-  // ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    //ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     //ESP_ERROR_CHECK(master_init());
     // erase_nvs_flash();
-    
-     wifi_init();
-     parameters_init();
-     while (1) {
+    wifi_init();
+    parameters_init();
+    while (1) {
         vTaskDelay(pdMS_TO_TICKS(10000));
         ESP_LOGD(TAG, "Main task alive, free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
     }
