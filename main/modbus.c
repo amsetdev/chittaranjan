@@ -438,6 +438,7 @@ esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
     vTaskDelay(POLL_TIMEOUT_TICS);
     return err;
 }
+
 float master_read_input(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
