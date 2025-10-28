@@ -58,7 +58,7 @@ void app_main(void)
         ESP_LOGD(TAG, "Main task alive, free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
     }
     xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
-    //  xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
+    xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
    
 }
 
