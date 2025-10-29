@@ -11,10 +11,10 @@
 #include "modbus.h"
 #include "wifi.h"
 #include "cJSON.h"
-//#include "json.h"
+#include "json.h"
 #include <esp_heap_task_info.h>
 #include <esp_heap_caps.h>
-//#include "sd_card.h"
+#include "sd_card.h"
 #include "rtc_ds3231.h"
 #include <i2cdev.h> // Include the header file for i2c_dev_t
 #include <ds3231.h> // Ensure this file is available in your project
@@ -103,8 +103,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         mqtt_connected = true;
-        //process_all_files("/sdcard");
-       // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+        process_all_files("/sdcard");
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -167,7 +167,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 
                 
                 master_write_coil(cid, val);
-               // write_response_coil(cid);
+                write_response_coil(cid);
                 // uint16_t request_id = atoi(event->topic + 27); // extract ID
                 // send_rpc_response(cid, request_id);
             }
@@ -193,7 +193,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 int cid = cidVal->valueint;
                 char* name = nameVal->valuestring;
                 master_write_holding_register_int(cid, val);
-              //  write_response_int(cid);
+                write_response_int(cid);
             }
             else if (strcmp(typ, "HOLDINT") == 0)
             {
@@ -219,7 +219,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
                 if (err == ESP_OK)
                 {
-                   // write_response_int(cid);
+                    write_response_int(cid);
                 }
                 else
                 {
@@ -253,7 +253,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
                 if (err == ESP_OK)
                 {
-                  //  write_response_int(cid);
+                    write_response_int(cid);
                 }
                 else
                 {
@@ -285,7 +285,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 if (err == ESP_OK)
                 {   
 
-                   // write_response_float(cid);
+                    write_response_float(cid);
                 }
                 else
                 {
@@ -354,14 +354,14 @@ void mqtt_app_start(void)
 // Task to read Modbus addresses and update is_fault
 void fault_task(void *pvParameters) {
     while (1) {
-      //  bool fault_detected = fault_check();  // Function that checks 14 Modbus registers
+        bool fault_detected = fault_check();  // Function that checks 14 Modbus registers
 
         // Update only if the value changes (reduces unnecessary mutex locks)
-        // if (fault_detected != is_fault) {  
-        //     xSemaphoreTake(fault_mutex, portMAX_DELAY);
-        //     is_fault = fault_detected;
-        //     xSemaphoreGive(fault_mutex);
-        // }
+        if (fault_detected != is_fault) {  
+            xSemaphoreTake(fault_mutex, portMAX_DELAY);
+            is_fault = fault_detected;
+            xSemaphoreGive(fault_mutex);
+        }
         vTaskDelay(pdMS_TO_TICKS(5000));  // Check faults every 1 second
     }
 }
@@ -376,20 +376,20 @@ void publish_data(void *pvParameters)
         bool fault_copy = false;
         // Check if fault_mutex is valid before using it
         xSemaphoreTake(fault_mutex, portMAX_DELAY);
-       // fault_copy = is_fault;
+        fault_copy = is_fault;
         xSemaphoreGive(fault_mutex);
 
-        if ( (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
+        if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
             timeinfo.tm_sec = 0;  // Round down to start of the minute
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
-            // telemetry_json(timestamp);
+            telemetry_json(timestamp);
             last_sent_minute = timeinfo.tm_min;
-            // if (is_fault) {
-            xSemaphoreTake(fault_mutex, portMAX_DELAY);
-            //     is_fault = false;
-            xSemaphoreGive(fault_mutex);
-            // }
+            if (is_fault) {
+                xSemaphoreTake(fault_mutex, portMAX_DELAY);
+                is_fault = false;
+                xSemaphoreGive(fault_mutex);
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
     }
@@ -431,7 +431,23 @@ void send_rpc_response(uint8_t cid, uint16_t request_id)
     }
 
     bool val = master_read_coil(cid);
-   // cJSON_AddBoolToObject(root, device_parameters[cid].param_key, val);
+    
+    // Get parameter descriptor to access the parameter key
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+    esp_err_t err = mbc_master_get_cid_info(cid, &param_descriptor);
+    
+    if (err == ESP_OK && param_descriptor != NULL)
+    {
+        cJSON_AddBoolToObject(root, param_descriptor->param_key, val);
+    }
+    else
+    {
+        // Fallback: use a generic key if parameter descriptor not found
+        char fallback_key[32];
+        snprintf(fallback_key, sizeof(fallback_key), "coil_%d", cid);
+        cJSON_AddBoolToObject(root, fallback_key, val);
+        ESP_LOGW(TAG, "Parameter descriptor not found for CID %d, using fallback key", cid);
+    }
 
     char *response_str = cJSON_PrintUnformatted(root);
     if (response_str)

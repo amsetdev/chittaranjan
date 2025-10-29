@@ -438,6 +438,55 @@ esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
     vTaskDelay(POLL_TIMEOUT_TICS);
     return err;
 }
+uint32_t master_read_holding_register_32U(uint16_t cid) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+    uint32_t value = NAN;  // Default to NaN to indicate an error
+
+    // Get parameter descriptor for the provided CID
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+
+    if ((err == ESP_OK) && param_descriptor != NULL && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        uint16_t temp_data[2] = {0};  // Array to hold two 16-bit registers
+        void* temp_data_ptr = (void*)temp_data;
+
+        ESP_LOGI(TAG, "Reading holding register for CID: %u (%s)...", cid, param_descriptor->param_key);
+
+        uint8_t type = 0;
+        err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key, (uint8_t*)temp_data_ptr, &type);
+
+        if (err == ESP_OK) {
+            // Use union for byte and word swapping
+            value = ((uint32_t)temp_data[1] << 16) | temp_data[0];
+
+            ESP_LOGI(TAG, "Characteristic #%u %s (%s): value = %"PRIu32" 32U read successfully.",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     param_descriptor->param_units,
+                     value);
+
+            // Check if value is within the expected range   this should be comment for calculating cummmm
+            // if (value < param_descriptor->param_opts.min || value > param_descriptor->param_opts.max) {
+            //     ESP_LOGW(TAG, "Value out of range: %"PRIu32" (expected: [%f, %f])",
+            //         value, (float)param_descriptor->param_opts.min, (float)param_descriptor->param_opts.max);
+            //     return NAN;
+            // }
+        } else {
+            ESP_LOGE(TAG, "Failed to read characteristic #%u (%s), err = 0x%x (%s).",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     (int)err,
+                     esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid or missing parameter descriptor for CID: %u", cid);
+    }
+
+    ESP_LOGI(TAG, "Final value for CID: %u is %"PRIu32"", cid, value);
+    return value;
+}   
+
+
 
 float master_read_input(uint16_t cid) {
     esp_err_t err = ESP_OK;

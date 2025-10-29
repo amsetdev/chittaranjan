@@ -15,7 +15,16 @@
 #include "wifi.h"
 #include <stdbool.h>
 #include <time.h>
+
 static const char *TAG = "json";
+
+// Add missing declarations
+extern const mb_parameter_descriptor_t device_parameters[];
+extern const uint16_t num_device_parameters;
+
+// Define missing CID constants
+#define CID_INPUT_0          0
+#define CID_HOLD_DATA_0      100
 
 // Volatile string to hold the current coil states
 volatile char coil_states[] = "0000000"; // 6 coils + null terminator
@@ -75,6 +84,7 @@ void level_response()
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string);
+        free(json_string);
     }
     else
     {
@@ -105,13 +115,14 @@ void write_response_int(int cid)
     cJSON_AddItemToObject(root, "values", values);
     float val = master_read_holding_register(cid);
 
-    //cJSON_AddNumberToObject(values, device_parameters[cid].param_key, val);
+    cJSON_AddNumberToObject(values, device_parameters[cid].param_key, val);
 
     char *json_string = cJSON_Print(root);
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string);
+        free(json_string);
     }
     else
     {
@@ -142,13 +153,14 @@ void write_response_float(int cid)
     cJSON_AddItemToObject(root, "values", values);
     float val = master_read_holding_register_float_test(cid);
 
-    //cJSON_AddNumberToObject(values, device_parameters[cid].param_key, val);
+    cJSON_AddNumberToObject(values, device_parameters[cid].param_key, val);
 
     char *json_string = cJSON_Print(root);
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string);
+        free(json_string);
     }
     else
     {
@@ -181,13 +193,14 @@ void write_response_coil(uint8_t cid)
 
     bool val = master_read_coil(cid);
 
-    //cJSON_AddBoolToObject(values, device_parameters[cid].param_key, val);
+    cJSON_AddBoolToObject(values, device_parameters[cid].param_key, val);
 
     char *json_string = cJSON_Print(root);
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string);
+        free(json_string);
     }
     else
     {
@@ -195,8 +208,6 @@ void write_response_coil(uint8_t cid)
     }
     cJSON_Delete(root);
 }
-
-
 
 void telemetry_json(uint64_t timestamp)
 {
@@ -317,9 +328,6 @@ void telemetry_json(uint64_t timestamp)
         "CUMMULATIVE_HSB",
     };
 
-    // char *keysHoldings_32[] = {
-
-    // };
     size_t sizeOfCoil = sizeof(keysCoil) / sizeof(keysCoil[0]);
     bool valuesCoil[sizeOfCoil];
 
@@ -329,9 +337,6 @@ void telemetry_json(uint64_t timestamp)
     size_t sizeOfHoldings_16 = sizeof(keysHoldings_16) / sizeof(keysHoldings_16[0]);
     float valuesHoldings_16[sizeOfHoldings_16];
 
-    //  size_t sizepofinput = sizeof(keysInput) / sizeof(keysInput[0]);
-    // float valuepofinput[sizepofinput];
-
     for (size_t i = 0; i < sizeOfCoil; i++)
     {
         valuesCoil[i] = master_read_coil(i);
@@ -339,14 +344,14 @@ void telemetry_json(uint64_t timestamp)
 
     for (size_t i = 0; i < sizepofinput; i++)
     {
-       // float val = master_read_input(CID_INPUT_0 + i);
-       // valuepofinput[i] = val;
+        float val = master_read_input(CID_INPUT_0 + i);
+        valuepofinput[i] = val;
     }
 
     for (size_t i = 0; i < sizeOfHoldings_16; i++)
     {
-       // float val = master_read_holding_register(CID_HOLD_DATA_0 + i);
-      //  valuesHoldings_16[i] = val;
+        float val = master_read_holding_register(CID_HOLD_DATA_0 + i);
+        valuesHoldings_16[i] = val;
     }
     float flowRate = master_read_holding_register_float_test(42);
     valuesHoldings_16[0] = flowRate;
@@ -374,7 +379,6 @@ void telemetry_json(uint64_t timestamp)
     char *json_string = cJSON_Print(root);
     if (json_string)
     {
-        // printf("JSON_DATA in json file %s\n", json_string);
         if (!mqtt_connected)
         {
             char filename[32]; // Increased size to accommodate full uint64_t
@@ -387,6 +391,7 @@ void telemetry_json(uint64_t timestamp)
             printf("JSON_DATA in json file %s\n", json_string);
             telemetry_publish(json_string);
         }
+        free(json_string);
     }
     else
     {
@@ -396,8 +401,6 @@ void telemetry_json(uint64_t timestamp)
     log_heap_info("after processing");
     cJSON_Delete(root);
 }
-
-
 
 bool fault_check()
 {
@@ -423,7 +426,7 @@ bool fault_check()
         if (!root)
         {
             ESP_LOGE(TAG, "Failed to create JSON object");
-            return NULL;
+            return false;
         }
 
         // Define Modbus Coil Names
@@ -442,7 +445,7 @@ bool fault_check()
         {
             ESP_LOGE(TAG, "Failed to create JSON object");
             cJSON_Delete(root);
-            return NULL;
+            return false;
         }
         struct tm timeinfo = getClock();
         uint64_t timestamp = mktime(&timeinfo) * 1000;
@@ -459,27 +462,28 @@ bool fault_check()
             valuesCoil[i] = (coil_states[i] == '1'); // Use stored values
         }
 
-        // ESP_LOGI(TAG, "Free heap before JSON build: %ld bytes", esp_get_free_heap_size());
-
         // Add data to JSON object
         for (size_t i = 0; i < sizeOfCoil; ++i)
         {
             cJSON_AddBoolToObject(values, keysCoil[i], valuesCoil[i]);
         }
         cJSON_AddBoolToObject(values, "isFault", is_fault);
-        cJSON_AddStringToObject(values, "faultMessage", coil_states);
-        cJSON_AddStringToObject(values, "previousStates", previous_states);
+        // Fixed: Cast volatile char* to const char*
+        cJSON_AddStringToObject(values, "faultMessage", (const char*)coil_states);
+        cJSON_AddStringToObject(values, "previousStates", (const char*)previous_states);
         ug = master_read_input(30);
         oh = master_read_input(31);
         cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug);
         cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh);
         preUG = ug;
         preOH = oh;
+        
         // Generate JSON string
         char *json_string = cJSON_PrintUnformatted(root);
         if (json_string)
         {
             telemetry_publish(json_string);
+            free(json_string);
         }
         else
         {
