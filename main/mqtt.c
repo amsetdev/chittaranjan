@@ -383,12 +383,12 @@ void publish_data(void *pvParameters)
             timeinfo.tm_sec = 0;  // Round down to start of the minute
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
-         //   telemetry_json(timestamp);
+            // telemetry_json(timestamp);
             last_sent_minute = timeinfo.tm_min;
             // if (is_fault) {
-            //     xSemaphoreTake(fault_mutex, portMAX_DELAY);
+            xSemaphoreTake(fault_mutex, portMAX_DELAY);
             //     is_fault = false;
-            //     xSemaphoreGive(fault_mutex);
+            xSemaphoreGive(fault_mutex);
             // }
         }
         vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
