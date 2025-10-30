@@ -46,10 +46,12 @@ void app_main(void)
     esp_log_level_set("wifi", ESP_LOG_ERROR);
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    wifi_init();
+    ESP_ERROR_CHECK(initialize_sd_card());
+    //ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     //ESP_ERROR_CHECK(master_init());
     // erase_nvs_flash();
-    wifi_init();
+    //wifi_init();
     parameters_init();
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(10000));

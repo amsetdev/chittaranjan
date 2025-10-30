@@ -236,7 +236,7 @@ void telemetry_json(uint64_t timestamp)
         "UG_PUMP_TRIP_INDI",
         "UG_SEN_FAU_INDI",
         "OH_SEN_FAU_INDI",
-        "O_STR_CMD_PLS",
+        "O_STR_CMD_PLS", 
         "O_STP_CMD_PLS",
         "BOR_PUMP_A_M_SWT",
         "UG_PUMP_A_M_SWT",
