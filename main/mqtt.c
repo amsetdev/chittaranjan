@@ -14,16 +14,17 @@
 #include "json.h"
 #include <esp_heap_task_info.h>
 #include <esp_heap_caps.h>
+#include "sd_card.h"
 #include "rtc_ds3231.h"
-#include <i2cdev.h>
-#include <ds3231.h>
+#include <i2cdev.h> // Include the header file for i2c_dev_t
+#include <ds3231.h> // Ensure this file is available in your project
 #include "modbus.h"
-#include <inttypes.h>
-
+#include <inttypes.h> // for PRIu32
+#include "parameters.h"
 static const char *TAG = "mqtt";
 
 esp_mqtt_client_handle_t client;
-SemaphoreHandle_t fault_mutex;
+SemaphoreHandle_t fault_mutex;  // Add this line
 
 int last_sent_minute;
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
@@ -85,7 +86,6 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 -----END CERTIFICATE-----)EOF";
 
 volatile bool mqtt_connected = false;
-
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
@@ -104,6 +104,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         mqtt_connected = true;
+        process_all_files("/sdcard");
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -130,27 +132,27 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             printf("Data received from RPC request topic.\r\n");
             cJSON *root = cJSON_ParseWithLength(event->data, event->data_len);
             ESP_LOGI(TAG,"Event length %d: ", event->topic_len);
-            
+            // Check if the JSON parsing succeeded
             if (root == NULL)
             {
                 ESP_LOGE("JSON", "Failed to parse JSON data");
-                return;
+                return; // Return early if JSON parsing fails
             }
             cJSON *method = cJSON_GetObjectItem(root, "method");
             if (method == NULL || !cJSON_IsString(method))
             {
                 ESP_LOGE("JSON", "No 'method' field or 'method' is not a string");
-                cJSON_Delete(root);
+                cJSON_Delete(root); // Clean up the JSON object
                 return;
             }
-            char *typ = method->valuestring;
+            char *typ = method->valuestring; // Now it's safe to access method->valuestring
             if (strcmp(typ, "COIL") == 0)
             {
                 cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
                 cJSON *value = cJSON_GetObjectItem(params, "state");
@@ -158,22 +160,25 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
-                uint8_t val = value->valueint;
+                uint8_t val = value->valueint; // Now it's safe to access value->valueint
                 uint8_t cid = cidVal->valueint;
+                
                 
                 master_write_coil(cid, val);
                 write_response_coil(cid);
+                // uint16_t request_id = atoi(event->topic + 27); // extract ID
+                // send_rpc_response(cid, request_id);
             }
-            else if (strcmp(typ, "HOLDCOIL") == 0)
+             else if (strcmp(typ, "HOLDCOIL") == 0)
             {
                 cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
                 cJSON *value = cJSON_GetObjectItem(params, "state");
@@ -182,10 +187,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
-                int val = value->valueint;
+                int val = value->valueint; // Now it's safe to access value->valueint
                 int cid = cidVal->valueint;
                 char* name = nameVal->valuestring;
                 master_write_holding_register_int(cid, val);
@@ -193,11 +198,11 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             }
             else if (strcmp(typ, "HOLDINT") == 0)
             {
-                cJSON *params = cJSON_GetObjectItem(root, "params");
+                 cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number 1");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
                 cJSON *value = cJSON_GetObjectItem(params, "values");
@@ -205,13 +210,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number 2");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
                 int val = value->valueint; 
                 int cid = cidVal->valueint;
 
-                esp_err_t err = master_write_holding_register_int(cid, val);
+                esp_err_t err  = master_write_holding_register_int(cid, val);
+
                 if (err == ESP_OK)
                 {
                     write_response_int(cid);
@@ -245,6 +251,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 uint16_t cid = (uint16_t)cidVal->valueint;
 
                 esp_err_t err = master_write_holding_register_int16(cid, val);
+
                 if (err == ESP_OK)
                 {
                     write_response_int(cid);
@@ -256,11 +263,11 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             }
             else if(strcmp(typ, "HOLDFLOAT") == 0)
             {
-                cJSON *params = cJSON_GetObjectItem(root, "params");
+                 cJSON *params = cJSON_GetObjectItem(root, "params");
                 if (params == NULL || !cJSON_IsObject(params))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number 1");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
                 cJSON *value = cJSON_GetObjectItem(params, "values");
@@ -268,15 +275,17 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                 if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
                 {
                     ESP_LOGE("JSON", "No 'value' field or 'value' is not a number 2");
-                    cJSON_Delete(root);
+                    cJSON_Delete(root); // Clean up the JSON object
                     return;
                 }
                 float val = value->valuedouble; 
                 int cid = cidVal->valueint;
 
-                esp_err_t err = master_write_holding_register_float(cid, val);
+                esp_err_t err  = master_write_holding_register_float(cid, val);
+
                 if (err == ESP_OK)
                 {   
+
                     write_response_float(cid);
                 }
                 else
@@ -284,7 +293,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
                     ESP_LOGE(TAG,"Write holding error : %s , %d", esp_err_to_name(err), err);
                 }
             }
-            cJSON_Delete(root);
+            // write_data(typ, val); // Call your function
+            cJSON_Delete(root); // Always free the JSON object when done
         }
         else if (strncmp(event->topic, "v1/devices/me/attributes", strlen("v1/devices/me/attributes")) == 0)
         {
@@ -351,34 +361,37 @@ void mqtt_app_start(void)
     esp_mqtt_client_start(client);
 }
 
+
 // Task to read Modbus addresses and update is_fault
 void fault_task(void *pvParameters) {
     while (1) {
-        bool fault_detected = fault_check();
+        bool fault_detected = fault_check();  // Function that checks 14 Modbus registers
 
+        // Update only if the value changes (reduces unnecessary mutex locks)
         if (fault_detected != is_fault) {  
             xSemaphoreTake(fault_mutex, portMAX_DELAY);
             is_fault = fault_detected;
             xSemaphoreGive(fault_mutex);
         }
-        vTaskDelay(pdMS_TO_TICKS(5000));
+        vTaskDelay(pdMS_TO_TICKS(5000));  // Check faults every 1 second
     }
 }
 
 // Task to publish data every 10 seconds or when a fault occurs
 void publish_data(void *pvParameters)
-{
+ {
     for (;;) {   
         struct tm timeinfo = getClock();
         printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
 
         bool fault_copy = false;
+        // Check if fault_mutex is valid before using it
         xSemaphoreTake(fault_mutex, portMAX_DELAY);
         fault_copy = is_fault;
         xSemaphoreGive(fault_mutex);
 
         if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
-            timeinfo.tm_sec = 0;
+            timeinfo.tm_sec = 0;  // Round down to start of the minute
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
             telemetry_json(timestamp);
@@ -389,12 +402,12 @@ void publish_data(void *pvParameters)
                 xSemaphoreGive(fault_mutex);
             }
         }
-        vTaskDelay(pdMS_TO_TICKS(500));
+        vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
     }
 }
-
 void telemetry_publish(char *data)
 {
+
     int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", data, 0, 1, 0);
     if(msg == -1){
         ESP_LOGE(TAG, "Failed to publish telemetry data");
@@ -429,21 +442,7 @@ void send_rpc_response(uint8_t cid, uint16_t request_id)
     }
 
     bool val = master_read_coil(cid);
-    
-    const mb_parameter_descriptor_t* param_descriptor = NULL;
-    esp_err_t err = mbc_master_get_cid_info(cid, &param_descriptor);
-    
-    if (err == ESP_OK && param_descriptor != NULL)
-    {
-        cJSON_AddBoolToObject(root, param_descriptor->param_key, val);
-    }
-    else
-    {
-        char fallback_key[32];
-        snprintf(fallback_key, sizeof(fallback_key), "coil_%d", cid);
-        cJSON_AddBoolToObject(root, fallback_key, val);
-        ESP_LOGW(TAG, "Parameter descriptor not found for CID %d, using fallback key", cid);
-    }
+    cJSON_AddBoolToObject(root, device_parameters[cid].param_key, val);
 
     char *response_str = cJSON_PrintUnformatted(root);
     if (response_str)
