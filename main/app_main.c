@@ -51,14 +51,15 @@ void app_main(void)
     	ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
-    // ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    wifi_init_sta();
+    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
     ESP_ERROR_CHECK(master_init());
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
     
 
     nvs_flash_erase();
 
-    wifi_init_sta();
+    // wifi_init_sta();
     // setClock();
     mqtt_app_start();
     vTaskDelay(5000 / portTICK_PERIOD_MS);
