@@ -132,7 +132,7 @@ void write_response_int(int cid)
 }
 
 void write_response_float(int cid)
-{
+{   
     cJSON *root = cJSON_CreateObject();
     if (!root)
     {
@@ -211,6 +211,7 @@ void write_response_coil(uint8_t cid)
 
 void telemetry_json(uint64_t timestamp)
 {
+
     cJSON *root = cJSON_CreateObject();
     if (!root)
     {

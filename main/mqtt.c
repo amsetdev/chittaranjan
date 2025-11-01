@@ -105,7 +105,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         mqtt_connected = true;
         process_all_files("/sdcard");
-        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+        // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -380,6 +380,8 @@ void fault_task(void *pvParameters) {
 // Task to publish data every 10 seconds or when a fault occurs
 void publish_data(void *pvParameters)
  {
+    printf("Publish data task started.0......................................................\n");
+    //  last_sent_minute = -1;  // Initialize to an invalid minute
     for (;;) {   
         struct tm timeinfo = getClock();
         printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);

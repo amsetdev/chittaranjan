@@ -90,6 +90,8 @@ void parameters_init(void){
                 ESP_ERROR_CHECK(master_init());
                 xTaskCreate(modbus_call, "modbus_call", 4096, NULL, 10, NULL);
                 ESP_LOGI(TAG, "Modbus task started");
+                ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size()); 
+                
             }
         }
     }
