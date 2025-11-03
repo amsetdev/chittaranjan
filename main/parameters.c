@@ -92,8 +92,8 @@ void parameters_init(void){
                 ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size()); 
                 
                 // Create tasks with optimized stack sizes
-                xTaskCreate(publish_data, "publish_data", 6144, NULL, 7, NULL); // Reduced from 7168
-                xTaskCreate(fault_task, "FaultCheckTask", 3072, NULL, 1, NULL); // Reduced from 4096
+                // xTaskCreate(publish_data, "publish_data", 6144, NULL, 7, NULL); // Reduced from 7168
+                // xTaskCreate(fault_task, "FaultCheckTask", 3072, NULL, 1, NULL); // Reduced from 4096
                 
             }
         }

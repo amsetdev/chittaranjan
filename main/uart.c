@@ -23,6 +23,7 @@
 #include "modbus_params.h"
 #include "uart.h"
 #include "modbus.h"
+#include "mqtt.h"
 static const char *TAG = "uart_events";
 
 // Changed from UART_NUM_1 to UART_NUM_0
@@ -265,7 +266,6 @@ bool is_data_stored() {
     return (flag > 0);
 }
 
-// Function to read Modbus data and publish to MQTT topics
 void modbus_call(void *pvParameters)
 {   
     ESP_LOGI(TAG, "modbus_call() started");
@@ -279,6 +279,9 @@ void modbus_call(void *pvParameters)
             int cid = device_parameters[i].cid;
             float value = master_read_coil(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
@@ -290,6 +293,9 @@ void modbus_call(void *pvParameters)
             int cid = device_parameters[i].cid;
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
@@ -301,6 +307,9 @@ void modbus_call(void *pvParameters)
             int cid = device_parameters[i].cid;
             float value = master_read_holding_register_float(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
@@ -312,47 +321,63 @@ void modbus_call(void *pvParameters)
             int cid = device_parameters[i].cid;
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
         // readings input registers ints
         ESP_LOGI(TAG, "input_arr[0]: %d", input_arr[0]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2]; i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0]; i++)
+        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2]; 
+            i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0]; i++)
         {
             ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
             int cid = device_parameters[i].cid;
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
         // readings input registers floats
         ESP_LOGI(TAG, "input_arr[1]: %d", input_arr[1]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0]; i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1]; i++)
+        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0]; 
+            i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1]; i++)
         {
             ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
             int cid = device_parameters[i].cid;
             float value = master_read_holding_register_float(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
         // readings input registers double ints
         ESP_LOGI(TAG, "input_arr[2]: %d", input_arr[2]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1]; i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1] + input_arr[2]; i++)
+        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1]; 
+            i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1] + input_arr[2]; i++)
         {
             ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
             int cid = device_parameters[i].cid;
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
+
+            mqtt_publish_modbus_data(cid, value);  // <-- added
+
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
-        vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+        vTaskDelay(pdMS_TO_TICKS(1000)); // Delay before next full cycle
     } 
     ESP_LOGI(TAG, "modbus_call() exited");
-}
+    
 
+}
 void uart_deinit(void)
 {
     ESP_LOGI(TAG, "uart_deinit() called");

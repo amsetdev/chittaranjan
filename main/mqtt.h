@@ -9,6 +9,7 @@ extern int last_sent_minute;
 extern volatile bool mqtt_connected;
 void mqtt_app_start(void);
 void publish_data_to_cloud(void *pvParameters);
+void mqtt_publish_modbus_data(int cid, float value);
 void mqtt_publish_task(void *pvParameters);
 void fault_task(void *pvParameters);
 void telemetry_publish(char *data);
