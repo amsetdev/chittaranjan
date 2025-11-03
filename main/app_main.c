@@ -65,8 +65,9 @@ void app_main(void)
     parameters_init();
 
     // xTaskCreate(free, "free_heap", 4096, NULL, 1, NULL);
-    xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
-    xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
+     //publish_data(NULL);
+    // xTaskCreate(publish_data, "publish_data", 7168, NULL, 7, NULL);
+    // xTaskCreate(fault_task, "FaultCheckTask", 4096 , NULL, 1, NULL);
    
 }
 

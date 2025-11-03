@@ -26,6 +26,7 @@
 #include "wifi.h"
 #include "cJSON.h"
 #include "mqtt.h"
+
 // Add the TAG definition here
 static const char *TAG = "parameters";
 
@@ -51,6 +52,10 @@ void parameters_init(void){
                 ESP_LOGE(TAG, "Memory allocation failed for device_parameters");
             } else {
                 printf("num_device_parameters: %d\n", num_device_parameters);
+                
+                // Reduced logging to save memory - only log first few parameters
+                size_t max_log_parameters = (num_device_parameters > 5) ? 5 : num_device_parameters;
+                
                 for (size_t i = 0; i < num_device_parameters; i++)
                 {
                     device_parameters[i].cid = own_device_parameters[i].cid;
@@ -68,21 +73,15 @@ void parameters_init(void){
                     device_parameters[i].param_opts.opt3 = own_device_parameters[i].param_opts.opt3;
                     device_parameters[i].access = own_device_parameters[i].access;
 
-                    ESP_LOGI(TAG, "device_parameters[%d].cid: %d", i, device_parameters[i].cid);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_key: %s", i, device_parameters[i].param_key);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_units: %s", i, device_parameters[i].param_units);
-                    ESP_LOGI(TAG, "device_parameters[%d].mb_slave_addr: %d", i, device_parameters[i].mb_slave_addr);
-                    ESP_LOGI(TAG, "device_parameters[%d].mb_param_type: %d", i, device_parameters[i].mb_param_type);
-                    ESP_LOGI(TAG, "device_parameters[%d].mb_reg_start: %d", i, device_parameters[i].mb_reg_start);
-                    ESP_LOGI(TAG, "device_parameters[%d].mb_size: %d", i, device_parameters[i].mb_size);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_offset: %d", i, device_parameters[i].param_offset);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_type: %d", i, device_parameters[i].param_type);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_size: %d", i, device_parameters[i].param_size);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_opts.opt1: %d", i, device_parameters[i].param_opts.opt1);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_opts.opt2: %d", i, device_parameters[i].param_opts.opt2);
-                    ESP_LOGI(TAG, "device_parameters[%d].param_opts.opt3: %d", i, device_parameters[i].param_opts.opt3);
-                    ESP_LOGI(TAG, "device_parameters[%d].access: %d", i, device_parameters[i].access);
-                    vTaskDelay(pdMS_TO_TICKS(10)); // Delay for 10ms
+                    // Only log detailed info for first few parameters to save memory
+                    if (i < max_log_parameters) {
+                        ESP_LOGI(TAG, "device_parameters[%d]: %s (CID: %d)", i, device_parameters[i].param_key, device_parameters[i].cid);
+                    }
+                    vTaskDelay(pdMS_TO_TICKS(5)); // Reduced delay
+                }
+                
+                if (num_device_parameters > max_log_parameters) {
+                    ESP_LOGI(TAG, "... and %d more parameters", num_device_parameters - max_log_parameters);
                 }
                 
                 // Initialize modbus only if parameters were loaded successfully
@@ -92,6 +91,10 @@ void parameters_init(void){
                 ESP_LOGI(TAG, "Modbus task started");
                 ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size()); 
                 
+                // Create tasks with optimized stack sizes
+                xTaskCreate(publish_data, "publish_data", 6144, NULL, 7, NULL); // Reduced from 7168
+                xTaskCreate(fault_task, "FaultCheckTask", 3072, NULL, 1, NULL); // Reduced from 4096
+                
             }
         }
     }
@@ -100,4 +103,4 @@ void parameters_init(void){
         ESP_LOGI(TAG, "No data found in NVS. First-time run. Initializing UART...");
         uart_init();
     }
-}
+}   
