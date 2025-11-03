@@ -409,34 +409,34 @@ void publish_data(void *pvParameters)
 }
 void mqtt_publish_modbus_data(int cid, float value)
 {
-    if (!mqtt_connected)
-    {
-        ESP_LOGW("mqtt", "MQTT not connected, skipping publish for CID %d", cid);
+    if (!mqtt_connected || client == NULL) {
+        ESP_LOGW(TAG, "MQTT not connected, skipping publish");
         return;
     }
 
-    // Get current RTC time
-    struct tm timeinfo = getClock();
-    char time_str[64];
-    snprintf(time_str, sizeof(time_str), "%04d-%02d-%02d %02d:%02d:%02d",
-             timeinfo.tm_year + 1900, timeinfo.tm_mon + 1, timeinfo.tm_mday,
-             timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
+    // Get timestamp
+    time_t now;
+    time(&now);
+    uint64_t timestamp = ((uint64_t)now) * 1000;  // milliseconds
 
-    // Prepare JSON
+    // Get parameter name from device_parameters table
+    const char *param_name = device_parameters[cid].param_key;
+
+    // Build JSON
     cJSON *root = cJSON_CreateObject();
-    cJSON_AddStringToObject(root, "timestamp", time_str);
-    cJSON_AddStringToObject(root, "parameter", device_parameters[cid].param_key);
+    cJSON_AddNumberToObject(root, "ts", timestamp);
+    cJSON_AddStringToObject(root, "parameter", param_name);
     cJSON_AddNumberToObject(root, "value", value);
 
     char *json_str = cJSON_PrintUnformatted(root);
-    if (json_str)
-    {
-        ESP_LOGI("mqtt", "Publishing CID %d -> %s", cid, json_str);
-        telemetry_publish(strdup(json_str));  // Use existing publish function
-        free(json_str);
-    }
 
+    // Publish
+    int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", json_str, 0, 1, 0);
+    ESP_LOGI(TAG, "Published: %s (msg_id=%d)", json_str, msg_id);
+
+    // Free memory
     cJSON_Delete(root);
+    free(json_str);
 }
 
 void telemetry_publish(char *data)
