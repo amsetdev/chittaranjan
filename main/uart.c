@@ -271,6 +271,8 @@ void modbus_call(void *pvParameters)
     ESP_LOGI(TAG, "modbus_call() started");
     while (1)
     {
+        cJSON *values_object = cJSON_CreateObject();
+        
         // readings coils
         ESP_LOGI(TAG, "coils_num: %d", coils_num);
         for(size_t i = 0; i < coils_num; i++)
@@ -280,7 +282,9 @@ void modbus_call(void *pvParameters)
             float value = master_read_coil(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            // Add to values object instead of publishing immediately
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
@@ -294,7 +298,8 @@ void modbus_call(void *pvParameters)
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
@@ -308,7 +313,8 @@ void modbus_call(void *pvParameters)
             float value = master_read_holding_register_float(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
@@ -322,7 +328,8 @@ void modbus_call(void *pvParameters)
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
@@ -337,7 +344,8 @@ void modbus_call(void *pvParameters)
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
@@ -352,7 +360,8 @@ void modbus_call(void *pvParameters)
             float value = master_read_holding_register_float(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
@@ -367,17 +376,20 @@ void modbus_call(void *pvParameters)
             float value = master_read_holding_register(cid);
             ESP_LOGI(TAG, "Value: %f", value);
 
-            mqtt_publish_modbus_data(cid, value);  // <-- added
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddNumberToObject(values_object, param_name, value);
 
             vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
         }
         
+        // Publish all collected data at once
+        mqtt_publish_all_modbus_data(values_object);
+        
         vTaskDelay(pdMS_TO_TICKS(1000)); // Delay before next full cycle
     } 
     ESP_LOGI(TAG, "modbus_call() exited");
-    
-
 }
+
 void uart_deinit(void)
 {
     ESP_LOGI(TAG, "uart_deinit() called");

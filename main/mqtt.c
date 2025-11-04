@@ -338,28 +338,19 @@ void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
+            .address.uri = "mqtts://thingsboard.cloud:8883",
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "prasad",
-            .authentication.password = "prasad#12$A"
+            .username = "9bwnxa2j0tvdt53j0dci"  // Odisa Device
         },
-        .session = {
-            .last_will = {
-                .topic = "/oneM2M/req/irn/willMessage/json",
-                .msg = "offline",
-                .msg_len = 7,
-                .qos = 2,
-                .retain = 0
-            }
-        }
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
+
 
 
 // Task to read Modbus addresses and update is_fault
@@ -407,26 +398,26 @@ void publish_data(void *pvParameters)
         vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
     }
 }
-void mqtt_publish_modbus_data(int cid, float value)
+
+
+void mqtt_publish_all_modbus_data(cJSON *values_object)
 {
     if (!mqtt_connected || client == NULL) {
         ESP_LOGW(TAG, "MQTT not connected, skipping publish");
         return;
     }
 
-    // Get timestamp
-    time_t now;
-    time(&now);
-    uint64_t timestamp = ((uint64_t)now) * 1000;  // milliseconds
-
-    // Get parameter name from device_parameters table
-    const char *param_name = device_parameters[cid].param_key;
+    // Get timestamp using struct timeval for better precision
+    // struct timeval tv;
+    // gettimeofday(&tv, NULL);
+    // uint64_t timestamp = ((uint64_t)tv.tv_sec) * 1000 + (tv.tv_usec / 1000);
+    struct tm timeinfo = getClock();
+    uint64_t timestamp = mktime(&timeinfo) * 1000;
 
     // Build JSON
     cJSON *root = cJSON_CreateObject();
     cJSON_AddNumberToObject(root, "ts", timestamp);
-    cJSON_AddStringToObject(root, "parameter", param_name);
-    cJSON_AddNumberToObject(root, "value", value);
+    cJSON_AddItemToObject(root, "values", values_object);
 
     char *json_str = cJSON_PrintUnformatted(root);
 
@@ -438,6 +429,7 @@ void mqtt_publish_modbus_data(int cid, float value)
     cJSON_Delete(root);
     free(json_str);
 }
+
 
 void telemetry_publish(char *data)
 {
