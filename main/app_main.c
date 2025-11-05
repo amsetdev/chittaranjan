@@ -25,19 +25,10 @@
 #include "wifi.h"
 #include "cJSON.h"
 //#include "json.h"
-//#include "sd_card.h"
+#include "sd_card.h"
 #include "parameters.h"
 #include "rtc_ds3231.h"
 static const char *TAG = "main";
-
-// void free(void *pvParameters)
-// {
-//     while (1)
-//     {
-//         ESP_LOGI(TAG, "Free Heap Size: %" PRIu32 " bytes", esp_get_free_heap_size());
-//         vTaskDelay(pdMS_TO_TICKS(10000)); // Log every 10 seconds
-//     }
-// }
 
 void app_main(void)
 {
@@ -56,7 +47,8 @@ void app_main(void)
      // Add these two lines RIGHT BEFORE Modbus initialization
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-    //ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
+    //initialize_sd_card();
     //ESP_ERROR_CHECK(master_init());
     // erase_nvs_flash();
      //ESP_ERROR_CHECK(initialize_sd_card());

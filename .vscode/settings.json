@@ -4,6 +4,7 @@
         "modbus.h": "c",
         "atomic": "c",
         "cstddef": "c",
-        "type_traits": "c"
+        "type_traits": "c",
+        "parameters.h": "c"
     }
 }

@@ -19,7 +19,7 @@
 #include <dirent.h>
 #include <sys/dirent.h>
 #include <sys/unistd.h>
-//#include "json.h"
+#include "json.h"
 #include "mqtt.h"
 #include "sd_card.h"
 #include <i2cdev.h> // Include the header file for i2c_dev_t
@@ -265,9 +265,9 @@ void process_all_files(const char *directory_path) {
             if (strstr(entry->d_name, "tel_") && strstr(entry->d_name, ".json")) {
                 process_file(file_path);
             }
-            // if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
-            //     process_file(file_path);
-            // }
+            if (strstr(entry->d_name, "att_") && strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
             // Free the dynamically allocated memory
             free(file_path);
         } else {
