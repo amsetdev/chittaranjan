@@ -23,6 +23,297 @@
 #include "parameters.h"
 static const char *TAG = "mqtt";
 
+
+// Add these to your header file or at the top of your mqtt.c
+
+#define DATA_FILE_PATH "/sdcard/data.json"
+#define MAX_RETRIES 3
+
+static SemaphoreHandle_t sd_sync_semaphore = NULL;
+static TaskHandle_t sync_task_handle = NULL;
+
+// Initialize the sync system (call this once during startup)
+void mqtt_sd_sync_init(void)
+{
+    sd_sync_semaphore = xSemaphoreCreateBinary();
+    if (sd_sync_semaphore == NULL) {
+        ESP_LOGE(TAG, "Failed to create semaphore for SD sync");
+    }
+}
+
+// Append data to data.json file (called when MQTT disconnected)
+void save_data_to_sd(const char *json_str)
+{
+    FILE *file = fopen(DATA_FILE_PATH, "a");
+    if (!file) {
+        ESP_LOGE(TAG, "Failed to open data.json for appending (errno: %d)", errno);
+        return;
+    }
+
+    // Write JSON data as a new line
+    fprintf(file, "%s\n", json_str);
+    fflush(file);
+    fclose(file);
+    
+    ESP_LOGI(TAG, "Data saved to SD card");
+}
+
+// Read all lines from data.json
+cJSON* read_all_data_from_sd(int *line_count)
+{
+    FILE *file = fopen(DATA_FILE_PATH, "r");
+    if (!file) {
+        ESP_LOGW(TAG, "data.json not found, nothing to sync");
+        return NULL;
+    }
+
+    cJSON *data_array = cJSON_CreateArray();
+    char line[8192];
+    *line_count = 0;
+
+    // Read each line and parse as JSON
+    while (fgets(line, sizeof(line), file)) {
+        // Remove trailing newline
+        size_t len = strlen(line);
+        if (len > 0 && line[len-1] == '\n') {
+            line[len-1] = '\0';
+        }
+
+        // Skip empty lines
+        if (strlen(line) == 0) continue;
+
+        cJSON *json_obj = cJSON_Parse(line);
+        if (json_obj) {
+            cJSON_AddItemToArray(data_array, json_obj);
+            (*line_count)++;
+        } else {
+            ESP_LOGW(TAG, "Failed to parse JSON line: %.50s", line);
+        }
+    }
+
+    fclose(file);
+    return data_array;
+}
+
+// Delete the data.json file after successful sync
+esp_err_t delete_data_file(void)
+{
+    if (remove(DATA_FILE_PATH) == 0) {
+        ESP_LOGI(TAG, "data.json deleted successfully");
+        return ESP_OK;
+    } else {
+        ESP_LOGE(TAG, "Failed to delete data.json (errno: %d)", errno);
+        return ESP_FAIL;
+    }
+}
+
+// Publish all queued data to MQTT one line at a time
+void sync_data_to_mqtt(void *pvParameters)
+{
+    ESP_LOGI(TAG, "Starting MQTT data sync task");
+    
+    while (1) {
+        // Wait for signal to sync (triggered when MQTT connects)
+        xSemaphoreTake(sd_sync_semaphore, portMAX_DELAY);
+
+        if (!mqtt_connected || client == NULL) {
+            ESP_LOGW(TAG, "MQTT not connected, waiting...");
+            vTaskDelay(pdMS_TO_TICKS(5000));
+            continue;
+        }
+
+        int line_count = 0;
+        cJSON *data_array = read_all_data_from_sd(&line_count);
+
+        if (!data_array || line_count == 0) {
+            ESP_LOGI(TAG, "No data to sync");
+            vTaskDelay(pdMS_TO_TICKS(5000));
+            continue;
+        }
+
+        ESP_LOGI(TAG, "Syncing %d records from SD card to MQTT", line_count);
+
+        // Publish each line
+        int success_count = 0;
+        cJSON *item = NULL;
+        cJSON_ArrayForEach(item, data_array) {
+            if (!mqtt_connected) {
+                ESP_LOGW(TAG, "MQTT disconnected during sync, pausing...");
+                break;
+            }
+
+            char *json_str = cJSON_PrintUnformatted(item);
+            if (json_str) {
+                int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
+                                                     json_str, 0, 1, 0);
+                if (msg_id > 0) {
+                    success_count++;
+                    ESP_LOGI(TAG, "Synced record %d/%d (msg_id=%d)", 
+                            success_count, line_count, msg_id);
+                } else {
+                    ESP_LOGW(TAG, "Failed to publish record");
+                }
+                free(json_str);
+                
+                // Small delay between publishes
+                vTaskDelay(pdMS_TO_TICKS(500));
+            }
+        }
+
+        cJSON_Delete(data_array);
+
+        // Delete file only if all records were published successfully
+        if (success_count == line_count) {
+            if (delete_data_file() == ESP_OK) {
+                ESP_LOGI(TAG, "All data synced successfully and file deleted");
+            }
+        } else {
+            ESP_LOGW(TAG, "Sync incomplete: %d/%d records published", 
+                    success_count, line_count);
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+
+    vTaskDelete(NULL);
+}
+
+// Call this when MQTT connects to start sync
+void trigger_mqtt_data_sync(void)
+{
+    if (sd_sync_semaphore != NULL) {
+        xSemaphoreGive(sd_sync_semaphore);
+        ESP_LOGI(TAG, "Triggered MQTT data sync");
+    }
+}
+
+// Create the sync task (call during initialization)
+void start_mqtt_sync_task(void)
+{
+    if (sync_task_handle == NULL) {
+        xTaskCreate(sync_data_to_mqtt, "mqtt_sync_task", 4096, NULL, 5, &sync_task_handle);
+    }
+}
+
+// Modified MQTT publish function with SD fallback
+void mqtt_publish_all_modbus_data(cJSON *values_object)
+{
+    // Get timestamp
+    struct tm timeinfo = getClock();
+    uint64_t timestamp = mktime(&timeinfo) * 1000;
+
+    // Build JSON
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddNumberToObject(root, "ts", timestamp);
+    cJSON_AddItemToObject(root, "values", values_object);
+
+    char *json_str = cJSON_PrintUnformatted(root);
+
+    if (mqtt_connected && client != NULL) {
+        // Try to publish to MQTT
+        int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
+                                            json_str, 0, 1, 0);
+        if (msg_id > 0) {
+            ESP_LOGI(TAG, "Published to MQTT (msg_id=%d)", msg_id);
+        } else {
+            ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
+            save_data_to_sd(json_str);
+        }
+    } else {
+        // MQTT not connected, save to SD card
+        ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
+        save_data_to_sd(json_str);
+    }
+
+    // Free memory
+    cJSON_Delete(root);
+    free(json_str);
+}
+
+// Upload SD card data to MQTT (call this when MQTT connects)
+void upload_sd_data_to_mqtt(void)
+{
+    ESP_LOGI(TAG, "Starting SD card data upload to MQTT");
+    
+    FILE *file = fopen(DATA_FILE_PATH, "r");
+    if (!file) {
+        ESP_LOGW(TAG, "data.json not found, nothing to upload");
+        return;
+    }
+
+    char line[8192];
+    int line_num = 0;
+    int success_count = 0;
+
+    // Read and publish each line
+    while (fgets(line, sizeof(line), file) != NULL) {
+        // Remove trailing newline
+        size_t len = strlen(line);
+        if (len > 0 && line[len-1] == '\n') {
+            line[len-1] = '\0';
+        }
+
+        // Skip empty lines
+        if (strlen(line) == 0) {
+            continue;
+        }
+
+        line_num++;
+
+        // Check if MQTT is still connected
+        if (!mqtt_connected || client == NULL) {
+            ESP_LOGW(TAG, "MQTT disconnected, stopping upload at line %d", line_num);
+            fclose(file);
+            return;
+        }
+
+        // Publish the data
+        int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
+                                            line, 0, 1, 0);
+        
+        if (msg_id > 0) {
+            success_count++;
+            ESP_LOGI(TAG, "Uploaded line %d/%d to MQTT (msg_id=%d)", 
+                    line_num, line_num, msg_id);
+        } else {
+            ESP_LOGW(TAG, "Failed to upload line %d", line_num);
+        }
+
+        // Delay between publishes
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+
+    fclose(file);
+
+    // Delete file after successful upload
+    if (success_count > 0 && success_count == line_num) {
+        if (remove(DATA_FILE_PATH) == 0) {
+            ESP_LOGI(TAG, "All %d records uploaded successfully! data.json deleted", success_count);
+        } else {
+            ESP_LOGE(TAG, "Failed to delete data.json after upload");
+        }
+    } else {
+        ESP_LOGW(TAG, "Partial upload: %d/%d records uploaded", success_count, line_num);
+    }
+}
+
+// Call this in your MQTT event handler when connection is established
+void on_mqtt_connected(void)
+{
+    mqtt_connected = true;
+    ESP_LOGI(TAG, "MQTT Connected");
+    
+    // Upload any queued data from SD card
+    upload_sd_data_to_mqtt();
+}
+
+// Call this in your MQTT event handler when disconnected
+void on_mqtt_disconnected(void)
+{
+    mqtt_connected = false;
+    ESP_LOGI(TAG, "MQTT Disconnected");
+}
+
 esp_mqtt_client_handle_t client;
 SemaphoreHandle_t fault_mutex;  // Add this line
 
@@ -338,14 +629,23 @@ void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://thingsboard.cloud:8883",
+            .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "9bwnxa2j0tvdt53j0dci"  // Odisa Device
+            .username = "prasad",
+            .authentication.password = "prasad#12$A"
         },
+        .session = {
+            .last_will.topic = "/oneM2M/req/irn/willMessage/json",
+            .last_will.msg = "offline",
+            .last_will.qos = 2,
+            .last_will.retain = 0
+        }
     };
+
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
+
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
@@ -400,35 +700,35 @@ void publish_data(void *pvParameters)
 }
 
 
-void mqtt_publish_all_modbus_data(cJSON *values_object)
-{
-    if (!mqtt_connected || client == NULL) {
-        ESP_LOGW(TAG, "MQTT not connected, skipping publish");
-        return;
-    }
+// void mqtt_publish_all_modbus_data(cJSON *values_object)
+// {
+//     if (!mqtt_connected || client == NULL) {
+//         ESP_LOGW(TAG, "MQTT not connected, skipping publish");
+//         return;
+//     }
 
-    // Get timestamp using struct timeval for better precision
-    // struct timeval tv;
-    // gettimeofday(&tv, NULL);
-    // uint64_t timestamp = ((uint64_t)tv.tv_sec) * 1000 + (tv.tv_usec / 1000);
-    struct tm timeinfo = getClock();
-    uint64_t timestamp = mktime(&timeinfo) * 1000;
+//     // Get timestamp using struct timeval for better precision
+//     // struct timeval tv;
+//     // gettimeofday(&tv, NULL);
+//     // uint64_t timestamp = ((uint64_t)tv.tv_sec) * 1000 + (tv.tv_usec / 1000);
+//     struct tm timeinfo = getClock();
+//     uint64_t timestamp = mktime(&timeinfo) * 1000;
 
-    // Build JSON
-    cJSON *root = cJSON_CreateObject();
-    cJSON_AddNumberToObject(root, "ts", timestamp);
-    cJSON_AddItemToObject(root, "values", values_object);
+//     // Build JSON
+//     cJSON *root = cJSON_CreateObject();
+//     cJSON_AddNumberToObject(root, "ts", timestamp);
+//     cJSON_AddItemToObject(root, "values", values_object);
 
-    char *json_str = cJSON_PrintUnformatted(root);
+//     char *json_str = cJSON_PrintUnformatted(root);
 
-    // Publish
-    int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", json_str, 0, 1, 0);
-    ESP_LOGI(TAG, "Published: %s (msg_id=%d)", json_str, msg_id);
+//     // Publish
+//     int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", json_str, 0, 1, 0);
+//     ESP_LOGI(TAG, "Published: %s (msg_id=%d)", json_str, msg_id);
 
-    // Free memory
-    cJSON_Delete(root);
-    free(json_str);
-}
+//     // Free memory
+//     cJSON_Delete(root);
+//     free(json_str);
+// }
 
 
 void telemetry_publish(char *data)

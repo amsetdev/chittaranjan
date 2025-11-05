@@ -53,7 +53,7 @@ static int s_retry_num = 0;
 
 /* FreeRTOS event group to signal when we are connected*/
 EventGroupHandle_t s_wifi_event_group;
-
+volatile bool wifi_connected  = false;
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT BIT1
 
