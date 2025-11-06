@@ -24,75 +24,110 @@
 static const char *TAG = "mqtt";
 
 
-// Add these to your header file or at the top of your mqtt.c
+// ADD THIS SECTION AT THE TOP OF mqtt.c (after all #includes)
 
 #define DATA_FILE_PATH "/sdcard/data.json"
 #define MAX_RETRIES 3
+#define SYNC_TASK_STACK_SIZE 3072
 
 static SemaphoreHandle_t sd_sync_semaphore = NULL;
 static TaskHandle_t sync_task_handle = NULL;
+static TaskHandle_t upload_task_handle = NULL;
+static bool sync_in_progress = false;
+
+// Forward declarations
+void sync_data_to_mqtt(void *pvParameters);
+void mqtt_sd_upload_task(void *pvParameters);
+bool read_next_line_from_sd(FILE *file, char *line_buffer, size_t buffer_size);
+esp_err_t delete_data_file(void);
+
+// Check if SD card has previous data on boot
+void check_sd_card_on_boot(void)
+{
+    FILE *file = fopen(DATA_FILE_PATH, "r");
+    if (file) {
+        int line_count = 0;
+        char dummy[256];  // Reduced buffer size
+        while (fgets(dummy, sizeof(dummy), file) != NULL) {
+            if (strlen(dummy) > 1) {
+                line_count++;
+            }
+        }
+        fclose(file);
+        
+        if (line_count > 0) {
+            ESP_LOGI(TAG, "Found %d previous records on SD card", line_count);
+            ESP_LOGI(TAG, "Will upload to MQTT when connection is established");
+        }
+    }
+}
 
 // Initialize the sync system (call this once during startup)
 void mqtt_sd_sync_init(void)
 {
+    // Only create semaphore once
+    if (sd_sync_semaphore != NULL) {
+        return;  // Already initialized
+    }
+    
     sd_sync_semaphore = xSemaphoreCreateBinary();
     if (sd_sync_semaphore == NULL) {
         ESP_LOGE(TAG, "Failed to create semaphore for SD sync");
+        return;
     }
+    ESP_LOGI(TAG, "SD sync system initialized. Free heap: %u", esp_get_free_heap_size());
+    
+    // Check for previous data on boot
+    check_sd_card_on_boot();
 }
 
 // Append data to data.json file (called when MQTT disconnected)
 void save_data_to_sd(const char *json_str)
 {
+    if (!json_str) {
+        ESP_LOGE(TAG, "NULL json_str passed to save_data_to_sd");
+        return;
+    }
+
     FILE *file = fopen(DATA_FILE_PATH, "a");
     if (!file) {
         ESP_LOGE(TAG, "Failed to open data.json for appending (errno: %d)", errno);
         return;
     }
 
-    // Write JSON data as a new line
-    fprintf(file, "%s\n", json_str);
+    if (fprintf(file, "%s\n", json_str) < 0) {
+        ESP_LOGE(TAG, "Failed to write to data.json");
+    }
+    
     fflush(file);
     fclose(file);
     
     ESP_LOGI(TAG, "Data saved to SD card");
 }
 
-// Read all lines from data.json
-cJSON* read_all_data_from_sd(int *line_count)
+// Read and return one line at a time to minimize memory usage
+bool read_next_line_from_sd(FILE *file, char *line_buffer, size_t buffer_size)
 {
-    FILE *file = fopen(DATA_FILE_PATH, "r");
-    if (!file) {
-        ESP_LOGW(TAG, "data.json not found, nothing to sync");
-        return NULL;
+    if (!file || !line_buffer) {
+        return false;
     }
 
-    cJSON *data_array = cJSON_CreateArray();
-    char line[8192];
-    *line_count = 0;
+    while (1) {
+        if (fgets(line_buffer, buffer_size, file) == NULL) {
+            return false;
+        }
 
-    // Read each line and parse as JSON
-    while (fgets(line, sizeof(line), file)) {
         // Remove trailing newline
-        size_t len = strlen(line);
-        if (len > 0 && line[len-1] == '\n') {
-            line[len-1] = '\0';
+        size_t len = strlen(line_buffer);
+        if (len > 0 && line_buffer[len-1] == '\n') {
+            line_buffer[len-1] = '\0';
         }
 
-        // Skip empty lines
-        if (strlen(line) == 0) continue;
-
-        cJSON *json_obj = cJSON_Parse(line);
-        if (json_obj) {
-            cJSON_AddItemToArray(data_array, json_obj);
-            (*line_count)++;
-        } else {
-            ESP_LOGW(TAG, "Failed to parse JSON line: %.50s", line);
+        // Skip empty lines - use loop instead of recursion
+        if (strlen(line_buffer) > 0) {
+            return true;
         }
     }
-
-    fclose(file);
-    return data_array;
 }
 
 // Delete the data.json file after successful sync
@@ -107,14 +142,18 @@ esp_err_t delete_data_file(void)
     }
 }
 
-// Publish all queued data to MQTT one line at a time
+// Optimized sync task - process one line at a time
 void sync_data_to_mqtt(void *pvParameters)
 {
     ESP_LOGI(TAG, "Starting MQTT data sync task");
+    char line_buffer[2048];
     
     while (1) {
         // Wait for signal to sync (triggered when MQTT connects)
-        xSemaphoreTake(sd_sync_semaphore, portMAX_DELAY);
+        if (xSemaphoreTake(sd_sync_semaphore, pdMS_TO_TICKS(10000)) != pdTRUE) {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            continue;
+        }
 
         if (!mqtt_connected || client == NULL) {
             ESP_LOGW(TAG, "MQTT not connected, waiting...");
@@ -122,59 +161,131 @@ void sync_data_to_mqtt(void *pvParameters)
             continue;
         }
 
-        int line_count = 0;
-        cJSON *data_array = read_all_data_from_sd(&line_count);
+        if (sync_in_progress) {
+            ESP_LOGW(TAG, "Sync already in progress");
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            continue;
+        }
 
-        if (!data_array || line_count == 0) {
-            ESP_LOGI(TAG, "No data to sync");
+        sync_in_progress = true;
+        ESP_LOGI(TAG, "Starting data sync from SD card");
+
+        FILE *file = fopen(DATA_FILE_PATH, "r");
+        if (!file) {
+            ESP_LOGW(TAG, "data.json not found, nothing to sync");
+            sync_in_progress = false;
             vTaskDelay(pdMS_TO_TICKS(5000));
             continue;
         }
 
-        ESP_LOGI(TAG, "Syncing %d records from SD card to MQTT", line_count);
-
-        // Publish each line
         int success_count = 0;
-        cJSON *item = NULL;
-        cJSON_ArrayForEach(item, data_array) {
+        int total_count = 0;
+
+        // Process file line by line to minimize memory usage
+        while (read_next_line_from_sd(file, line_buffer, sizeof(line_buffer))) {
             if (!mqtt_connected) {
                 ESP_LOGW(TAG, "MQTT disconnected during sync, pausing...");
                 break;
             }
 
-            char *json_str = cJSON_PrintUnformatted(item);
-            if (json_str) {
-                int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
-                                                     json_str, 0, 1, 0);
-                if (msg_id > 0) {
-                    success_count++;
-                    ESP_LOGI(TAG, "Synced record %d/%d (msg_id=%d)", 
-                            success_count, line_count, msg_id);
-                } else {
-                    ESP_LOGW(TAG, "Failed to publish record");
-                }
-                free(json_str);
-                
-                // Small delay between publishes
-                vTaskDelay(pdMS_TO_TICKS(500));
+            total_count++;
+
+            // Publish directly without parsing
+            int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
+                                                 line_buffer, 0, 1, 0);
+            if (msg_id > 0) {
+                success_count++;
+                ESP_LOGI(TAG, "Synced record %d (msg_id=%d)", success_count, msg_id);
+            } else {
+                ESP_LOGW(TAG, "Failed to publish record %d", total_count);
+            }
+
+            // Delay between publishes
+            vTaskDelay(pdMS_TO_TICKS(500));
+
+            // Periodically yield to prevent watchdog issues
+            if (total_count % 10 == 0) {
+                vTaskDelay(pdMS_TO_TICKS(100));
             }
         }
 
-        cJSON_Delete(data_array);
+        fclose(file);
 
         // Delete file only if all records were published successfully
-        if (success_count == line_count) {
+        if (success_count == total_count && total_count > 0) {
             if (delete_data_file() == ESP_OK) {
                 ESP_LOGI(TAG, "All data synced successfully and file deleted");
             }
-        } else {
+        } else if (total_count > 0) {
             ESP_LOGW(TAG, "Sync incomplete: %d/%d records published", 
-                    success_count, line_count);
+                    success_count, total_count);
         }
 
+        sync_in_progress = false;
         vTaskDelay(pdMS_TO_TICKS(5000));
     }
 
+    vTaskDelete(NULL);
+}
+
+// Dedicated FreeRTOS task for uploading SD card data
+void mqtt_sd_upload_task(void *pvParameters)
+{
+    ESP_LOGI(TAG, "SD card upload task started");
+    char line_buffer[2048];
+    
+    FILE *file = fopen(DATA_FILE_PATH, "r");
+    if (!file) {
+        ESP_LOGW(TAG, "data.json not found, nothing to upload");
+        upload_task_handle = NULL;
+        vTaskDelete(NULL);
+        return;
+    }
+
+    int success_count = 0;
+    int total_count = 0;
+
+    // Process file line by line
+    while (read_next_line_from_sd(file, line_buffer, sizeof(line_buffer))) {
+        if (!mqtt_connected) {
+            ESP_LOGW(TAG, "MQTT disconnected during upload, stopping...");
+            break;
+        }
+
+        total_count++;
+
+        // Publish each line
+        int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
+                                             line_buffer, 0, 1, 0);
+        if (msg_id > 0) {
+            success_count++;
+            ESP_LOGI(TAG, "Uploaded record %d/%d (msg_id=%d)", success_count, total_count, msg_id);
+        } else {
+            ESP_LOGW(TAG, "Failed to upload record %d", total_count);
+        }
+
+        // Delay between publishes
+        vTaskDelay(pdMS_TO_TICKS(500));
+
+        // Periodically yield to prevent watchdog issues
+        if (total_count % 10 == 0) {
+            vTaskDelay(pdMS_TO_TICKS(100));
+        }
+    }
+
+    fclose(file);
+
+    // Delete file only if all records were uploaded successfully
+    if (success_count == total_count && total_count > 0) {
+        if (delete_data_file() == ESP_OK) {
+            ESP_LOGI(TAG, "All SD data uploaded successfully! File deleted");
+        }
+    } else if (total_count > 0) {
+        ESP_LOGW(TAG, "Partial upload: %d/%d records uploaded", success_count, total_count);
+    }
+
+    ESP_LOGI(TAG, "SD card upload task completed");
+    upload_task_handle = NULL;
     vTaskDelete(NULL);
 }
 
@@ -182,8 +293,14 @@ void sync_data_to_mqtt(void *pvParameters)
 void trigger_mqtt_data_sync(void)
 {
     if (sd_sync_semaphore != NULL) {
-        xSemaphoreGive(sd_sync_semaphore);
-        ESP_LOGI(TAG, "Triggered MQTT data sync");
+        BaseType_t result = xSemaphoreGive(sd_sync_semaphore);
+        if (result == pdTRUE) {
+            ESP_LOGI(TAG, "Triggered MQTT data sync");
+        } else {
+            ESP_LOGW(TAG, "Failed to trigger sync - semaphore give failed");
+        }
+    } else {
+        ESP_LOGE(TAG, "Semaphore not initialized");
     }
 }
 
@@ -191,26 +308,68 @@ void trigger_mqtt_data_sync(void)
 void start_mqtt_sync_task(void)
 {
     if (sync_task_handle == NULL) {
-        xTaskCreate(sync_data_to_mqtt, "mqtt_sync_task", 4096, NULL, 5, &sync_task_handle);
+        BaseType_t result = xTaskCreate(sync_data_to_mqtt, "mqtt_sync_task", 
+                                       SYNC_TASK_STACK_SIZE, NULL, 4, &sync_task_handle);
+        if (result == pdPASS) {
+            ESP_LOGI(TAG, "Sync task created successfully");
+        } else {
+            ESP_LOGE(TAG, "Failed to create sync task");
+            sync_task_handle = NULL;
+        }
+    }
+}
+
+// Start SD card upload task - only one at a time
+void start_sd_upload_task(void)
+{
+    // Don't create if already running
+    if (upload_task_handle != NULL) {
+        ESP_LOGW(TAG, "SD upload task already running");
+        return;
+    }
+    
+    ESP_LOGI(TAG, "Creating SD upload task. Free heap: %u", esp_get_free_heap_size());
+    
+    BaseType_t result = xTaskCreate(mqtt_sd_upload_task, "sd_upload_task", 
+                                   SYNC_TASK_STACK_SIZE, NULL, 5, &upload_task_handle);
+    if (result == pdPASS) {
+        ESP_LOGI(TAG, "SD upload task created successfully");
+    } else {
+        ESP_LOGE(TAG, "Failed to create SD upload task - not enough memory");
+        upload_task_handle = NULL;
     }
 }
 
 // Modified MQTT publish function with SD fallback
 void mqtt_publish_all_modbus_data(cJSON *values_object)
 {
+    if (!values_object) {
+        ESP_LOGE(TAG, "NULL values_object");
+        return;
+    }
+
     // Get timestamp
     struct tm timeinfo = getClock();
     uint64_t timestamp = mktime(&timeinfo) * 1000;
 
     // Build JSON
     cJSON *root = cJSON_CreateObject();
+    if (!root) {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
+
     cJSON_AddNumberToObject(root, "ts", timestamp);
     cJSON_AddItemToObject(root, "values", values_object);
 
     char *json_str = cJSON_PrintUnformatted(root);
+    if (!json_str) {
+        ESP_LOGE(TAG, "Failed to print JSON");
+        cJSON_Delete(root);
+        return;
+    }
 
     if (mqtt_connected && client != NULL) {
-        // Try to publish to MQTT
         int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
                                             json_str, 0, 1, 0);
         if (msg_id > 0) {
@@ -220,99 +379,93 @@ void mqtt_publish_all_modbus_data(cJSON *values_object)
             save_data_to_sd(json_str);
         }
     } else {
-        // MQTT not connected, save to SD card
         ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
         save_data_to_sd(json_str);
     }
 
     // Free memory
-    cJSON_Delete(root);
     free(json_str);
+    cJSON_Delete(root);
 }
 
-// Upload SD card data to MQTT (call this when MQTT connects)
-void upload_sd_data_to_mqtt(void)
-{
-    ESP_LOGI(TAG, "Starting SD card data upload to MQTT");
-    
-    FILE *file = fopen(DATA_FILE_PATH, "r");
-    if (!file) {
-        ESP_LOGW(TAG, "data.json not found, nothing to upload");
-        return;
-    }
+// ===== END OF SD SYNC CODE =====
+// ===== NOW REPLACE YOUR mqtt_event_handler MQTT_EVENT_CONNECTED section =====
 
-    char line[8192];
-    int line_num = 0;
-    int success_count = 0;
+// REPLACE THIS SECTION in mqtt_event_handler:
+/*
+    case MQTT_EVENT_CONNECTED:
+        ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-    // Read and publish each line
-    while (fgets(line, sizeof(line), file) != NULL) {
-        // Remove trailing newline
-        size_t len = strlen(line);
-        if (len > 0 && line[len-1] == '\n') {
-            line[len-1] = '\0';
-        }
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-        // Skip empty lines
-        if (strlen(line) == 0) {
-            continue;
-        }
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+        mqtt_connected = true;
+        process_all_files("/sdcard");
+        // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+        break;
+*/
 
-        line_num++;
+// WITH THIS:
+/*
+    case MQTT_EVENT_CONNECTED:
+        ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-        // Check if MQTT is still connected
-        if (!mqtt_connected || client == NULL) {
-            ESP_LOGW(TAG, "MQTT disconnected, stopping upload at line %d", line_num);
-            fclose(file);
-            return;
-        }
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-        // Publish the data
-        int msg_id = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", 
-                                            line, 0, 1, 0);
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
+        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         
-        if (msg_id > 0) {
-            success_count++;
-            ESP_LOGI(TAG, "Uploaded line %d/%d to MQTT (msg_id=%d)", 
-                    line_num, line_num, msg_id);
-        } else {
-            ESP_LOGW(TAG, "Failed to upload line %d", line_num);
-        }
+        mqtt_connected = true;
+        
+        // Upload any queued data from SD card
+        start_sd_upload_task();
+        
+        // Optional: keep your existing function if needed
+        // process_all_files("/sdcard");
+        break;
+*/
 
-        // Delay between publishes
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
+// ===== IN YOUR app_main() or initialization function, ADD THIS =====
 
-    fclose(file);
-
-    // Delete file after successful upload
-    if (success_count > 0 && success_count == line_num) {
-        if (remove(DATA_FILE_PATH) == 0) {
-            ESP_LOGI(TAG, "All %d records uploaded successfully! data.json deleted", success_count);
-        } else {
-            ESP_LOGE(TAG, "Failed to delete data.json after upload");
-        }
-    } else {
-        ESP_LOGW(TAG, "Partial upload: %d/%d records uploaded", success_count, line_num);
-    }
-}
-
-// Call this in your MQTT event handler when connection is established
-void on_mqtt_connected(void)
+void mqtt_init_all(void)
 {
-    mqtt_connected = true;
-    ESP_LOGI(TAG, "MQTT Connected");
+    ESP_LOGI(TAG, "Starting MQTT initialization. Free heap: %u", esp_get_free_heap_size());
     
-    // Upload any queued data from SD card
-    upload_sd_data_to_mqtt();
+    // Initialize SD card sync system (checks for previous data)
+    mqtt_sd_sync_init();
+    
+    ESP_LOGI(TAG, "After SD init. Free heap: %u", esp_get_free_heap_size());
+    
+    // Create background sync task (listens for semaphore signal)
+    start_mqtt_sync_task();
+    
+    ESP_LOGI(TAG, "After sync task. Free heap: %u", esp_get_free_heap_size());
+    
+    // Small delay to let tasks initialize
+    vTaskDelay(pdMS_TO_TICKS(500));
+    
+    // Start MQTT
+    mqtt_app_start();
 }
 
-// Call this in your MQTT event handler when disconnected
-void on_mqtt_disconnected(void)
-{
-    mqtt_connected = false;
-    ESP_LOGI(TAG, "MQTT Disconnected");
-}
+// ===== ADD TO YOUR sdkconfig file =====
+/*
+# Disable heap task tracking to save memory
+CONFIG_HEAP_TASK_TRACKING=n
+
+# Reduce MQTT buffer sizes if needed
+CONFIG_MQTT_BUFFER_SIZE=1024
+
+# Optimize FreeRTOS memory
+CONFIG_FREERTOS_ENABLE_STATIC_ALLOCATION=n
+*/
 
 esp_mqtt_client_handle_t client;
 SemaphoreHandle_t fault_mutex;  // Add this line
