@@ -31,19 +31,6 @@
 
 static const char *TAG = "main";
 
-void memory_cleanup_task(void *pvParameters)
-{
-    while (1) {
-        vTaskDelay(pdMS_TO_TICKS(1000));  // Delay for 1 second
-        
-        uint32_t free_memory = esp_get_free_heap_size();
-        uint32_t min_free = esp_get_minimum_free_heap_size();
-        
-        ESP_LOGD(TAG, "[MEMORY] Current free: %" PRIu32 " bytes | Min free: %" PRIu32 " bytes",
-                 free_memory, min_free);
-    }
-}
-
 void app_main(void)
 {
     ESP_LOGI(TAG, "[APP] Startup..");
