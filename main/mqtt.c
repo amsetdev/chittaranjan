@@ -727,9 +727,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         mqtt_connected = true;
-         mqtt_sync_init();
-        //process_all_files("/sdcard");
-        //xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 2168, "/sdcard", 7, NULL);
+        //mqtt_sync_init();
+        // process_all_files("/sdcard");
+        // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 2168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -1225,9 +1225,7 @@ void mqtt_app_start(void)
         },
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
-            .last_will.msg = "offline",
-            .last_will.qos = 2,
-            .last_will.retain = 0
+            .last_will.msg = "offline"
         }
     };
 
