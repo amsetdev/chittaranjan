@@ -52,7 +52,7 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 5.5.0
+    version: 5.3.1
   lioff/ds3231:
     component_hash: 4d86b7788c78afac3e21b80688de796a96a7d60b0547ce1c04ae5ae3529ac50f
     dependencies:
