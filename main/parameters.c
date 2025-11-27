@@ -26,7 +26,7 @@
 #include "wifi.h"
 #include "cJSON.h"
 #include "mqtt.h"
-
+#include <inttypes.h>
 // Add the TAG definition here
 static const char *TAG = "parameters";
 
@@ -85,15 +85,16 @@ void parameters_init(void){
                 }
                 
                 // Initialize modbus only if parameters were loaded successfully
-                // ESP_LOGI(TAG, "Initializing Modbus...");
-                // ESP_ERROR_CHECK(master_init());
-                // xTaskCreate(modbus_call, "modbus_call", 4096, NULL, 10, NULL);
-                // ESP_LOGI(TAG, "Modbus task started");
-                // ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size()); 
-                
+                ESP_LOGI(TAG, "Initializing Modbus...");
+                ESP_ERROR_CHECK(master_init());
+                xTaskCreate(modbus_call, "modbus_call", 4096, NULL, 10, NULL);
+                ESP_LOGI(TAG, "Modbus task started");
+                ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
+
+               // mqtt_sync_init()
                 // Create tasks with optimized stack sizes
-                // xTaskCreate(publish_data, "publish_data", 6144, NULL, 7, NULL); // Reduced from 7168
-                // xTaskCreate(fault_task, "FaultCheckTask", 3072, NULL, 1, NULL); // Reduced from 4096
+                //  xTaskCreate(publish_data, "publish_data", 2144, NULL, 7, NULL); // Reduced from 7168
+                //  xTaskCreate(fault_task, "FaultCheckTask", 2072, NULL, 1, NULL); // Reduced from 4096
                 
             }
         }

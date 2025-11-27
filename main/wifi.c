@@ -18,6 +18,8 @@
 #include "wifi.h"
 
 #define EXAMPLE_ESP_MAXIMUM_RETRY 10
+#define RECONNECT_TASK_PRIORITY 2
+#define RECONNECT_INTERVAL_MS 2000
 
 #if CONFIG_ESP_WPA3_SAE_PWE_HUNT_AND_PECK
 #define ESP_WIFI_SAE_MODE WPA3_SAE_PWE_HUNT_AND_PECK
@@ -53,28 +55,65 @@ static int s_retry_num = 0;
 
 /* FreeRTOS event group to signal when we are connected*/
 EventGroupHandle_t s_wifi_event_group;
-volatile bool wifi_connected  = false;
+volatile bool wifi_connected = false;
+volatile bool wifi_reconnect_enabled = false;
+TaskHandle_t wifi_reconnect_task_handle = NULL;
+
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT BIT1
 
-unsigned visitor_count = 0; // Static or global variable
+unsigned visitor_count = 0;
+
+// WiFi Reconnection Task
+void wifi_reconnect_task(void *pvParameters)
+{
+    ESP_LOGI(TAG, "WiFi reconnect task started");
+    
+    while (wifi_reconnect_enabled) {
+        // Check if WiFi is disconnected
+        if (!wifi_connected) {
+            ESP_LOGI(TAG, "WiFi disconnected. Attempting to reconnect...");
+            esp_wifi_connect();
+        }
+        
+        // Wait 2 seconds before next attempt
+        vTaskDelay(RECONNECT_INTERVAL_MS / portTICK_PERIOD_MS);
+    }
+    
+    ESP_LOGI(TAG, "WiFi reconnect task stopped");
+    wifi_reconnect_task_handle = NULL;
+    vTaskDelete(NULL);
+}
+
+// Start the WiFi reconnection task
+void start_wifi_reconnect_task(void)
+{
+    if (wifi_reconnect_task_handle == NULL) {
+        wifi_reconnect_enabled = true;
+        xTaskCreate(wifi_reconnect_task, "wifi_reconnect", 2048, NULL, RECONNECT_TASK_PRIORITY, &wifi_reconnect_task_handle);
+        ESP_LOGI(TAG, "WiFi reconnect task created");
+    }
+}
+
+// Stop the WiFi reconnection task
+void stop_wifi_reconnect_task(void)
+{
+    wifi_reconnect_enabled = false;
+    if (wifi_reconnect_task_handle != NULL) {
+        vTaskDelete(wifi_reconnect_task_handle);
+        wifi_reconnect_task_handle = NULL;
+        ESP_LOGI(TAG, "WiFi reconnect task stopped");
+    }
+}
 
 void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data)
 {
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED)
     {
-        if (s_retry_num < EXAMPLE_ESP_MAXIMUM_RETRY)
-        {
-            esp_wifi_connect();
-            s_retry_num++;
-            ESP_LOGI(TAG, "Retry to connect to the AP (%d/%d)", s_retry_num, EXAMPLE_ESP_MAXIMUM_RETRY);
-        }
-        else
-        {
-            ESP_LOGI(TAG, "Failed to connect after %d attempts", EXAMPLE_ESP_MAXIMUM_RETRY);
-            xEventGroupSetBits(s_wifi_event_group, WIFI_FAIL_BIT);
-        }
+        wifi_connected = false;
+        ESP_LOGI(TAG, "WiFi disconnected. Starting reconnection task...");
+        start_wifi_reconnect_task();
     }
     else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START)
     {
@@ -86,6 +125,11 @@ void wifi_event_handler(void *arg, esp_event_base_t event_base,
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
         ESP_LOGI(TAG, "Got IP:" IPSTR, IP2STR(&event->ip_info.ip));
         s_retry_num = 0;
+        wifi_connected = true;
+        
+        // Stop reconnection task when connected
+        stop_wifi_reconnect_task();
+        
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
         
         // Start mDNS service when connected
@@ -212,8 +256,7 @@ void read_wifi_config_from_nvs() {
     nvs_close(nvs_handle);
 }
 
-
-    void erase_nvs_flash() {
+void erase_nvs_flash() {
     esp_err_t err = nvs_flash_erase();
     if (err == ESP_OK) {
         ESP_LOGI("NVS", "NVS flash erased successfully.");
@@ -274,21 +317,23 @@ void wifi_init_sta(void)
             ESP_LOGI(TAG, "Connected to AP successfully");
         } else if (bits & WIFI_FAIL_BIT) {
             ESP_LOGI(TAG, "Failed to connect to AP");
-            // Optionally retry connection
-            esp_wifi_connect();
         } else {
             ESP_LOGE(TAG, "WiFi connection timeout");
-            // Optionally retry connection
-            esp_wifi_connect();
         }
         
     } else {
         ESP_LOGE(TAG, "No WiFi credentials found in NVS. Please configure WiFi credentials via UART.");
-        // You might want to implement a fallback to AP mode here
     }
 }
 
+static bool mdns_initialized = false;
+
 void start_mdns_service(void) {
+    if (mdns_initialized) {
+        ESP_LOGI(TAG, "mDNS service already initialized");
+        return;
+    }
+    
     // Initialize mDNS
     esp_err_t err = mdns_init();
     if (err) {
@@ -304,7 +349,13 @@ void start_mdns_service(void) {
         {"path", "/"}
     };
     
-    ESP_ERROR_CHECK(mdns_service_add("ESP32-WebServer", "_http", "_tcp", 80, serviceTxtData, 2));
+    err = mdns_service_add("ESP32-WebServer", "_http", "_tcp", 80, serviceTxtData, 2);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to add mDNS service: %s", esp_err_to_name(err));
+        return;
+    }
+    
+    mdns_initialized = true;
     ESP_LOGI(TAG, "mDNS service started: esp32-device.local");
 }
 
@@ -359,7 +410,6 @@ void wifi_init()
         ESP_LOGW(TAG, "No Wi-Fi credentials found in NVS. Device will not connect to WiFi.");
         ESP_LOGW(TAG, "Please send WiFi credentials via UART in the format:");
         ESP_LOGW(TAG, "{\"wifi\": {\"ssid\": \"YOUR_SSID\", \"password\": \"YOUR_PASSWORD\"}, ...}");
-        // You might want to implement a fallback to AP mode here
     }
 }
 

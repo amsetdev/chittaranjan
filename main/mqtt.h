@@ -17,6 +17,7 @@ void telemetry_publish(char *data);
 void attribute_publish(char *data);
 void publish_data(void *pvParameters);
 void send_rpc_response(uint8_t cid, uint16_t request_id);
-
+void mqtt_sync_init(void);
+void trigger_mqtt_sync(void);
 
 #endif // MQTT_H

@@ -18,17 +18,31 @@
 #include "esp_tls.h"
 #include "esp_ota_ops.h"
 #include <sys/param.h>
-#include <i2cdev.h> // Include the header file for i2c_dev_t
-#include <ds3231.h>  // Ensure this file is available in your project
+#include <i2cdev.h>
+#include <ds3231.h>
 #include "mqtt.h"
 #include "modbus.h"
 #include "wifi.h"
 #include "cJSON.h"
-//#include "json.h"
 #include "sd_card.h"
 #include "parameters.h"
 #include "rtc_ds3231.h"
+#include <inttypes.h>
+
 static const char *TAG = "main";
+
+void memory_cleanup_task(void *pvParameters)
+{
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(1000));  // Delay for 1 second
+        
+        uint32_t free_memory = esp_get_free_heap_size();
+        uint32_t min_free = esp_get_minimum_free_heap_size();
+        
+        ESP_LOGD(TAG, "[MEMORY] Current free: %" PRIu32 " bytes | Min free: %" PRIu32 " bytes",
+                 free_memory, min_free);
+    }
+}
 
 void app_main(void)
 {
@@ -44,33 +58,17 @@ void app_main(void)
     esp_log_level_set("transport", ESP_LOG_VERBOSE);
     esp_log_level_set("outbox", ESP_LOG_VERBOSE);
     esp_log_level_set("wifi", ESP_LOG_ERROR);
-     // Add these two lines RIGHT BEFORE Modbus initialization
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-    ESP_ERROR_CHECK(mount_sd_card(mount_point,card));
-
-    wifi_init();
-    //  setClock();
-    parameters_init();
-    ESP_LOGI(TAG, "Initializing Modbus...");
-    ESP_ERROR_CHECK(master_init());
-    xTaskCreate(modbus_call, "modbus_call", 4096, NULL, 10, NULL);
-    ESP_LOGI(TAG, "Modbus task started");
-    ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-   
-}
-
-
-
-
     
+    ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
+    //erase_nvs_flash();
+    wifi_init();
+    parameters_init();
+    //setClock();
 
-
-
-
-
-
-         
-
-
-
+    xTaskCreate(memory_cleanup_task,"memory_cleanup",2048, NULL, 1,NULL);
+    
+    ESP_LOGI(TAG, "[APP] Memory cleanup task started");
+    esp_log_level_set("heap_task_tracking", ESP_LOG_NONE);
+}

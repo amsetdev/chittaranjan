@@ -6,7 +6,7 @@
 
 #include "driver/i2c.h"
 #include "esp_log.h"
-
+#include <inttypes.h>
 #include "i2cdev.h"
 
 #define TAG "I2CDEV"

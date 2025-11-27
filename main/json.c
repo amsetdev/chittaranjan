@@ -15,7 +15,7 @@
 #include "wifi.h"
 #include <stdbool.h>
 #include <time.h>
-
+#include <inttypes.h>
 static const char *TAG = "json";
 
 // Add missing declarations
@@ -480,11 +480,11 @@ bool fault_check()
         preOH = oh;
         
         // Generate JSON string
-        char *json_string = cJSON_PrintUnformatted(root);
-        if (json_string)
+        char *json_str = cJSON_PrintUnformatted(root);
+        if (json_str)
         {
-            telemetry_publish(json_string);
-            free(json_string);
+            telemetry_publish(json_str);
+            free(json_str);
         }
         else
         {
