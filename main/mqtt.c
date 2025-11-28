@@ -490,63 +490,118 @@ void mqtt_sync_init(void)
 
 }
 
-// Improved MQTT publish with SD fallback
-void mqtt_publish_all_modbus_data(cJSON *values_object)
+// Task parameters structure (add near the top with other static variables)
+typedef struct {
+    cJSON *root;
+    char *json_str;
+    uint64_t timestamp;
+    bool data_ready;
+} mqtt_publish_params_t;
+
+// Global variable to hold current data
+static mqtt_publish_params_t mqtt_data = {
+    .root = NULL,
+    .json_str = NULL,
+    .timestamp = 0,
+    .data_ready = false
+};
+
+void mqtt_publish_task(void *pvParameters)
 {
-    struct tm timeinfo = getClock();
-    uint64_t timestamp = mktime(&timeinfo) * 1000;
-
-    if (timeinfo.tm_min % 5 == 0) {
-        if (!values_object) {
-            ESP_LOGE(TAG, "NULL values_object");
-            return;
-        }
-
-        cJSON *root = cJSON_CreateObject();
-        if (!root) {
-            ESP_LOGE(TAG, "Failed to create JSON object");
-            return;
-        }
-
-        cJSON_AddNumberToObject(root, "ts", timestamp);
-        cJSON_AddItemToObject(root, "values", values_object);
-
-        char *json_str = cJSON_PrintUnformatted(root);
-        if (!json_str) {
-            ESP_LOGE(TAG, "Failed to print JSON");
-            cJSON_Delete(root);
-            return;
-        }
-
-        if (mqtt_connected && client != NULL) {
-            int msg_id = esp_mqtt_client_publish(
-                client, 
-                "v1/devices/me/telemetry", 
-                json_str, 
-                0, 
-                1, 
-                0
-            );
+    ESP_LOGI(TAG, "MQTT publish task started");
+    
+    while (1) {
+        struct tm timeinfo = getClock();
+        
+        // Check if it's time to publish (every 5 minutes: 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55)
+        if ((timeinfo.tm_min % 5 == 0) && (last_sent_minute != timeinfo.tm_min)) {
             
-            if (msg_id > 0) {
-                ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
+            if (mqtt_data.data_ready && mqtt_data.json_str != NULL) {
+                
+                if (mqtt_connected && client != NULL) {
+                    int msg_id = esp_mqtt_client_publish(
+                        client, 
+                        "v1/devices/me/telemetry", 
+                        mqtt_data.json_str, 
+                        0, 
+                        1, 
+                        0
+                    );
+                    
+                    if (msg_id > 0) {
+                        ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", 
+                                msg_id, mqtt_data.timestamp);
+                    } else {
+                        ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
+                        save_data_to_sd(mqtt_data.json_str, mqtt_data.timestamp);
+                    }
+                } else {
+                    ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
+                    save_data_to_sd(mqtt_data.json_str, mqtt_data.timestamp);
+                }
+                
+                // Trigger sync after publishing
+                mqtt_sync_init();
+                
             } else {
-                ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
-                save_data_to_sd(json_str, timestamp);
+                ESP_LOGW(TAG, "No data ready to publish at minute %d", timeinfo.tm_min);
             }
-        } else {
-            ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
-            save_data_to_sd(json_str, timestamp);
+            
+            last_sent_minute = timeinfo.tm_min;
         }
-
-        free(json_str);
-        cJSON_Delete(root);
-    } else {
-        // Trigger sync when appropriate
-        mqtt_sync_init();
+        
+        // Check every 30 seconds to catch the 5-minute mark
+        vTaskDelay(pdMS_TO_TICKS(30000));
     }
 }
 
+void mqtt_prepare_data(cJSON *values_object)
+{
+    if (!values_object) {
+        ESP_LOGE(TAG, "NULL values_object");
+        return;
+    }
+    
+    // Free old data if exists
+    if (mqtt_data.json_str != NULL) {
+        free(mqtt_data.json_str);
+        mqtt_data.json_str = NULL;
+    }
+    
+    if (mqtt_data.root != NULL) {
+        cJSON_Delete(mqtt_data.root);
+        mqtt_data.root = NULL;
+    }
+    
+    // Create new JSON with current timestamp
+    struct tm timeinfo = getClock();
+    mqtt_data.timestamp = mktime(&timeinfo) * 1000;
+    
+    mqtt_data.root = cJSON_CreateObject();
+    if (!mqtt_data.root) {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
+    
+    cJSON_AddNumberToObject(mqtt_data.root, "ts", mqtt_data.timestamp);
+    cJSON_AddItemToObject(mqtt_data.root, "values", values_object);
+    
+    mqtt_data.json_str = cJSON_PrintUnformatted(mqtt_data.root);
+    if (!mqtt_data.json_str) {
+        ESP_LOGE(TAG, "Failed to print JSON");
+        cJSON_Delete(mqtt_data.root);
+        mqtt_data.root = NULL;
+        return;
+    }
+    
+    mqtt_data.data_ready = true;
+    ESP_LOGI(TAG, "Data prepared for next publish cycle (ts=%llu)", mqtt_data.timestamp);
+}
+
+void mqtt_publish_all_modbus_data(cJSON *values_object)
+{
+    mqtt_prepare_data(values_object);
+}
 
 //ONLY FOR SC_CARD TESTING
 // // SD Card Testing Function - Saves file every 5 seconds in a loop
