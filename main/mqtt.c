@@ -514,7 +514,7 @@ void mqtt_publish_task(void *pvParameters)
         struct tm timeinfo = getClock();
         
         // Check if it's time to publish (every 5 minutes: 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55)
-        if ((timeinfo.tm_min % 5 == 0) && (last_sent_minute != timeinfo.tm_min)) {
+        if (last_sent_minute != timeinfo.tm_min){
             
             if (mqtt_data.data_ready && mqtt_data.json_str != NULL) {
                 
@@ -1250,46 +1250,46 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     }
 }
 
-// void mqtt_app_start(void)
-// {
-//     const esp_mqtt_client_config_t mqtt_cfg = {
-//         .broker = {
-//             .address.uri = "mqtts://thingsboard.cloud:8883",
-//             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
-//         },
-//         .credentials = {
-//             .username = "AnYBjBFCMAyNkDEeBHpp" 
-//         },
-//     };
-//     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-//     client = esp_mqtt_client_init(&mqtt_cfg);
-//     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
-//     esp_mqtt_client_start(client);
-// }
-
 void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
+            .address.uri = "mqtts://thingsboard.cloud:8883",
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "prasad",
-            .authentication.password = "prasad#12$A"
+            .username = "AnYBjBFCMAyNkDEeBHpp" 
         },
-        .session = {
-            .last_will.topic = "/oneM2M/req/irn/willMessage/json",
-            .last_will.msg = "offline"
-        }
     };
-
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
+
+// void mqtt_app_start(void)
+// {
+//     const esp_mqtt_client_config_t mqtt_cfg = {
+//         .broker = {
+//             .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
+//             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
+//         },
+//         .credentials = {
+//             .username = "prasad",
+//             .authentication.password = "prasad#12$A"
+//         },
+//         .session = {
+//             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
+//             .last_will.msg = "offline"
+//         }
+//     };
+
+//     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
+
+//     client = esp_mqtt_client_init(&mqtt_cfg);
+//     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
+//     esp_mqtt_client_start(client);
+// }
 
 
 // Task to read Modbus addresses and update is_fault

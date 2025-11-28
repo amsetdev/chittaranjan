@@ -24,51 +24,72 @@
 #include "uart.h"
 #include "modbus.h"
 #include "mqtt.h"
+
 static const char *TAG = "uart_events";
 
-// Changed from UART_NUM_1 to UART_NUM_0
 #define EX_UART_NUM UART_NUM_0
-#define PATTERN_CHR_NUM (10) /*!< Set the number of consecutive and identical characters received by receiver which defines a UART pattern*/
-// Changed pins from 16,17 to 1,3 for UART0
 #define UART_TX_PIN 1
 #define UART_RX_PIN 3
 
-#define BUF_SIZE (10240)
-#define RD_BUF_SIZE (BUF_SIZE)
-#define JSON_BUF_SIZE 10240
+// Increased buffer sizes for large JSON
+#define BUF_SIZE (20480)
+#define RD_BUF_SIZE (4096)
+#define JSON_BUF_SIZE (24576)  // 24KB for large JSON
+
 static QueueHandle_t uart0_queue;
 
-char *combined_data = NULL;
-size_t combined_len = 0;
+// Global variables
+typedef struct {
+    char *buffer;
+    size_t buffer_size;
+    size_t data_received;
+    bool reception_complete;
+} json_receiver_t;
+
+static json_receiver_t json_receiver = {0};
+
 mb_parameter_descriptor_t *device_parameters = NULL;
-own_mb_parameter_descriptor_t *device_parameters_copy = NULL;
 own_mb_parameter_descriptor_t *own_device_parameters = NULL;
 static uint8_t holding_counter = 0;
 static uint8_t input_counter = 0;
 static uint8_t coil_counter = 0;
 static uint8_t mb_slave_addr = 1;
 uint16_t num_device_parameters;
-volatile bool exit_task = false;
 
-cJSON *item, *label, *register_type, *address, *unit, *data, *slave_id, *holdings, *inputs;
-uint8_t holding_arr[3] = {0}; // Initialize to zero
-uint8_t input_arr[3] = {0};   // Initialize to zero
-uint8_t coils_num = 0;        // Initialize to zero
-// static MyParameters_t ucParameterToPass;  // Static ensures persistence
+uint8_t holding_arr[3] = {0};
+uint8_t input_arr[3] = {0};
+uint8_t coils_num = 0;
 
-// Function to save WiFi credentials to NVS
+// Function declarations
+esp_err_t save_wifi_credentials(const char* ssid, const char* password);
+esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t *params, size_t count);
+esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters);
+bool is_data_stored(void);
+void modbus_call(void *pvParameters);
+void uart_deinit(void);
+static inline mb_param_type_t register_type_fun(const char *type);
+static inline mb_descr_type_t param_type(const char *type);
+static inline int param_size(const char *type);
+static inline int register_size(const char *type);
+static inline mb_param_perms_t access_perms(void);
+static inline uint16_t params_offset(const char *type, uint8_t holding_counter, uint8_t input_counter, uint8_t coil_counter);
+static void process_json_data(char *json_data, size_t json_len);
+static void handle_uart_data(uint8_t *data, size_t len);
+static void uart_event_task(void *pvParameters);
+void uart_init(void);
+void send_uart(char *data, int len);
+
+// Save WiFi credentials to NVS
 esp_err_t save_wifi_credentials(const char* ssid, const char* password) {
     nvs_handle_t my_handle;
     esp_err_t err;
     
-    // Open NVS namespace for WiFi credentials
     err = nvs_open("wifi_creds", NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error opening NVS for WiFi credentials: %s", esp_err_to_name(err));
         return err;
     }
     
-    // Save SSID
     err = nvs_set_str(my_handle, "ssid", ssid);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error saving SSID: %s", esp_err_to_name(err));
@@ -76,7 +97,6 @@ esp_err_t save_wifi_credentials(const char* ssid, const char* password) {
         return err;
     }
     
-    // Save Password
     err = nvs_set_str(my_handle, "password", password);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error saving password: %s", esp_err_to_name(err));
@@ -84,7 +104,6 @@ esp_err_t save_wifi_credentials(const char* ssid, const char* password) {
         return err;
     }
     
-    // Commit changes
     err = nvs_commit(my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error committing WiFi credentials: %s", esp_err_to_name(err));
@@ -93,11 +112,13 @@ esp_err_t save_wifi_credentials(const char* ssid, const char* password) {
     }
     
     nvs_close(my_handle);
-    ESP_LOGI(TAG, "WiFi credentials saved successfully: SSID='%s', Password length: %d", ssid, strlen(password));
+    ESP_LOGI(TAG, "WiFi credentials saved successfully");
     return ESP_OK;
 }
 
-esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t *params, size_t count) {
+// Store device parameters in NVS
+esp_err_t store_device_parameters(const char *namespace, const char *key, 
+                                 own_mb_parameter_descriptor_t *params, size_t count) {
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open(namespace, NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
@@ -113,7 +134,7 @@ esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb
         return err;
     }
     
-    // Store coils_num
+    // Store counters and arrays
     err = nvs_set_u8(my_handle, "coils_num", coils_num);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing coils_num: %s", esp_err_to_name(err));
@@ -121,32 +142,36 @@ esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb
         return err;
     }
     
-    // Store holding_arr
-    err = nvs_set_blob(my_handle, "holding", holding_arr, 3 * sizeof(uint8_t));
+    err = nvs_set_blob(my_handle, "holding_arr", holding_arr, sizeof(holding_arr));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing holding_arr: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
     
-    // Store input_arr
-    err = nvs_set_blob(my_handle, "input", input_arr, 3 * sizeof(uint8_t));
+    err = nvs_set_blob(my_handle, "input_arr", input_arr, sizeof(input_arr));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing input_arr: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
     
-    // Set the flag to indicate that data is stored
+    err = nvs_set_u16(my_handle, "num_params", num_device_parameters);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error storing num_params: %s", esp_err_to_name(err));
+        nvs_close(my_handle);
+        return err;
+    }
+    
+    // Set data stored flag
     uint8_t flag = 1;
-    err = nvs_set_u8(my_handle, "flag", flag);
+    err = nvs_set_u8(my_handle, "data_stored", flag);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing flag: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
     
-    // Commit all changes
     err = nvs_commit(my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error committing NVS: %s", esp_err_to_name(err));
@@ -159,7 +184,9 @@ esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb
     return ESP_OK;
 }
 
-esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters) {
+// Load device parameters from NVS
+esp_err_t load_device_parameters(const char *namespace, const char *key, 
+                                own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters) {
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open(namespace, NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
@@ -169,14 +196,14 @@ esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_
     
     // Check if data exists
     uint8_t flag;
-    err = nvs_get_u8(my_handle, "flag", &flag);
+    err = nvs_get_u8(my_handle, "data_stored", &flag);
     if (err != ESP_OK || flag != 1) {
-        ESP_LOGE(TAG, "No valid data found in NVS: %s", esp_err_to_name(err));
+        ESP_LOGI(TAG, "No valid data found in NVS");
         nvs_close(my_handle);
         return ESP_ERR_NVS_NOT_FOUND;
     }
     
-    // Get device parameters size
+    // Get device parameters
     size_t required_size = 0;
     err = nvs_get_blob(my_handle, key, NULL, &required_size);
     if (err != ESP_OK) {
@@ -193,7 +220,6 @@ esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_
         return ESP_ERR_NO_MEM;
     }
     
-    // Read device parameters
     err = nvs_get_blob(my_handle, key, *params, &required_size);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read device parameters: %s", esp_err_to_name(err));
@@ -203,9 +229,9 @@ esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_
         return err;
     }
     
-    // Read holding_arr
-    size_t holding_size = 3 * sizeof(uint8_t);
-    err = nvs_get_blob(my_handle, "holding", holding_arr, &holding_size);
+    // Load counters and arrays
+    size_t arr_size = sizeof(holding_arr);
+    err = nvs_get_blob(my_handle, "holding_arr", holding_arr, &arr_size);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read holding_arr: %s", esp_err_to_name(err));
         free(*params);
@@ -213,10 +239,9 @@ esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_
         nvs_close(my_handle);
         return err;
     }
-
-    // Read input_arr
-    size_t input_size = 3 * sizeof(uint8_t);
-    err = nvs_get_blob(my_handle, "input", input_arr, &input_size);
+    
+    arr_size = sizeof(input_arr);
+    err = nvs_get_blob(my_handle, "input_arr", input_arr, &arr_size);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read input_arr: %s", esp_err_to_name(err));
         free(*params);
@@ -224,8 +249,7 @@ esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_
         nvs_close(my_handle);
         return err;
     }
-
-    // Read coils_num
+    
     err = nvs_get_u8(my_handle, "coils_num", &coils_num);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read coils_num: %s", esp_err_to_name(err));
@@ -235,682 +259,442 @@ esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_
         return err;
     }
     
-    // Debug prints
-    ESP_LOGI(TAG, "holding_arr loaded: %d, %d, %d", holding_arr[0], holding_arr[1], holding_arr[2]);
-    ESP_LOGI(TAG, "input_arr loaded: %d, %d, %d", input_arr[0], input_arr[1], input_arr[2]);
-    ESP_LOGI(TAG, "coils_num loaded: %d", coils_num);
-    ESP_LOGI(TAG, "num_device_parameters loaded: %d", *num_device_parameters);
-    
     nvs_close(my_handle);
+    ESP_LOGI(TAG, "Device parameters loaded successfully from NVS");
     return ESP_OK;
 }
 
-bool is_data_stored() {
+// Check if data is stored in NVS
+bool is_data_stored(void) {
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open("storage", NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Error opening NVS in is_data_stored: %s", esp_err_to_name(err));
+        ESP_LOGE(TAG, "Error opening NVS: %s", esp_err_to_name(err));
         return false;
     }
 
     uint8_t flag;
-    err = nvs_get_u8(my_handle, "flag", &flag);
-    if (err != ESP_OK) {
-        ESP_LOGI(TAG, "Data not present in NVS: %s", esp_err_to_name(err));
-        nvs_close(my_handle);
-        return false;
-    }
-    
+    err = nvs_get_u8(my_handle, "data_stored", &flag);
     nvs_close(my_handle);
-    ESP_LOGI(TAG, "Data stored flag: %d", flag);
-    return (flag > 0);
+    
+    return (err == ESP_OK && flag == 1);
 }
 
-void modbus_call(void *pvParameters)
-{   
-    ESP_LOGI(TAG, "modbus_call() started");
-    while (1)
-    {
+// Modbus polling task
+void modbus_call(void *pvParameters) {
+    ESP_LOGI(TAG, "modbus_call task started");
+    
+    while (1) {
         cJSON *values_object = cJSON_CreateObject();
-        
-        // readings coils
-        ESP_LOGI(TAG, "coils_num: %d", coils_num);
-        for(size_t i = 0; i < coils_num; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_coil(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
-            // Add to values object instead of publishing immediately
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+        if (values_object == NULL) {
+            ESP_LOGE(TAG, "Failed to create JSON object for modbus data");
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            continue;
         }
         
-        ESP_LOGI(TAG, "holding_arr[0]: %d", holding_arr[0]);
-        // readings holding registers ints
-        for(size_t i = coils_num; i < coils_num + holding_arr[0]; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_holding_register(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
+        // Read coils
+        for (size_t i = 0; i < coils_num && i < num_device_parameters; i++) {
+            float value = master_read_coil(device_parameters[i].cid);
             const char *param_name = device_parameters[i].param_key;
             cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+            vTaskDelay(pdMS_TO_TICKS(100));
         }
         
-        // readings holding registers floats
-        ESP_LOGI(TAG, "holding_arr[1]: %d", holding_arr[1]);
-        for(size_t i = coils_num + holding_arr[0]; i < coils_num + holding_arr[0] + holding_arr[1]; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_holding_register_float(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
+        // Read holding registers
+        size_t holding_start = coils_num;
+        size_t holding_end = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2];
+        
+        for (size_t i = holding_start; i < holding_end && i < num_device_parameters; i++) {
+            float value;
+            if (i < coils_num + holding_arr[0]) {
+                value = master_read_holding_register(device_parameters[i].cid);
+            } else if (i < coils_num + holding_arr[0] + holding_arr[1]) {
+                value = master_read_holding_register_float(device_parameters[i].cid);
+            } else {
+                value = master_read_holding_register(device_parameters[i].cid);
+            }
+            
             const char *param_name = device_parameters[i].param_key;
             cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+            vTaskDelay(pdMS_TO_TICKS(100));
         }
         
-        // readings holding registers double ints
-        ESP_LOGI(TAG, "holding_arr[2]: %d", holding_arr[2]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1]; i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2]; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_holding_register(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
+        // Read input registers
+        size_t input_start = holding_end;
+        size_t input_end = input_start + input_arr[0] + input_arr[1] + input_arr[2];
+        
+        for (size_t i = input_start; i < input_end && i < num_device_parameters; i++) {
+            float value;
+            if (i < input_start + input_arr[0]) {
+                value = master_read_holding_register(device_parameters[i].cid);
+            } else if (i < input_start + input_arr[0] + input_arr[1]) {
+                value = master_read_holding_register_float(device_parameters[i].cid);
+            } else {
+                value = master_read_holding_register(device_parameters[i].cid);
+            }
+            
             const char *param_name = device_parameters[i].param_key;
             cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
+            vTaskDelay(pdMS_TO_TICKS(100));
         }
         
-        // readings input registers ints
-        ESP_LOGI(TAG, "input_arr[0]: %d", input_arr[0]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2]; 
-            i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0]; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_holding_register(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
-        }
-        
-        // readings input registers floats
-        ESP_LOGI(TAG, "input_arr[1]: %d", input_arr[1]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0]; 
-            i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1]; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_holding_register_float(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
-        }
-        
-        // readings input registers double ints
-        ESP_LOGI(TAG, "input_arr[2]: %d", input_arr[2]);
-        for(size_t i = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1]; 
-            i < coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2] + input_arr[0] + input_arr[1] + input_arr[2]; i++)
-        {
-            ESP_LOGI(TAG, "Reading data for CID: %d", device_parameters[i].cid);
-            int cid = device_parameters[i].cid;
-            float value = master_read_holding_register(cid);
-            ESP_LOGI(TAG, "Value: %f", value);
-
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-
-            vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
-        }
-        
-        // Publish all collected data at once
+        // Publish all collected data
         mqtt_publish_all_modbus_data(values_object);
         
-        vTaskDelay(pdMS_TO_TICKS(1000)); // Delay before next full cycle
-    } 
-    ESP_LOGI(TAG, "modbus_call() exited");
+        vTaskDelay(pdMS_TO_TICKS(5000)); // Wait 5 seconds before next cycle
+    }
 }
 
-void uart_deinit(void)
-{
-    ESP_LOGI(TAG, "uart_deinit() called");
-
-    if (combined_data == NULL)
-    {   
-        ESP_LOGI(TAG, "combined_data is NULL");
+// UART deinitialization
+void uart_deinit(void) {
+    ESP_LOGI(TAG, "Deinitializing UART");
+    
+    // Free JSON receiver resources
+    if (json_receiver.buffer != NULL) {
+        free(json_receiver.buffer);
+        json_receiver.buffer = NULL;
     }
-
-    // Delete UART driver
+    
+    json_receiver.buffer_size = 0;
+    json_receiver.data_received = 0;
+    json_receiver.reception_complete = false;
+    
     esp_err_t err = uart_driver_delete(EX_UART_NUM);
-    if (err == ESP_OK)
-    {
-        ESP_LOGI("Deinit", "UART%d deinitialized successfully", EX_UART_NUM);
-    }
-    else
-    {
-        ESP_LOGE("Deinit", "Failed to deinitialize UART%d, error: %d", EX_UART_NUM, err);
-    } 
-}
-
-static inline mb_param_type_t register_type_fun(char *type)
-{
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0)
-    {
-        return MB_PARAM_HOLDING;
-    }
-    else if (strcmp(type, "MB_PARAM_INPUT") == 0)
-    {
-        return MB_PARAM_INPUT;
-    }
-    else if (strcmp(type, "MB_PARAM_COIL") == 0)
-    {
-        return MB_PARAM_COIL;
-    }
-    else if (strcmp(type, "MB_PARAM_DISCRETE") == 0)
-    {
-        return MB_PARAM_DISCRETE;
-    }
-    else if (strcmp(type, "MB_PARAM_COUNT") == 0)
-    {
-        return MB_PARAM_COUNT;
-    }
-    else
-    {
-        return MB_PARAM_UNKNOWN;
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "UART deinitialized successfully");
+    } else {
+        ESP_LOGE(TAG, "Failed to deinitialize UART: %s", esp_err_to_name(err));
     }
 }
 
-static inline const char *register_offset(const char *type, uint8_t holding_counter, uint8_t input_counter)
-{
-    static char result[32]; // Static buffer to hold the result (must be large enough)
-
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0)
-    {
-        snprintf(result, sizeof(result), "holding_data%d", holding_counter - 1);
-        return result;
-    }
-    else if (strcmp(type, "MB_PARAM_INPUT") == 0)
-    {
-        snprintf(result, sizeof(result), "input_data%d", input_counter - 1);
-        return result;
-    }
-    else
-    {
-        return NULL;
-    }
+// Helper functions for register type conversion
+static inline mb_param_type_t register_type_fun(const char *type) {
+    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return MB_PARAM_HOLDING;
+    if (strcmp(type, "MB_PARAM_INPUT") == 0) return MB_PARAM_INPUT;
+    if (strcmp(type, "MB_PARAM_COIL") == 0) return MB_PARAM_COIL;
+    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return MB_PARAM_DISCRETE;
+    return MB_PARAM_UNKNOWN;
 }
 
-static inline mb_descr_type_t param_type(const char *type){
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0)
-    {
-        return PARAM_TYPE_FLOAT;
-    }
-    else if (strcmp(type, "MB_PARAM_INPUT") == 0)
-    {
-        return PARAM_TYPE_FLOAT;
-    }
-    else if (strcmp(type, "MB_PARAM_COIL") == 0)
-    {
-        return PARAM_TYPE_U8;
-    }
-    else if (strcmp(type, "MB_PARAM_DISCRETE") == 0)
-    {
-        return PARAM_TYPE_U8;
-    }
-    return 0;
+static inline mb_descr_type_t param_type(const char *type) {
+    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return PARAM_TYPE_FLOAT;
+    if (strcmp(type, "MB_PARAM_INPUT") == 0) return PARAM_TYPE_FLOAT;
+    if (strcmp(type, "MB_PARAM_COIL") == 0) return PARAM_TYPE_U8;
+    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return PARAM_TYPE_U8;
+    return PARAM_TYPE_U16;
 }
 
-static inline int param_size(const char *type){
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0)
-    {
-        return 4;
-    }
-    else if (strcmp(type, "MB_PARAM_INPUT") == 0)
-    {
-        return 4;
-    }
-    else if (strcmp(type, "MB_PARAM_COIL") == 0)
-    {
-        return 1;
-    }
-    else if (strcmp(type, "MB_PARAM_DISCRETE") == 0)
-    {
-        return 1;
-    }
-    return 0;
+static inline int param_size(const char *type) {
+    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return 4;
+    if (strcmp(type, "MB_PARAM_INPUT") == 0) return 4;
+    if (strcmp(type, "MB_PARAM_COIL") == 0) return 1;
+    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return 1;
+    return 2;
 }
 
-static inline int register_size(char *type)
-{
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0)
-    {
-        return 2;
-    }
-    else if (strcmp(type, "MB_PARAM_INPUT") == 0)
-    {
-        return 2;
-    }
-    else if (strcmp(type, "MB_PARAM_COIL") == 0)
-    {
-        return 1;
-    }
-    else if (strcmp(type, "MB_PARAM_DISCRETE") == 0)
-    {
-        return 1;
-    }
-    else if (strcmp(type, "MB_PARAM_COUNT") == 0)
-    {
-        return 1;
-    }
-    else if (strcmp(type, "MB_PARAM_UNKNOWN") == 0)
-    {
-        return 2;
-    }
-    else
-    {
-        return -1;
-    }
-} 
+static inline int register_size(const char *type) {
+    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return 2;
+    if (strcmp(type, "MB_PARAM_INPUT") == 0) return 2;
+    if (strcmp(type, "MB_PARAM_COIL") == 0) return 1;
+    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return 1;
+    return 2;
+}
 
-static inline mb_param_perms_t acces(){
+static inline mb_param_perms_t access_perms(void) {
     return PAR_PERMS_READ_WRITE_TRIGGER;
 }
 
-static inline uint16_t params_offset(char* type,uint8_t holding_counter,uint8_t input_counter,uint8_t coil_counter){
-    ESP_LOGI("Params Offset", "Params Offset called.........................................................");
-    if(strcmp(type, "MB_PARAM_HOLDING") == 0){
-        ESP_LOGI(TAG, "Holding Counter: %d", holding_counter);
-        uint16_t offset = offsetof(holding_reg_params_t1, holding_data0) + (holding_counter * sizeof(float));
-        ESP_LOGI(TAG, "Offset: %d", offset);
+static inline uint16_t params_offset(const char *type, uint8_t holding_counter, 
+                                   uint8_t input_counter, uint8_t coil_counter) {
+    if (strcmp(type, "MB_PARAM_HOLDING") == 0) {
         return offsetof(holding_reg_params_t1, holding_data0) + (holding_counter * sizeof(float));
     }
-    if(strcmp(type, "MB_PARAM_INPUT") == 0){
+    if (strcmp(type, "MB_PARAM_INPUT") == 0) {
         return offsetof(input_reg_params_t, input_data0) + (input_counter * sizeof(float));
-    }
-    if(strcmp(type, "MB_PARAM_COIL") == 0){
-        ESP_LOGI(TAG, "Coil Counter: %d", coil_counter);
-        return 0;
     }
     return 0;
 }
 
-static void store_nvs()
-{
-    ESP_LOGI(TAG, "store_nvs() called");
-    
-    if (combined_data == NULL) {
-        ESP_LOGE(TAG, "No combined data to process");
+// Process received JSON data
+static void process_json_data(char *json_data, size_t json_len) {
+    if (json_data == NULL || json_len == 0) {
+        ESP_LOGE(TAG, "No JSON data to process");
         return;
     }
     
-    // ESP_LOGI(TAG, "Combined Data: %s", combined_data);
-    cJSON *root = cJSON_Parse(combined_data);
-    free(combined_data);
-    combined_data = NULL;
+    ESP_LOGI(TAG, "Processing JSON data, size: %d bytes", json_len);
     
-    if (root == NULL)
-    {
-        ESP_LOGE(TAG, "Error parsing JSON in root");
+    cJSON *root = cJSON_Parse(json_data);
+    if (root == NULL) {
+        const char *error_ptr = cJSON_GetErrorPtr();
+        if (error_ptr != NULL) {
+            ESP_LOGE(TAG, "JSON parse error before: %s", error_ptr);
+        }
+        ESP_LOGE(TAG, "Failed to parse JSON");
         return;
-    } 
+    }
     
-    mb_slave_addr = cJSON_GetObjectItem(root, "slave_id")->valueint;
-    ESP_LOGI(TAG, "Slave address: %d", mb_slave_addr);
+    // Extract basic configuration
+    cJSON *slave_id = cJSON_GetObjectItem(root, "slave_id");
+    cJSON *coils = cJSON_GetObjectItem(root, "coils");
     
-    data = cJSON_GetObjectItem(root, "data");
-    holdings = cJSON_GetObjectItem(root, "holdings");
-    inputs = cJSON_GetObjectItem(root, "inputs");
-    coils_num = cJSON_GetObjectItem(root, "coils")->valueint;
+    if (slave_id && cJSON_IsNumber(slave_id)) {
+        mb_slave_addr = slave_id->valueint;
+    }
     
-    if (holdings == NULL || inputs == NULL)
-    {
-        ESP_LOGE(TAG, "Error parsing JSON in coils, holdings or inputs");
-        cJSON_Delete(root);
-        return;
-    };
-
-    holding_arr[0] = cJSON_GetObjectItem(holdings, "ints")->valueint;
-    holding_arr[1] = cJSON_GetObjectItem(holdings, "floats")->valueint;
-    holding_arr[2] = cJSON_GetObjectItem(holdings, "double_ints")->valueint;
-
-    input_arr[0] = cJSON_GetObjectItem(inputs, "ints")->valueint;
-    input_arr[1] = cJSON_GetObjectItem(inputs, "floats")->valueint;
-    input_arr[2] = cJSON_GetObjectItem(inputs, "double_ints")->valueint;
-
-    // Extract and save WiFi credentials
+    if (coils && cJSON_IsNumber(coils)) {
+        coils_num = coils->valueint;
+    }
+    
+    cJSON *holdings = cJSON_GetObjectItem(root, "holdings");
+    cJSON *inputs = cJSON_GetObjectItem(root, "inputs");
+    cJSON *data = cJSON_GetObjectItem(root, "data");
     cJSON *wifi = cJSON_GetObjectItem(root, "wifi");
-    if (wifi != NULL) {
-        cJSON *ssid_json = cJSON_GetObjectItem(wifi, "ssid");
-        cJSON *password_json = cJSON_GetObjectItem(wifi, "password");
+    
+    if (holdings && inputs && data && cJSON_IsArray(data)) {
+        cJSON *ints = cJSON_GetObjectItem(holdings, "ints");
+        cJSON *floats = cJSON_GetObjectItem(holdings, "floats");
+        cJSON *double_ints = cJSON_GetObjectItem(holdings, "double_ints");
         
-        if (ssid_json != NULL && password_json != NULL && 
-            cJSON_IsString(ssid_json) && cJSON_IsString(password_json)) {
+        if (ints && cJSON_IsNumber(ints)) holding_arr[0] = ints->valueint;
+        if (floats && cJSON_IsNumber(floats)) holding_arr[1] = floats->valueint;
+        if (double_ints && cJSON_IsNumber(double_ints)) holding_arr[2] = double_ints->valueint;
+        
+        ints = cJSON_GetObjectItem(inputs, "ints");
+        floats = cJSON_GetObjectItem(inputs, "floats");
+        double_ints = cJSON_GetObjectItem(inputs, "double_ints");
+        
+        if (ints && cJSON_IsNumber(ints)) input_arr[0] = ints->valueint;
+        if (floats && cJSON_IsNumber(floats)) input_arr[1] = floats->valueint;
+        if (double_ints && cJSON_IsNumber(double_ints)) input_arr[2] = double_ints->valueint;
+        
+        // Extract WiFi credentials
+        if (wifi) {
+            cJSON *ssid_json = cJSON_GetObjectItem(wifi, "ssid");
+            cJSON *password_json = cJSON_GetObjectItem(wifi, "password");
             
-            const char *ssid = ssid_json->valuestring;
-            const char *password = password_json->valuestring;
-            
-            ESP_LOGI(TAG, "Extracted WiFi credentials: SSID='%s', Password length: %d", 
-                    ssid, strlen(password));
-            
-            // Save WiFi credentials to NVS
-            esp_err_t wifi_save_err = save_wifi_credentials(ssid, password);
-            if (wifi_save_err == ESP_OK) {
-                ESP_LOGI(TAG, "WiFi credentials saved successfully to NVS");
-            } else {
-                ESP_LOGE(TAG, "Failed to save WiFi credentials: %s", esp_err_to_name(wifi_save_err));
+            if (ssid_json && password_json && cJSON_IsString(ssid_json) && cJSON_IsString(password_json)) {
+                save_wifi_credentials(ssid_json->valuestring, password_json->valuestring);
             }
+        }
+        
+        // Process data array
+        num_device_parameters = cJSON_GetArraySize(data);
+        ESP_LOGI(TAG, "Number of parameters: %d", num_device_parameters);
+        
+        device_parameters = (mb_parameter_descriptor_t *)malloc(num_device_parameters * sizeof(mb_parameter_descriptor_t));
+        own_device_parameters = (own_mb_parameter_descriptor_t *)malloc(num_device_parameters * sizeof(own_mb_parameter_descriptor_t));
+        
+        if (device_parameters && own_device_parameters) {
+            holding_counter = 0;
+            input_counter = 0;
+            coil_counter = 0;
+            
+            for (size_t i = 0; i < num_device_parameters; i++) {
+                cJSON *item = cJSON_GetArrayItem(data, i);
+                if (item && cJSON_IsObject(item)) {
+                    cJSON *label = cJSON_GetObjectItem(item, "Label");
+                    cJSON *reg_type = cJSON_GetObjectItem(item, "Register Type");
+                    cJSON *address = cJSON_GetObjectItem(item, "Address");
+                    cJSON *unit = cJSON_GetObjectItem(item, "Unit");
+                    
+                    if (label && reg_type && address && unit && 
+                        cJSON_IsString(label) && cJSON_IsString(reg_type) && 
+                        cJSON_IsNumber(address) && cJSON_IsString(unit)) {
+                        
+                        // Update counters
+                        if (strcmp(reg_type->valuestring, "MB_PARAM_HOLDING") == 0) holding_counter++;
+                        if (strcmp(reg_type->valuestring, "MB_PARAM_INPUT") == 0) input_counter++;
+                        if (strcmp(reg_type->valuestring, "MB_PARAM_COIL") == 0) coil_counter++;
+                        
+                        // Create parameter descriptors
+                        device_parameters[i] = (mb_parameter_descriptor_t){
+                            .cid = i,
+                            .param_key = label->valuestring,
+                            .param_units = unit->valuestring,
+                            .mb_slave_addr = mb_slave_addr,
+                            .mb_param_type = register_type_fun(reg_type->valuestring),
+                            .mb_reg_start = address->valueint,
+                            .mb_size = register_size(reg_type->valuestring),
+                            .param_offset = params_offset(reg_type->valuestring, holding_counter, input_counter, coil_counter),
+                            .param_type = param_type(reg_type->valuestring),
+                            .param_size = param_size(reg_type->valuestring),
+                            .param_opts = OPTS_NO_LIMIT,
+                            .access = access_perms(),
+                        };
+                        
+                        own_device_parameters[i] = (own_mb_parameter_descriptor_t){
+                            .cid = i,
+                            .mb_slave_addr = mb_slave_addr,
+                            .mb_param_type = register_type_fun(reg_type->valuestring),
+                            .mb_reg_start = address->valueint,
+                            .mb_size = register_size(reg_type->valuestring),
+                            .param_offset = params_offset(reg_type->valuestring, holding_counter, input_counter, coil_counter),
+                            .param_type = param_type(reg_type->valuestring),
+                            .param_size = param_size(reg_type->valuestring),
+                            .param_opts = OPTS_NO_LIMIT,
+                            .access = access_perms(),
+                        };
+                        strncpy(own_device_parameters[i].param_key, label->valuestring, 
+                                sizeof(own_device_parameters[i].param_key) - 1);
+                        own_device_parameters[i].param_key[sizeof(own_device_parameters[i].param_key) - 1] = '\0';
+                        
+                        strncpy(own_device_parameters[i].param_units, unit->valuestring,
+                                sizeof(own_device_parameters[i].param_units) - 1);
+                        own_device_parameters[i].param_units[sizeof(own_device_parameters[i].param_units) - 1] = '\0';
+                    }
+                }
+            }
+            
+            // Initialize Modbus and start polling
+            ESP_LOGI(TAG, "Initializing Modbus master");
+            ESP_ERROR_CHECK(master_init());
+            xTaskCreate(modbus_call, "modbus_call", 8192, NULL, 10, NULL);
+            
+            // Store parameters in NVS
+            store_device_parameters("storage", "device_params", own_device_parameters, num_device_parameters);
+            
+            free(own_device_parameters);
+            own_device_parameters = NULL;
+            
+            ESP_LOGI(TAG, "JSON processing completed successfully");
         } else {
-            ESP_LOGE(TAG, "Invalid WiFi credentials in JSON");
+            ESP_LOGE(TAG, "Failed to allocate memory for device parameters");
         }
     } else {
-        ESP_LOGW(TAG, "No WiFi credentials found in JSON");
-    }
-
-    if (data == NULL || !cJSON_IsArray(data))
-    {
-        ESP_LOGE(TAG, "Error parsing JSON in data");
-        cJSON_Delete(root);
-        return;
-    }
-    
-    uint16_t n = cJSON_GetArraySize(data);
-    device_parameters = (mb_parameter_descriptor_t *)malloc(n * sizeof(mb_parameter_descriptor_t));
-    own_device_parameters = (own_mb_parameter_descriptor_t *)malloc(n * sizeof(own_mb_parameter_descriptor_t));
-    
-    if (device_parameters == NULL || own_device_parameters == NULL)
-    {
-        ESP_LOGE(TAG, "Memory allocation failed for device_parameters");
-        cJSON_Delete(root);
-        return;
-    }
-    
-    // Reset counters
-    holding_counter = 0;
-    input_counter = 0;
-    coil_counter = 0;
-    
-    for (size_t i = 0; i < n; i++)
-    {
-        item = cJSON_GetArrayItem(data, i);
-        if (item == NULL || !cJSON_IsObject(item))
-        {
-            ESP_LOGE(TAG, "Error parsing JSON in item");
-            cJSON_Delete(root);
-            free(device_parameters);
-            free(own_device_parameters);
-            device_parameters = NULL;
-            own_device_parameters = NULL;
-            return;
-        }
-        
-        label = cJSON_GetObjectItem(item, "Label");
-        register_type = cJSON_GetObjectItem(item, "Register Type");
-        address = cJSON_GetObjectItem(item, "Address");
-        unit = cJSON_GetObjectItem(item, "Unit");
-        
-        if (label == NULL || !cJSON_IsString(label) ||
-            register_type == NULL || !cJSON_IsString(register_type) ||
-            address == NULL || !cJSON_IsNumber(address) ||
-            unit == NULL || !cJSON_IsString(unit))
-        {
-            ESP_LOGE(TAG, "Error parsing JSON Check all fields are present in xlsx file");
-            cJSON_Delete(root);
-            free(device_parameters);
-            free(own_device_parameters);
-            device_parameters = NULL;
-            own_device_parameters = NULL;
-            return;
-        }
-        
-        if (strcmp(register_type->valuestring, "MB_PARAM_HOLDING") == 0)
-        {
-            holding_counter++;           
-        }
-        if (strcmp(register_type->valuestring, "MB_PARAM_INPUT") == 0)
-        {
-            input_counter++;
-        }
-        if(strcmp(register_type->valuestring, "MB_PARAM_COIL") == 0){
-            coil_counter++;
-        }
-        
-        // Create an instance of the descriptor
-        mb_parameter_descriptor_t param1 = {
-            .cid = i,
-            .param_key = label->valuestring,
-            .param_units = unit->valuestring,
-            .mb_slave_addr = mb_slave_addr,
-            .mb_param_type = register_type_fun(register_type->valuestring),
-            .mb_reg_start = address->valueint,
-            .mb_size = register_size(register_type->valuestring), 
-            .param_offset = params_offset(register_type->valuestring,holding_counter,input_counter,coil_counter),
-            .param_type = param_type(register_type->valuestring),
-            .param_size = param_size(register_type->valuestring),
-            .param_opts = OPTS_NO_LIMIT,
-            .access = acces(),
-        };  
-        device_parameters[i] = param1;
-        
-        own_mb_parameter_descriptor_t param2 = {
-            .cid = i,
-            .mb_slave_addr = mb_slave_addr,
-            .mb_param_type = register_type_fun(register_type->valuestring),
-            .mb_reg_start = address->valueint,
-            .mb_size = register_size(register_type->valuestring), 
-            .param_offset = params_offset(register_type->valuestring,holding_counter,input_counter,coil_counter),
-            .param_type = param_type(register_type->valuestring),
-            .param_size = param_size(register_type->valuestring),
-            .param_opts = OPTS_NO_LIMIT,
-            .access = acces(),
-        };
-        strncpy(param2.param_key, label->valuestring, sizeof(param2.param_key) - 1);
-        param2.param_key[sizeof(param2.param_key) - 1] = '\0';
-        strncpy(param2.param_units, unit->valuestring, sizeof(param2.param_units) - 1);
-        param2.param_units[sizeof(param2.param_units) - 1] = '\0';
-        own_device_parameters[i] = param2;
-        
-        vTaskDelay(pdMS_TO_TICKS(10)); // Delay for 10ms
-        ESP_LOGI(TAG, "device_parameters[%d].cid: %d", i, device_parameters[i].cid);
+        ESP_LOGE(TAG, "Invalid JSON structure - missing required fields");
     }
     
     cJSON_Delete(root);
-    
-    ESP_LOGI(TAG, "Coils: %d", coils_num);
-    ESP_LOGI(TAG, "Holdings: %d, %d, %d", holding_arr[0], holding_arr[1], holding_arr[2]);
-    ESP_LOGI(TAG, "Inputs: %d, %d, %d", input_arr[0], input_arr[1], input_arr[2]);
-    
-    num_device_parameters = n; 
-    vTaskDelay(pdMS_TO_TICKS(30)); // Delay for 30ms
-    
-    ESP_LOGI(TAG, "Modbus initialization");
-    ESP_ERROR_CHECK(master_init());
-    vTaskDelay(pdMS_TO_TICKS(300)); // Delay for 300ms
-    
-    ESP_LOGI(TAG, "Number of parameters num_device_parameters: %d", num_device_parameters);
-    xTaskCreate(modbus_call, "modbus_call", 4096, NULL, 10, NULL);
-    vTaskDelay(pdMS_TO_TICKS(100)); // Delay for 100ms
-    
-    esp_err_t err = store_device_parameters("storage", "device_params", own_device_parameters, num_device_parameters);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Error storing device parameters in NVS: %s", esp_err_to_name(err));
-    } else {
-        ESP_LOGI(TAG, "Device parameters stored successfully in NVS");
-    }
-    
-    free(own_device_parameters);
-    own_device_parameters = NULL;
-    
-    vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
-    return;
 }
 
-inline static void handle_uart_data(uint8_t *data, size_t len)
-{
-    ESP_LOGI(TAG, "Free Heap Before: %" PRId32"", esp_get_free_heap_size());
-
-    if (len > RD_BUF_SIZE) {
-        ESP_LOGE(TAG, "UART buffer exceeded max limit!");
-        return;
+// Handle UART data reception
+static void handle_uart_data(uint8_t *data, size_t len) {
+    // Check for "END" terminator
+    if (len >= 3 && memcmp(data + len - 3, "END", 3) == 0) {
+        len -= 3; // Exclude terminator
+        json_receiver.reception_complete = true;
+        ESP_LOGI(TAG, "END terminator found");
     }
-
-    char *temp = (char *)realloc(combined_data, combined_len + len + 1);
-    if (temp == NULL) {
-        ESP_LOGE(TAG, "Memory allocation failed! Not enough heap.");
-        return;
-    }
-
-    combined_data = temp;
-    memcpy(combined_data + combined_len, data, len);
-    combined_len += len;
-    combined_data[combined_len] = '\0';  // Null-terminate
-
-    ESP_LOGI(TAG, "Combined Data Length: %d", combined_len);
-    vTaskDelay(pdMS_TO_TICKS(10));  // Small delay to allow other tasks to run
-}
-
-static void uart_event_task()
-{
-    uart_event_t event;
-    size_t buffered_size;
-    uint8_t *dtmp = (uint8_t *)malloc(RD_BUF_SIZE);
-    for (;;)
-    {
-        // Waiting for UART event.
-        if (xQueueReceive(uart0_queue, (void *)&event, (TickType_t)portMAX_DELAY))
-        {
-            memset(dtmp, 0, RD_BUF_SIZE);
-            ESP_LOGI(TAG, "uart[%d] event:", EX_UART_NUM);
-            switch (event.type)
-            {
-                case UART_DATA:
-                ESP_LOGI(TAG, "[UART DATA]: %d", event.size);
-            
-                int len = uart_read_bytes(EX_UART_NUM, dtmp, event.size, portMAX_DELAY);
-                // int len = uart_read_bytes(EX_UART_NUM, dtmp, event.size, 100 / portTICK_PERIOD_MS);
-                
-                if (len > 0)
-                {
-                    ESP_LOGI(TAG, "Received Data: %.*s", len, dtmp);
-            
-                    // Check for the presence of the terminator string "END"
-                    const char *terminator = "END";
-                    if (strstr((char *)dtmp, terminator) != NULL)
-                    {
-                        ESP_LOGI(TAG, "End of transmission detected.");
-                        // Handle the complete data (excluding the terminator)
-                        handle_uart_data(dtmp, len - strlen(terminator)); // Handle received data excluding "END"
-                        exit_task = true;                                 // Set the flag to exit the loop
-                    }
-                    else
-                    {
-                        handle_uart_data(dtmp, len);
-                    }
-                }
-                break;
-            // Event of HW FIFO overflow detected
-            case UART_FIFO_OVF:
-                ESP_LOGI(TAG, "hw fifo overflow");
-                // If fifo overflow happened, you should consider adding flow control for your application.
-                // The ISR has already reset the rx FIFO,
-                // As an example, we directly flush the rx buffer here in order to read more data.
-                uart_flush_input(EX_UART_NUM);
-                xQueueReset(uart0_queue);
-                break;
-            // Event of UART ring buffer full
-            case UART_BUFFER_FULL:
-                ESP_LOGI(TAG, "ring buffer full");
-                // If buffer full happened, you should consider increasing your buffer size
-                // As an example, we directly flush the rx buffer here in order to read more data.
-                uart_flush_input(EX_UART_NUM);
-                xQueueReset(uart0_queue);
-                break;
-            // Event of UART RX break detected
-            case UART_BREAK:
-                ESP_LOGI(TAG, "uart rx break");
-                break;
-            // Event of UART parity check error
-            case UART_PARITY_ERR:
-                ESP_LOGI(TAG, "uart parity error");
-                break;
-            // Event of UART frame error
-            case UART_FRAME_ERR:
-                ESP_LOGI(TAG, "uart frame error");
-                break;
-            // UART_PATTERN_DET
-            case UART_PATTERN_DET:
-                uart_get_buffered_data_len(EX_UART_NUM, &buffered_size);
-                int pos = uart_pattern_pop_pos(EX_UART_NUM);
-                ESP_LOGI(TAG, "[UART PATTERN DETECTED] pos: %d, buffered size: %d", pos, buffered_size);
-                if (pos == -1)
-                {
-                    // There used to be a UART_PATTERN_DET event, but the pattern position queue is full so that it can not
-                    // record the position. We should set a larger queue size.
-                    // As an example, we directly flush the rx buffer here.
-                    uart_flush_input(EX_UART_NUM);
-                }
-                else
-                {
-                    uart_read_bytes(EX_UART_NUM, dtmp, pos, 100 / portTICK_PERIOD_MS);
-                    uint8_t pat[PATTERN_CHR_NUM + 1];
-                    memset(pat, 0, sizeof(pat));
-                    uart_read_bytes(EX_UART_NUM, pat, PATTERN_CHR_NUM, 100 / portTICK_PERIOD_MS);
-                    ESP_LOGI(TAG, "read data: %s", dtmp);
-                    ESP_LOGI(TAG, "read pat : %s", pat);
-                }
-                vTaskDelay(pdMS_TO_TICKS(100)); // Yield after processing each event
-                break;
-            // Others
-            default:
-                ESP_LOGI(TAG, "uart event type: %d", event.type);
-                break;
-            }
-        }
-        // Exit the loop if the flag is set
-        if (exit_task)
-        {
-            ESP_LOGI(TAG, "Task exiting");
-            free(dtmp);
-            dtmp = NULL;
-            uart_deinit();
-            // save_device_parameters_to_nvs();
-            // Call store_nvs and check the return status
-            // Step 2: Wait before reinitializing
-            vTaskDelay(pdMS_TO_TICKS(100)); 
-            store_nvs();
-            ESP_LOGI(TAG, "Task is about to be deleted");
-            vTaskDelete(NULL);
+    
+    // Initialize buffer if needed
+    if (json_receiver.buffer == NULL) {
+        json_receiver.buffer = (char *)malloc(JSON_BUF_SIZE);
+        if (json_receiver.buffer == NULL) {
+            ESP_LOGE(TAG, "Failed to allocate JSON buffer");
             return;
         }
+        json_receiver.buffer_size = JSON_BUF_SIZE;
+        json_receiver.data_received = 0;
+        json_receiver.buffer[0] = '\0';
     }
-    free(dtmp);
-    dtmp = NULL;
-    vTaskDelete(NULL);
-    return;
+    
+    // Resize buffer if needed
+    if (json_receiver.data_received + len + 1 > json_receiver.buffer_size) {
+        size_t new_size = json_receiver.buffer_size + len + 1024;
+        char *new_buffer = (char *)realloc(json_receiver.buffer, new_size);
+        if (new_buffer == NULL) {
+            ESP_LOGE(TAG, "Failed to realloc JSON buffer");
+            return;
+        }
+        json_receiver.buffer = new_buffer;
+        json_receiver.buffer_size = new_size;
+    }
+    
+    // Append data to buffer
+    memcpy(json_receiver.buffer + json_receiver.data_received, data, len);
+    json_receiver.data_received += len;
+    json_receiver.buffer[json_receiver.data_received] = '\0';
+    
+    ESP_LOGI(TAG, "Received %d bytes, total: %d bytes", len, json_receiver.data_received);
+    
+    if (json_receiver.reception_complete) {
+        ESP_LOGI(TAG, "JSON reception complete, total size: %d bytes", json_receiver.data_received);
+    }
 }
 
-void uart_init(void)
-{
-    /* Configure parameters of an UART driver,
-     * communication pins and install the driver */
+// UART event task
+static void uart_event_task(void *pvParameters) {
+    uart_event_t event;
+    uint8_t *data_temp = (uint8_t *)malloc(RD_BUF_SIZE);
+    
+    if (data_temp == NULL) {
+        ESP_LOGE(TAG, "Failed to allocate UART data buffer");
+        vTaskDelete(NULL);
+        return;
+    }
+    
+    for (;;) {
+        if (xQueueReceive(uart0_queue, (void *)&event, portMAX_DELAY)) {
+            switch (event.type) {
+                case UART_DATA:
+                    {
+                        int len = uart_read_bytes(EX_UART_NUM, data_temp, event.size, portMAX_DELAY);
+                        if (len > 0) {
+                            handle_uart_data(data_temp, len);
+                            
+                            if (json_receiver.reception_complete) {
+                                ESP_LOGI(TAG, "Processing complete JSON data");
+                                
+                                // Make a copy of the JSON data before cleaning up
+                                char *json_copy = NULL;
+                                size_t json_len = json_receiver.data_received;
+                                
+                                if (json_receiver.buffer != NULL && json_len > 0) {
+                                    json_copy = (char *)malloc(json_len + 1);
+                                    if (json_copy != NULL) {
+                                        memcpy(json_copy, json_receiver.buffer, json_len);
+                                        json_copy[json_len] = '\0';
+                                    }
+                                }
+                                
+                                // Free UART resources
+                                free(data_temp);
+                                uart_deinit();
+                                
+                                // Process the JSON data
+                                if (json_copy != NULL) {
+                                    process_json_data(json_copy, json_len);
+                                    free(json_copy);
+                                } else {
+                                    ESP_LOGE(TAG, "Failed to copy JSON data for processing");
+                                }
+                                
+                                vTaskDelete(NULL);
+                                return;
+                            }
+                        }
+                    }
+                    break;
+                    
+                case UART_FIFO_OVF:
+                    ESP_LOGW(TAG, "UART FIFO overflow");
+                    uart_flush_input(EX_UART_NUM);
+                    break;
+                    
+                case UART_BUFFER_FULL:
+                    ESP_LOGW(TAG, "UART buffer full");
+                    uart_flush_input(EX_UART_NUM);
+                    break;
+                    
+                case UART_PARITY_ERR:
+                    ESP_LOGW(TAG, "UART parity error");
+                    break;
+                    
+                case UART_FRAME_ERR:
+                    ESP_LOGW(TAG, "UART frame error");
+                    break;
+                    
+                default:
+                    ESP_LOGD(TAG, "UART event type: %d", event.type);
+                    break;
+            }
+        }
+    }
+}
+
+// UART initialization
+void uart_init(void) {
     uart_config_t uart_config = {
         .baud_rate = 115200,
         .data_bits = UART_DATA_8_BITS,
@@ -919,31 +703,22 @@ void uart_init(void)
         .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
         .source_clk = UART_SCLK_DEFAULT,
     };
-
-    // Install UART driver, and get the queue.
-    uart_driver_install(EX_UART_NUM, BUF_SIZE * 2, BUF_SIZE * 2, 20, &uart0_queue, 0);
-    uart_param_config(EX_UART_NUM, &uart_config);
-
-    // Set UART log level
-    esp_log_level_set(TAG, ESP_LOG_INFO);
-    // Set UART pins (using UART0 with pins 1 and 3)
-    uart_set_pin(EX_UART_NUM, UART_TX_PIN, UART_RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
-
-    combined_data = (char *)malloc(1); // Allocate memory at runtime
-    if (combined_data == NULL)
-    {
-        // Handle allocation failure
-        ESP_LOGE(TAG, "Memory allocation failed for combined_data");
-        return;
-    }
-    combined_data[0] = '\0'; // Null-terminate the string
-
-    // Create a task to handler UART event from ISR
-    xTaskCreate(uart_event_task, "uart_event_task", 4096, NULL, 20, NULL);
-    ESP_LOGI(TAG, "UART initialized");
+    
+    // Initialize JSON receiver
+    memset(&json_receiver, 0, sizeof(json_receiver));
+    
+    // Install UART driver
+    ESP_ERROR_CHECK(uart_driver_install(EX_UART_NUM, BUF_SIZE, BUF_SIZE, 20, &uart0_queue, 0));
+    ESP_ERROR_CHECK(uart_param_config(EX_UART_NUM, &uart_config));
+    ESP_ERROR_CHECK(uart_set_pin(EX_UART_NUM, UART_TX_PIN, UART_RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+    
+    // Create UART event task
+    xTaskCreate(uart_event_task, "uart_event_task", 8192, NULL, 20, NULL);
+    
+    ESP_LOGI(TAG, "UART initialized successfully");
 }
 
-void send_uart(char *data, int len)
-{
+// Send data via UART
+void send_uart(char *data, int len) {
     uart_write_bytes(EX_UART_NUM, data, len);
 }
