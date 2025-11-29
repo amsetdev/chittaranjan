@@ -496,7 +496,7 @@ void mqtt_publish_all_modbus_data(cJSON *values_object)
     struct tm timeinfo = getClock();
     uint64_t timestamp = mktime(&timeinfo) * 1000;
 
-    if (1) {
+    if (timeinfo.tm_min % 2 == 0) {
         if (!values_object) {
             ESP_LOGE(TAG, "NULL values_object");
             return;
@@ -1203,7 +1203,7 @@ void mqtt_app_start(void)
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "GsclvTB3t6PJGvVHdVhR" 
+            .username = "BbaB51nHUPVuiuqoN45y" 
         },
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
