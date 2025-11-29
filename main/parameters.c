@@ -93,7 +93,7 @@ void parameters_init(void){
 
                // mqtt_sync_init()
                 // Create tasks with optimized stack sizes
-                xTaskCreate(mqtt_publish_task, "mqtt_publish", 4096, NULL, 7, NULL);
+                //xTaskCreate(mqtt_publish_task, "mqtt_publish", 4096, NULL, 7, NULL);
                 //  xTaskCreate(publish_data, "publish_data", 2144, NULL, 7, NULL); // Reduced from 7168
                 //  xTaskCreate(fault_task, "FaultCheckTask", 2072, NULL, 1, NULL); // Reduced from 4096
                 
