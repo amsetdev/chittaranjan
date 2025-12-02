@@ -126,13 +126,14 @@ void process_file(const char *file_path) {
         // Delete the file after processing
         if (remove(file_path) == 0) {
             printf("File deleted successfully: %s\n", file_path);
+
         } else {
             printf("Failed to delete file: %s\n", file_path);
         }
     }
 
     ESP_LOGI(TAG, "After processing, Free Heap: %" PRIu32, esp_get_free_heap_size());
-    vTaskDelay(pdMS_TO_TICKS(1000));
+    vTaskDelay(pdMS_TO_TICKS(5000));
 }
 
 // Function to list and process files in a directory
