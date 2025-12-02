@@ -496,7 +496,7 @@ void mqtt_publish_all_modbus_data(cJSON *values_object)
     struct tm timeinfo = getClock();
     uint64_t timestamp = mktime(&timeinfo) * 1000;
 
-    if (timeinfo.tm_min % 2 == 0) {
+    if (timeinfo.tm_min % 222 == 0) {
         if (!values_object) {
             ESP_LOGE(TAG, "NULL values_object");
             return;
@@ -543,7 +543,7 @@ void mqtt_publish_all_modbus_data(cJSON *values_object)
         cJSON_Delete(root);
     } else {
         // Trigger sync when appropriate
-        mqtt_sync_init();
+       // mqtt_sync_init();
     }
 }
 
@@ -716,7 +716,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     int msg_id;
     switch ((esp_mqtt_event_id_t)event_id)
     {
-    case MQTT_EVENT_CONNECTED:
+     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
@@ -727,9 +727,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
         mqtt_connected = true;
-        //mqtt_sync_init();
-        // process_all_files("/sdcard");
-        // xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 2168, "/sdcard", 7, NULL);
+        process_all_files("/sdcard");
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -1203,7 +1202,7 @@ void mqtt_app_start(void)
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "BbaB51nHUPVuiuqoN45y" 
+            .username = "ktho1iBa417rC3Oa06or" 
         },
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());

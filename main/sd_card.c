@@ -34,7 +34,7 @@
 #include "sd_pwr_ctrl_by_on_chip_ldo.h"
 #endif
 
-#define EXAMPLE_MAX_CHAR_SIZE 256
+#define EXAMPLE_MAX_CHAR_SIZE 2565
 
 static const char *TAG = "sd_card";
 
