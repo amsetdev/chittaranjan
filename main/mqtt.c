@@ -556,28 +556,22 @@ void mqtt_publish_all_modbus_data(cJSON *values_object)
     cJSON_Delete(root);
 }
 
-void mqtt_init_all(void)
-{
-    ESP_LOGI(TAG, "Starting MQTT initialization. Free heap: %u", esp_get_free_heap_size());
-    
-    // CRITICAL: Initialize SD sync FIRST, before anything else
-    mqtt_sd_sync_init();
-    
-    // Wait to ensure semaphores are created
-    vTaskDelay(pdMS_TO_TICKS(100));
-    
-    // Verify initialization
-    if (file_access_mutex == NULL) {
-        ESP_LOGE(TAG, "CRITICAL: Mutex still NULL after init!");
-        return;
-    }
-    
-    ESP_LOGI(TAG, "After SD init. Free heap: %u", esp_get_free_heap_size());
-    
-    vTaskDelay(pdMS_TO_TICKS(500));
-    
-    mqtt_app_start();
-}
+// void mqtt_init_all(void)
+// {
+//     ESP_LOGI(TAG, "Starting MQTT initialization. Free heap: %u", esp_get_free_heap_size());   
+//     // CRITICAL: Initialize SD sync FIRST, before anything else
+//     mqtt_sd_sync_init(); 
+//     // Wait to ensure semaphores are created
+//     vTaskDelay(pdMS_TO_TICKS(100));   
+//     // Verify initialization
+//     if (file_access_mutex == NULL) {
+//         ESP_LOGE(TAG, "CRITICAL: Mutex still NULL after init!");
+//         return;
+//     }  
+//     ESP_LOGI(TAG, "After SD init. Free heap: %u", esp_get_free_heap_size());    
+//     vTaskDelay(pdMS_TO_TICKS(500));   
+//     mqtt_app_start();
+// }
 
 esp_mqtt_client_handle_t client;
 SemaphoreHandle_t fault_mutex;  // Add this line
@@ -704,7 +698,6 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
     return true;
 }
 
-
 // Connection handler
  void handle_mqtt_connected(void)
 {
@@ -739,7 +732,6 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
     ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
 }
 
-// on v1/devices/me/rpc/ota topic ota json comes..
 // Data handler - routes to appropriate topic handler
 void handle_mqtt_data(esp_mqtt_event_handle_t event)
 {
@@ -806,6 +798,7 @@ void handle_rpc_request(esp_mqtt_event_handle_t event)
     
     cJSON_Delete(root);
 }
+
 // Attributes handlers
 static void handle_attributes_data(esp_mqtt_event_handle_t event)
 {
@@ -1013,15 +1006,15 @@ void publish_data(void *pvParameters)
     }
 }
 
-void telemetry_publish(char *data)
+void telemetry_publish(char *data, uint64_t timestamp)
 {
 
     int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", data, 0, 1, 0);
-    if(msg == -1){
-        ESP_LOGE(TAG, "Failed to publish telemetry data");
-    }   
-    else{
-        ESP_LOGI(TAG, "Telemetry data published successfully");
+    if (msg > 0) {
+        ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg, timestamp);
+    } else {
+        ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
+        save_data_to_sd(data, timestamp);
     }
     free(data);
     data = NULL;

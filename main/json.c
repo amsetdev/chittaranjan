@@ -16,29 +16,13 @@
 #include <stdbool.h>
 #include <time.h>
 #include <inttypes.h>
+#include "uart.h"
 static const char *TAG = "json";
 
-// Add missing declarations
-extern const mb_parameter_descriptor_t device_parameters[];
-extern const uint16_t num_device_parameters;
-
-// Define missing CID constants
-#define CID_INPUT_0          0
-#define CID_HOLD_DATA_0      100
-
-// Volatile string to hold the current coil states
-volatile char coil_states[] = "0000000"; // 6 coils + null terminator
-
+char *coil_states = NULL;
+char *previous_states = NULL;
 volatile bool is_fault = true; // Flag to indicate a fault
-// Previous string to compare coil states
-static char previous_states[] = "0000000";
 
-uint32_t preTemp = 0;
-uint16_t ug = 0 , oh = 0, preUG = 0, preOH = 0;
-static uint8_t telemetry_size = 0;
-volatile int isP1On = 0;
-volatile int isP2On = 0;
-volatile int isP3On = 0;
 #include "esp_heap_caps.h"
 
 void log_heap_info(const char *context)
@@ -52,45 +36,16 @@ void log_heap_info(const char *context)
     ESP_LOGI(TAG, "  Minimum free bytes ever: %d", info.minimum_free_bytes);
 }
 
-void level_response()
+void init_fault_buffers(uint8_t alert_count)
 {
-    cJSON *root = cJSON_CreateObject();
-    if (!root)
-    {
-        ESP_LOGE(TAG, "Failed to create JSON object");
-        return;
-    }
-    cJSON *values = cJSON_CreateObject();
-    if (!values)
-    {
-        ESP_LOGE(TAG, "Failed to create JSON object");
-        cJSON_Delete(root);
-        return;
-    }
-    struct tm timeinfo = getClock();
-    uint64_t timestamp = mktime(&timeinfo) * 1000;
+    coil_states = calloc(alert_count + 1, 1);     // +1 for null
+    previous_states = calloc(alert_count + 1, 1); // +1 for null
 
-    cJSON_AddNumberToObject(root, "ts", timestamp);
-    cJSON_AddItemToObject(root, "values", values);
-    ug = master_read_input(30);
-    oh = master_read_input(31);
-    cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug);
-    cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh);
-    preUG = ug;
-    preOH = oh;
+    assert(coil_states != NULL);
+    assert(previous_states != NULL);
 
-    char *json_string = cJSON_Print(root);
-    if (json_string)
-    {
-        printf("JSON_DATA in json file %s\n", json_string);
-        telemetry_publish(json_string);
-        free(json_string);
-    }
-    else
-    {
-        ESP_LOGE(TAG, "Failed to create JSON string");
-    }
-    cJSON_Delete(root);
+    memset(previous_states, '0', alert_count);
+    previous_states[alert_count] = '\0';
 }
 
 void write_response_int(int cid)
@@ -121,7 +76,7 @@ void write_response_int(int cid)
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
-        telemetry_publish(json_string);
+        telemetry_publish(json_string, timestamp);
         free(json_string);
     }
     else
@@ -159,7 +114,7 @@ void write_response_int16(int cid)
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
-        telemetry_publish(json_string);
+        telemetry_publish(json_string , timestamp);
         free(json_string);
     }
     else
@@ -197,7 +152,7 @@ void write_response_float(int cid)
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
-        telemetry_publish(json_string);
+        telemetry_publish(json_string, timestamp);
         free(json_string);
     }
     else
@@ -237,228 +192,27 @@ void write_response_coil(uint8_t cid)
     if (json_string)
     {
         printf("JSON_DATA in json file %s\n", json_string);
-        telemetry_publish(json_string);
+        telemetry_publish(json_string, timestamp);
         free(json_string);
     }
     else
     {
         ESP_LOGE(TAG, "Failed to create JSON string");
     }
-    cJSON_Delete(root);
-}
-
-void telemetry_json(uint64_t timestamp)
-{
-
-    cJSON *root = cJSON_CreateObject();
-    if (!root)
-    {
-        ESP_LOGE(TAG, "Failed to create JSON object");
-        return;
-    }
-
-    cJSON *values = cJSON_CreateObject();
-    if (!values)
-    {
-        ESP_LOGE(TAG, "Failed to create JSON object");
-        cJSON_Delete(root);
-        return;
-    }
-    cJSON_AddNumberToObject(root, "ts", timestamp);
-    cJSON_AddItemToObject(root, "values", values);
-
-    char *keysCoil[] = {
-        "POWER_ON-OFF_INDI",
-        "BOR_PUM_ON_OFF_INDI",
-        "BOR_PUMP_TRIP_INDI",
-        "UG_PUMP_INDI",
-        "UG_PUMP_TRIP_INDI",
-        "UG_SEN_FAU_INDI",
-        "OH_SEN_FAU_INDI",
-        "O_STR_CMD_PLS", 
-        "O_STP_CMD_PLS",
-        "BOR_PUMP_A_M_SWT",
-        "UG_PUMP_A_M_SWT",
-        "O_STR_CMD-PLS",
-        "OFF_STP_CMD_PLS",
-        "PLS_RTC_SET",
-        "MOV_TME-1_SET_SWT",
-        "CHK1",
-        "MOV_TME-2_SET_SWT",
-        "CHK_ON_OFF",
-        "MOV_TME-3_SET_SWT",
-        "MOV-3_CHK",
-        "MOV_TME-4_SET_SWT",
-        "MOV-4_CHK",
-        "BOE_TME-1_SET_SWT",
-        "BOR_TIM-1-CHK",
-        "BOR_TIM-2_SET-SWT",
-        "BOR_TME-2_CHK",
-        "VALVE-STS_ON-OFF_INDI",
-        "valve-am",
-        "valve-open",
-        "valve-close",
-
-    };
-    char *keysInput[] =
-        {
-            "DIP_UG_LVL",
-            "DIS_OH_LVL",
-            "TDS_SEN_DIS",
-            "RTC_DATE",
-            "RTC_TIME",
-            "RTC_DD",
-            "RTC_D_MM",
-            "RTC_D_YY",
-            "RTC_T_HH",
-            "RTC_T_MM",
-            "RTC_T_SS",
-
-        };
-    char *keysHoldings_16[] = {
-        "FLW_SEN_DISP",
-        "BOR_PUMP_SET_START",
-        "BOR_PUMP_SET_STOP",
-        "UG_PUMP_PNT_START",
-        "UG_PUMP_PNT_STOP",
-        "TME_D_STS_TDS-SEN",
-        "sch_1_hr_start",
-        "sch_1_min_start",
-        "sch_1_sec_start",
-        "sch_1_hr_end",
-        "sch_1_min_end",
-        "sch_1_sec_end",
-        "sch_2_hr_start",
-        "sch_2_min_start",
-        "sch_2_sec_start",
-        "sch_2_hr_end",
-        "sch_2_min_end",
-        "sch_2_sec_end",
-        "sch_3_hr_start",
-        "sch_3_min_start",
-        "sch_3_sec_start",
-        "sch_3_hr_end",
-        "sch_3_min_end",
-        "sch_3_sec_end",
-        "sch_4_hr_start",
-        "sch_4_min_start",
-        "sch_4_sec_start",
-        "sch_4_hr_end",
-        "sch_4_min_end",
-        "sch_4_sec_end",
-        "sch_bp_1_hr_start",
-        "sch_bp_1_min_start",
-        "sch_bp_1_sec_start",
-        "sch_bp_1_hr_end",
-        "sch_bp_1_min_end",
-        "sch_bp_1_sec_end",
-        "sch_bp_2_hr_start",
-        "sch_bp_2_min_start",
-        "sch_bp_2_sec_start",
-        "sch_bp_2_hr_end",
-        "sch_bp_2_min_end",
-        "sch_bp_2_sec_end",
-        "SET_T_HH",
-        "SET_T_MM",
-        "SET_T_SS",
-        "SET_D_DD",
-        "SET_D_MM",
-        "SET_D_YY",
-        "CUMMULATIVE_HSB",
-    };
-
-    size_t sizeOfCoil = sizeof(keysCoil) / sizeof(keysCoil[0]);
-    bool valuesCoil[sizeOfCoil];
-
-    size_t sizepofinput = sizeof(keysInput) / sizeof(keysInput[0]);
-    float valuepofinput[sizepofinput];
-
-    size_t sizeOfHoldings_16 = sizeof(keysHoldings_16) / sizeof(keysHoldings_16[0]);
-    float valuesHoldings_16[sizeOfHoldings_16];
-
-    for (size_t i = 0; i < sizeOfCoil; i++)
-    {
-        valuesCoil[i] = master_read_coil(i);
-    }
-
-    for (size_t i = 0; i < sizepofinput; i++)
-    {
-        float val = master_read_input(CID_INPUT_0 + i);
-        valuepofinput[i] = val;
-    }
-
-    for (size_t i = 0; i < sizeOfHoldings_16; i++)
-    {
-        float val = master_read_holding_register(CID_HOLD_DATA_0 + i);
-        valuesHoldings_16[i] = val;
-    }
-    float flowRate = master_read_holding_register_float_test(42);
-    valuesHoldings_16[0] = flowRate;
-
-    uint32_t totalizer = master_read_holding_register_32U(90);
-
-    valuesHoldings_16[sizeOfHoldings_16 - 1] = (float)totalizer;
-    // Add key-value pairs to the "values" object
-    for (size_t i = 0; i < sizeOfCoil; i++)
-    {
-        cJSON_AddBoolToObject(values, keysCoil[i], valuesCoil[i]);
-    }
-    for (size_t i = 0; i < sizeOfHoldings_16; i++)
-    {
-        cJSON_AddNumberToObject(values, keysHoldings_16[i], valuesHoldings_16[i]);
-    }
-    for(size_t i = 0; i < sizepofinput; i++){
-        cJSON_AddNumberToObject(values, keysInput[i], valuepofinput[i]);
-    }
-    
-    telemetry_size = sizeOfCoil + sizeOfHoldings_16;
-
-    cJSON_AddBoolToObject(values, "isFault", is_fault);
-
-    char *json_string = cJSON_Print(root);
-    if (json_string)
-    {
-        if (!mqtt_connected)
-        {
-            char filename[32]; // Increased size to accommodate full uint64_t
-            snprintf(filename, sizeof(filename), "tel_%lld.json", timestamp);
-            printf("filename %s\n", filename);
-            create_file(filename, json_string);
-        }
-        else
-        {
-            printf("JSON_DATA in json file %s\n", json_string);
-            telemetry_publish(json_string);
-        }
-        free(json_string);
-    }
-    else
-    {
-        ESP_LOGE(TAG, "Failed to create JSON string");
-    }
-    ESP_LOGI(TAG, "After freeing, Free Heap: %" PRIu32 "\n", esp_get_free_heap_size());
-    log_heap_info("after processing");
     cJSON_Delete(root);
 }
 
 bool fault_check()
 {
     // Read coil states once
-    for (int i = 0; i < 6; i++)
+    for (uint8_t i = 0; i < alert_count; i++)
     {
         coil_states[i] = master_read_coil(i) ? '1' : '0';
     }
-    coil_states[6] = master_read_coil(26) ? '1' : '0'; 
 
     ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
 
-    ug = master_read_input(30);
-    oh = master_read_input(31);
-    if( ug != preUG || oh != preOH)
-    {
-        level_response();
-    }
-
+    
     if (strcmp((const char*)coil_states, (const char*)previous_states) != 0)
     { // Change detected
         cJSON *root = cJSON_CreateObject();
@@ -467,17 +221,6 @@ bool fault_check()
             ESP_LOGE(TAG, "Failed to create JSON object");
             return false;
         }
-
-        // Define Modbus Coil Names
-        const char *keysCoil[] = {
-            "POWER_ON-OFF_INDI",
-            "BOR_PUM_ON_OFF_INDI",
-            "BOR_PUMP_TRIP_INDI",
-            "UG_PUMP_INDI",
-            "UG_PUMP_TRIP_INDI",
-            "OH_SEN_FAU_INDI",
-            "VALVE-STS_ON-OFF_INDI",
-        };
 
         cJSON *values = cJSON_CreateObject();
         if (!values)
@@ -492,36 +235,30 @@ bool fault_check()
         cJSON_AddNumberToObject(root, "ts", timestamp);
         cJSON_AddItemToObject(root, "values", values);
 
-        size_t sizeOfCoil = sizeof(keysCoil) / sizeof(keysCoil[0]);
-        bool valuesCoil[sizeOfCoil];
+        bool valuesCoil[alert_count];
 
         // Read coils only once
-        for (size_t i = 0; i < sizeOfCoil; i++)
+        for (uint8_t i = 0; i < alert_count; i++)
         {
             valuesCoil[i] = (coil_states[i] == '1'); // Use stored values
         }
 
         // Add data to JSON object
-        for (size_t i = 0; i < sizeOfCoil; ++i)
+        for (uint8_t i = 0; i < alert_count; ++i)
         {
-            cJSON_AddBoolToObject(values, keysCoil[i], valuesCoil[i]);
+            const char *param_name = device_parameters[i].param_key;
+            cJSON_AddBoolToObject(values, param_name, valuesCoil[i]);
         }
         cJSON_AddBoolToObject(values, "isFault", is_fault);
         // Fixed: Cast volatile char* to const char*
         cJSON_AddStringToObject(values, "faultMessage", (const char*)coil_states);
         cJSON_AddStringToObject(values, "previousStates", (const char*)previous_states);
-        ug = master_read_input(30);
-        oh = master_read_input(31);
-        cJSON_AddNumberToObject(values,"DIP_UG_LVL", ug);
-        cJSON_AddNumberToObject(values,"DIS_OH_LVL", oh);
-        preUG = ug;
-        preOH = oh;
-        
+    
         // Generate JSON string
         char *json_str = cJSON_PrintUnformatted(root);
         if (json_str)
         {
-            telemetry_publish(json_str);
+            telemetry_publish(json_str, timestamp);
             free(json_str);
         }
         else

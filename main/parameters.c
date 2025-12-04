@@ -23,6 +23,7 @@
 #include <ds3231.h>
 #include "modbus.h"
 #include "uart.h"
+#include "json.h"
 #include "wifi.h"
 #include "cJSON.h"
 #include "mqtt.h"
@@ -82,7 +83,9 @@ void parameters_init(void){
                 // Initialize modbus only if parameters were loaded successfully
                 ESP_LOGI(TAG, "Initializing Modbus...");
                 ESP_ERROR_CHECK(master_init());
+                init_fault_buffers(alert_count);
                 xTaskCreate(publish_data, "publish_data", 4096, NULL, 10, NULL);
+                xTaskCreate(fault_task, "fault_task", 4096, NULL, 10, NULL);
                 ESP_LOGI(TAG, "Modbus task started");
                 ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
             }

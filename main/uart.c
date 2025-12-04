@@ -22,6 +22,7 @@
 #include "esp_modbus_master.h"
 #include "modbus_params.h"
 #include "uart.h"
+#include "json.h"
 #include "modbus.h"
 #include "mqtt.h"
 
@@ -59,6 +60,7 @@ uint16_t num_device_parameters;
 uint8_t holding_arr[3] = {0};
 uint8_t input_arr[3] = {0};
 uint8_t coils_num = 0;
+uint8_t alert_count = 0;
 
 // Function declarations
 esp_err_t save_wifi_credentials(const char* ssid, const char* password);
@@ -138,6 +140,12 @@ esp_err_t store_device_parameters(const char *namespace, const char *key,
     err = nvs_set_u8(my_handle, "coils_num", coils_num);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing coils_num: %s", esp_err_to_name(err));
+        nvs_close(my_handle);
+        return err;
+    }
+    err = nvs_set_u8(my_handle, "alerts_num", alert_count);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error storing alerts_num: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
@@ -258,6 +266,14 @@ esp_err_t load_device_parameters(const char *namespace, const char *key,
         nvs_close(my_handle);
         return err;
     }
+    err = nvs_get_u8(my_handle, "alerts_num", &alert_count);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to read alerts_num: %s", esp_err_to_name(err));
+        free(*params);
+        *params = NULL;
+        nvs_close(my_handle);
+        return err;
+    }
     
     nvs_close(my_handle);
     ESP_LOGI(TAG, "Device parameters loaded successfully from NVS");
@@ -366,12 +382,6 @@ void modbus_call(uint64_t timestamp) {
             0
         );
         
-        if (msg_id > 0) {
-            ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
-        } else {
-            ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
-            save_data_to_sd(json_str, timestamp);
-        }
     } else {
         ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
         save_data_to_sd(json_str, timestamp);
@@ -473,13 +483,16 @@ static void process_json_data(char *json_data, size_t json_len) {
     // Extract basic configuration
     cJSON *slave_id = cJSON_GetObjectItem(root, "slave_id");
     cJSON *coils = cJSON_GetObjectItem(root, "coils");
+    cJSON *alerts = cJSON_GetObjectItem(root, "alerts");
     
     if (slave_id && cJSON_IsNumber(slave_id)) {
         mb_slave_addr = slave_id->valueint;
     }
-    
     if (coils && cJSON_IsNumber(coils)) {
         coils_num = coils->valueint;
+    }
+    if (alerts && cJSON_IsNumber(alerts)) {
+        alert_count = alerts->valueint;
     }
     
     cJSON *holdings = cJSON_GetObjectItem(root, "holdings");
@@ -585,8 +598,10 @@ static void process_json_data(char *json_data, size_t json_len) {
             // Initialize Modbus and start polling
             ESP_LOGI(TAG, "Initializing Modbus master");
             ESP_ERROR_CHECK(master_init());
+            init_fault_buffers(alert_count);
             xTaskCreate(publish_data, "publish_data", 8192, NULL, 10, NULL);
-            
+            xTaskCreate(fault_task, "fault_task", 4096, NULL, 9, NULL);
+
             // Store parameters in NVS
             store_device_parameters("storage", "device_params", own_device_parameters, num_device_parameters);
             

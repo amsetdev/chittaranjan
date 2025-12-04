@@ -50,4 +50,5 @@ extern mb_parameter_descriptor_t *device_parameters;
 extern own_mb_parameter_descriptor_t *device_parameters_copy;
 extern own_mb_parameter_descriptor_t *own_device_parameters;
 extern uint16_t num_device_parameters;
+extern uint8_t alert_count;
 #endif // UART_H

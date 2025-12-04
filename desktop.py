@@ -326,6 +326,14 @@ class MainWindow(QWidget):
         coils_layout.addWidget(self.num_coils_input, 0, 1)
         coils_group.setLayout(coils_layout)
 
+        # ==== Alerts ====
+        alerts_group = QGroupBox("Alerts")
+        alerts_layout = QGridLayout()
+        alerts_layout.addWidget(QLabel("Number of Alerts:"), 0, 0)
+        self.num_alerts_input = QLineEdit()
+        alerts_layout.addWidget(self.num_alerts_input, 0, 1)
+        alerts_group.setLayout(alerts_layout)
+
         # ==== Holding Registers ====
         holding_group = QGroupBox("Holding Registers")
         holding_layout = QGridLayout()
@@ -396,6 +404,7 @@ class MainWindow(QWidget):
         # Add groups
         main_layout.addWidget(conn_group)
         main_layout.addWidget(coils_group)
+        main_layout.addWidget(alerts_group)
         main_layout.addWidget(holding_group)
         main_layout.addWidget(input_group)
         main_layout.addWidget(file_group)
@@ -648,7 +657,7 @@ class MainWindow(QWidget):
             if self.serial_thread and self.serial_thread.is_running:
                 # We're already connected via serial monitor, use that connection
                 coils = int(self.num_coils_input.text()) if self.num_coils_input.text() else 0
-
+                alerts = int(self.num_alerts_input.text()) if self.num_alerts_input.text() else 0
                 holdings = {
                     "ints": int(self.num_holding_ints.text()) if self.num_holding_ints.text() else 0,
                     "floats": int(self.num_holding_floats.text()) if self.num_holding_floats.text() else 0,
@@ -671,6 +680,7 @@ class MainWindow(QWidget):
                 data = {
                     "slave_id": slave_id,
                     "coils": coils,
+                    "alerts": alerts,
                     "holdings": holdings,
                     "inputs": inputs,
                     "wifi": wifi_config,
@@ -686,6 +696,7 @@ class MainWindow(QWidget):
                 self.log_to_serial_monitor(f"📋 Configuration Summary:\n")
                 self.log_to_serial_monitor(f"   Slave ID: {slave_id}\n")
                 self.log_to_serial_monitor(f"   Coils: {coils}\n")
+                self.log_to_serial_monitor(f"   Alerts: {alerts}\n")
                 self.log_to_serial_monitor(f"   Holding Registers: {holdings}\n")
                 self.log_to_serial_monitor(f"   Input Registers: {inputs}\n")
                 self.log_to_serial_monitor(f"   Data Records: {len(jsonData)}\n")
@@ -705,6 +716,7 @@ class MainWindow(QWidget):
                     return
 
                 coils = int(self.num_coils_input.text()) if self.num_coils_input.text() else 0
+                alerts = int(self.num_alerts_input.text()) if self.num_alerts_input.text() else 0
 
                 holdings = {
                     "ints": int(self.num_holding_ints.text()) if self.num_holding_ints.text() else 0,
@@ -728,6 +740,7 @@ class MainWindow(QWidget):
                 data = {
                     "slave_id": slave_id,
                     "coils": coils,
+                    "alerts": alerts,
                     "holdings": holdings,
                     "inputs": inputs,
                     "wifi": wifi_config,
@@ -743,6 +756,7 @@ class MainWindow(QWidget):
                 self.log_to_serial_monitor(f"📋 Configuration Summary:\n")
                 self.log_to_serial_monitor(f"   Slave ID: {slave_id}\n")
                 self.log_to_serial_monitor(f"   Coils: {coils}\n")
+                self.log_to_serial_monitor(f"   Alerts: {alerts}\n")
                 self.log_to_serial_monitor(f"   Holding Registers: {holdings}\n")
                 self.log_to_serial_monitor(f"   Input Registers: {inputs}\n")
                 self.log_to_serial_monitor(f"   Data Records: {len(jsonData)}\n")
