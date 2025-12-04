@@ -65,7 +65,7 @@ esp_err_t save_wifi_credentials(const char* ssid, const char* password);
 esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t *params, size_t count);
 esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters);
 bool is_data_stored(void);
-void modbus_call(void *pvParameters);
+void modbus_call(uint64_t timestamp);
 void uart_deinit(void);
 static inline mb_param_type_t register_type_fun(const char *type);
 static inline mb_descr_type_t param_type(const char *type);
@@ -281,68 +281,104 @@ bool is_data_stored(void) {
 }
 
 // Modbus polling task
-void modbus_call(void *pvParameters) {
-    ESP_LOGI(TAG, "modbus_call task started");
-    
-    while (1) {
-        cJSON *values_object = cJSON_CreateObject();
-        if (values_object == NULL) {
-            ESP_LOGE(TAG, "Failed to create JSON object for modbus data");
-            vTaskDelay(pdMS_TO_TICKS(1000));
-            continue;
-        }
-        
-        // Read coils
-        for (size_t i = 0; i < coils_num && i < num_device_parameters; i++) {
-            float value = master_read_coil(device_parameters[i].cid);
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-            vTaskDelay(pdMS_TO_TICKS(100));
-        }
-        
-        // Read holding registers
-        size_t holding_start = coils_num;
-        size_t holding_end = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2];
-        
-        for (size_t i = holding_start; i < holding_end && i < num_device_parameters; i++) {
-            float value;
-            if (i < coils_num + holding_arr[0]) {
-                value = master_read_holding_register(device_parameters[i].cid);
-            } else if (i < coils_num + holding_arr[0] + holding_arr[1]) {
-                value = master_read_holding_register_float(device_parameters[i].cid);
-            } else {
-                value = master_read_holding_register(device_parameters[i].cid);
-            }
-            
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-            vTaskDelay(pdMS_TO_TICKS(100));
-        }
-        
-        // Read input registers
-        size_t input_start = holding_end;
-        size_t input_end = input_start + input_arr[0] + input_arr[1] + input_arr[2];
-        
-        for (size_t i = input_start; i < input_end && i < num_device_parameters; i++) {
-            float value;
-            if (i < input_start + input_arr[0]) {
-                value = master_read_holding_register(device_parameters[i].cid);
-            } else if (i < input_start + input_arr[0] + input_arr[1]) {
-                value = master_read_holding_register_float(device_parameters[i].cid);
-            } else {
-                value = master_read_holding_register(device_parameters[i].cid);
-            }
-            
-            const char *param_name = device_parameters[i].param_key;
-            cJSON_AddNumberToObject(values_object, param_name, value);
-            vTaskDelay(pdMS_TO_TICKS(100));
-        }
-        
-        // Publish all collected data
-        mqtt_publish_all_modbus_data(values_object);
-        
-        vTaskDelay(pdMS_TO_TICKS(5000)); // Wait 5 seconds before next cycle
+void modbus_call(uint64_t timestamp) {
+    cJSON *values_object = cJSON_CreateObject();
+    if (values_object == NULL) {
+        ESP_LOGE(TAG, "Failed to create JSON object for modbus data");
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        return;
     }
+    
+    // Read coils
+    for (size_t i = 0; i < coils_num && i < num_device_parameters; i++) {
+        float value = master_read_coil(device_parameters[i].cid);
+        const char *param_name = device_parameters[i].param_key;
+        cJSON_AddNumberToObject(values_object, param_name, value);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    
+    // Read holding registers
+    size_t holding_start = coils_num;
+    size_t holding_end = coils_num + holding_arr[0] + holding_arr[1] + holding_arr[2];
+    
+    for (size_t i = holding_start; i < holding_end && i < num_device_parameters; i++) {
+        float value;
+        if (i < coils_num + holding_arr[0]) {
+            value = master_read_holding_register(device_parameters[i].cid);
+        } else if (i < coils_num + holding_arr[0] + holding_arr[1]) {
+            value = master_read_holding_register_float(device_parameters[i].cid);
+        } else {
+            value = master_read_holding_register(device_parameters[i].cid);
+        }
+        
+        const char *param_name = device_parameters[i].param_key;
+        cJSON_AddNumberToObject(values_object, param_name, value);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    
+    // Read input registers
+    size_t input_start = holding_end;
+    size_t input_end = input_start + input_arr[0] + input_arr[1] + input_arr[2];
+    
+    for (size_t i = input_start; i < input_end && i < num_device_parameters; i++) {
+        float value;
+        if (i < input_start + input_arr[0]) {
+            value = master_read_holding_register(device_parameters[i].cid);
+        } else if (i < input_start + input_arr[0] + input_arr[1]) {
+            value = master_read_holding_register_float(device_parameters[i].cid);
+        } else {
+            value = master_read_holding_register(device_parameters[i].cid);
+        }
+        
+        const char *param_name = device_parameters[i].param_key;
+        cJSON_AddNumberToObject(values_object, param_name, value);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+
+    if (!values_object) {
+        ESP_LOGE(TAG, "NULL values_object");
+        return;
+    }
+
+    cJSON *root = cJSON_CreateObject();
+    if (!root) {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
+
+    cJSON_AddNumberToObject(root, "ts", timestamp);
+    cJSON_AddItemToObject(root, "values", values_object);
+
+    char *json_str = cJSON_PrintUnformatted(root);
+    if (!json_str) {
+        ESP_LOGE(TAG, "Failed to print JSON");
+        cJSON_Delete(root);
+        return;
+    }
+
+    if (mqtt_connected && client != NULL) {
+        int msg_id = esp_mqtt_client_publish(
+            client, 
+            "v1/devices/me/telemetry", 
+            json_str, 
+            0, 
+            1, 
+            0
+        );
+        
+        if (msg_id > 0) {
+            ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
+        } else {
+            ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
+            save_data_to_sd(json_str, timestamp);
+        }
+    } else {
+        ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
+        save_data_to_sd(json_str, timestamp);
+    }
+
+    free(json_str);
+    cJSON_Delete(root);
 }
 
 // UART deinitialization
@@ -549,7 +585,7 @@ static void process_json_data(char *json_data, size_t json_len) {
             // Initialize Modbus and start polling
             ESP_LOGI(TAG, "Initializing Modbus master");
             ESP_ERROR_CHECK(master_init());
-            xTaskCreate(modbus_call, "modbus_call", 8192, NULL, 10, NULL);
+            xTaskCreate(publish_data, "publish_data", 8192, NULL, 10, NULL);
             
             // Store parameters in NVS
             store_device_parameters("storage", "device_params", own_device_parameters, num_device_parameters);

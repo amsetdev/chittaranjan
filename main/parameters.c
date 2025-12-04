@@ -72,11 +72,6 @@ void parameters_init(void){
                     device_parameters[i].param_opts.opt2 = own_device_parameters[i].param_opts.opt2;
                     device_parameters[i].param_opts.opt3 = own_device_parameters[i].param_opts.opt3;
                     device_parameters[i].access = own_device_parameters[i].access;
-
-                    // Only log detailed info for first few parameters to save memory
-                    if (i < max_log_parameters) {
-                        ESP_LOGI(TAG, "device_parameters[%d]: %s (CID: %d)", i, device_parameters[i].param_key, device_parameters[i].cid);
-                    }
                     vTaskDelay(pdMS_TO_TICKS(5)); // Reduced delay
                 }
                 
@@ -87,16 +82,9 @@ void parameters_init(void){
                 // Initialize modbus only if parameters were loaded successfully
                 ESP_LOGI(TAG, "Initializing Modbus...");
                 ESP_ERROR_CHECK(master_init());
-                xTaskCreate(modbus_call, "modbus_call", 4096, NULL, 10, NULL);
+                xTaskCreate(publish_data, "publish_data", 4096, NULL, 10, NULL);
                 ESP_LOGI(TAG, "Modbus task started");
                 ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-
-               // mqtt_sync_init()
-                // Create tasks with optimized stack sizes
-                //xTaskCreate(mqtt_publish_task, "mqtt_publish", 4096, NULL, 7, NULL);
-                //  xTaskCreate(publish_data, "publish_data", 2144, NULL, 7, NULL); // Reduced from 7168
-                //  xTaskCreate(fault_task, "FaultCheckTask", 2072, NULL, 1, NULL); // Reduced from 4096
-                
             }
         }
     }
@@ -106,6 +94,7 @@ void parameters_init(void){
         uart_init();
     }
 }
+
 void memory_cleanup_task(void *pvParameters)
 {
     while (1) {

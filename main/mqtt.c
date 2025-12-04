@@ -27,6 +27,7 @@ static const char *TAG = "mqtt";
 #include <time.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include "uart.h"
 //#include <inttypes.h>
 #include <inttypes.h>
 
@@ -40,6 +41,17 @@ static const char *TAG = "mqtt";
 static SemaphoreHandle_t sd_sync_semaphore = NULL;
 static TaskHandle_t upload_task_handle = NULL;
 static SemaphoreHandle_t file_access_mutex = NULL;
+
+void publish_sd_card_data(void *pvParameters);
+static void handle_attributes_data(esp_mqtt_event_handle_t event); 
+static void handle_attributes_response(esp_mqtt_event_handle_t event);
+static bool process_coil_command(cJSON *root);
+static bool process_holdcoil_command(cJSON *root);
+static bool process_holdint_command(cJSON *root);
+static bool process_holdint16_command(cJSON *root);
+static bool process_holdfloat_command(cJSON *root);
+void handle_ota_request(esp_mqtt_event_handle_t event);
+
 
 // Forward declarations
 //void perform_ota_update(void);  // Function declaration
@@ -305,7 +317,6 @@ esp_err_t delete_data_file(const char *filepath)
     return result;
 }
 
-
 // Enhanced MQTT upload with retry logic and batch processing
 // Files upload one by one with 10-second gap between each file
 void mqtt_sd_upload_task(void *pvParameters)
@@ -459,6 +470,7 @@ void mqtt_sd_upload_task(void *pvParameters)
     upload_task_handle = NULL;
     vTaskDelete(NULL);
 }
+
 void start_sd_upload_task(void)
 {
     if (upload_task_handle != NULL) {
@@ -483,6 +495,7 @@ void start_sd_upload_task(void)
         upload_task_handle = NULL;
     }
 }
+
 void mqtt_sync_init(void)
 {
     ESP_LOGI(TAG, "MQTT sync requested");
@@ -494,134 +507,55 @@ void mqtt_sync_init(void)
 void mqtt_publish_all_modbus_data(cJSON *values_object)
 {
     struct tm timeinfo = getClock();
+    timeinfo.tm_sec = 0;  // Round down to start of the minute
     uint64_t timestamp = mktime(&timeinfo) * 1000;
 
-    if (timeinfo.tm_min % 2 == 0) {
-        if (!values_object) {
-            ESP_LOGE(TAG, "NULL values_object");
-            return;
-        }
+    if (!values_object) {
+        ESP_LOGE(TAG, "NULL values_object");
+        return;
+    }
 
-        cJSON *root = cJSON_CreateObject();
-        if (!root) {
-            ESP_LOGE(TAG, "Failed to create JSON object");
-            return;
-        }
+    cJSON *root = cJSON_CreateObject();
+    if (!root) {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
 
-        cJSON_AddNumberToObject(root, "ts", timestamp);
-        cJSON_AddItemToObject(root, "values", values_object);
+    cJSON_AddNumberToObject(root, "ts", timestamp);
+    cJSON_AddItemToObject(root, "values", values_object);
 
-        char *json_str = cJSON_PrintUnformatted(root);
-        if (!json_str) {
-            ESP_LOGE(TAG, "Failed to print JSON");
-            cJSON_Delete(root);
-            return;
-        }
+    char *json_str = cJSON_PrintUnformatted(root);
+    if (!json_str) {
+        ESP_LOGE(TAG, "Failed to print JSON");
+        cJSON_Delete(root);
+        return;
+    }
 
-        if (mqtt_connected && client != NULL) {
-            int msg_id = esp_mqtt_client_publish(
-                client, 
-                "v1/devices/me/telemetry", 
-                json_str, 
-                0, 
-                1, 
-                0
-            );
-            
-            if (msg_id > 0) {
-                ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
-            } else {
-                ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
-                save_data_to_sd(json_str, timestamp);
-            }
+    if (mqtt_connected && client != NULL) {
+        int msg_id = esp_mqtt_client_publish(
+            client, 
+            "v1/devices/me/telemetry", 
+            json_str, 
+            0, 
+            1, 
+            0
+        );
+        
+        if (msg_id > 0) {
+            ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
         } else {
-            ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
+            ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
             save_data_to_sd(json_str, timestamp);
         }
-
-        free(json_str);
-        cJSON_Delete(root);
     } else {
-        // Trigger sync when appropriate
-       // mqtt_sync_init();
+        ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
+        save_data_to_sd(json_str, timestamp);
     }
+
+    free(json_str);
+    cJSON_Delete(root);
 }
 
-
-//ONLY FOR SC_CARD TESTING
-// // SD Card Testing Function - Saves file every 5 seconds in a loop
-// void mqtt_publish_all_modbus_data(cJSON *values_object)
-// {
-//     struct tm timeinfo = getClock();
-//     uint64_t timestamp = mktime(&timeinfo) * 1000;
-
-//     if (timeinfo.tm_min % 1 == 0) {
-//         if (!values_object) {
-//             ESP_LOGE(TAG, "NULL values_object");
-//             return;
-//         }
-
-//         cJSON *root = cJSON_CreateObject();
-//         if (!root) {
-//             ESP_LOGE(TAG, "Failed to create JSON object");
-//             return;
-//         }
-
-//         cJSON_AddNumberToObject(root, "ts", timestamp);
-//         cJSON_AddItemToObject(root, "values", values_object);
-
-//         char *json_str = cJSON_PrintUnformatted(root);
-//         if (!json_str) {
-//             ESP_LOGE(TAG, "Failed to print JSON");
-//             cJSON_Delete(root);
-//             return;
-//         }
-
-//         if (mqtt_connected && client != NULL) {
-//             int msg_id = esp_mqtt_client_publish(
-//                 client, 
-//                 "v1/devices/me/telemetry", 
-//                 json_str, 
-//                 0, 
-//                 1, 
-//                 0
-//             );
-            
-//             if (msg_id > 0) {
-//                 ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
-//             } else {
-//                 ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
-//                 save_data_to_sd(json_str, timestamp);
-//             }
-//         } else {
-//             ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
-//             save_data_to_sd(json_str, timestamp);
-//         }
-
-//         // **SD CARD TESTING LOOP - Saves new file every 5 seconds**
-//         ESP_LOGI(TAG, "Starting SD card test - saving files every 5 seconds");
-//         int file_count = 0;
-//         while (1) {
-//             vTaskDelay(pdMS_TO_TICKS(5000)); // Wait 5 seconds
-            
-//             // Update timestamp for new file
-//             timeinfo = getClock();
-//             uint64_t new_timestamp = mktime(&timeinfo) * 1000;
-            
-//             ESP_LOGI(TAG, "Saving file #%d to SD card (ts=%llu)", ++file_count, new_timestamp);
-//             save_data_to_sd(json_str, new_timestamp);
-            
-//             // Optional: Break after certain number of files (for testing)
-//             // if (file_count >= 10) break;
-//         }
-
-//         free(json_str);
-//         cJSON_Delete(root);
-//     } else {
-//         // Trigger sync when appropriate
-//         mqtt_sync_init();
-//     }
-// }
 void mqtt_init_all(void)
 {
     ESP_LOGI(TAG, "Starting MQTT initialization. Free heap: %u", esp_get_free_heap_size());
@@ -644,8 +578,6 @@ void mqtt_init_all(void)
     
     mqtt_app_start();
 }
-
-
 
 esp_mqtt_client_handle_t client;
 SemaphoreHandle_t fault_mutex;  // Add this line
@@ -713,528 +645,329 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
     esp_mqtt_event_handle_t event = event_data;
-    int msg_id;
+    
     switch ((esp_mqtt_event_id_t)event_id)
     {
-     case MQTT_EVENT_CONNECTED:
-        ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
-        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
-
-        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
-
-        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
-        mqtt_connected = true;
-        process_all_files("/sdcard");
-        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
-        break;
-    case MQTT_EVENT_DISCONNECTED:
-        ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
-        ESP_LOGI(TAG, "Reconnecting to MQTT server...  %d", is_connected);
-        mqtt_connected = false;
-        break;
-    case MQTT_EVENT_SUBSCRIBED:
-        ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-        msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
-        break;
-    case MQTT_EVENT_UNSUBSCRIBED:
-        ESP_LOGI(TAG, "MQTT_EVENT_UNSUBSCRIBED, msg_id=%d", event->msg_id);
-        break;
-    case MQTT_EVENT_PUBLISHED:
-        ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED, msg_id=%d", event->msg_id);
-        break;
-   case MQTT_EVENT_DATA:
-        ESP_LOGI(TAG, "MQTT_EVENT_DATA");
-        printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
-        printf("DATA=%.*s\r\n", event->data_len, event->data);
-        
-        // Handle RPC request topic
-        if (strncmp(event->topic, "v1/devices/me/rpc/request/", strlen("v1/devices/me/rpc/request/")) == 0)
-        {
-            printf("Data received from RPC request topic.\r\n");
-            cJSON *root = cJSON_ParseWithLength(event->data, event->data_len);
-            ESP_LOGI(TAG,"Event length %d: ", event->topic_len);
-            
-            // Check if the JSON parsing succeeded
-            if (root == NULL)
-            {
-                ESP_LOGE("JSON", "Failed to parse JSON data");
-                return;
-            }
-            
-            // First check if this is a standard RPC request with "method" field
-            cJSON *method = cJSON_GetObjectItem(root, "method");
-            if (method != NULL && cJSON_IsString(method))
-            {
-                char *typ = method->valuestring;
-                
-                // Handle COIL method
-                if (strcmp(typ, "COIL") == 0)
-                {
-                    cJSON *params = cJSON_GetObjectItem(root, "params");
-                    if (params == NULL || !cJSON_IsObject(params))
-                    {
-                        ESP_LOGE("JSON", "No 'params' field or 'params' is not an object");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    cJSON *value = cJSON_GetObjectItem(params, "state");
-                    cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
-                    
-                    if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
-                    {
-                        ESP_LOGE("JSON", "No 'value' or 'cid' field or they are not numbers");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    uint8_t val = value->valueint;
-                    uint8_t cid = cidVal->valueint;
-                    
-                    master_write_coil(cid, val);
-                    write_response_coil(cid);
-                }
-                // Handle HOLDCOIL method
-                else if (strcmp(typ, "HOLDCOIL") == 0)
-                {
-                    cJSON *params = cJSON_GetObjectItem(root, "params");
-                    if (params == NULL || !cJSON_IsObject(params))
-                    {
-                        ESP_LOGE("JSON", "No 'params' field or 'params' is not an object");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    cJSON *value = cJSON_GetObjectItem(params, "state");
-                    cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
-                    cJSON *nameVal = cJSON_GetObjectItem(params, "name");
-                    
-                    if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
-                    {
-                        ESP_LOGE("JSON", "No 'value' or 'cid' field or they are not numbers");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    int val = value->valueint;
-                    int cid = cidVal->valueint;
-                    char* name = nameVal->valuestring;
-                    
-                    master_write_holding_register_int(cid, val);
-                    write_response_int(cid);
-                }
-                // Handle HOLDINT method
-                else if (strcmp(typ, "HOLDINT") == 0)
-                {
-                    cJSON *params = cJSON_GetObjectItem(root, "params");
-                    if (params == NULL || !cJSON_IsObject(params))
-                    {
-                        ESP_LOGE("JSON", "No 'params' field or 'params' is not an object");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    cJSON *value = cJSON_GetObjectItem(params, "values");
-                    cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
-                    
-                    if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
-                    {
-                        ESP_LOGE("JSON", "No 'value' or 'cid' field or they are not numbers");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    int val = value->valueint; 
-                    int cid = cidVal->valueint;
-
-                    esp_err_t err = master_write_holding_register_int(cid, val);
-
-                    if (err == ESP_OK)
-                    {
-                        write_response_int(cid);
-                    }
-                    else
-                    {
-                        ESP_LOGE(TAG, "Write holding error: %s, %d", esp_err_to_name(err), err);
-                    }
-                }
-                // Handle HOLDINT16 method
-                else if (strcmp(typ, "HOLDINT16") == 0) 
-                {
-                    cJSON *params = cJSON_GetObjectItem(root, "params");
-                    if (params == NULL || !cJSON_IsObject(params))
-                    {
-                        ESP_LOGE("JSON", "No 'params' field or 'params' is not an object");
-                        cJSON_Delete(root);
-                        return;
-                    }
-
-                    cJSON *value = cJSON_GetObjectItem(params, "values");
-                    cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
-
-                    if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
-                    {
-                        ESP_LOGE("JSON", "Missing or invalid 'value' or 'cid'");
-                        cJSON_Delete(root);
-                        return;
-                    }
-
-                    uint16_t val = (uint16_t)value->valueint;
-                    uint16_t cid = (uint16_t)cidVal->valueint;
-
-                    esp_err_t err = master_write_holding_register_int16(cid, val);
-
-                    if (err == ESP_OK)
-                    {
-                        write_response_int(cid);
-                    }
-                    else
-                    {
-                        ESP_LOGE(TAG, "Write holding error: %s (%d)", esp_err_to_name(err), err);
-                    }
-                }
-                // Handle HOLDFLOAT method
-                else if (strcmp(typ, "HOLDFLOAT") == 0)
-                {
-                    cJSON *params = cJSON_GetObjectItem(root, "params");
-                    if (params == NULL || !cJSON_IsObject(params))
-                    {
-                        ESP_LOGE("JSON", "No 'params' field or 'params' is not an object");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    cJSON *value = cJSON_GetObjectItem(params, "values");
-                    cJSON *cidVal = cJSON_GetObjectItem(params, "cid");
-                    
-                    if (value == NULL || !cJSON_IsNumber(value) || cidVal == NULL || !cJSON_IsNumber(cidVal))
-                    {
-                        ESP_LOGE("JSON", "No 'value' or 'cid' field or they are not numbers");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    float val = value->valuedouble; 
-                    int cid = cidVal->valueint;
-
-                    esp_err_t err = master_write_holding_register_float(cid, val);
-
-                    if (err == ESP_OK)
-                    {   
-                        write_response_float(cid);
-                    }
-                    else
-                    {
-                        ESP_LOGE(TAG, "Write holding error: %s, %d", esp_err_to_name(err), err);
-                    }
-                }
-                else
-                {
-                    ESP_LOGW(TAG, "Unknown RPC method: %s", typ);
-                }
-            }
-            // Check if this is a oneM2M OTA message that was sent to RPC topic by mistake
-            else
-            {
-                cJSON *op = cJSON_GetObjectItem(root, "op");
-                cJSON *pc = cJSON_GetObjectItem(root, "pc");
-                
-                // Detect oneM2M message structure
-                if (op != NULL && cJSON_IsNumber(op) && pc != NULL && cJSON_IsObject(pc))
-                {
-                    ESP_LOGI(TAG, "=== ONEMM MESSAGE DETECTED IN RPC TOPIC ===");
-                    ESP_LOGI(TAG, "oneM2M message with op=%d", op->valueint);
-                    
-                    // ONLY trigger OTA update when op is exactly 5
-                    if (op->valueint == 5)
-                    {
-                        ESP_LOGI(TAG, "=== OTA UPDATE TRIGGERED (op=5) ===");
-                        
-                        // Navigate: pc -> m2m:sgn -> nev -> rep -> mad:updFe -> url
-                        cJSON *m2m_sgn = cJSON_GetObjectItem(pc, "m2m:sgn");
-                        if (m2m_sgn == NULL)
-                        {
-                            ESP_LOGE(TAG, "m2m:sgn field not found");
-                            cJSON_Delete(root);
-                            return;
-                        }
-                        ESP_LOGI(TAG, "✓ m2m:sgn field found");
-                        
-                        cJSON *nev = cJSON_GetObjectItem(m2m_sgn, "nev");
-                        if (nev == NULL)
-                        {
-                            ESP_LOGE(TAG, "nev field not found");
-                            cJSON_Delete(root);
-                            return;
-                        }
-                        ESP_LOGI(TAG, "✓ nev field found");
-                        
-                        cJSON *rep = cJSON_GetObjectItem(nev, "rep");
-                        if (rep == NULL)
-                        {
-                            ESP_LOGE(TAG, "rep field not found");
-                            cJSON_Delete(root);
-                            return;
-                        }
-                        ESP_LOGI(TAG, "✓ rep field found");
-                        
-                        cJSON *mad_updFe = cJSON_GetObjectItem(rep, "mad:updFe");
-                        if (mad_updFe == NULL)
-                        {
-                            ESP_LOGE(TAG, "mad:updFe field not found");
-                            cJSON_Delete(root);
-                            return;
-                        }
-                        ESP_LOGI(TAG, "✓ mad:updFe field found");
-                        
-                        cJSON *url = cJSON_GetObjectItem(mad_updFe, "url");
-                        if (url == NULL)
-                        {
-                            ESP_LOGE(TAG, "URL field not found");
-                            cJSON_Delete(root);
-                            return;
-                        }
-                        
-                        if (!cJSON_IsString(url) || url->valuestring == NULL)
-                        {
-                            ESP_LOGE(TAG, "URL field is not a valid string");
-                            cJSON_Delete(root);
-                            return;
-                        }
-                        
-                        // Extract the firmware URL
-                        char *Firmware_url = url->valuestring;
-                        ESP_LOGI(TAG, "");
-                        ESP_LOGI(TAG, "╔════════════════════════════════════════╗");
-                        ESP_LOGI(TAG, "║     FIRMWARE URL EXTRACTED             ║");
-                        ESP_LOGI(TAG, "╠════════════════════════════════════════╣");
-                        ESP_LOGI(TAG, "║ URL: %s", Firmware_url);
-                        ESP_LOGI(TAG, "╚════════════════════════════════════════╝");
-                        ESP_LOGI(TAG, "");
-                        
-                        // Call OTA init function
-                        ESP_LOGI(TAG, ">>> Initiating OTA Update from RPC topic...//////////////////////////////////////////////////////////////////////////////");
-                        // ota_init(Firmware_url);
-                        //perform_ota_update();
-                        ESP_LOGI(TAG, ">>> ota_init() completed");
-                    }
-                    else
-                    {
-                        ESP_LOGW(TAG, "oneM2M message with op=%d (OTA update only triggered for op=5)", op->valueint);
-                    }
-                }
-                else
-                {
-                    ESP_LOGE("JSON", "No 'method' field or 'method' is not a string, and not a oneM2M message");
-                }
-            }
-            
-            cJSON_Delete(root);
-        }
-        // Handle attributes topic
-        else if (strncmp(event->topic, "v1/devices/me/attributes", strlen("v1/devices/me/attributes")) == 0)
-        {
-            printf("Data received from attributes topic.\r\n");
-        }
-        // Handle attributes response topic
-        else if (strncmp(event->topic, "v1/devices/me/attributes/response", event->topic_len) == 0)
-        {
-            printf("%s.\r\n", event->topic);
-        }
-        // Handle oneM2M OTA update topic or unknown topics
-        else
-        {
-            printf("=== UNKNOWN TOPIC DEBUG ===\r\n");
-            printf("TOPIC: %.*s\r\n", event->topic_len, event->topic);
-            printf("DATA LENGTH: %d\r\n", event->data_len);
-            printf("DATA: %.*s\r\n", event->data_len, event->data);
-            printf("========================\r\n");
-            
-            // Try parsing JSON
-            cJSON *root = cJSON_ParseWithLength(event->data, event->data_len);
-            if (root == NULL)
-            {
-                ESP_LOGE(TAG, "Failed to parse JSON in unknown topic");
-                const char *error_ptr = cJSON_GetErrorPtr();
-                if (error_ptr != NULL)
-                {
-                    ESP_LOGE(TAG, "JSON Error before: %s", error_ptr);
-                }
-                return;
-            }
-            
-            ESP_LOGI(TAG, "JSON parsed successfully");
-            
-            // Check if this is an OTA update message by looking for "op" field with value 5
-            cJSON *op = cJSON_GetObjectItem(root, "op");
-            if (op != NULL && cJSON_IsNumber(op))
-            {
-                ESP_LOGI(TAG, "op field found, value: %d", op->valueint);
-                
-                // ONLY trigger OTA update when op is exactly 5
-                if (op->valueint == 5)
-                {
-                    ESP_LOGI(TAG, "=== OTA UPDATE MESSAGE DETECTED (op=5) ===");
-                    
-                    // Navigate: pc -> m2m:sgn -> nev -> rep -> mad:updFe -> url
-                    cJSON *pc = cJSON_GetObjectItem(root, "pc");
-                    if (pc == NULL)
-                    {
-                        ESP_LOGE(TAG, "pc field not found");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    ESP_LOGI(TAG, "✓ pc field found");
-                    
-                    cJSON *m2m_sgn = cJSON_GetObjectItem(pc, "m2m:sgn");
-                    if (m2m_sgn == NULL)
-                    {
-                        ESP_LOGE(TAG, "m2m:sgn field not found");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    ESP_LOGI(TAG, "✓ m2m:sgn field found");
-                    
-                    cJSON *nev = cJSON_GetObjectItem(m2m_sgn, "nev");
-                    if (nev == NULL)
-                    {
-                        ESP_LOGE(TAG, "nev field not found");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    ESP_LOGI(TAG, "✓ nev field found");
-                    
-                    cJSON *rep = cJSON_GetObjectItem(nev, "rep");
-                    if (rep == NULL)
-                    {
-                        ESP_LOGE(TAG, "rep field not found");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    ESP_LOGI(TAG, "✓ rep field found");
-                    
-                    cJSON *mad_updFe = cJSON_GetObjectItem(rep, "mad:updFe");
-                    if (mad_updFe == NULL)
-                    {
-                        ESP_LOGE(TAG, "mad:updFe field not found");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    ESP_LOGI(TAG, "✓ mad:updFe field found");
-                    
-                    cJSON *url = cJSON_GetObjectItem(mad_updFe, "url");
-                    if (url == NULL)
-                    {
-                        ESP_LOGE(TAG, "URL field not found");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    if (!cJSON_IsString(url) || url->valuestring == NULL)
-                    {
-                        ESP_LOGE(TAG, "URL field is not a valid string");
-                        cJSON_Delete(root);
-                        return;
-                    }
-                    
-                    // Extract the firmware URL
-                    char *Firmware_url = url->valuestring;
-                    ESP_LOGI(TAG, "");
-                    ESP_LOGI(TAG, "╔════════════════════════════════════════╗");
-                    ESP_LOGI(TAG, "║     FIRMWARE URL EXTRACTED             ║");
-                    ESP_LOGI(TAG, "╠════════════════════════════════════════╣");
-                    ESP_LOGI(TAG, "║ URL: %s", Firmware_url);
-                    ESP_LOGI(TAG, "╚════════════════════════════════════════╝");
-                    ESP_LOGI(TAG, "");
-                    
-                    // Call OTA init function
-                    ESP_LOGI(TAG, ">>> Initiating OTA Update...///////////////////////////////////////////////////////////////////////////////////////////");
-                    //ota_init(Firmware_url);
-                    //perform_ota_update();
-                    ESP_LOGI(TAG, ">>> ota_init() completed");
-                }
-                else
-                {
-                    ESP_LOGW(TAG, "Message received with op=%d (OTA update only triggered for op=5)", op->valueint);
-                }
-            }
-            else
-            {
-                ESP_LOGW(TAG, "No 'op' field found or 'op' is not a number - ignoring message");
-            }
-            
-            cJSON_Delete(root);
-        }
-        break;
-    case MQTT_EVENT_ERROR:
-        ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
-        if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT)
-        {
-            ESP_LOGI(TAG, "Last error code reported from esp-tls: 0x%x", event->error_handle->esp_tls_last_esp_err);
-            ESP_LOGI(TAG, "Last tls stack error number: 0x%x", event->error_handle->esp_tls_stack_err);
-            ESP_LOGI(TAG, "Last captured errno : %d (%s)", event->error_handle->esp_transport_sock_errno,
-                     strerror(event->error_handle->esp_transport_sock_errno));
-        }
-        else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED)
-        {
-            ESP_LOGI(TAG, "Connection refused error: 0x%x", event->error_handle->connect_return_code);
-        }
-        else
-        {
-            ESP_LOGW(TAG, "Unknown error type: 0x%x", event->error_handle->error_type);
-        }
-        break;
-    default:
-        ESP_LOGI(TAG, "Other event id:%d", event->event_id);
-        break;
+        case MQTT_EVENT_CONNECTED:
+            handle_mqtt_connected();
+            break;
+        case MQTT_EVENT_DISCONNECTED:
+            handle_mqtt_disconnected();
+            break;
+        case MQTT_EVENT_SUBSCRIBED:
+            handle_mqtt_subscribed(event);
+            break;
+        case MQTT_EVENT_UNSUBSCRIBED:
+            ESP_LOGI(TAG, "MQTT_EVENT_UNSUBSCRIBED, msg_id=%d", event->msg_id);
+            break;
+        case MQTT_EVENT_PUBLISHED:
+            ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED, msg_id=%d", event->msg_id);
+            break;
+        case MQTT_EVENT_DATA:
+            handle_mqtt_data(event);
+            break;
+        case MQTT_EVENT_ERROR:
+            handle_mqtt_error(event);
+            break;
+        default:
+            ESP_LOGI(TAG, "Other event id:%d", event->event_id);
+            break;
     }
 }
 
-// void mqtt_app_start(void)
-// {
-//     const esp_mqtt_client_config_t mqtt_cfg = {
-//         .broker = {
-//             .address.uri = "mqtts://thingsboard.cloud:8883",
-//             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
-//         },
-//         .credentials = {
-//             .username = "ktho1iBa417rC3Oa06or" 
-//         },
-//     };
-//     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-//     client = esp_mqtt_client_init(&mqtt_cfg);
-//     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
-//     esp_mqtt_client_start(client);
-// }
+// Utility functions
+cJSON* parse_and_validate_json(const char* data, int data_len)
+{
+    cJSON *root = cJSON_ParseWithLength(data, data_len);
+    if (root == NULL) {
+        ESP_LOGE("JSON", "Failed to parse JSON data");
+    }
+    return root;
+}
+
+bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **cid)
+{
+    *params = cJSON_GetObjectItem(root, "params");
+    if (*params == NULL || !cJSON_IsObject(*params)) {
+        ESP_LOGE("JSON", "No 'params' field or 'params' is not an object");
+        return false;
+    }
+    
+    *value = cJSON_GetObjectItem(*params, "values");
+    *cid = cJSON_GetObjectItem(*params, "cid");
+    
+    if (*value == NULL || !cJSON_IsNumber(*value) || *cid == NULL || !cJSON_IsNumber(*cid)) {
+        ESP_LOGE("JSON", "No 'values/cid' field or they are not numbers");
+        return false;
+    }
+    
+    return true;
+}
+
+
+// Connection handler
+ void handle_mqtt_connected(void)
+{
+    ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+    
+    int msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
+    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+
+    msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
+    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+
+    msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
+    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+    
+    mqtt_connected = true;
+    xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+}
+
+// Disconnection handler
+ void handle_mqtt_disconnected(void)
+{
+    ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
+    ESP_LOGI(TAG, "Reconnecting to MQTT server...  %d", is_connected);
+    mqtt_connected = false;
+}
+
+// Subscription handler
+ void handle_mqtt_subscribed(esp_mqtt_event_handle_t event)
+{
+    ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
+    int msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
+    ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
+}
+
+// on v1/devices/me/rpc/ota topic ota json comes..
+// Data handler - routes to appropriate topic handler
+void handle_mqtt_data(esp_mqtt_event_handle_t event)
+{
+    ESP_LOGI(TAG, "MQTT_EVENT_DATA");
+    printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
+    printf("DATA=%.*s\r\n", event->data_len, event->data);
+    
+    if (strncmp(event->topic, "v1/devices/me/rpc/request/", strlen("v1/devices/me/rpc/request/")) == 0) {
+        handle_rpc_request(event);
+    }
+    else if (strncmp(event->topic, "v1/devices/me/attributes", strlen("v1/devices/me/attributes")) == 0) {
+        handle_attributes_data(event);
+    }
+    else if (strncmp(event->topic, "v1/devices/me/attributes/response", event->topic_len) == 0) {
+        handle_attributes_response(event);
+    }
+    else if(strncmp(event->topic, "v1/devices/me/ota/", strlen("v1/devices/me/ota/")) == 0) {
+        handle_ota_request(event);
+    }
+    else {
+        printf("%s.\r\n", event->topic);
+        printf("Data received from unknown topic.\r\n");
+    }
+}
+
+// RPC request handler
+void handle_rpc_request(esp_mqtt_event_handle_t event)
+{
+    printf("Data received from RPC request topic.\r\n");
+    
+    cJSON *root = parse_and_validate_json(event->data, event->data_len);
+    if (root == NULL) {
+        return;
+    }
+    
+    cJSON *method = cJSON_GetObjectItem(root, "method");
+    if (method == NULL || !cJSON_IsString(method)) {
+        ESP_LOGE("JSON", "No 'method' field or 'method' is not a string");
+        cJSON_Delete(root);
+        return;
+    }
+    
+    char *command_type = method->valuestring;
+    bool success = false;
+    
+    if (strcmp(command_type, "COIL") == 0) {
+        success = process_coil_command(root);
+    }
+    else if (strcmp(command_type, "HOLDCOIL") == 0) {
+        success = process_holdcoil_command(root);
+    }
+    else if (strcmp(command_type, "HOLDINT") == 0) {
+        success = process_holdint_command(root);
+    }
+    else if(strcmp(command_type, "HOLDINT16") == 0) {
+        success = process_holdint16_command(root);
+    }
+    else if (strcmp(command_type, "HOLDFLOAT") == 0) {
+        success = process_holdfloat_command(root);
+    }
+    else {
+        ESP_LOGW(TAG, "Unknown command type: %s", command_type);
+    }
+    
+    cJSON_Delete(root);
+}
+// Attributes handlers
+static void handle_attributes_data(esp_mqtt_event_handle_t event)
+{
+    printf("Data received from attributes topic.\r\n");
+    // Add your attributes processing logic here
+}
+
+static void handle_attributes_response(esp_mqtt_event_handle_t event)
+{
+    printf("%s.\r\n", event->topic);
+    // Add your attributes response processing logic here
+}
+
+// Command processors
+static bool process_coil_command(cJSON *root)
+{
+    cJSON *params, *value, *cid;
+    if (!validate_json_params(root, &params, &value, &cid)) {
+        return false;
+    }
+    
+    // Get state instead of values for COIL
+    value = cJSON_GetObjectItem(params, "state");
+    if (value == NULL || !cJSON_IsNumber(value)) {
+        ESP_LOGE("JSON", "No 'state' field or 'state' is not a number");
+        return false;
+    }
+    
+    int val = value->valueint;
+    int cid_val = cid->valueint;
+    
+    master_write_coil(cid_val, val);
+    return true;
+}
+
+static bool process_holdcoil_command(cJSON *root)
+{
+    cJSON *params, *value, *cid;
+    if (!validate_json_params(root, &params, &value, &cid)) {
+        return false;
+    }
+    
+    // Get state instead of values for HOLDCOIL
+    value = cJSON_GetObjectItem(params, "state");
+    if (value == NULL || !cJSON_IsNumber(value)) {
+        ESP_LOGE("JSON", "No 'state' field or 'state' is not a number");
+        return false;
+    }
+    
+    cJSON *nameVal = cJSON_GetObjectItem(params, "name");
+    
+    int val = value->valueint;
+    int cid_val = cid->valueint;
+    char* name = nameVal ? nameVal->valuestring : NULL;
+    
+    master_write_holding_register_int(cid_val, val);
+    write_response_int(cid_val);
+    return true;
+}
+
+static bool process_holdint_command(cJSON *root)
+{
+    cJSON *params, *value, *cid;
+    if (!validate_json_params(root, &params, &value, &cid)) {
+        return false;
+    }
+    
+    int val = value->valueint;
+    int cid_val = cid->valueint;
+    
+    esp_err_t err = master_write_holding_register_int(cid_val, val);
+    
+    if (err == ESP_OK) {
+        write_response_int(cid_val);
+        return true;
+    } else {
+        ESP_LOGE(TAG, "Write holding error: %s, %d", esp_err_to_name(err), err);
+        return false;
+    }
+}
+
+static bool process_holdint16_command(cJSON *root)
+{
+    cJSON *params, *value, *cid;
+    if (!validate_json_params(root, &params, &value, &cid)) {
+        return false;
+    }
+    
+    int16_t val = (int16_t)value->valueint;
+    int16_t cid_val = (int16_t)cid->valueint;
+    
+    esp_err_t err = master_write_holding_register_int16(cid_val, val);
+    
+    if (err == ESP_OK) {
+        write_response_int16(cid_val);
+        return true;
+    } else {
+        ESP_LOGE(TAG, "Write holding error: %s, %d", esp_err_to_name(err), err);
+        return false;
+    }
+}
+
+static bool process_holdfloat_command(cJSON *root)
+{
+    cJSON *params, *value, *cid;
+    if (!validate_json_params(root, &params, &value, &cid)) {
+        return false;
+    }
+    
+    float val = value->valuedouble;
+    int cid_val = cid->valueint;
+    
+    esp_err_t err = master_write_holding_register_float(cid_val, val);
+    
+    if (err == ESP_OK) {
+        write_response_float(cid_val);
+        return true;
+    } else {
+        ESP_LOGE(TAG, "Write holding error: %s, %d", esp_err_to_name(err), err);
+        return false;
+    }
+}
+
+// Error handler
+void handle_mqtt_error(esp_mqtt_event_handle_t event)
+{
+    ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
+    
+    if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
+        ESP_LOGI(TAG, "Last error code reported from esp-tls: 0x%x", 
+                event->error_handle->esp_tls_last_esp_err);
+        ESP_LOGI(TAG, "Last tls stack error number: 0x%x", 
+                event->error_handle->esp_tls_stack_err);
+        ESP_LOGI(TAG, "Last captured errno: %d (%s)", 
+                event->error_handle->esp_transport_sock_errno,
+                strerror(event->error_handle->esp_transport_sock_errno));
+    }
+    else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
+        ESP_LOGI(TAG, "Connection refused error: 0x%x", 
+                event->error_handle->connect_return_code);
+    }
+    else {
+        ESP_LOGW(TAG, "Unknown error type: 0x%x", event->error_handle->error_type);
+    }
+}
 
 void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
+            .address.uri = "mqtts://thingsboard.cloud:8883",
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "prasad",
-            .authentication.password = "prasad#12$A"
+            .username = "ktho1iBa417rC3Oa06or" 
         },
-        .session = {
-            .last_will.topic = "/oneM2M/req/irn/willMessage/json",
-            .last_will.msg = "offline"
-        }
     };
-
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
-
 
 // Task to read Modbus addresses and update is_fault
 void fault_task(void *pvParameters) {
@@ -1268,7 +1001,7 @@ void publish_data(void *pvParameters)
             timeinfo.tm_sec = 0;  // Round down to start of the minute
             uint64_t timestamp = mktime(&timeinfo) * 1000;
             printf("Timestamp: %lld\n", timestamp);
-            telemetry_json(timestamp);
+            modbus_call(timestamp);
             last_sent_minute = timeinfo.tm_min;
             if (is_fault) {
                 xSemaphoreTake(fault_mutex, portMAX_DELAY);
@@ -1279,6 +1012,7 @@ void publish_data(void *pvParameters)
         vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
     }
 }
+
 void telemetry_publish(char *data)
 {
 
@@ -1334,5 +1068,31 @@ void send_rpc_response(uint8_t cid, uint16_t request_id)
         ESP_LOGE(TAG, "Failed to serialize JSON");
     }
 
+    cJSON_Delete(root);
+}
+
+void handle_ota_request(esp_mqtt_event_handle_t event)
+{
+    cJSON *root = parse_and_validate_json(event->data, event->data_len);
+    if (root == NULL) {
+        return;
+    }
+    cJSON *version = cJSON_GetObjectItem(root, "version");
+    if (version == NULL || !cJSON_IsString(version)) {
+        ESP_LOGE("JSON", "No 'version' field or 'version' is not a string");
+        cJSON_Delete(root);
+        return;
+    }
+    cJSON *link = cJSON_GetObjectItem(root, "link");
+    if (link == NULL || !cJSON_IsString(link)) {
+        ESP_LOGE("JSON", "No 'link' field or 'link' is not a string");
+        cJSON_Delete(root);
+        return;
+    }
+    const char *ota_version = version->valuestring;
+    const char *ota_link = link->valuestring;
+    ESP_LOGI(TAG, "OTA request received: version=%s, link=%s", ota_version, ota_link);
+    // ota_init(ota_link);
+    // perform_ota_update();
     cJSON_Delete(root);
 }

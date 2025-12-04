@@ -48,8 +48,8 @@ void app_main(void)
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
     
-    ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
-    //erase_nvs_flash();
+    // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
+    // erase_nvs_flash();
     wifi_init();
     parameters_init();
     //setClock();

@@ -19,7 +19,7 @@ void write_response_int(int cid);
 void write_response_float(int cid);
 void write_response_coil(uint8_t cid);
 bool fault_check();  // Function to check for faults
-
+void write_response_int16(int cid);
 #endif // JSON_H
 
 

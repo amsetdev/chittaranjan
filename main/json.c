@@ -131,6 +131,44 @@ void write_response_int(int cid)
     cJSON_Delete(root);
 }
 
+void write_response_int16(int cid)
+{
+    cJSON *root = cJSON_CreateObject();
+    if (!root)
+    {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        return;
+    }
+    cJSON *values = cJSON_CreateObject();
+    if (!values)
+    {
+        ESP_LOGE(TAG, "Failed to create JSON object");
+        cJSON_Delete(root);
+        return;
+    }
+    struct tm timeinfo = getClock();
+    uint64_t timestamp = mktime(&timeinfo) * 1000;
+
+    cJSON_AddNumberToObject(root, "ts", timestamp);
+    cJSON_AddItemToObject(root, "values", values);
+    float val = master_read_holding_register(cid);
+
+    cJSON_AddNumberToObject(values, device_parameters[cid].param_key, val);
+
+    char *json_string = cJSON_Print(root);
+    if (json_string)
+    {
+        printf("JSON_DATA in json file %s\n", json_string);
+        telemetry_publish(json_string);
+        free(json_string);
+    }
+    else
+    {
+        ESP_LOGE(TAG, "Failed to create JSON string");
+    }
+    cJSON_Delete(root);
+}
+
 void write_response_float(int cid)
 {   
     cJSON *root = cJSON_CreateObject();
