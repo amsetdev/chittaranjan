@@ -31,16 +31,15 @@ static const char *TAG = "mqtt";
 //#include <inttypes.h>
 #include <inttypes.h>
 
-#define SD_BASE_PATH "/sdcard"
+
 #define MAX_RETRIES 3
 #define SYNC_TASK_STACK_SIZE 4096
-#define MAX_FILES_TO_PROCESS 50
 #define UPLOAD_TIMEOUT_MS 5000
 #define BATCH_UPLOAD_COUNT 10
 
-static SemaphoreHandle_t sd_sync_semaphore = NULL;
+
 static TaskHandle_t upload_task_handle = NULL;
-static SemaphoreHandle_t file_access_mutex = NULL;
+
 
 void publish_sd_card_data(void *pvParameters);
 static void handle_attributes_data(esp_mqtt_event_handle_t event); 
@@ -53,525 +52,10 @@ static bool process_holdfloat_command(cJSON *root);
 void handle_ota_request(esp_mqtt_event_handle_t event);
 
 
+
 // Forward declarations
 //void perform_ota_update(void);  // Function declaration
-void sync_data_to_mqtt(void *pvParameters);
-void mqtt_sd_upload_task(void *pvParameters);
-bool read_next_line_from_sd(FILE *file, char *line_buffer, size_t buffer_size);
-esp_err_t delete_data_file(const char *filepath);
-char* generate_log_filename(uint64_t timestamp);
-void get_all_log_files(char ***files, int *file_count);
 
-// Generate timestamp-based filename
-char* generate_log_filename(uint64_t timestamp)
-{
-    char *filename = (char *)malloc(256);
-    if (filename == NULL) {
-        ESP_LOGE(TAG, "Failed to allocate memory for filename");
-        return NULL;
-    }
-    
-    snprintf(filename, 256, "%s/%llu.json", SD_BASE_PATH, timestamp);
-    return filename;
-}
-
-// Get all log files from SD card, sorted by timestamp (oldest first)
-void get_all_log_files(char ***files, int *file_count)
-{
-    if (!files || !file_count) {
-        return;
-    }
-    
-    *file_count = 0;
-    DIR *dir = opendir(SD_BASE_PATH);
-    
-    if (!dir) {
-        ESP_LOGE(TAG, "Failed to open SD directory: %s", SD_BASE_PATH);
-        *files = NULL;
-        return;
-    }
-
-    // Allocate array for filenames
-    char **file_array = (char **)malloc(sizeof(char *) * MAX_FILES_TO_PROCESS);
-    if (!file_array) {
-        ESP_LOGE(TAG, "Failed to allocate file array");
-        closedir(dir);
-        return;
-    }
-
-    struct dirent *entry;
-    struct {
-        char *name;
-        uint64_t timestamp;
-    } *temp_files = (void *)malloc(sizeof(struct {
-        char *name;
-        uint64_t timestamp;
-    }) * MAX_FILES_TO_PROCESS);
-
-    int temp_count = 0;
-
-    // Read all .json files
-    while ((entry = readdir(dir)) != NULL && temp_count < MAX_FILES_TO_PROCESS) {
-        size_t len = strlen(entry->d_name);
-        
-        // Check if file ends with .json
-        if (len > 5 && strcmp(&entry->d_name[len - 5], ".json") == 0) {
-            uint64_t timestamp = 0;
-            if (sscanf(entry->d_name, "%llu.json", &timestamp) == 1) {
-                temp_files[temp_count].name = (char *)malloc(strlen(entry->d_name) + 1);
-                if (temp_files[temp_count].name) {
-                    strcpy(temp_files[temp_count].name, entry->d_name);
-                    temp_files[temp_count].timestamp = timestamp;
-                    temp_count++;
-                }
-            }
-        }
-    }
-    closedir(dir);
-
-    // Sort files by timestamp (oldest first)
-    for (int i = 0; i < temp_count - 1; i++) {
-        for (int j = 0; j < temp_count - i - 1; j++) {
-            if (temp_files[j].timestamp > temp_files[j + 1].timestamp) {
-                // Swap
-                char *temp_name = temp_files[j].name;
-                uint64_t temp_ts = temp_files[j].timestamp;
-                
-                temp_files[j].name = temp_files[j + 1].name;
-                temp_files[j].timestamp = temp_files[j + 1].timestamp;
-                
-                temp_files[j + 1].name = temp_name;
-                temp_files[j + 1].timestamp = temp_ts;
-            }
-        }
-    }
-
-    // Copy to output array
-    for (int i = 0; i < temp_count; i++) {
-        file_array[i] = (char *)malloc(256);
-        if (file_array[i]) {
-            snprintf(file_array[i], 256, "%s/%s", SD_BASE_PATH, temp_files[i].name);
-        }
-        free(temp_files[i].name);
-    }
-    free(temp_files);
-
-    *files = file_array;
-    *file_count = temp_count;
-    
-    ESP_LOGI(TAG, "Found %d log files to process", temp_count);
-}
-
-// Check if SD card has previous data on boot
-void check_sd_card_on_boot(void)
-{
-    DIR *dir = opendir(SD_BASE_PATH);
-    if (!dir) {
-        ESP_LOGI(TAG, "SD card not available or empty");
-        return;
-    }
-
-    int file_count = 0;
-    struct dirent *entry;
-    
-    while ((entry = readdir(dir)) != NULL) {
-        size_t len = strlen(entry->d_name);
-        if (len > 5 && strcmp(&entry->d_name[len - 5], ".json") == 0) {
-            file_count++;
-        }
-    }
-    closedir(dir);
-    
-    if (file_count > 0) {
-        ESP_LOGI(TAG, "Found %d previous log files on SD card", file_count);
-        ESP_LOGI(TAG, "Will upload to MQTT when connection is established");
-    }
-}
-
-void mqtt_sd_sync_init(void)
-{
-    // Create semaphores only once
-    if (sd_sync_semaphore == NULL) {
-        sd_sync_semaphore = xSemaphoreCreateBinary();
-        if (sd_sync_semaphore == NULL) {
-            ESP_LOGE(TAG, "CRITICAL: Failed to create semaphore for SD sync");
-            return;
-        }
-        ESP_LOGI(TAG, "SD sync semaphore created");
-    }
-
-    if (file_access_mutex == NULL) {
-        file_access_mutex = xSemaphoreCreateMutex();
-        if (file_access_mutex == NULL) {
-            ESP_LOGE(TAG, "CRITICAL: Failed to create file access mutex");
-            return;
-        }
-        ESP_LOGI(TAG, "File access mutex created");
-    }
-    
-    ESP_LOGI(TAG, "SD sync system initialized. Free heap: %u", esp_get_free_heap_size());
-    check_sd_card_on_boot();
-}
-
-void save_data_to_sd(const char *json_str, uint64_t timestamp)
-{
-    if (!json_str) {
-        ESP_LOGE(TAG, "NULL json_str passed to save_data_to_sd");
-        return;
-    }
-
-    // If mutex not initialized, initialize it now
-    if (file_access_mutex == NULL) {
-        ESP_LOGW(TAG, "Mutex not initialized in save_data_to_sd, attempting to init");
-        mqtt_sd_sync_init();
-        
-        if (file_access_mutex == NULL) {
-            ESP_LOGE(TAG, "CRITICAL: Could not initialize mutex in save_data_to_sd");
-            return;
-        }
-    }
-
-    // Acquire mutex with timeout
-    if (xSemaphoreTake(file_access_mutex, pdMS_TO_TICKS(2000)) != pdTRUE) {
-        ESP_LOGW(TAG, "Failed to acquire file mutex within 2 seconds");
-        return;
-    }
-
-    char *filepath = generate_log_filename(timestamp);
-    if (!filepath) {
-        xSemaphoreGive(file_access_mutex);
-        return;
-    }
-
-    FILE *file = fopen(filepath, "a");
-    if (!file) {
-        ESP_LOGE(TAG, "Failed to open %s (errno: %d)", filepath, errno);
-        free(filepath);
-        xSemaphoreGive(file_access_mutex);
-        return;
-    }
-
-    if (fprintf(file, "%s\n", json_str) < 0) {
-        ESP_LOGE(TAG, "Failed to write to %s", filepath);
-    } else {
-        ESP_LOGD(TAG, "Data saved to %s", filepath);
-    }
-    
-    fflush(file);
-    fclose(file);
-    free(filepath);
-    xSemaphoreGive(file_access_mutex);
-}
-// Read next line from SD file
-bool read_next_line_from_sd(FILE *file, char *line_buffer, size_t buffer_size)
-{
-    if (!file || !line_buffer) {
-        return false;
-    }
-
-    while (1) {
-        if (fgets(line_buffer, buffer_size, file) == NULL) {
-            return false;
-        }
-
-        size_t len = strlen(line_buffer);
-        if (len > 0 && line_buffer[len - 1] == '\n') {
-            line_buffer[len - 1] = '\0';
-        }
-
-        if (strlen(line_buffer) > 0) {
-            return true;
-        }
-    }
-}
-
-esp_err_t delete_data_file(const char *filepath)
-{
-    if (!filepath) {
-        ESP_LOGE(TAG, "Invalid filepath passed to delete_data_file");
-        return ESP_FAIL;
-    }
-
-    // Check if mutex is initialized
-    if (file_access_mutex == NULL) {
-        ESP_LOGE(TAG, "CRITICAL: File access mutex not initialized! Cannot safely delete %s", filepath);
-        return ESP_FAIL;
-    }
-
-    // Try to acquire mutex with timeout
-    if (xSemaphoreTake(file_access_mutex, pdMS_TO_TICKS(2000)) != pdTRUE) {
-        ESP_LOGE(TAG, "TIMEOUT: Failed to acquire mutex for file deletion");
-        return ESP_FAIL;
-    }
-
-    esp_err_t result = ESP_FAIL;
-    if (remove(filepath) == 0) {
-        ESP_LOGI(TAG, "File deleted successfully: %s", filepath);
-        result = ESP_OK;
-    } else {
-        ESP_LOGE(TAG, "Failed to delete %s (errno: %d)", filepath, errno);
-        result = ESP_FAIL;
-    }
-    
-    xSemaphoreGive(file_access_mutex);
-    return result;
-}
-
-// Enhanced MQTT upload with retry logic and batch processing
-// Files upload one by one with 10-second gap between each file
-void mqtt_sd_upload_task(void *pvParameters)
-{
-    ESP_LOGI(TAG, "SD card upload task started. Free heap: %u", esp_get_free_heap_size());
-    
-    char **files = NULL;
-    int file_count = 0;
-    
-    get_all_log_files(&files, &file_count);
-    
-    if (file_count == 0) {
-        ESP_LOGI(TAG, "No log files found to upload");
-        upload_task_handle = NULL;
-        vTaskDelete(NULL);
-        return;
-    }
-
-    char *line_buffer = (char *)malloc(2048);
-    if (!line_buffer) {
-        ESP_LOGE(TAG, "Failed to allocate line buffer");
-        for (int i = 0; i < file_count; i++) {
-            free(files[i]);
-        }
-        free(files);
-        upload_task_handle = NULL;
-        vTaskDelete(NULL);
-        return;
-    }
-
-    int total_success = 0;
-    int total_failed = 0;
-    int files_completed = 0;
-
-    // Process each file
-    for (int file_idx = 0; file_idx < file_count; file_idx++) {
-        char *filepath = files[file_idx];
-        
-        ESP_LOGI(TAG, "Processing file %d/%d: %s", file_idx + 1, file_count, filepath);
-
-        FILE *file = fopen(filepath, "r");
-        if (!file) {
-            ESP_LOGW(TAG, "Failed to open file: %s", filepath);
-            total_failed++;
-            continue;
-        }
-
-        int file_success = 0;
-        int file_total = 0;
-        int batch_count = 0;
-
-        // Process file line by line
-        while (read_next_line_from_sd(file, line_buffer, 2048)) {
-            
-            // Check MQTT connection
-            if (!mqtt_connected) {
-                ESP_LOGW(TAG, "MQTT disconnected, stopping upload");
-                fclose(file);
-                free(line_buffer);
-                
-                // Free file array
-                for (int i = 0; i < file_count; i++) {
-                    free(files[i]);
-                }
-                free(files);
-                
-                upload_task_handle = NULL;
-                vTaskDelete(NULL);
-                return;
-            }
-
-            file_total++;
-            int retry_count = 0;
-            bool published = false;
-
-            // Retry logic for each record
-            while (retry_count < MAX_RETRIES && !published) {
-                int msg_id = esp_mqtt_client_publish(
-                    client, 
-                    "v1/devices/me/telemetry", 
-                    line_buffer, 
-                    0, 
-                    1, 
-                    0
-                );
-
-                if (msg_id > 0) {
-                    file_success++;
-                    total_success++;
-                    published = true;
-                    ESP_LOGD(TAG, "Uploaded record %d/%d (msg_id=%d)", 
-                            file_success, file_total, msg_id);
-                } else {
-                    retry_count++;
-                    if (retry_count < MAX_RETRIES) {
-                        ESP_LOGW(TAG, "Publish failed, retrying (%d/%d)...", 
-                                retry_count, MAX_RETRIES);
-                        vTaskDelay(pdMS_TO_TICKS(500));
-                    } else {
-                        total_failed++;
-                        ESP_LOGE(TAG, "Failed to upload record after %d retries", MAX_RETRIES);
-                    }
-                }
-            }
-
-            batch_count++;
-            
-            // Batch delay to prevent MQTT overload
-            if (batch_count % BATCH_UPLOAD_COUNT == 0) {
-                vTaskDelay(pdMS_TO_TICKS(1000));
-            } else {
-                vTaskDelay(pdMS_TO_TICKS(100));
-            }
-
-            // Feed watchdog
-            vTaskDelay(pdMS_TO_TICKS(0));
-        }
-
-        fclose(file);
-
-        // Delete file only if all records uploaded successfully
-        if (file_success == file_total && file_total > 0) {
-            if (delete_data_file(filepath) == ESP_OK) {
-                files_completed++;
-                ESP_LOGI(TAG, "File uploaded and deleted: %s (%d records)", 
-                        filepath, file_total);
-            }
-        } else if (file_total > 0) {
-            ESP_LOGW(TAG, "Partial upload for %s: %d/%d records. File kept for retry.", 
-                    filepath, file_success, file_total);
-        }
-
-        // Wait 10 seconds before processing next file
-        if (file_idx < file_count - 1) {
-            ESP_LOGI(TAG, "Waiting 10 seconds before processing next file...");
-            vTaskDelay(pdMS_TO_TICKS(10000));
-        }
-    }
-
-    free(line_buffer);
-    
-    // Free file array
-    for (int i = 0; i < file_count; i++) {
-        free(files[i]);
-    }
-    free(files);
-
-    ESP_LOGI(TAG, "Upload complete: %d files finished, %d records succeeded, %d failed", 
-            files_completed, total_success, total_failed);
-    
-    upload_task_handle = NULL;
-    vTaskDelete(NULL);
-}
-
-void start_sd_upload_task(void)
-{
-    if (upload_task_handle != NULL) {
-        ESP_LOGW(TAG, "SD upload task already running");
-        return;
-    }
-    
-    // Ensure mutex is initialized before starting task
-    if (file_access_mutex == NULL) {
-        ESP_LOGE(TAG, "CRITICAL: Cannot start upload task - mutex not initialized!");
-        mqtt_sd_sync_init();
-    }
-    
-    ESP_LOGI(TAG, "Creating SD upload task. Free heap: %u", esp_get_free_heap_size());
-    
-    BaseType_t result = xTaskCreate(mqtt_sd_upload_task, "sd_upload_task", 
-                                   SYNC_TASK_STACK_SIZE, NULL, 5, &upload_task_handle);
-    if (result == pdPASS) {
-        ESP_LOGI(TAG, "SD upload task created successfully");
-    } else {
-        ESP_LOGE(TAG, "CRITICAL: Failed to create SD upload task");
-        upload_task_handle = NULL;
-    }
-}
-
-void mqtt_sync_init(void)
-{
-    ESP_LOGI(TAG, "MQTT sync requested");
-    start_sd_upload_task();
-
-}
-
-// Improved MQTT publish with SD fallback
-void mqtt_publish_all_modbus_data(cJSON *values_object)
-{
-    struct tm timeinfo = getClock();
-    timeinfo.tm_sec = 0;  // Round down to start of the minute
-    uint64_t timestamp = mktime(&timeinfo) * 1000;
-
-    if (!values_object) {
-        ESP_LOGE(TAG, "NULL values_object");
-        return;
-    }
-
-    cJSON *root = cJSON_CreateObject();
-    if (!root) {
-        ESP_LOGE(TAG, "Failed to create JSON object");
-        return;
-    }
-
-    cJSON_AddNumberToObject(root, "ts", timestamp);
-    cJSON_AddItemToObject(root, "values", values_object);
-
-    char *json_str = cJSON_PrintUnformatted(root);
-    if (!json_str) {
-        ESP_LOGE(TAG, "Failed to print JSON");
-        cJSON_Delete(root);
-        return;
-    }
-
-    if (mqtt_connected && client != NULL) {
-        int msg_id = esp_mqtt_client_publish(
-            client, 
-            "v1/devices/me/telemetry", 
-            json_str, 
-            0, 
-            1, 
-            0
-        );
-        
-        if (msg_id > 0) {
-            ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg_id, timestamp);
-        } else {
-            ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
-            save_data_to_sd(json_str, timestamp);
-        }
-    } else {
-        ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
-        save_data_to_sd(json_str, timestamp);
-    }
-
-    free(json_str);
-    cJSON_Delete(root);
-}
-
-// void mqtt_init_all(void)
-// {
-//     ESP_LOGI(TAG, "Starting MQTT initialization. Free heap: %u", esp_get_free_heap_size());   
-//     // CRITICAL: Initialize SD sync FIRST, before anything else
-//     mqtt_sd_sync_init(); 
-//     // Wait to ensure semaphores are created
-//     vTaskDelay(pdMS_TO_TICKS(100));   
-//     // Verify initialization
-//     if (file_access_mutex == NULL) {
-//         ESP_LOGE(TAG, "CRITICAL: Mutex still NULL after init!");
-//         return;
-//     }  
-//     ESP_LOGI(TAG, "After SD init. Free heap: %u", esp_get_free_heap_size());    
-//     vTaskDelay(pdMS_TO_TICKS(500));   
-//     mqtt_app_start();
-// }
 
 esp_mqtt_client_handle_t client;
 SemaphoreHandle_t fault_mutex;  // Add this line
@@ -687,7 +171,7 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
         return false;
     }
     
-    *value = cJSON_GetObjectItem(*params, "values");
+    *value = cJSON_GetObjectItem(*params, "state");
     *cid = cJSON_GetObjectItem(*params, "cid");
     
     if (*value == NULL || !cJSON_IsNumber(*value) || *cid == NULL || !cJSON_IsNumber(*cid)) {
@@ -713,7 +197,10 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
     ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
     
     mqtt_connected = true;
-    xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, NULL);
+
+    if (upload_task_handle == NULL) {
+            xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, &upload_task_handle);
+    }
 }
 
 // Disconnection handler
@@ -963,49 +450,48 @@ void mqtt_app_start(void)
 }
 
 // Task to read Modbus addresses and update is_fault
-void fault_task(void *pvParameters) {
+void fault_task(void *pvParameters)
+{
     while (1) {
-        bool fault_detected = fault_check();  // Function that checks 14 Modbus registers
+        bool fault = fault_check();
 
-        // Update only if the value changes (reduces unnecessary mutex locks)
-        if (fault_detected != is_fault) {  
-            xSemaphoreTake(fault_mutex, portMAX_DELAY);
-            is_fault = fault_detected;
-            xSemaphoreGive(fault_mutex);
-        }
-        vTaskDelay(pdMS_TO_TICKS(5000));  // Check faults every 1 second
-    }
-}
-
-// Task to publish data every 10 seconds or when a fault occurs
-void publish_data(void *pvParameters)
- {
-    for (;;) {   
-        struct tm timeinfo = getClock();
-        printf("Time: %d:%d:%d\n", timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec);
-
-        bool fault_copy = false;
-        // Check if fault_mutex is valid before using it
         xSemaphoreTake(fault_mutex, portMAX_DELAY);
-        fault_copy = is_fault;
+        is_fault = fault;
         xSemaphoreGive(fault_mutex);
 
-        if (is_fault || (timeinfo.tm_min % 5 == 0 && timeinfo.tm_sec <= 2 && last_sent_minute != timeinfo.tm_min)) {   
-            timeinfo.tm_sec = 0;  // Round down to start of the minute
-            uint64_t timestamp = mktime(&timeinfo) * 1000;
-            printf("Timestamp: %lld\n", timestamp);
-            modbus_call(timestamp);
-            last_sent_minute = timeinfo.tm_min;
-            if (is_fault) {
-                xSemaphoreTake(fault_mutex, portMAX_DELAY);
-                is_fault = false;
-                xSemaphoreGive(fault_mutex);
-            }
-        }
-        vTaskDelay(pdMS_TO_TICKS(500));  // Main loop runs every 100ms
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
 
+void publish_data(void *pvParameters)
+{
+    for (;;) {
+        struct tm timeinfo = getClock();
+
+        bool fault = false;
+
+        xSemaphoreTake(fault_mutex, portMAX_DELAY);
+        fault = is_fault;
+        if (fault) {
+            is_fault = false;  // clear it
+        }
+        xSemaphoreGive(fault_mutex);
+
+        bool periodic = (timeinfo.tm_min % 5 == 0 && (last_sent_minute != timeinfo.tm_min));
+
+        if (fault || periodic) {
+
+            timeinfo.tm_sec = 0;
+            uint64_t ts = (uint64_t)mktime(&timeinfo) * 1000ULL;
+
+            modbus_call(ts);
+
+            last_sent_minute = timeinfo.tm_min;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
 void telemetry_publish(char *data, uint64_t timestamp)
 {
 

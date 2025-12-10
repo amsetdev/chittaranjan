@@ -1,0 +1,1728 @@
+DATA=
+Modbus Frame: 02 04 00 7D 00 02 E1 E0
+[Explanation] Slave ID: 02 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1E0
+slave id is : 02 == 2
+I (10739) mqtt: Published to master/request/slave/2, msg_id=41098
+I (11199) mqtt: MQTT_EVENT_SUBSCRIBED, msg_id=18638
+I (11209) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/0
+DATA=
+Data received from slave 0.
+00 00 00 80 B0 1C F8
+I (11209) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=  
+Data received from slave 2.
+02 01 01 FF 11 8C
+I (11219) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (11239) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (12429) uart_events: uart[1] event:
+I (12429) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 02 01 01 40 00 05 FC 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC12
+slave id is : 02 == 2
+I (12439) mqtt: Published to master/request/slave/2, msg_id=51029
+I (13719) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/31
+DATA=@ 
+Data received from slave 31.
+1F 01 40 FC
+I (13729) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA= p
+Data received from slave 3.
+03 01 01 FF 10 70
+I (13739) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/22
+DATA= 
+Data received from slave 22.
+16 FA
+I (13749) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/224
+DATA=   p
+Data received from slave 224.
+E0 16 01 F8 03 01 01 FF 10 70
+I (13759) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/14
+DATA=   
+Data received from slave 14.
+0E 80 C0 C1
+I (13769) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/127
+DATA=
+Data received from slave 127.
+7F 00 30 89 84
+I (13779) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/252
+DATA=    
+Data received from slave 252.
+FC 80 B0 F0
+I (13799) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/255
+DATA= 
+Data received from slave 255.
+FF 00 00 00 00 89 84
+I (13809) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/254
+DATA= `
+Data received from slave 254.
+FE 60 00 FF
+I (13819) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/128
+DATA= 
+Data received from slave 128.
+80 00 C0
+I (13829) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/7
+DATA=
+Data received from slave 7.
+07 00 04 04 89 84
+I (13839) mqtt: MQTT_EVENT_PUBLISHED, msg_id=40418
+I (13839) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41098
+I (14169) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51029
+I (15399) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (15429) uart_events: uart[1] event:
+I (15429) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 02 01 01 50 00 08 3C 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C12
+slave id is : 02 == 2
+I (15439) mqtt: Published to master/request/slave/2, msg_id=41162
+I (16319) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41162
+I (17959) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=  
+Data received from slave 2.
+02 01 01 FF 11 8C
+I (17989) uart_events: uart[1] event:
+I (17989) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 A4 00 04 B0 4C
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B04C
+slave id is : 07 == 7
+I (17999) mqtt: Published to master/request/slave/7, msg_id=11822
+I (18979) mqtt: MQTT_EVENT_PUBLISHED, msg_id=11822
+I (21999) uart_events: uart[1] event:
+I (21999) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 03 04 00 7D 00 02 E0 31
+[Explanation] Slave ID: 03 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E031
+slave id is : 03 == 3
+I (22009) mqtt: Published to master/request/slave/3, msg_id=11642
+I (22569) mqtt: MQTT_EVENT_PUBLISHED, msg_id=11642
+I (23489) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 01 00 00 89 84
+I (23529) uart_events: uart[1] event:
+I (23529) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 03 01 01 40 00 05 FD C3
+[Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDC3
+slave id is : 03 == 3
+I (23529) mqtt: Published to master/request/slave/3, msg_id=31239
+I (24509) mqtt: MQTT_EVENT_PUBLISHED, msg_id=31239
+I (25019) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 01 00 00 89 84
+I (25539) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (25569) uart_events: uart[1] event:
+I (25569) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 03 01 01 50 00 08 3D C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DC3
+slave id is : 03 == 3
+I (25579) mqtt: Published to master/request/slave/3, msg_id=53239
+I (28399) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53239
+I (30389) uart_events: uart[1] event:
+I (30389) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 04 04 00 7D 00 01 A1 87
+  [Explanation] Slave ID: 04 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0001 (1) | CRC: A187
+slave id is : 04 == 4
+I (30399) mqtt: Published to master/request/slave/4, msg_id=62725
+I (30959) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62725
+I (32089) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=
+Data received from slave 4.
+04 04 02 00 00 75 30
+I (32119) uart_events: uart[1] event:
+I (32119) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 04 01 01 40 00 03 7C 76
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0003 (3) | CRC: 7C76
+slave id is : 04 == 4
+I (32129) mqtt: Published to master/request/slave/4, msg_id=60637
+I (33109) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60637
+I (35569) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (35609) uart_events: uart[1] event:
+I (35609) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 04 01 01 50 00 04 3C 71
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0004 (4) | CRC: 3C71
+slave id is : 04 == 4
+I (35609) mqtt: Published to master/request/slave/4, msg_id=62199
+I (36599) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62199
+I (36829) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (37319) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA= p
+Data received from slave 3.
+03 01 01 FF 10 70
+I (37819) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (38339) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (42389) uart_events: uart[1] event:
+I (42389) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 05 04 00 7D 00 02 E0 57
+  [Explanation] Slave ID: 05 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E057
+slave id is : 05 == 5
+I (42399) mqtt: Published to master/request/slave/5, msg_id=29130
+I (42839) mqtt: MQTT_EVENT_PUBLISHED, msg_id=29130
+I (46399) uart_events: uart[1] event:
+I (46399) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 05 01 01 40 00 05 FD A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDA5
+slave id is : 05 == 5
+I (46409) mqtt: Published to master/request/slave/5, msg_id=52940
+I (46939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52940
+I (50409) uart_events: uart[1] event:
+I (50409) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 05 01 01 50 00 08 3D A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DA5
+slave id is : 05 == 5
+I (50419) mqtt: Published to master/request/slave/5, msg_id=2399
+I (52059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=2399
+I (54419) uart_events: uart[1] event:
+I (54419) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 00 00 10 F0 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F071
+slave id is : 06 == 6
+I (54429) mqtt: Published to master/request/slave/6, msg_id=45005
+I (54919) mqtt: MQTT_EVENT_PUBLISHED, msg_id=45005
+I (58429) uart_events: uart[1] event:
+I (58429) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 26 00 0A 90 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 9071
+slave id is : 06 == 6
+I (58439) mqtt: Published to master/request/slave/6, msg_id=3069
+I (58919) mqtt: MQTT_EVENT_PUBLISHED, msg_id=3069
+I (62439) uart_events: uart[1] event:
+I (62439) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 3C 00 20 30 69
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 3069
+slave id is : 06 == 6
+I (62449) mqtt: Published to master/request/slave/6, msg_id=17682
+I (62909) mqtt: MQTT_EVENT_PUBLISHED, msg_id=17682
+I (66449) uart_events: uart[1] event:
+I (66449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 72 00 02 D0 67
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D067
+slave id is : 06 == 6
+I (66459) mqtt: Published to master/request/slave/6, msg_id=48865
+I (67009) mqtt: MQTT_EVENT_PUBLISHED, msg_id=48865
+I (70459) uart_events: uart[1] event:
+I (70459) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 80 00 04 F1 96
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F196
+slave id is : 06 == 6
+I (70469) mqtt: Published to master/request/slave/6, msg_id=39328
+I (70999) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39328
+I (74469) uart_events: uart[1] event:
+I (74469) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 92 00 04 51 93
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5193
+slave id is : 06 == 6
+I (74479) mqtt: Published to master/request/slave/6, msg_id=39942
+I (76179) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39942
+I (78479) uart_events: uart[1] event:
+I (78479) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 A4 00 04 B1 9D
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B19D
+slave id is : 06 == 6
+I (78489) mqtt: Published to master/request/slave/6, msg_id=1806
+I (78989) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1806
+I (82489) uart_events: uart[1] event:
+I (82489) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 00 00 10 F1 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F1A0
+slave id is : 07 == 7
+I (82499) mqtt: Published to master/request/slave/7, msg_id=53788
+I (83189) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53788
+I (86499) uart_events: uart[1] event:
+I (86499) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 26 00 0A 91 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 91A0
+slave id is : 07 == 7
+I (86509) mqtt: Published to master/request/slave/7, msg_id=56362
+I (90509) uart_events: uart[1] event:
+I (90509) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 3C 00 20 31 B8
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 31B8
+slave id is : 07 == 7
+I (90519) mqtt: Published to master/request/slave/7, msg_id=41839
+I (91179) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56362
+I (91589) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41839
+I (94519) uart_events: uart[1] event:
+I (94519) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 72 00 02 D1 B6
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D1B6
+slave id is : 07 == 7
+I (94529) mqtt: Published to master/request/slave/7, msg_id=7811
+I (95069) mqtt: MQTT_EVENT_PUBLISHED, msg_id=7811
+I (98529) uart_events: uart[1] event:
+I (98529) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 80 00 04 F0 47
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F047
+slave id is : 07 == 7
+I (98539) mqtt: Published to master/request/slave/7, msg_id=17104
+I (99059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=17104
+I (102539) uart_events: uart[1] event:
+I (102539) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 01 04 00 7D 00 02 E1 D3
+  [Explanation] Slave ID: 01 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1D3
+slave id is : 01 == 1
+I (102549) mqtt: Published to master/request/slave/1, msg_id=58714
+I (103049) mqtt: MQTT_EVENT_PUBLISHED, msg_id=58714
+I (104079) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 FF FF FA 34
+I (104109) uart_events: uart[1] event:
+I (104119) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 01 01 01 40 00 05 FC 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC21
+slave id is : 01 == 1
+I (104119) mqtt: Published to master/request/slave/1, msg_id=6785
+I (105099) mqtt: MQTT_EVENT_PUBLISHED, msg_id=6785
+I (105509) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 FF FF FA 34
+I (106019) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (106059) uart_events: uart[1] event:
+I (106059) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 01 01 01 50 00 08 3C 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C21
+slave id is : 01 == 1
+I (106069) mqtt: Published to master/request/slave/1, msg_id=36641
+I (107049) mqtt: MQTT_EVENT_PUBLISHED, msg_id=36641
+I (107659) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (107699) uart_events: uart[1] event:
+I (107699) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 92 00 04 50 42
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5042
+slave id is : 07 == 7
+I (107709) mqtt: Published to master/request/slave/7, msg_id=56918
+I (109719) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (109729) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56918
+I (111709) uart_events: uart[1] event:
+I (111709) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 A4 00 04 B0 4C
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B04C
+slave id is : 07 == 7
+I (111709) mqtt: Published to master/request/slave/7, msg_id=51817
+I (111869) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=  
+Data received from slave 1.
+01 01 01 FF 11 C8
+I (112369) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=  
+Data received from slave 1.
+01 01 01 FF 11 C8
+I (112779) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51817
+I (115719) uart_events: uart[1] event:
+I (115719) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 02 04 00 7D 00 02 E1 E0
+  [Explanation] Slave ID: 02 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1E0
+slave id is : 02 == 2
+I (115729) mqtt: Published to master/request/slave/2, msg_id=64315
+I (116259) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64315
+I (117489) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=
+Data received from slave 2.
+02 04 04 00 00 00 00 C8 84
+I (117529) uart_events: uart[1] event:
+I (117529) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 02 01 01 40 00 05 FC 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC12
+slave id is : 02 == 2
+I (117539) mqtt: Published to master/request/slave/2, msg_id=49546
+I (120259) mqtt: MQTT_EVENT_PUBLISHED, msg_id=49546
+I (121539) uart_events: uart[1] event:
+I (121539) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 02 01 01 50 00 08 3C 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C12
+slave id is : 02 == 2
+I (121549) mqtt: Published to master/request/slave/2, msg_id=23063
+I (121999) mqtt: MQTT_EVENT_PUBLISHED, msg_id=23063
+I (126399) uart_events: uart[1] event:
+I (126399) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 03 04 00 7D 00 02 E0 31
+  [Explanation] Slave ID: 03 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E031
+slave id is : 03 == 3
+I (126409) mqtt: Published to master/request/slave/3, msg_id=47057
+I (126919) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47057
+I (129269) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 00 00 00 D8 44
+I (129309) uart_events: uart[1] event:
+I (129309) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 03 01 01 40 00 05 FD C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDC3
+slave id is : 03 == 3
+I (129309) mqtt: Published to master/request/slave/3, msg_id=9051
+I (129779) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (130299) mqtt: MQTT_EVENT_PUBLISHED, msg_id=9051
+I (130809) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (131319) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (131829) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (131859) uart_events: uart[1] event:
+I (131869) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 03 01 01 50 00 08 3D C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DC3
+slave id is : 03 == 3
+I (131869) mqtt: Published to master/request/slave/3, msg_id=37189
+I (132339) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (132859) mqtt: MQTT_EVENT_PUBLISHED, msg_id=37189
+I (133369) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (133879) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA= p
+Data received from slave 3.
+03 01 01 FF 10 70
+I (134799) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (135409) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/0
+DATA=
+Data received from slave 0.
+00 00 80 E0
+I (137359) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/0
+DATA=
+Data received from slave 0.
+00 00 80 E0
+I (138279) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/0
+DATA=
+Data received from slave 0.
+00 00 80 E0
+I (138399) uart_events: uart[1] event:
+I (138399) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 04 04 00 7D 00 01 A1 87
+  [Explanation] Slave ID: 04 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0001 (1) | CRC: A187
+slave id is : 04 == 4
+I (138409) mqtt: Published to master/request/slave/4, msg_id=12015
+I (139299) mqtt: MQTT_EVENT_PUBLISHED, msg_id=12015
+I (141449) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=
+Data received from slave 4.
+04 04 02 00 01 B4 F0
+I (141489) uart_events: uart[1] event:
+I (141489) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 04 01 01 40 00 03 7C 76
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0003 (3) | CRC: 7C76
+slave id is : 04 == 4
+I (141499) mqtt: Published to master/request/slave/4, msg_id=26816
+I (144009) mqtt: MQTT_EVENT_PUBLISHED, msg_id=26816
+I (144019) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (144049) uart_events: uart[1] event:
+I (144059) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 04 01 01 50 00 04 3C 71
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0004 (4) | CRC: 3C71
+slave id is : 04 == 4
+I (144059) mqtt: Published to master/request/slave/4, msg_id=48788
+I (145139) mqtt: MQTT_EVENT_PUBLISHED, msg_id=48788
+I (147499) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (148009) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (150399) uart_events: uart[1] event:
+I (150399) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 05 04 00 7D 00 02 E0 57
+  [Explanation] Slave ID: 05 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E057
+slave id is : 05 == 5
+I (150409) mqtt: Published to master/request/slave/5, msg_id=14424
+I (150879) mqtt: MQTT_EVENT_PUBLISHED, msg_id=14424
+I (154409) uart_events: uart[1] event:
+I (154409) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 05 01 01 40 00 05 FD A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDA5
+slave id is : 05 == 5
+I (154419) mqtt: Published to master/request/slave/5, msg_id=48941
+I (154869) mqtt: MQTT_EVENT_PUBLISHED, msg_id=48941
+I (158419) uart_events: uart[1] event:
+I (158419) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 05 01 01 50 00 08 3D A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DA5
+slave id is : 05 == 5
+I (158429) mqtt: Published to master/request/slave/5, msg_id=1669
+I (158969) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1669
+I (162429) uart_events: uart[1] event:
+I (162429) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 00 00 10 F0 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F071
+slave id is : 06 == 6
+I (162439) mqtt: Published to master/request/slave/6, msg_id=59570
+I (162959) mqtt: MQTT_EVENT_PUBLISHED, msg_id=59570
+I (166439) uart_events: uart[1] event:
+I (166439) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 26 00 0A 90 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 9071
+slave id is : 06 == 6
+I (166449) mqtt: Published to master/request/slave/6, msg_id=49219
+I (167059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=49219
+I (170449) uart_events: uart[1] event:
+I (170449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 3C 00 20 30 69
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 3069
+slave id is : 06 == 6
+I (170459) mqtt: Published to master/request/slave/6, msg_id=37549
+I (170949) mqtt: MQTT_EVENT_PUBLISHED, msg_id=37549
+I (174459) uart_events: uart[1] event:
+I (174459) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 72 00 02 D0 67
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D067
+slave id is : 06 == 6
+I (174469) mqtt: Published to master/request/slave/6, msg_id=14322
+I (174939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=14322
+I (178469) uart_events: uart[1] event:
+I (178469) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 80 00 04 F1 96
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F196
+slave id is : 06 == 6
+I (178479) mqtt: Published to master/request/slave/6, msg_id=60326
+I (178929) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60326
+I (182479) uart_events: uart[1] event:
+I (182479) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 92 00 04 51 93
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5193
+slave id is : 06 == 6
+I (182489) mqtt: Published to master/request/slave/6, msg_id=39037
+I (183029) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39037
+I (186489) uart_events: uart[1] event:
+I (186489) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 A4 00 04 B1 9D
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B19D
+slave id is : 06 == 6
+I (186509) mqtt: Published to master/request/slave/6, msg_id=38774
+I (187019) mqtt: MQTT_EVENT_PUBLISHED, msg_id=38774
+I (190499) uart_events: uart[1] event:
+I (190499) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 00 00 10 F1 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F1A0
+slave id is : 07 == 7
+I (190509) mqtt: Published to master/request/slave/7, msg_id=10067
+I (191019) mqtt: MQTT_EVENT_PUBLISHED, msg_id=10067
+I (194509) uart_events: uart[1] event:
+I (194509) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 26 00 0A 91 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 91A0
+slave id is : 07 == 7
+I (194519) mqtt: Published to master/request/slave/7, msg_id=64184
+I (195009) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64184
+I (198519) uart_events: uart[1] event:
+I (198519) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 3C 00 20 31 B8
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 31B8
+slave id is : 07 == 7
+I (198529) mqtt: Published to master/request/slave/7, msg_id=7446
+I (198999) mqtt: MQTT_EVENT_PUBLISHED, msg_id=7446
+I (202529) uart_events: uart[1] event:
+I (202529) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 72 00 02 D1 B6
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D1B6
+slave id is : 07 == 7
+I (202539) mqtt: Published to master/request/slave/7, msg_id=63342
+I (204179) mqtt: MQTT_EVENT_PUBLISHED, msg_id=63342
+I (206539) uart_events: uart[1] event:
+I (206539) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 80 00 04 F0 47
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F047
+slave id is : 07 == 7
+I (206549) mqtt: Published to master/request/slave/7, msg_id=56442
+I (208019) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56442
+I (210549) uart_events: uart[1] event:
+I (210549) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 01 04 00 7D 00 02 E1 D3
+  [Explanation] Slave ID: 01 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1D3
+slave id is : 01 == 1
+I (210559) mqtt: Published to master/request/slave/1, msg_id=63745
+I (211089) mqtt: MQTT_EVENT_PUBLISHED, msg_id=63745
+I (214559) uart_events: uart[1] event:
+I (214559) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 01 01 01 40 00 05 FC 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC21
+slave id is : 01 == 1
+I (214569) mqtt: Published to master/request/slave/1, msg_id=53051
+I (215999) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53051
+I (216009) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 FF FF FA 34
+I (216519) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (216549) uart_events: uart[1] event:
+I (216549) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 01 01 01 50 00 08 3C 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C21
+slave id is : 01 == 1
+I (216559) mqtt: Published to master/request/slave/1, msg_id=23486
+I (217329) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 FF FF FA 34
+I (217949) mqtt: MQTT_EVENT_PUBLISHED, msg_id=23486
+I (220409) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=  
+Data received from slave 1.
+01 01 01 FF 11 C8
+I (220439) uart_events: uart[1] event:
+I (220439) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 92 00 04 50 42
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5042
+slave id is : 07 == 7
+I (220449) mqtt: Published to master/request/slave/7, msg_id=9935
+I (221429) mqtt: MQTT_EVENT_PUBLISHED, msg_id=9935
+I (224449) uart_events: uart[1] event:
+I (224449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 02 04 00 7D 00 02 E1 E0
+  [Explanation] Slave ID: 02 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1E0
+slave id is : 02 == 2
+I (224459) mqtt: Published to master/request/slave/2, msg_id=10765
+I (225009) mqtt: MQTT_EVENT_PUBLISHED, msg_id=10765
+I (227569) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=
+Data received from slave 2.
+02 04 04 00 00 00 00 C8 84
+I (227609) uart_events: uart[1] event:
+I (227609) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 02 01 01 40 00 05 FC 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC12
+slave id is : 02 == 2
+I (227619) mqtt: Published to master/request/slave/2, msg_id=23839
+I (230439) mqtt: MQTT_EVENT_PUBLISHED, msg_id=23839
+I (231359) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (231399) uart_events: uart[1] event:
+I (231399) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 02 01 01 50 00 08 3C 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C12
+slave id is : 02 == 2
+I (231399) mqtt: Published to master/request/slave/2, msg_id=42826
+I (232279) mqtt: MQTT_EVENT_PUBLISHED, msg_id=42826
+I (235259) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=  
+Data received from slave 2.
+02 01 01 FF 11 8C
+I (235409) uart_events: uart[1] event:
+I (235409) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 03 04 00 7D 00 02 E0 31
+  [Explanation] Slave ID: 03 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E031
+slave id is : 03 == 3
+I (235419) mqtt: Published to master/request/slave/3, msg_id=9647
+I (236479) mqtt: MQTT_EVENT_PUBLISHED, msg_id=9647
+I (237809) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 00 00 00 D8 44
+I (237849) uart_events: uart[1] event:
+I (237849) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 03 01 01 40 00 05 FD C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDC3
+slave id is : 03 == 3
+I (237859) mqtt: Published to master/request/slave/3, msg_id=44968
+I (238939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44968
+I (241859) uart_events: uart[1] event:
+I (241859) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 03 01 01 50 00 08 3D C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DC3
+slave id is : 03 == 3
+I (241879) mqtt: Published to master/request/slave/3, msg_id=44425
+I (241879) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (241919) uart_events: uart[1] event:
+I (241919) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 A4 00 04 B0 4C
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B04C
+slave id is : 07 == 7
+I (241929) mqtt: Published to master/request/slave/7, msg_id=15034
+I (242319) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44425
+I (242729) mqtt: MQTT_EVENT_PUBLISHED, msg_id=15034
+I (243239) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA= p
+Data received from slave 3.
+03 01 01 FF 10 70
+I (246409) uart_events: uart[1] event:
+I (246409) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 04 04 00 7D 00 01 A1 87
+  [Explanation] Slave ID: 04 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0001 (1) | CRC: A187
+slave id is : 04 == 4
+I (246419) mqtt: Published to master/request/slave/4, msg_id=22920
+I (246929) mqtt: MQTT_EVENT_PUBLISHED, msg_id=22920
+I (249279) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=
+Data received from slave 4.
+04 04 02 00 01 B4 F0
+I (249319) uart_events: uart[1] event:
+I (249319) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 04 01 01 40 00 03 7C 76
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0003 (3) | CRC: 7C76
+slave id is : 04 == 4
+I (249329) mqtt: Published to master/request/slave/4, msg_id=28047
+I (250309) mqtt: MQTT_EVENT_PUBLISHED, msg_id=28047
+I (253329) uart_events: uart[1] event:
+I (253329) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 04 01 01 50 00 04 3C 71
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0004 (4) | CRC: 3C71
+slave id is : 04 == 4
+I (253339) mqtt: Published to master/request/slave/4, msg_id=19523
+I (253389) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (256959) mqtt: MQTT_EVENT_PUBLISHED, msg_id=19523
+I (257679) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (258189) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (258199) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (258409) uart_events: uart[1] event:
+I (258409) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 05 04 00 7D 00 02 E0 57
+  [Explanation] Slave ID: 05 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E057
+slave id is : 05 == 5
+I (258419) mqtt: Published to master/request/slave/5, msg_id=43837
+I (259219) mqtt: MQTT_EVENT_PUBLISHED, msg_id=43837
+I (262419) uart_events: uart[1] event:
+I (262419) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 05 01 01 40 00 05 FD A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDA5
+slave id is : 05 == 5
+I (262429) mqtt: Published to master/request/slave/5, msg_id=41719
+I (264029) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41719
+I (266429) uart_events: uart[1] event:
+I (266429) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 05 01 01 50 00 08 3D A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DA5
+slave id is : 05 == 5
+I (266439) mqtt: Published to master/request/slave/5, msg_id=41385
+I (269459) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41385
+I (270439) uart_events: uart[1] event:
+I (270439) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 00 00 10 F0 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F071
+slave id is : 06 == 6
+I (270449) mqtt: Published to master/request/slave/6, msg_id=55781
+I (270889) mqtt: MQTT_EVENT_PUBLISHED, msg_id=55781
+I (274449) uart_events: uart[1] event:
+I (274449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 26 00 0A 90 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 9071
+slave id is : 06 == 6
+I (274459) mqtt: Published to master/request/slave/6, msg_id=19346
+I (274879) mqtt: MQTT_EVENT_PUBLISHED, msg_id=19346
+I (278459) uart_events: uart[1] event:
+I (278459) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 3C 00 20 30 69
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 3069
+slave id is : 06 == 6
+I (278469) mqtt: Published to master/request/slave/6, msg_id=44990
+I (278979) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44990
+I (282469) uart_events: uart[1] event:
+I (282469) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 72 00 02 D0 67
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D067
+slave id is : 06 == 6
+I (282479) mqtt: Published to master/request/slave/6, msg_id=46507
+I (282969) mqtt: MQTT_EVENT_PUBLISHED, msg_id=46507
+I (286479) uart_events: uart[1] event:
+I (286479) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 80 00 04 F1 96
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F196
+slave id is : 06 == 6
+I (286489) mqtt: Published to master/request/slave/6, msg_id=39346
+I (286969) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39346
+I (290489) uart_events: uart[1] event:
+I (290489) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 92 00 04 51 93
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5193
+slave id is : 06 == 6
+I (290499) mqtt: Published to master/request/slave/6, msg_id=53105
+I (291059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53105
+I (294499) uart_events: uart[1] event:
+I (294499) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 A4 00 04 B1 9D
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B19D
+slave id is : 06 == 6
+I (294509) mqtt: Published to master/request/slave/6, msg_id=33147
+I (295059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=33147
+I (298509) uart_events: uart[1] event:
+I (298509) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 00 00 10 F1 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F1A0
+slave id is : 07 == 7
+I (298519) mqtt: Published to master/request/slave/7, msg_id=41017
+I (299049) mqtt: MQTT_EVENT_PUBLISHED, msg_id=41017
+I (302519) uart_events: uart[1] event:
+I (302519) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 26 00 0A 91 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 91A0
+slave id is : 07 == 7
+I (302529) mqtt: Published to master/request/slave/7, msg_id=153
+I (303039) mqtt: MQTT_EVENT_PUBLISHED, msg_id=153
+I (306529) uart_events: uart[1] event:
+I (306529) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 3C 00 20 31 B8
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 31B8
+slave id is : 07 == 7
+I (306539) mqtt: Published to master/request/slave/7, msg_id=37533
+I (307039) mqtt: MQTT_EVENT_PUBLISHED, msg_id=37533
+I (310539) uart_events: uart[1] event:
+I (310539) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 72 00 02 D1 B6
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D1B6
+slave id is : 07 == 7
+I (310549) mqtt: Published to master/request/slave/7, msg_id=22231
+I (311029) mqtt: MQTT_EVENT_PUBLISHED, msg_id=22231
+I (314549) uart_events: uart[1] event:
+I (314549) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 80 00 04 F0 47
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F047
+slave id is : 07 == 7
+I (314559) mqtt: Published to master/request/slave/7, msg_id=15188
+I (315029) mqtt: MQTT_EVENT_PUBLISHED, msg_id=15188
+I (318559) uart_events: uart[1] event:
+I (318559) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 01 04 00 7D 00 02 E1 D3
+  [Explanation] Slave ID: 01 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1D3
+slave id is : 01 == 1
+I (318569) mqtt: Published to master/request/slave/1, msg_id=51196
+I (319119) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51196
+I (320349) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 00 00 FB 84
+I (320389) uart_events: uart[1] event:
+I (320389) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 01 01 01 40 00 05 FC 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC21
+slave id is : 01 == 1
+I (320399) mqtt: Published to master/request/slave/1, msg_id=62376
+I (321579) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62376
+I (323629) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (323659) uart_events: uart[1] event:
+I (323659) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 01 01 01 50 00 08 3C 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C21
+slave id is : 01 == 1
+I (323669) mqtt: Published to master/request/slave/1, msg_id=57372
+I (324669) mqtt: MQTT_EVENT_PUBLISHED, msg_id=57372
+I (327669) uart_events: uart[1] event:
+I (327669) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 92 00 04 50 42
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5042
+slave id is : 07 == 7
+I (327679) mqtt: Published to master/request/slave/7, msg_id=40608
+I (327929) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=  
+Data received from slave 1.
+01 01 01 FF 11 C8
+I (328229) mqtt: MQTT_EVENT_PUBLISHED, msg_id=40608
+I (331679) uart_events: uart[1] event:
+I (331679) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 02 04 00 7D 00 02 E1 E0
+  [Explanation] Slave ID: 02 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1E0
+slave id is : 02 == 2
+I (331689) mqtt: Published to master/request/slave/2, msg_id=22164
+I (332229) mqtt: MQTT_EVENT_PUBLISHED, msg_id=22164
+I (333459) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=
+Data received from slave 2.
+02 04 04 00 00 00 00 C8 84
+I (333489) uart_events: uart[1] event:
+I (333499) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 02 01 01 40 00 05 FC 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC12
+slave id is : 02 == 2
+I (333499) mqtt: Published to master/request/slave/2, msg_id=22048
+I (334479) mqtt: MQTT_EVENT_PUBLISHED, msg_id=22048
+I (337509) uart_events: uart[1] event:
+I (337509) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 02 01 01 50 00 08 3C 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C12
+slave id is : 02 == 2
+I (337519) mqtt: Published to master/request/slave/2, msg_id=39989
+I (337559) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (337599) uart_events: uart[1] event:
+I (337599) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 A4 00 04 B0 4C
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B04C
+slave id is : 07 == 7
+I (337599) mqtt: Published to master/request/slave/7, msg_id=40100
+I (338059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39989
+I (338499) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (338509) mqtt: MQTT_EVENT_PUBLISHED, msg_id=40100
+I (338989) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=  
+Data received from slave 2.
+02 01 01 FF 11 8C
+I (342419) uart_events: uart[1] event:
+I (342419) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 03 04 00 7D 00 02 E0 31
+  [Explanation] Slave ID: 03 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E031
+slave id is : 03 == 3
+I (342429) mqtt: Published to master/request/slave/3, msg_id=32291
+I (343999) mqtt: MQTT_EVENT_PUBLISHED, msg_id=32291
+I (344719) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 00 00 00 D8 44
+I (344759) uart_events: uart[1] event:
+I (344759) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 03 01 01 40 00 05 FD C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDC3
+slave id is : 03 == 3
+I (344769) mqtt: Published to master/request/slave/3, msg_id=54299
+I (345739) mqtt: MQTT_EVENT_PUBLISHED, msg_id=54299
+I (347179) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (347209) uart_events: uart[1] event:
+I (347209) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 03 01 01 50 00 08 3D C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DC3
+slave id is : 03 == 3
+I (347219) mqtt: Published to master/request/slave/3, msg_id=38179
+I (348199) mqtt: MQTT_EVENT_PUBLISHED, msg_id=38179
+I (350149) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (350559) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA= p
+Data received from slave 3.
+03 01 01 FF 10 70
+I (354419) uart_events: uart[1] event:
+I (354419) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 04 04 00 7D 00 01 A1 87
+  [Explanation] Slave ID: 04 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0001 (1) | CRC: A187
+slave id is : 04 == 4
+I (354429) mqtt: Published to master/request/slave/4, msg_id=19282
+I (354959) mqtt: MQTT_EVENT_PUBLISHED, msg_id=19282
+I (357109) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=
+Data received from slave 4.
+04 04 02 00 01 B4 F0
+I (357149) uart_events: uart[1] event:
+I (357149) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 04 01 01 40 00 03 7C 76
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0003 (3) | CRC: 7C76
+slave id is : 04 == 4
+I (357159) mqtt: Published to master/request/slave/4, msg_id=60266
+I (360799) mqtt: MQTT_EVENT_PUBLISHED, msg_id=60266
+I (361159) uart_events: uart[1] event:
+I (361159) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 04 01 01 50 00 04 3C 71
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0004 (4) | CRC: 3C71
+slave id is : 04 == 4
+I (361169) mqtt: Published to master/request/slave/4, msg_id=47073
+I (361309) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (361619) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47073
+I (363359) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (363879) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (366419) uart_events: uart[1] event:
+I (366419) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 05 04 00 7D 00 02 E0 57
+  [Explanation] Slave ID: 05 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E057
+slave id is : 05 == 5
+I (366429) mqtt: Published to master/request/slave/5, msg_id=25198
+I (366939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=25198
+I (370429) uart_events: uart[1] event:
+I (370429) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 05 01 01 40 00 05 FD A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDA5
+slave id is : 05 == 5
+I (370439) mqtt: Published to master/request/slave/5, msg_id=50464
+I (370939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=50464
+I (374439) uart_events: uart[1] event:
+I (374439) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 05 01 01 50 00 08 3D A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DA5
+slave id is : 05 == 5
+I (374449) mqtt: Published to master/request/slave/5, msg_id=8103
+I (374929) mqtt: MQTT_EVENT_PUBLISHED, msg_id=8103
+I (378449) uart_events: uart[1] event:
+I (378449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 00 00 10 F0 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F071
+slave id is : 06 == 6
+I (378459) mqtt: Published to master/request/slave/6, msg_id=56920
+I (379229) mqtt: MQTT_EVENT_PUBLISHED, msg_id=56920
+I (382459) uart_events: uart[1] event:
+I (382459) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 26 00 0A 90 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 9071
+slave id is : 06 == 6
+I (382469) mqtt: Published to master/request/slave/6, msg_id=5465
+I (383019) mqtt: MQTT_EVENT_PUBLISHED, msg_id=5465
+I (386469) uart_events: uart[1] event:
+I (386469) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 3C 00 20 30 69
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 3069
+slave id is : 06 == 6
+I (386479) mqtt: Published to master/request/slave/6, msg_id=53592
+I (387219) mqtt: MQTT_EVENT_PUBLISHED, msg_id=53592
+I (390479) uart_events: uart[1] event:
+I (390479) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 72 00 02 D0 67
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D067
+slave id is : 06 == 6
+I (390489) mqtt: Published to master/request/slave/6, msg_id=43265
+I (391009) mqtt: MQTT_EVENT_PUBLISHED, msg_id=43265
+I (394489) uart_events: uart[1] event:
+I (394489) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 80 00 04 F1 96
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F196
+slave id is : 06 == 6
+I (394499) mqtt: Published to master/request/slave/6, msg_id=29723
+I (394999) mqtt: MQTT_EVENT_PUBLISHED, msg_id=29723
+I (398499) uart_events: uart[1] event:
+I (398499) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 92 00 04 51 93
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5193
+slave id is : 06 == 6
+I (398509) mqtt: Published to master/request/slave/6, msg_id=13511
+I (399099) mqtt: MQTT_EVENT_PUBLISHED, msg_id=13511
+I (402509) uart_events: uart[1] event:
+I (402509) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 A4 00 04 B1 9D
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B19D
+slave id is : 06 == 6
+I (402519) mqtt: Published to master/request/slave/6, msg_id=43006
+I (403089) mqtt: MQTT_EVENT_PUBLISHED, msg_id=43006
+I (406519) uart_events: uart[1] event:
+I (406519) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 00 00 10 F1 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F1A0
+slave id is : 07 == 7
+I (406529) mqtt: Published to master/request/slave/7, msg_id=33254
+I (407079) mqtt: MQTT_EVENT_PUBLISHED, msg_id=33254
+I (410529) uart_events: uart[1] event:
+I (410529) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 26 00 0A 91 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 91A0
+slave id is : 07 == 7
+I (410539) mqtt: Published to master/request/slave/7, msg_id=64070
+I (411179) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64070
+I (414539) uart_events: uart[1] event:
+I (414539) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 3C 00 20 31 B8
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 31B8
+slave id is : 07 == 7
+I (414549) mqtt: Published to master/request/slave/7, msg_id=18381
+I (415069) mqtt: MQTT_EVENT_PUBLISHED, msg_id=18381
+I (418549) uart_events: uart[1] event:
+I (418549) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 72 00 02 D1 B6
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D1B6
+slave id is : 07 == 7
+I (418559) mqtt: Published to master/request/slave/7, msg_id=3908
+I (419059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=3908
+I (422559) uart_events: uart[1] event:
+I (422559) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 80 00 04 F0 47
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F047
+slave id is : 07 == 7
+I (422569) mqtt: Published to master/request/slave/7, msg_id=36906
+I (423059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=36906
+I (426569) uart_events: uart[1] event:
+I (426569) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 01 04 00 7D 00 02 E1 D3
+  [Explanation] Slave ID: 01 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1D3
+slave id is : 01 == 1
+I (426579) mqtt: Published to master/request/slave/1, msg_id=39900
+I (427049) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39900
+I (428179) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 FF FF FA 34
+I (428219) uart_events: uart[1] event:
+I (428219) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 01 01 01 40 00 05 FC 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC21
+slave id is : 01 == 1
+I (428219) mqtt: Published to master/request/slave/1, msg_id=28277
+I (429509) mqtt: MQTT_EVENT_PUBLISHED, msg_id=28277
+I (429509) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 FF FF FA 34
+I (432229) uart_events: uart[1] event:
+I (432229) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 01 01 01 50 00 08 3C 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C21
+slave id is : 01 == 1
+I (432239) mqtt: Published to master/request/slave/1, msg_id=5531
+I (432989) mqtt: MQTT_EVENT_PUBLISHED, msg_id=5531
+I (432999) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (433029) uart_events: uart[1] event:
+I (433029) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 92 00 04 50 42
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5042
+slave id is : 07 == 7
+I (433039) mqtt: Published to master/request/slave/7, msg_id=64502
+I (434319) mqtt: MQTT_EVENT_PUBLISHED, msg_id=64502
+I (434729) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=  
+Data received from slave 1.
+01 01 01 FF 11 C8
+I (437039) uart_events: uart[1] event:
+I (437039) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 A4 00 04 B0 4C
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B04C
+slave id is : 07 == 7
+I (437059) mqtt: Published to master/request/slave/7, msg_id=62215
+I (437499) mqtt: MQTT_EVENT_PUBLISHED, msg_id=62215
+I (441049) uart_events: uart[1] event:
+I (441049) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 02 04 00 7D 00 02 E1 E0
+  [Explanation] Slave ID: 02 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1E0
+slave id is : 02 == 2
+I (441059) mqtt: Published to master/request/slave/2, msg_id=44917
+I (441589) mqtt: MQTT_EVENT_PUBLISHED, msg_id=44917
+I (442919) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=
+Data received from slave 2.
+02 04 04 00 00 00 00 C8 84
+I (442959) uart_events: uart[1] event:
+I (442959) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 02 01 01 40 00 05 FC 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC12
+slave id is : 02 == 2
+I (442969) mqtt: Published to master/request/slave/2, msg_id=39096
+I (444149) mqtt: MQTT_EVENT_PUBLISHED, msg_id=39096
+I (446409) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (446439) uart_events: uart[1] event:
+I (446439) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 02 01 01 50 00 08 3C 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C12
+slave id is : 02 == 2
+I (446449) mqtt: Published to master/request/slave/2, msg_id=61711
+I (449169) mqtt: MQTT_EVENT_PUBLISHED, msg_id=61711
+I (450449) uart_events: uart[1] event:
+I (450449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 03 04 00 7D 00 02 E0 31
+  [Explanation] Slave ID: 03 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E031
+slave id is : 03 == 3
+I (450459) mqtt: Published to master/request/slave/3, msg_id=8724
+I (451219) mqtt: MQTT_EVENT_PUBLISHED, msg_id=8724
+I (451419) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=  
+Data received from slave 2.
+02 01 01 FF 11 8C
+I (453679) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 01 00 00 89 84
+I (453709) uart_events: uart[1] event:
+I (453709) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 03 01 01 40 00 05 FD C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDC3
+slave id is : 03 == 3
+I (453719) mqtt: Published to master/request/slave/3, msg_id=59214
+I (455109) mqtt: MQTT_EVENT_PUBLISHED, msg_id=59214
+I (456029) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (456069) uart_events: uart[1] event:
+I (456069) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 03 01 01 50 00 08 3D C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DC3
+slave id is : 03 == 3
+I (456069) mqtt: Published to master/request/slave/3, msg_id=3906
+I (457259) mqtt: MQTT_EVENT_PUBLISHED, msg_id=3906
+I (458279) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA= p
+Data received from slave 3.
+03 01 01 FF 10 70
+I (462419) uart_events: uart[1] event:
+I (462419) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 04 04 00 7D 00 01 A1 87
+  [Explanation] Slave ID: 04 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0001 (1) | CRC: A187
+slave id is : 04 == 4
+I (462429) mqtt: Published to master/request/slave/4, msg_id=4622
+I (464329) mqtt: MQTT_EVENT_PUBLISHED, msg_id=4622
+I (466429) uart_events: uart[1] event:
+I (466429) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 04 01 01 40 00 03 7C 76
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0003 (3) | CRC: 7C76
+slave id is : 04 == 4
+I (466439) mqtt: Published to master/request/slave/4, msg_id=32664
+I (466889) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=
+Data received from slave 4.
+04 04 02 00 01 B4 F0
+I (466899) mqtt: MQTT_EVENT_PUBLISHED, msg_id=32664
+I (468219) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (468249) uart_events: uart[1] event:
+I (468249) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 04 01 01 50 00 04 3C 71
+  [Explanation] Slave ID: 04 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0004 (4) | CRC: 3C71
+slave id is : 04 == 4
+I (468259) mqtt: Published to master/request/slave/4, msg_id=1894
+I (469239) mqtt: MQTT_EVENT_PUBLISHED, msg_id=1894
+I (469349) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA='^
+Data received from slave 4.
+04 01 01 27 11 5E
+I (470469) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/4
+DATA=@
+Data received from slave 4.
+04 01 01 0F 11 40
+I (474419) uart_events: uart[1] event:
+I (474419) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 05 04 00 7D 00 02 E0 57
+  [Explanation] Slave ID: 05 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E057
+slave id is : 05 == 5
+I (474429) mqtt: Published to master/request/slave/5, msg_id=34524
+I (474869) mqtt: MQTT_EVENT_PUBLISHED, msg_id=34524
+I (478429) uart_events: uart[1] event:
+I (478429) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 05 01 01 40 00 05 FD A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDA5
+slave id is : 05 == 5
+I (478449) mqtt: Published to master/request/slave/5, msg_id=47495
+I (479069) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47495
+I (482439) uart_events: uart[1] event:
+I (482439) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 05 01 01 50 00 08 3D A5
+  [Explanation] Slave ID: 05 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DA5
+slave id is : 05 == 5
+I (482459) mqtt: Published to master/request/slave/5, msg_id=15791
+I (482959) mqtt: MQTT_EVENT_PUBLISHED, msg_id=15791
+I (486449) uart_events: uart[1] event:
+I (486449) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 00 00 10 F0 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F071
+slave id is : 06 == 6
+I (486469) mqtt: Published to master/request/slave/6, msg_id=34998
+I (487059) mqtt: MQTT_EVENT_PUBLISHED, msg_id=34998
+I (490459) uart_events: uart[1] event:
+I (490459) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 26 00 0A 90 71
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 9071
+slave id is : 06 == 6
+I (490469) mqtt: Published to master/request/slave/6, msg_id=17862
+I (490949) mqtt: MQTT_EVENT_PUBLISHED, msg_id=17862
+I (494469) uart_events: uart[1] event:
+I (494469) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 3C 00 20 30 69
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 3069
+slave id is : 06 == 6
+I (494479) mqtt: Published to master/request/slave/6, msg_id=19876
+I (495049) mqtt: MQTT_EVENT_PUBLISHED, msg_id=19876
+I (498479) uart_events: uart[1] event:
+I (498479) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 72 00 02 D0 67
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D067
+slave id is : 06 == 6
+I (498499) mqtt: Published to master/request/slave/6, msg_id=47168
+I (499039) mqtt: MQTT_EVENT_PUBLISHED, msg_id=47168
+I (502489) uart_events: uart[1] event:
+I (502489) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 80 00 04 F1 96
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F196
+slave id is : 06 == 6
+I (502499) mqtt: Published to master/request/slave/6, msg_id=54156
+I (504369) mqtt: MQTT_EVENT_PUBLISHED, msg_id=54156
+I (506499) uart_events: uart[1] event:
+I (506499) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 92 00 04 51 93
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5193
+slave id is : 06 == 6
+I (506509) mqtt: Published to master/request/slave/6, msg_id=51302
+I (508159) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51302
+I (510509) uart_events: uart[1] event:
+I (510509) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 06 04 00 A4 00 04 B1 9D
+  [Explanation] Slave ID: 06 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B19D
+slave id is : 06 == 6
+I (510519) mqtt: Published to master/request/slave/6, msg_id=10488
+I (511019) mqtt: MQTT_EVENT_PUBLISHED, msg_id=10488
+I (514519) uart_events: uart[1] event:
+I (514519) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 00 00 10 F1 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0000 (0) | Quantity: 0x0010 (16) | CRC: F1A0
+slave id is : 07 == 7
+I (514539) mqtt: Published to master/request/slave/7, msg_id=52771
+I (515019) mqtt: MQTT_EVENT_PUBLISHED, msg_id=52771
+I (518529) uart_events: uart[1] event:
+I (518529) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 26 00 0A 91 A0
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0026 (38) | Quantity: 0x000A (10) | CRC: 91A0
+slave id is : 07 == 7
+I (518549) mqtt: Published to master/request/slave/7, msg_id=42647
+I (519109) mqtt: MQTT_EVENT_PUBLISHED, msg_id=42647
+I (522539) uart_events: uart[1] event:
+I (522539) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 3C 00 20 31 B8
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x003C (60) | Quantity: 0x0020 (32) | CRC: 31B8
+slave id is : 07 == 7
+I (522559) mqtt: Published to master/request/slave/7, msg_id=36360
+I (523209) mqtt: MQTT_EVENT_PUBLISHED, msg_id=36360
+I (526549) uart_events: uart[1] event:
+I (526549) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 72 00 02 D1 B6
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0072 (114) | Quantity: 0x0002 (2) | CRC: D1B6
+slave id is : 07 == 7
+I (526569) mqtt: Published to master/request/slave/7, msg_id=12234
+I (527099) mqtt: MQTT_EVENT_PUBLISHED, msg_id=12234
+I (530559) uart_events: uart[1] event:
+I (530559) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 80 00 04 F0 47
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0080 (128) | Quantity: 0x0004 (4) | CRC: F047
+slave id is : 07 == 7
+I (530579) mqtt: Published to master/request/slave/7, msg_id=32014
+I (532219) mqtt: MQTT_EVENT_PUBLISHED, msg_id=32014
+I (534569) uart_events: uart[1] event:
+I (534569) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 01 04 00 7D 00 02 E1 D3
+  [Explanation] Slave ID: 01 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1D3
+slave id is : 01 == 1
+I (534579) mqtt: Published to master/request/slave/1, msg_id=57192
+I (535389) mqtt: MQTT_EVENT_PUBLISHED, msg_id=57192
+I (536519) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=
+Data received from slave 1.
+01 04 04 00 00 00 00 FB 84
+I (536559) uart_events: uart[1] event:
+I (536559) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 01 01 01 40 00 05 FC 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC21
+slave id is : 01 == 1
+I (536559) mqtt: Published to master/request/slave/1, msg_id=55257
+I (537639) mqtt: MQTT_EVENT_PUBLISHED, msg_id=55257
+I (539179) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA= 8
+Data received from slave 1.
+01 01 01 BF 10 38
+I (539219) uart_events: uart[1] event:
+I (539219) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 01 01 01 50 00 08 3C 21
+  [Explanation] Slave ID: 01 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C21
+slave id is : 01 == 1
+I (539219) mqtt: Published to master/request/slave/1, msg_id=51623
+I (540199) mqtt: MQTT_EVENT_PUBLISHED, msg_id=51623
+I (541329) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/1
+DATA=  
+Data received from slave 1.
+01 01 01 FF 11 C8
+I (541369) uart_events: uart[1] event:
+I (541369) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 92 00 04 50 42
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x0092 (146) | Quantity: 0x0004 (4) | CRC: 5042
+slave id is : 07 == 7
+I (541369) mqtt: Published to master/request/slave/7, msg_id=45154
+I (545379) uart_events: uart[1] event:
+I (545379) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 07 04 00 A4 00 04 B0 4C
+  [Explanation] Slave ID: 07 | Function: 04 (Read Input Registers) | Start Addr: 0x00A4 (164) | Quantity: 0x0004 (4) | CRC: B04C
+slave id is : 07 == 7
+I (545379) mqtt: Published to master/request/slave/7, msg_id=40355
+I (546449) mqtt: MQTT_EVENT_PUBLISHED, msg_id=45154
+I (546459) mqtt: MQTT_EVENT_PUBLISHED, msg_id=40355
+I (549379) uart_events: uart[1] event:
+I (549389) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 02 04 00 7D 00 02 E1 E0
+  [Explanation] Slave ID: 02 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E1E0
+slave id is : 02 == 2
+I (549399) mqtt: Published to master/request/slave/2, msg_id=14709
+I (549929) mqtt: MQTT_EVENT_PUBLISHED, msg_id=14709
+I (551059) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=
+Data received from slave 2.
+02 04 04 00 00 00 00 C8 84
+I (551099) uart_events: uart[1] event:
+I (551099) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 02 01 01 40 00 05 FC 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FC12
+slave id is : 02 == 2
+I (551109) mqtt: Published to master/request/slave/2, msg_id=46872
+I (552079) mqtt: MQTT_EVENT_PUBLISHED, msg_id=46872
+I (553619) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA= |
+Data received from slave 2.
+02 01 01 BF 10 7C
+I (553649) uart_events: uart[1] event:
+I (553649) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 02 01 01 50 00 08 3C 12
+  [Explanation] Slave ID: 02 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3C12
+slave id is : 02 == 2
+I (553659) mqtt: Published to master/request/slave/2, msg_id=16579
+I (556179) mqtt: MQTT_EVENT_PUBLISHED, msg_id=16579
+I (557509) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/2
+DATA=  
+Data received from slave 2.
+02 01 01 FF 11 8C
+I (558429) uart_events: uart[1] event:
+I (558429) uart_events: [UART DATA]: 8
+DATA=
+Modbus Frame: 03 04 00 7D 00 02 E0 31
+  [Explanation] Slave ID: 03 | Function: 04 (Read Input Registers) | Start Addr: 0x007D (125) | Quantity: 0x0002 (2) | CRC: E031
+slave id is : 03 == 3
+I (558439) mqtt: Published to master/request/slave/3, msg_id=37719
+I (558939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=37719
+I (561909) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=
+Data received from slave 3.
+03 04 04 00 01 00 00 89 84
+I (561949) uart_events: uart[1] event:
+I (561949) uart_events: [UART DATA]: 8
+DATA=@
+Modbus Frame: 03 01 01 40 00 05 FD C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0140 (320) | Quantity: 0x0005 (5) | CRC: FDC3
+slave id is : 03 == 3
+I (561959) mqtt: Published to master/request/slave/3, msg_id=12767
+I (562939) mqtt: MQTT_EVENT_PUBLISHED, msg_id=12767
+I (563959) mqtt: MQTT_EVENT_DATA
+TOPIC=slave/response/3
+DATA=  
+Data received from slave 3.
+03 01 01 BF 11 80
+I (563999) uart_events: uart[1] event:
+I (563999) uart_events: [UART DATA]: 8
+DATA=P
+Modbus Frame: 03 01 01 50 00 08 3D C3
+  [Explanation] Slave ID: 03 | Function: 01 (Read Coils) | Start Addr: 0x0150 (336) | Quantity: 0x0008 (8) | CRC: 3DC3
+slave id is : 03 == 3
+I (564009) mqtt: Published to master/request/slave/3, msg_id=35444
+I (564989) mqtt: MQTT_EVENT_PUBLISHED, msg_id=35444
+
+PS C:\Users\Bhavesh\Desktop\gw2gw>

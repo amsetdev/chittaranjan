@@ -47,12 +47,16 @@ void app_main(void)
     esp_log_level_set("wifi", ESP_LOG_ERROR);
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
-    
+
+    fault_mutex = xSemaphoreCreateMutex();
+    assert(fault_mutex != NULL);  // ADD THIS
+
     // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
     // erase_nvs_flash();
+
     wifi_init();
     parameters_init();
-    //setClock();
+    // setClock();
 
     xTaskCreate(memory_cleanup_task,"memory_cleanup",2048, NULL, 1,NULL);
     

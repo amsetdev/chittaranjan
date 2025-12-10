@@ -1,1059 +1,256 @@
 {
-    "slave_id": 1,
-    "coils": 135,
-    "alerts": 10,
-    "holdings": {
-        "ints": 38,
-        "floats": 0,
-        "double_ints": 0
-    },
-    "inputs": {
-        "ints": 0,
-        "floats": 0,
-        "double_ints": 0
-    },
-    "wifi": {
-        "ssid": "",
-        "password": ""
-    },
-    "data": [
+    "DELV_85_IN_A_M": [
         {
-            "Label": "VC_P1_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 320,
-            "Unit": "b"
+            "ts": 1764858000000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 321,
-            "Unit": "b"
+            "ts": 1764857940000,
+            "value": "0"
         },
         {
-            "Label": "M_P11_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 322,
-            "Unit": "b"
+            "ts": 1764857820000,
+            "value": "0"
         },
         {
-            "Label": "M_P12_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 323,
-            "Unit": "b"
+            "ts": 1764857700000,
+            "value": "0"
         },
         {
-            "Label": "M_P12A_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 324,
-            "Unit": "b"
+            "ts": 1764857640000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 325,
-            "Unit": "b"
+            "ts": 1764857400000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 326,
-            "Unit": "b"
+            "ts": 1764857280000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 327,
-            "Unit": "b"
+            "ts": 1764857220000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 328,
-            "Unit": "b"
+            "ts": 1764856320000,
+            "value": "0"
         },
         {
-            "Label": "VC_PANEL_PWR_ON",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 329,
-            "Unit": "b"
+            "ts": 1764853500000,
+            "value": "0"
         },
         {
-            "Label": "M_P11_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 330,
-            "Unit": "b"
+            "ts": 1764853380000,
+            "value": "0"
         },
         {
-            "Label": "M_P11_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 331,
-            "Unit": "b"
+            "ts": 1764853320000,
+            "value": "0"
         },
         {
-            "Label": "M_P11_PANEL_A_M_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 332,
-            "Unit": "b"
+            "ts": 1764853200000,
+            "value": "0"
         },
         {
-            "Label": "M_P12_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 333,
-            "Unit": "b"
+            "ts": 1764852360000,
+            "value": "0"
         },
         {
-            "Label": "M_P12_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 334,
-            "Unit": "b"
+            "ts": 1764852300000,
+            "value": "0"
         },
         {
-            "Label": "M_P12_PANEL_A_M_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 335,
-            "Unit": "b"
+            "ts": 1764852240000,
+            "value": "0"
         },
         {
-            "Label": "M_P12A_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 336,
-            "Unit": "b"
+            "ts": 1764852120000,
+            "value": "0"
         },
         {
-            "Label": "M_P12A_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 337,
-            "Unit": "b"
+            "ts": 1764851940000,
+            "value": "0"
         },
         {
-            "Label": "M_P12A_PANEL_A_M_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 338,
-            "Unit": "b"
+            "ts": 1764851880000,
+            "value": "0"
         },
         {
-            "Label": "VC_PUMP_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 339,
-            "Unit": "b"
+            "ts": 1764851700000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_START",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 340,
-            "Unit": "b"
+            "ts": 1764851640000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_STOP",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 341,
-            "Unit": "b"
+            "ts": 1764851580000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_START",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 342,
-            "Unit": "b"
+            "ts": 1764850800000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_STOP",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 343,
-            "Unit": "b"
+            "ts": 1764850740000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_VLV_A_M_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 344,
-            "Unit": "b"
+            "ts": 1764850680000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_VLV_OPN_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 345,
-            "Unit": "b"
+            "ts": 1764850500000,
+            "value": "0"
         },
         {
-            "Label": "VC_P1_VLV_CLS_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 346,
-            "Unit": "b"
+            "ts": 1764850200000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_VLV_A_M_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 347,
-            "Unit": "b"
+            "ts": 1764850080000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_VLV_OPN_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 348,
-            "Unit": "b"
+            "ts": 1764850020000,
+            "value": "0"
         },
         {
-            "Label": "VC_P2_VLV_CLS_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 349,
-            "Unit": "b"
+            "ts": 1764849900000,
+            "value": "0"
         },
         {
-            "Label": "VC_SEQ_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 359,
-            "Unit": "b"
+            "ts": 1764849660000,
+            "value": "0"
         },
         {
-            "Label": "VC_SEQ_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 360,
-            "Unit": "b"
+            "ts": 1764849600000,
+            "value": "0"
         },
         {
-            "Label": "P11_SEQ_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 361,
-            "Unit": "b"
+            "ts": 1764849300000,
+            "value": "0"
         },
         {
-            "Label": "P12_SEQ_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 362,
-            "Unit": "b"
+            "ts": 1764849240000,
+            "value": "0"
         },
         {
-            "Label": "P12A_SEQ_3",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 363,
-            "Unit": "b"
+            "ts": 1764849000000,
+            "value": "0"
         },
         {
-            "Label": "P11_P12",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 364,
-            "Unit": "b"
+            "ts": 1764848880000,
+            "value": "0"
         },
         {
-            "Label": "P11_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 365,
-            "Unit": "b"
+            "ts": 1764848340000,
+            "value": "0"
         },
         {
-            "Label": "P12_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 366,
-            "Unit": "b"
+            "ts": 1764847260000,
+            "value": "0"
         },
         {
-            "Label": "P11_P12_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 367,
-            "Unit": "b"
+            "ts": 1764847200000,
+            "value": "0"
         },
         {
-            "Label": "START_VP1_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 368,
-            "Unit": "b"
+            "ts": 1764847080000,
+            "value": "0"
         },
         {
-            "Label": "STOP_VP1_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 369,
-            "Unit": "b"
+            "ts": 1764846900000,
+            "value": "0"
         },
         {
-            "Label": "START_VP2_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 370,
-            "Unit": "b"
+            "ts": 1764846300000,
+            "value": "0"
         },
         {
-            "Label": "STOP_VP2_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 371,
-            "Unit": "b"
+            "ts": 1764845700000,
+            "value": "0"
         },
         {
-            "Label": "HIGH_PRESSURE",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 372,
-            "Unit": "b"
+            "ts": 1764845580000,
+            "value": "0"
         },
         {
-            "Label": "UG_TNK_LOW_LVL",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 373,
-            "Unit": "b"
+            "ts": 1764845400000,
+            "value": "0"
         },
         {
-            "Label": "VP_ON_CMD",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 374,
-            "Unit": "b"
+            "ts": 1764845160000,
+            "value": "0"
         },
         {
-            "Label": "TIME_PER_MIN",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 375,
-            "Unit": "b"
+            "ts": 1764845100000,
+            "value": "0"
         },
         {
-            "Label": "SUFFICIENT_LEVEL",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 376,
-            "Unit": "b"
+            "ts": 1764844980000,
+            "value": "0"
         },
         {
-            "Label": "MAIN_PUMP_ON",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 377,
-            "Unit": "b"
+            "ts": 1764844800000,
+            "value": "0"
         },
         {
-            "Label": "MAIN_PANEL_OFF",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 378,
-            "Unit": "b"
+            "ts": 1764844200000,
+            "value": "0"
         },
         {
-            "Label": "VP_OFF_CMD",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 379,
-            "Unit": "b"
+            "ts": 1764844140000,
+            "value": "0"
         },
         {
-            "Label": "LOW_PRESSURE",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 380,
-            "Unit": "b"
+            "ts": 1764843600000,
+            "value": "0"
         },
         {
-            "Label": "VP_RESET",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 381,
-            "Unit": "b"
+            "ts": 1764843540000,
+            "value": "0"
         },
         {
-            "Label": "PRIMING_TANK_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 382,
-            "Unit": "b"
+            "ts": 1764843420000,
+            "value": "0"
         },
         {
-            "Label": "TANK_62_COM",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 383,
-            "Unit": "b"
+            "ts": 1764843360000,
+            "value": "0"
         },
         {
-            "Label": "COM_STATUS_62",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 384,
-            "Unit": "b"
+            "ts": 1764843300000,
+            "value": "0"
         },
         {
-            "Label": "COM_STATUS_84",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 385,
-            "Unit": "b"
+            "ts": 1764843120000,
+            "value": "0"
         },
         {
-            "Label": "COM_STATUS_85",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 386,
-            "Unit": "b"
+            "ts": 1764843060000,
+            "value": "0"
         },
         {
-            "Label": "COM_STATUS_66A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 387,
-            "Unit": "b"
+            "ts": 1764843000000,
+            "value": "0"
         },
         {
-            "Label": "COM_STATUS_SUN_SET",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 388,
-            "Unit": "b"
+            "ts": 1764842940000,
+            "value": "0"
         },
         {
-            "Label": "COM_STATUS_EM_P11_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 389,
-            "Unit": "b"
+            "ts": 1764658840000,
+            "value": "1"
         },
         {
-            "Label": "COM_STATUS_EM_P12_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 390,
-            "Unit": "b"
+            "ts": 1764658809000,
+            "value": "1"
         },
         {
-            "Label": "COM_STATUS_EM_P12A_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 391,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_62_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 520,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_62_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 521,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_62_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 522,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_62_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 523,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_62_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 524,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_62_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 525,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_62_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 526,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_62_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 527,
-            "Unit": "b"
-        },
-        {
-            "Label": "PWR_OFF_62_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 528,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_62_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 529,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_62_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 530,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_62_OUT_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 531,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_62_OUT_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 532,
-            "Unit": "b"
-        },
-        {
-            "Label": "Tank_No_62_Set",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 533,
-            "Unit": "b"
-        },
-        {
-            "Label": "Spare_62_tank_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 534,
-            "Unit": "b"
-        },
-        {
-            "Label": "Spare_62_tank_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 535,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_84_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 536,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_84_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 537,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_84_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 538,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_84_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 539,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_84_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 540,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_84_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 541,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_84_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 542,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_84_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 543,
-            "Unit": "b"
-        },
-        {
-            "Label": "PWR_OFF_84_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 544,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_84_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 545,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_84_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 546,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_84_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 547,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_84_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 548,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_NO_84_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 549,
-            "Unit": "b"
-        },
-        {
-            "Label": "Tank_84_Spare_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 550,
-            "Unit": "b"
-        },
-        {
-            "Label": "Tank_84_Spare_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 551,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_85_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 552,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_85_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 553,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_85_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 554,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_85_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 555,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_85_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 556,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_85_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 557,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_85_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 558,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_85_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 559,
-            "Unit": "b"
-        },
-        {
-            "Label": "PWR_OFF_85_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 560,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_85_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 561,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_85_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 562,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_85_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 563,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_85_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 564,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_NO_85_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 565,
-            "Unit": "b"
-        },
-        {
-            "Label": "Tank_85_Spare_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 566,
-            "Unit": "b"
-        },
-        {
-            "Label": "Tank_85_Spare_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 567,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_66A_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 568,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_66A_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 569,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_66A_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 570,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_66A_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 571,
-            "Unit": "b"
-        },
-        {
-            "Label": "PWR_OFF_66A_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 572,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_66A_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 573,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_66A_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 574,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_NO_66A_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 575,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_SUN_SET_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 576,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_SUN_SET_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 577,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_SUN_SET_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 578,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_SUN_SET_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 579,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_SUN_SET_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 580,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_SUN_SET_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 581,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_SUN_SET_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 582,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_SUN_SET_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 583,
-            "Unit": "b"
-        },
-        {
-            "Label": "PWR_OFF_SUN_SET_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 584,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_SUN_SET_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 585,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_SUN_SET_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 586,
-            "Unit": "b"
-        },
-        {
-            "Label": "LOAD_SUN_SET_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 587,
-            "Unit": "b"
-        },
-        {
-            "Label": "DELV_SUN_SET_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 588,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_NO_SUN_SET_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 589,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_SUN_SET_SPARE_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 590,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_SUN_SET_SPARE_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 591,
-            "Unit": "b"
-        },
-        {
-            "Label": "VC_P1_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 100,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "VC_P2_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 101,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "P11_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 102,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "P12_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 103,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "P12A_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 104,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "TIME_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 105,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "TIME_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 106,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "TIME_3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 107,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "SIMJURI_AREA",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 108,
-            "Unit": "BOOL"
-        },
-        {
-            "Label": "UG_TNK_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 125,
-            "Unit": "INT"
-        },
-        {
-            "Label": "LOW_SET_POINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 126,
-            "Unit": "INT"
-        },
-        {
-            "Label": "LVL_DELAY_COIL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 127,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TIM_TNK_UG_LOW",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 128,
-            "Unit": "INT"
-        },
-        {
-            "Label": "SEQ_RESET_VP_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 129,
-            "Unit": "INT"
-        },
-        {
-            "Label": "RESSURE_HIGH_SET_POINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 130,
-            "Unit": "REAL"
-        },
-        {
-            "Label": "SEQ_RESET_VP_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 132,
-            "Unit": "INT"
-        },
-        {
-            "Label": "VP_TIME_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 136,
-            "Unit": "INT"
-        },
-        {
-            "Label": "CV_VP_TIME_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 137,
-            "Unit": "INT"
-        },
-        {
-            "Label": "CV_TIME_PER_MIN",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 138,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TNK_LVL_SUFFICIENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 139,
-            "Unit": "INT"
-        },
-        {
-            "Label": "VACCUME_PUMP_SET_TIME",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 140,
-            "Unit": "INT"
-        },
-        {
-            "Label": "PRESSURE_TIME",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 141,
-            "Unit": "INT"
-        },
-        {
-            "Label": "CV_PRESSURE_TIME",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 142,
-            "Unit": "INT"
-        },
-        {
-            "Label": "PRESSURE_LOW_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 123,
-            "Unit": "REAL"
-        },
-        {
-            "Label": "UG_TANK_LVL_DINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 150,
-            "Unit": "DINT"
-        },
-        {
-            "Label": "UG_TANK_LVL_REAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 152,
-            "Unit": "REAL"
-        },
-        {
-            "Label": "LINE_PRESSURE_DINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 156,
-            "Unit": "DINT"
-        },
-        {
-            "Label": "LINE_PRESSURE_REAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 158,
-            "Unit": "REAL"
-        },
-        {
-            "Label": "TANK_62_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 160,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_62_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 161,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_84_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 162,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_84_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 163,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_85_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 164,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_85_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 165,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_66A_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 166,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_SUNSET_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 167,
-            "Unit": "INT"
-        },
-        {
-            "Label": "TANK_SUNSET_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 168,
-            "Unit": "INT"
-        },
-        {
-            "Label": "PRIMING_TANK",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 169,
-            "Unit": "INT"
+            "ts": 1764650437000,
+            "value": "1"
         }
     ]
 }

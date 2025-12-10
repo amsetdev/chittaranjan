@@ -39,7 +39,6 @@ void publish_data(void *pvParameters);
 void mqtt_publish_task(void *pvParameters);
 void mqtt_prepare_data(cJSON *values_object);
 void mqtt_publish_all_modbus_data(cJSON *values_object);
-void save_data_to_sd(const char *json_str, uint64_t timestamp);
 // ============================================================
 // FAULT HANDLING
 // ============================================================

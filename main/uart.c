@@ -373,21 +373,11 @@ void modbus_call(uint64_t timestamp) {
     }
 
     if (mqtt_connected && client != NULL) {
-        int msg_id = esp_mqtt_client_publish(
-            client, 
-            "v1/devices/me/telemetry", 
-            json_str, 
-            0, 
-            1, 
-            0
-        );
-        
+        telemetry_publish(json_str, timestamp);
     } else {
         ESP_LOGW(TAG, "MQTT not connected, saving to SD card");
         save_data_to_sd(json_str, timestamp);
     }
-
-    free(json_str);
     cJSON_Delete(root);
 }
 

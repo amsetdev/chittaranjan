@@ -36,16 +36,22 @@ void log_heap_info(const char *context)
     ESP_LOGI(TAG, "  Minimum free bytes ever: %d", info.minimum_free_bytes);
 }
 
+
 void init_fault_buffers(uint8_t alert_count)
 {
-    coil_states = calloc(alert_count + 1, 1);     // +1 for null
-    previous_states = calloc(alert_count + 1, 1); // +1 for null
-
+    coil_states = calloc(alert_count + 1, 1);     // +1 for null terminator
+    previous_states = calloc(alert_count + 1, 1); // +1 for null terminator
+    
     assert(coil_states != NULL);
     assert(previous_states != NULL);
-
+    
+    // Initialize to '0' characters
     memset(previous_states, '0', alert_count);
     previous_states[alert_count] = '\0';
+    
+    // Also initialize coil_states
+    memset(coil_states, '0', alert_count);
+    coil_states[alert_count] = '\0';
 }
 
 void write_response_int(int cid)
@@ -77,7 +83,6 @@ void write_response_int(int cid)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string, timestamp);
-        free(json_string);
     }
     else
     {
@@ -115,7 +120,6 @@ void write_response_int16(int cid)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string , timestamp);
-        free(json_string);
     }
     else
     {
@@ -153,7 +157,6 @@ void write_response_float(int cid)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string, timestamp);
-        free(json_string);
     }
     else
     {
@@ -193,7 +196,6 @@ void write_response_coil(uint8_t cid)
     {
         printf("JSON_DATA in json file %s\n", json_string);
         telemetry_publish(json_string, timestamp);
-        free(json_string);
     }
     else
     {
@@ -209,73 +211,66 @@ bool fault_check()
     {
         coil_states[i] = master_read_coil(i) ? '1' : '0';
     }
-
-    ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
-
+    coil_states[alert_count] = '\0'; // Ensure null termination
     
-    if (strcmp((const char*)coil_states, (const char*)previous_states) != 0)
-    { // Change detected
+    ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
+    
+    // Check if state has changed
+    if (memcmp(coil_states, previous_states, alert_count) != 0)
+    {
+        // Create JSON object
         cJSON *root = cJSON_CreateObject();
         if (!root)
         {
             ESP_LOGE(TAG, "Failed to create JSON object");
             return false;
         }
-
+        
         cJSON *values = cJSON_CreateObject();
         if (!values)
         {
-            ESP_LOGE(TAG, "Failed to create JSON object");
+            ESP_LOGE(TAG, "Failed to create values object");
             cJSON_Delete(root);
             return false;
         }
+        
+        // Add timestamp
         struct tm timeinfo = getClock();
         uint64_t timestamp = mktime(&timeinfo) * 1000;
-
         cJSON_AddNumberToObject(root, "ts", timestamp);
         cJSON_AddItemToObject(root, "values", values);
-
-        bool valuesCoil[alert_count];
-
-        // Read coils only once
-        for (uint8_t i = 0; i < alert_count; i++)
-        {
-            valuesCoil[i] = (coil_states[i] == '1'); // Use stored values
-        }
-
-        // Add data to JSON object
+        
+        // Add coil states to JSON (directly from coil_states array)
         for (uint8_t i = 0; i < alert_count; ++i)
         {
             const char *param_name = device_parameters[i].param_key;
-            cJSON_AddBoolToObject(values, param_name, valuesCoil[i]);
+            bool coil_value = (coil_states[i] == '1');
+            cJSON_AddBoolToObject(values, param_name, coil_value);
         }
+        
         cJSON_AddBoolToObject(values, "isFault", is_fault);
-        // Fixed: Cast volatile char* to const char*
         cJSON_AddStringToObject(values, "faultMessage", (const char*)coil_states);
         cJSON_AddStringToObject(values, "previousStates", (const char*)previous_states);
-    
+        
         // Generate JSON string
         char *json_str = cJSON_PrintUnformatted(root);
         if (json_str)
         {
             telemetry_publish(json_str, timestamp);
-            free(json_str);
         }
         else
         {
             ESP_LOGE(TAG, "Failed to create JSON string");
         }
-
-        cJSON_Delete(root); // Free JSON object
-
+        
+        cJSON_Delete(root);
         ESP_LOGI(TAG, "Free heap after JSON publish: %ld bytes", esp_get_free_heap_size());
-        // Store previous states safely
-        strncpy((char*)previous_states, (const char*)coil_states, sizeof(previous_states) - 1);
-        previous_states[sizeof(previous_states) - 1] = '\0';
+        
+        // Update previous states
+        memcpy(previous_states, coil_states, alert_count + 1); // Copy including null terminator
+        
         return true;
     }
-    else
-    {
-        return false;
-    }
+    
+    return false;
 }
