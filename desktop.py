@@ -378,7 +378,7 @@ class MainWindow(QWidget):
         self.table = QTableWidget()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(
-            ["Label", "Register Type", "Address", "Unit"]
+            ["L", "R", "A", "U"]
         )
         file_layout.addWidget(self.table)
         file_group.setLayout(file_layout)
