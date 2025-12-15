@@ -644,7 +644,7 @@ class MainWindow(QWidget):
         # Coils
         modbus_layout.addWidget(QLabel("Coils:"), 0, 0)
         self.num_coils_input = QSpinBox()
-        self.num_coils_input.setRange(0, 100)
+        self.num_coils_input.setRange(0, 1000)
         self.num_coils_input.setValue(0)
         modbus_layout.addWidget(self.num_coils_input, 0, 1)
         
@@ -659,7 +659,7 @@ class MainWindow(QWidget):
         modbus_layout.addWidget(QLabel("Holding Registers"), 1, 0, 1, 4)
         modbus_layout.addWidget(QLabel("Integers:"), 2, 0)
         self.num_holding_ints = QSpinBox()
-        self.num_holding_ints.setRange(0, 100)
+        self.num_holding_ints.setRange(0, 1000)
         self.num_holding_ints.setValue(0)
         modbus_layout.addWidget(self.num_holding_ints, 2, 1)
         
@@ -671,7 +671,7 @@ class MainWindow(QWidget):
         
         modbus_layout.addWidget(QLabel("Double Ints:"), 3, 0)
         self.num_holding_double_ints = QSpinBox()
-        self.num_holding_double_ints.setRange(0, 100)
+        self.num_holding_double_ints.setRange(0, 1000)
         self.num_holding_double_ints.setValue(0)
         modbus_layout.addWidget(self.num_holding_double_ints, 3, 1)
         

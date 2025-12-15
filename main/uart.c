@@ -719,8 +719,8 @@ static void process_data_packet(cJSON *packet) {
     config_state.packets_received++;
     
     // Send ACK first, then store to NVS (non-blocking for sender)
-     vTaskDelay(pdMS_TO_TICKS(1000));
-    send_ack("DATA_OK");
+    //  vTaskDelay(pdMS_TO_TICKS(1000));
+    // send_ack("DATA_OK");
     
     // Now store to NVS
     ESP_LOGI(TAG, "Storing to NVS...");
@@ -735,6 +735,8 @@ static void process_data_packet(cJSON *packet) {
                 err = nvs_commit(my_handle);
                 if (err == ESP_OK) {
                     ESP_LOGI(TAG, "NVS updated: %d parameters stored", config_state.current_data_index);
+                    vTaskDelay(pdMS_TO_TICKS(1000));
+                    send_ack("DATA_OK");
                 } else {
                     ESP_LOGE(TAG, "NVS commit failed: %s", esp_err_to_name(err));
                 }

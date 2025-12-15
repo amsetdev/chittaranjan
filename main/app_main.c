@@ -56,7 +56,7 @@ void app_main(void)
 
     //wifi_init();
     parameters_init();
-    // setClock();
+    //setClock();
 
     xTaskCreate(memory_cleanup_task,"memory_cleanup",2048, NULL, 1,NULL);
     
