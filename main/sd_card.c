@@ -372,7 +372,7 @@ void publish_sd_card_data(void *pvParameters)
 
             // Build full path
             char file_path[256];
-            snprintf(file_path, sizeof(file_path), "%s/%s", path, entry->d_name);
+            //snprintf(file_path, sizeof(file_path), "%s/%s", path, entry->d_name);
 
             size_t json_len = 0;
 

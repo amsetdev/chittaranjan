@@ -1,9 +1,9 @@
 {
     "slave_id": 1,
-    "coils": 200,
+    "coils": 100,
     "alerts": 0,
     "holdings": {
-        "ints": 263,
+        "ints": 180,
         "floats": 0,
         "double_ints": 0
     },
@@ -13,2787 +13,2249 @@
         "double_ints": 0
     },
     "wifi": {
-        "ssid": "drgfdrfsgdfghdfh",
-        "password": "56586786986"
+        "ssid": "YourSSID",
+        "password": "YourPassword"
     },
     "data": [
         {
-            "Label": "M_P11_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 322,
-            "Unit": "b"
+            "Sr.No": 1,
+            "Symbol": "VC_P1_MOV_OPN_CLS_STATUS",
+            "Address": "%M0.0",
+            "Data Type": "BOOL",
+            "Modbus": 320,
+            "Comment": "VACUUM PUMP 1 MOV OPEN / CLOSE VALVE STATUS"
+        },
+        {
+            "Sr.No": 2,
+            "Symbol": "VC_P2_MOV_OPN_CLS_STATUS",
+            "Address": "%M0.1",
+            "Data Type": "BOOL",
+            "Modbus": 321,
+            "Comment": "VACUUM PUMP 1 MOV OPEN / CLOSE VALVE STATUS"
+        },
+        {
+            "Sr.No": 3,
+            "Symbol": "M_P11_MOV_OPN_CLS_STATUS",
+            "Address": "%M0.2",
+            "Data Type": "BOOL",
+            "Modbus": 322,
+            "Comment": "MAIN PUMP 11 MOV OPEN / CLOSE VALVE STATUS"
+        },
+        {
+            "Sr.No": 4,
+            "Symbol": "M_P12_MOV_OPN_CLS_STATUS",
+            "Address": "%M0.3",
+            "Data Type": "BOOL",
+            "Modbus": 323,
+            "Comment": "MAIN PUMP 12  MOV OPEN / CLOSE VALVE STATUS"
+        },
+        {
+            "Sr.No": 5,
+            "Symbol": "M_P12A_MOV_OPN_CLS_STATUS",
+            "Address": "%M0.4",
+            "Data Type": "BOOL",
+            "Modbus": 324,
+            "Comment": "MAIN PUMP 12A MOV OPEN / CLOSE VALVE STATUS"
+        },
+        {
+            "Sr.No": 6,
+            "Symbol": "VC_P1_ON_OFF_STATUS",
+            "Address": "%M0.5",
+            "Data Type": "BOOL",
+            "Modbus": 325,
+            "Comment": "VACUUME PUMP 1 ON / OFF STATUS"
+        },
+        {
+            "Sr.No": 7,
+            "Symbol": "VC_P1_TRIP_STATUS",
+            "Address": "%M0.6",
+            "Data Type": "BOOL",
+            "Modbus": 326,
+            "Comment": "VACUUME PUMP 1 TRIP STATUS"
+        },
+        {
+            "Sr.No": 8,
+            "Symbol": "VC_P2_ON_OFF_STATUS",
+            "Address": "%M0.7",
+            "Data Type": "BOOL",
+            "Modbus": 327,
+            "Comment": "VACUUME PUMP 2 ON / OFF STATUS"
+        },
+        {
+            "Sr.No": 9,
+            "Symbol": "VC_P2_TRIP_STATUS",
+            "Address": "%M1.0",
+            "Data Type": "BOOL",
+            "Modbus": 328,
+            "Comment": "VACUUME PUMP 2 TRIP STATUS"
+        },
+        {
+            "Sr.No": 10,
+            "Symbol": "VC_PANEL_PWR_ON",
+            "Address": "%M1.1",
+            "Data Type": "BOOL",
+            "Modbus": 329,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 11,
+            "Symbol": "M_P11_ON_OFF_STATUS",
+            "Address": "%M1.2",
+            "Data Type": "BOOL",
+            "Modbus": 330,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 12,
+            "Symbol": "M_P11_TRIP_STATUS",
+            "Address": "%M1.3",
+            "Data Type": "BOOL",
+            "Modbus": 331,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 13,
+            "Symbol": "M_P11_PANEL_A_M_STATUS",
+            "Address": "%M1.4",
+            "Data Type": "BOOL",
+            "Modbus": 332,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 328,
-            "Unit": "b"
+            "Sr.No": 14,
+            "Symbol": "M_P12_ON_OFF_STATUS",
+            "Address": "%M1.5",
+            "Data Type": "BOOL",
+            "Modbus": 333,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 334,
-            "Unit": "b"
+            "Sr.No": 15,
+            "Symbol": "M_P12_TRIP_STATUS",
+            "Address": "%M1.6",
+            "Data Type": "BOOL",
+            "Modbus": 334,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12A_TRIP_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 337,
-            "Unit": "b"
+            "Sr.No": 16,
+            "Symbol": "M_P12_PANEL_A_M_STATUS",
+            "Address": "%M1.7",
+            "Data Type": "BOOL",
+            "Modbus": 335,
+            "Comment": NaN
         },
         {
-            "Label": "COM_STATUS_62",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 384,
-            "Unit": "b"
+            "Sr.No": 17,
+            "Symbol": "M_P12A_ON_OFF_STATUS",
+            "Address": "%M2.0",
+            "Data Type": "BOOL",
+            "Modbus": 336,
+            "Comment": NaN
         },
         {
-            "Label": "COM_STATUS_84",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 385,
-            "Unit": "b"
+            "Sr.No": 18,
+            "Symbol": "M_P12A_TRIP_STATUS",
+            "Address": "%M2.1",
+            "Data Type": "BOOL",
+            "Modbus": 337,
+            "Comment": NaN
         },
         {
-            "Label": "COM_STATUS_66A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 387,
-            "Unit": "b"
+            "Sr.No": 19,
+            "Symbol": "M_P12A_PANEL_A_M_STATUS",
+            "Address": "%M2.2",
+            "Data Type": "BOOL",
+            "Modbus": 338,
+            "Comment": NaN
         },
         {
-            "Label": "COM_STATUS_SUN_SET",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 388,
-            "Unit": "b"
+            "Sr.No": 20,
+            "Symbol": "VC_PUMP_A_M",
+            "Address": "%M2.3",
+            "Data Type": "BOOL",
+            "Modbus": 339,
+            "Comment": NaN
         },
         {
-            "Label": "COM_STATUS_EM_P12_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 390,
-            "Unit": "b"
+            "Sr.No": 21,
+            "Symbol": "VC_P1_START",
+            "Address": "%M2.4",
+            "Data Type": "BOOL",
+            "Modbus": 340,
+            "Comment": NaN
         },
         {
-            "Label": "COM_STATUS_EM_P12A_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 391,
-            "Unit": "b"
+            "Sr.No": 22,
+            "Symbol": "VC_P1_STOP",
+            "Address": "%M2.5",
+            "Data Type": "BOOL",
+            "Modbus": 341,
+            "Comment": NaN
         },
         {
-            "Label": "PUMP_OFF_AUTO",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 413,
-            "Unit": "b"
+            "Sr.No": 23,
+            "Symbol": "VC_P2_START",
+            "Address": "%M2.6",
+            "Data Type": "BOOL",
+            "Modbus": 342,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 321,
-            "Unit": "b"
+            "Sr.No": 24,
+            "Symbol": "VC_P2_STOP",
+            "Address": "%M2.7",
+            "Data Type": "BOOL",
+            "Modbus": 343,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 323,
-            "Unit": "b"
+            "Sr.No": 25,
+            "Symbol": "VC_P1_VLV_A_M_HMI",
+            "Address": "%M3.0",
+            "Data Type": "BOOL",
+            "Modbus": 344,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12A_MOV_OPN_CLS_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 324,
-            "Unit": "b"
+            "Sr.No": 26,
+            "Symbol": "VC_P1_VLV_OPN_CMD_HMI",
+            "Address": "%M3.1",
+            "Data Type": "BOOL",
+            "Modbus": 345,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P1_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 325,
-            "Unit": "b"
+            "Sr.No": 27,
+            "Symbol": "VC_P1_VLV_CLS_CMD_HMI",
+            "Address": "%M3.2",
+            "Data Type": "BOOL",
+            "Modbus": 346,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 327,
-            "Unit": "b"
+            "Sr.No": 28,
+            "Symbol": "VC_P2_VLV_A_M_HMI",
+            "Address": "%M3.3",
+            "Data Type": "BOOL",
+            "Modbus": 347,
+            "Comment": NaN
         },
         {
-            "Label": "VC_PANEL_PWR_ON",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 329,
-            "Unit": "b"
+            "Sr.No": 29,
+            "Symbol": "VC_P2_VLV_OPN_CMD_HMI",
+            "Address": "%M3.4",
+            "Data Type": "BOOL",
+            "Modbus": 348,
+            "Comment": NaN
         },
         {
-            "Label": "M_P11_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 330,
-            "Unit": "b"
+            "Sr.No": 30,
+            "Symbol": "VC_P2_VLV_CLS_CMD_HMI",
+            "Address": "%M3.5",
+            "Data Type": "BOOL",
+            "Modbus": 349,
+            "Comment": NaN
         },
         {
-            "Label": "M_P11_PANEL_A_M_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 332,
-            "Unit": "b"
+            "Sr.No": 31,
+            "Symbol": NaN,
+            "Address": "%M3.6",
+            "Data Type": "BOOL",
+            "Modbus": 350,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 333,
-            "Unit": "b"
+            "Sr.No": 32,
+            "Symbol": NaN,
+            "Address": "%M3.7",
+            "Data Type": "BOOL",
+            "Modbus": 351,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12_PANEL_A_M_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 335,
-            "Unit": "b"
+            "Sr.No": 33,
+            "Symbol": NaN,
+            "Address": "%M4.0",
+            "Data Type": "BOOL",
+            "Modbus": 352,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12A_ON_OFF_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 336,
-            "Unit": "b"
+            "Sr.No": 34,
+            "Symbol": NaN,
+            "Address": "%M4.1",
+            "Data Type": "BOOL",
+            "Modbus": 353,
+            "Comment": NaN
         },
         {
-            "Label": "M_P12A_PANEL_A_M_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 338,
-            "Unit": "b"
+            "Sr.No": 35,
+            "Symbol": NaN,
+            "Address": "%M4.2",
+            "Data Type": "BOOL",
+            "Modbus": 354,
+            "Comment": NaN
         },
         {
-            "Label": "VC_PUMP_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 339,
-            "Unit": "b"
+            "Sr.No": 36,
+            "Symbol": NaN,
+            "Address": "%M4.3",
+            "Data Type": "BOOL",
+            "Modbus": 355,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P1_START",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 340,
-            "Unit": "b"
+            "Sr.No": 37,
+            "Symbol": NaN,
+            "Address": "%M4.4",
+            "Data Type": "BOOL",
+            "Modbus": 356,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P1_STOP",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 341,
-            "Unit": "b"
+            "Sr.No": 38,
+            "Symbol": NaN,
+            "Address": "%M4.4",
+            "Data Type": "BOOL",
+            "Modbus": 357,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_START",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 342,
-            "Unit": "b"
+            "Sr.No": 39,
+            "Symbol": NaN,
+            "Address": "%M4.6",
+            "Data Type": "BOOL",
+            "Modbus": 358,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_STOP",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 343,
-            "Unit": "b"
+            "Sr.No": 40,
+            "Symbol": "VC_SEQ_1",
+            "Address": "%M4.7",
+            "Data Type": "BOOL",
+            "Modbus": 359,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P1_VLV_A_M_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 344,
-            "Unit": "b"
+            "Sr.No": 41,
+            "Symbol": "VC_SEQ_2",
+            "Address": "%M5.0",
+            "Data Type": "BOOL",
+            "Modbus": 360,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P1_VLV_OPN_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 345,
-            "Unit": "b"
+            "Sr.No": 42,
+            "Symbol": "P11_SEQ_1",
+            "Address": "%M5.1",
+            "Data Type": "BOOL",
+            "Modbus": 361,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P1_VLV_CLS_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 346,
-            "Unit": "b"
+            "Sr.No": 43,
+            "Symbol": "P12_SEQ_2",
+            "Address": "%M5.2",
+            "Data Type": "BOOL",
+            "Modbus": 362,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_VLV_A_M_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 347,
-            "Unit": "b"
+            "Sr.No": 44,
+            "Symbol": "P12A_SEQ_3",
+            "Address": "%M5.3",
+            "Data Type": "BOOL",
+            "Modbus": 363,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_VLV_OPN_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 348,
-            "Unit": "b"
+            "Sr.No": 45,
+            "Symbol": "P11_P12",
+            "Address": "%M5.4",
+            "Data Type": "BOOL",
+            "Modbus": 364,
+            "Comment": NaN
         },
         {
-            "Label": "VC_P2_VLV_CLS_CMD_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 349,
-            "Unit": "b"
+            "Sr.No": 46,
+            "Symbol": "P11_P12A",
+            "Address": "%M5.5",
+            "Data Type": "BOOL",
+            "Modbus": 365,
+            "Comment": NaN
         },
         {
-            "Label": "VC_SEQ_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 359,
-            "Unit": "b"
+            "Sr.No": 47,
+            "Symbol": "P12_P12A",
+            "Address": "%M5.6",
+            "Data Type": "BOOL",
+            "Modbus": 366,
+            "Comment": NaN
         },
         {
-            "Label": "VC_SEQ_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 360,
-            "Unit": "b"
+            "Sr.No": 48,
+            "Symbol": "P11_P12_P12A",
+            "Address": "%M5.7",
+            "Data Type": "BOOL",
+            "Modbus": 367,
+            "Comment": NaN
         },
         {
-            "Label": "P11_SEQ_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 361,
-            "Unit": "b"
+            "Sr.No": 49,
+            "Symbol": "START_VP1_HMI",
+            "Address": "%M6.0",
+            "Data Type": "BOOL",
+            "Modbus": 368,
+            "Comment": NaN
         },
         {
-            "Label": "P12_SEQ_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 362,
-            "Unit": "b"
+            "Sr.No": 50,
+            "Symbol": "STOP_VP1_HMI",
+            "Address": "%M6.1",
+            "Data Type": "BOOL",
+            "Modbus": 369,
+            "Comment": NaN
         },
         {
-            "Label": "P12A_SEQ_3",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 363,
-            "Unit": "b"
+            "Sr.No": 51,
+            "Symbol": "START_VP2_HMI",
+            "Address": "%M6.2",
+            "Data Type": "BOOL",
+            "Modbus": 370,
+            "Comment": NaN
         },
         {
-            "Label": "P11_P12",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 364,
-            "Unit": "b"
+            "Sr.No": 52,
+            "Symbol": "STOP_VP2_HMI",
+            "Address": "%M6.3",
+            "Data Type": "BOOL",
+            "Modbus": 371,
+            "Comment": NaN
         },
         {
-            "Label": "P11_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 365,
-            "Unit": "b"
+            "Sr.No": 53,
+            "Symbol": "HIGH_PRESSURE",
+            "Address": "%M6.4",
+            "Data Type": "BOOL",
+            "Modbus": 372,
+            "Comment": NaN
         },
         {
-            "Label": "P12_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 366,
-            "Unit": "b"
+            "Sr.No": 54,
+            "Symbol": "UG_TNK_LOW_LVL",
+            "Address": "%M6.5",
+            "Data Type": "BOOL",
+            "Modbus": 373,
+            "Comment": NaN
         },
         {
-            "Label": "P11_P12_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 367,
-            "Unit": "b"
+            "Sr.No": 55,
+            "Symbol": "VP_ON_CMD",
+            "Address": "%M6.6",
+            "Data Type": "BOOL",
+            "Modbus": 374,
+            "Comment": "VACCUME PUMP ON CMD ON SET TIME"
         },
         {
-            "Label": "START_VP1_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 368,
-            "Unit": "b"
+            "Sr.No": 56,
+            "Symbol": "TIME_PER_MIN",
+            "Address": "%M6.7",
+            "Data Type": "BOOL",
+            "Modbus": 375,
+            "Comment": NaN
         },
         {
-            "Label": "STOP_VP1_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 369,
-            "Unit": "b"
+            "Sr.No": 57,
+            "Symbol": "SUFFICIENT_LEVEL",
+            "Address": "%M7.0",
+            "Data Type": "BOOL",
+            "Modbus": 376,
+            "Comment": NaN
         },
         {
-            "Label": "START_VP2_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 370,
-            "Unit": "b"
+            "Sr.No": 58,
+            "Symbol": "MAIN_PUMP_ON",
+            "Address": "%M7.1",
+            "Data Type": "BOOL",
+            "Modbus": 377,
+            "Comment": NaN
         },
         {
-            "Label": "STOP_VP2_HMI",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 371,
-            "Unit": "b"
+            "Sr.No": 59,
+            "Symbol": "MAIN_PANEL_OFF",
+            "Address": "%M7.2",
+            "Data Type": "BOOL",
+            "Modbus": 378,
+            "Comment": NaN
         },
         {
-            "Label": "UG_TNK_LOW_LVL",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 373,
-            "Unit": "b"
+            "Sr.No": 60,
+            "Symbol": "VP_OFF_CMD",
+            "Address": "%M7.3",
+            "Data Type": "BOOL",
+            "Modbus": 379,
+            "Comment": NaN
         },
         {
-            "Label": "VP_ON_CMD",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 374,
-            "Unit": "b"
+            "Sr.No": 61,
+            "Symbol": "LOW_PRESSURE",
+            "Address": "%M7.4",
+            "Data Type": "BOOL",
+            "Modbus": 380,
+            "Comment": NaN
         },
         {
-            "Label": "TIME_PER_MIN",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 375,
-            "Unit": "b"
+            "Sr.No": 62,
+            "Symbol": "VP_RESET",
+            "Address": "%M7.5",
+            "Data Type": "BOOL",
+            "Modbus": 381,
+            "Comment": "VACCUME PUMP COUNTER RESET"
         },
         {
-            "Label": "SUFFICIENT_LEVEL",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 376,
-            "Unit": "b"
+            "Sr.No": 63,
+            "Symbol": "PRIMING_TANK_VLV_STATUS",
+            "Address": "%M7.6",
+            "Data Type": "BOOL",
+            "Modbus": 382,
+            "Comment": "PRIMING TANK VALVE STATUS"
         },
         {
-            "Label": "MAIN_PUMP_ON",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 377,
-            "Unit": "b"
+            "Sr.No": 64,
+            "Symbol": "TANK_62_COM",
+            "Address": "%M7.7",
+            "Data Type": "BOOL",
+            "Modbus": 383,
+            "Comment": NaN
         },
         {
-            "Label": "MAIN_PANEL_OFF",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 378,
-            "Unit": "b"
+            "Sr.No": 65,
+            "Symbol": "COM_STATUS_62",
+            "Address": "%M8.0",
+            "Data Type": "BOOL",
+            "Modbus": 384,
+            "Comment": NaN
         },
         {
-            "Label": "VP_OFF_CMD",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 379,
-            "Unit": "b"
+            "Sr.No": 66,
+            "Symbol": "COM_STATUS_84",
+            "Address": "%M8.1",
+            "Data Type": "BOOL",
+            "Modbus": 385,
+            "Comment": NaN
         },
         {
-            "Label": "LOW_PRESSURE",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 380,
-            "Unit": "b"
+            "Sr.No": 67,
+            "Symbol": "COM_STATUS_85",
+            "Address": "%M8.2",
+            "Data Type": "BOOL",
+            "Modbus": 386,
+            "Comment": NaN
         },
         {
-            "Label": "VP_RESET",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 381,
-            "Unit": "b"
+            "Sr.No": 68,
+            "Symbol": "COM_STATUS_66A",
+            "Address": "%M8.3",
+            "Data Type": "BOOL",
+            "Modbus": 387,
+            "Comment": NaN
         },
         {
-            "Label": "PRIMING_TANK_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 382,
-            "Unit": "b"
+            "Sr.No": 69,
+            "Symbol": "COM_STATUS_SUN_SET",
+            "Address": "%M8.4",
+            "Data Type": "BOOL",
+            "Modbus": 388,
+            "Comment": NaN
         },
         {
-            "Label": "TANK_62_COM",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 383,
-            "Unit": "b"
+            "Sr.No": 70,
+            "Symbol": "COM_STATUS_EM_P11_STATUS",
+            "Address": "%M8.5",
+            "Data Type": "BOOL",
+            "Modbus": 389,
+            "Comment": NaN
         },
         {
-            "Label": "ACK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 392,
-            "Unit": "b"
+            "Sr.No": 71,
+            "Symbol": "COM_STATUS_EM_P12_STATUS",
+            "Address": "%M8.6",
+            "Data Type": "BOOL",
+            "Modbus": 390,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_62_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 393,
-            "Unit": "b"
+            "Sr.No": 72,
+            "Symbol": "COM_STATUS_EM_P12A_STATUS",
+            "Address": "%M8.7",
+            "Data Type": "BOOL",
+            "Modbus": 391,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_62_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 394,
-            "Unit": "b"
+            "Sr.No": 73,
+            "Symbol": "ACK",
+            "Address": "%M9.0",
+            "Data Type": "BOOL",
+            "Modbus": 392,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_62_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 395,
-            "Unit": "b"
+            "Sr.No": 74,
+            "Symbol": "INNER_TNK_62_90",
+            "Address": "%M9.1",
+            "Data Type": "BOOL",
+            "Modbus": 393,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_62_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 396,
-            "Unit": "b"
+            "Sr.No": 75,
+            "Symbol": "INNER_TNK_62_100",
+            "Address": "%M9.2",
+            "Data Type": "BOOL",
+            "Modbus": 394,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_84_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 397,
-            "Unit": "b"
+            "Sr.No": 76,
+            "Symbol": "OUTTER_TNK_62_90",
+            "Address": "%M9.3",
+            "Data Type": "BOOL",
+            "Modbus": 395,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_84_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 398,
-            "Unit": "b"
+            "Sr.No": 77,
+            "Symbol": "OUTTER_TNK_62_100",
+            "Address": "%M9.4",
+            "Data Type": "BOOL",
+            "Modbus": 396,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_84_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 399,
-            "Unit": "b"
+            "Sr.No": 78,
+            "Symbol": "INNER_TNK_84_90",
+            "Address": "%M9.5",
+            "Data Type": "BOOL",
+            "Modbus": 397,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_84_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 400,
-            "Unit": "b"
+            "Sr.No": 79,
+            "Symbol": "INNER_TNK_84_100",
+            "Address": "%M9.6",
+            "Data Type": "BOOL",
+            "Modbus": 398,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_85_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 401,
-            "Unit": "b"
+            "Sr.No": 80,
+            "Symbol": "OUTTER_TNK_84_90",
+            "Address": "%M9.7",
+            "Data Type": "BOOL",
+            "Modbus": 399,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_85_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 402,
-            "Unit": "b"
+            "Sr.No": 81,
+            "Symbol": "OUTTER_TNK_84_100",
+            "Address": "%M10.0",
+            "Data Type": "BOOL",
+            "Modbus": 400,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_85_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 403,
-            "Unit": "b"
+            "Sr.No": 82,
+            "Symbol": "INNER_TNK_85_90",
+            "Address": "%M10.1",
+            "Data Type": "BOOL",
+            "Modbus": 401,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_85_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 404,
-            "Unit": "b"
+            "Sr.No": 83,
+            "Symbol": "INNER_TNK_85_100",
+            "Address": "%M10.2",
+            "Data Type": "BOOL",
+            "Modbus": 402,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_66A_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 405,
-            "Unit": "b"
+            "Sr.No": 84,
+            "Symbol": "OUTTER_TNK_85_90",
+            "Address": "%M10.3",
+            "Data Type": "BOOL",
+            "Modbus": 403,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_66A_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 406,
-            "Unit": "b"
+            "Sr.No": 85,
+            "Symbol": "OUTTER_TNK_85_100",
+            "Address": "%M10.4",
+            "Data Type": "BOOL",
+            "Modbus": 404,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_SUNSET_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 407,
-            "Unit": "b"
+            "Sr.No": 86,
+            "Symbol": "INNER_TNK_66A_90",
+            "Address": "%M10.5",
+            "Data Type": "BOOL",
+            "Modbus": 405,
+            "Comment": NaN
         },
         {
-            "Label": "INNER_TNK_SUNSET_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 408,
-            "Unit": "b"
+            "Sr.No": 87,
+            "Symbol": "INNER_TNK_66A_100",
+            "Address": "%M10.6",
+            "Data Type": "BOOL",
+            "Modbus": 406,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_SUNSET_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 409,
-            "Unit": "b"
+            "Sr.No": 88,
+            "Symbol": "INNER_TNK_SUNSET_90",
+            "Address": "%M10.7",
+            "Data Type": "BOOL",
+            "Modbus": 407,
+            "Comment": NaN
         },
         {
-            "Label": "OUTTER_TNK_SUNSET_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 410,
-            "Unit": "b"
+            "Sr.No": 89,
+            "Symbol": "INNER_TNK_SUNSET_100",
+            "Address": "%M11.0",
+            "Data Type": "BOOL",
+            "Modbus": 408,
+            "Comment": NaN
         },
         {
-            "Label": "OH_ALL_100",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 411,
-            "Unit": "b"
+            "Sr.No": 90,
+            "Symbol": "OUTTER_TNK_SUNSET_90",
+            "Address": "%M11.1",
+            "Data Type": "BOOL",
+            "Modbus": 409,
+            "Comment": NaN
         },
         {
-            "Label": "OH_ALL_90",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 412,
-            "Unit": "b"
+            "Sr.No": 91,
+            "Symbol": "OUTTER_TNK_SUNSET_100",
+            "Address": "%M11.2",
+            "Data Type": "BOOL",
+            "Modbus": 410,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 414,
-            "Unit": "b"
+            "Sr.No": 92,
+            "Symbol": "OH_ALL_100",
+            "Address": "%M11.3",
+            "Data Type": "BOOL",
+            "Modbus": 411,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 415,
-            "Unit": "b"
+            "Sr.No": 93,
+            "Symbol": "OH_ALL_90",
+            "Address": "%M11.4",
+            "Data Type": "BOOL",
+            "Modbus": 412,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 416,
-            "Unit": "b"
+            "Sr.No": 94,
+            "Symbol": "PUMP_OFF_AUTO",
+            "Address": "%M11.5",
+            "Data Type": "BOOL",
+            "Modbus": 413,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 417,
-            "Unit": "b"
+            "Sr.No": 95,
+            "Symbol": NaN,
+            "Address": "%M11.6",
+            "Data Type": NaN,
+            "Modbus": 414,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 418,
-            "Unit": "b"
+            "Sr.No": 96,
+            "Symbol": NaN,
+            "Address": "%M11.7",
+            "Data Type": NaN,
+            "Modbus": 415,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 419,
-            "Unit": "b"
+            "Sr.No": 97,
+            "Symbol": NaN,
+            "Address": "%M12.0",
+            "Data Type": NaN,
+            "Modbus": 416,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 420,
-            "Unit": "b"
+            "Sr.No": 98,
+            "Symbol": NaN,
+            "Address": "%M12.1",
+            "Data Type": NaN,
+            "Modbus": 417,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 421,
-            "Unit": "b"
+            "Sr.No": 99,
+            "Symbol": NaN,
+            "Address": "%M12.2",
+            "Data Type": NaN,
+            "Modbus": 418,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 422,
-            "Unit": "b"
+            "Sr.No": 100,
+            "Symbol": NaN,
+            "Address": "%M12.3",
+            "Data Type": NaN,
+            "Modbus": 419,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 423,
-            "Unit": "b"
+            "Sr.No": 101,
+            "Symbol": NaN,
+            "Address": "%M12.4",
+            "Data Type": NaN,
+            "Modbus": 420,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 424,
-            "Unit": "b"
+            "Sr.No": 102,
+            "Symbol": NaN,
+            "Address": "%M12.5",
+            "Data Type": NaN,
+            "Modbus": 421,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 425,
-            "Unit": "b"
+            "Sr.No": 103,
+            "Symbol": NaN,
+            "Address": "%M12.6",
+            "Data Type": NaN,
+            "Modbus": 422,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 426,
-            "Unit": "b"
+            "Sr.No": 104,
+            "Symbol": NaN,
+            "Address": "%M12.7",
+            "Data Type": NaN,
+            "Modbus": 423,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 427,
-            "Unit": "b"
+            "Sr.No": 105,
+            "Symbol": NaN,
+            "Address": "%M13.0",
+            "Data Type": NaN,
+            "Modbus": 424,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 428,
-            "Unit": "b"
+            "Sr.No": 106,
+            "Symbol": NaN,
+            "Address": "%M13.1",
+            "Data Type": NaN,
+            "Modbus": 425,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 429,
-            "Unit": "b"
+            "Sr.No": 107,
+            "Symbol": NaN,
+            "Address": "%M13.2",
+            "Data Type": NaN,
+            "Modbus": 426,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 430,
-            "Unit": "b"
+            "Sr.No": 108,
+            "Symbol": NaN,
+            "Address": "%M13.3",
+            "Data Type": NaN,
+            "Modbus": 427,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 431,
-            "Unit": "b"
+            "Sr.No": 109,
+            "Symbol": NaN,
+            "Address": "%M13.4",
+            "Data Type": NaN,
+            "Modbus": 428,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 432,
-            "Unit": "b"
+            "Sr.No": 110,
+            "Symbol": NaN,
+            "Address": "%M13.5",
+            "Data Type": NaN,
+            "Modbus": 429,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 433,
-            "Unit": "b"
+            "Sr.No": 111,
+            "Symbol": NaN,
+            "Address": "%M13.6",
+            "Data Type": NaN,
+            "Modbus": 430,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 434,
-            "Unit": "b"
+            "Sr.No": 112,
+            "Symbol": NaN,
+            "Address": "%M13.7",
+            "Data Type": NaN,
+            "Modbus": 431,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 435,
-            "Unit": "b"
+            "Sr.No": 113,
+            "Symbol": NaN,
+            "Address": "%M14.0",
+            "Data Type": NaN,
+            "Modbus": 432,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 436,
-            "Unit": "b"
+            "Sr.No": 114,
+            "Symbol": NaN,
+            "Address": "%M14.1",
+            "Data Type": NaN,
+            "Modbus": 433,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 437,
-            "Unit": "b"
+            "Sr.No": 115,
+            "Symbol": NaN,
+            "Address": "%M14.2",
+            "Data Type": NaN,
+            "Modbus": 434,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 438,
-            "Unit": "b"
+            "Sr.No": 116,
+            "Symbol": NaN,
+            "Address": "%M14.3",
+            "Data Type": NaN,
+            "Modbus": 435,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 439,
-            "Unit": "b"
+            "Sr.No": 117,
+            "Symbol": NaN,
+            "Address": "%M14.4",
+            "Data Type": NaN,
+            "Modbus": 436,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 440,
-            "Unit": "b"
+            "Sr.No": 118,
+            "Symbol": NaN,
+            "Address": "%M14.5",
+            "Data Type": NaN,
+            "Modbus": 437,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 441,
-            "Unit": "b"
+            "Sr.No": 119,
+            "Symbol": NaN,
+            "Address": "%M14.6",
+            "Data Type": NaN,
+            "Modbus": 438,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 442,
-            "Unit": "b"
+            "Sr.No": 120,
+            "Symbol": NaN,
+            "Address": "%M14.7",
+            "Data Type": NaN,
+            "Modbus": 439,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 443,
-            "Unit": "b"
+            "Sr.No": 121,
+            "Symbol": NaN,
+            "Address": "%M15.0",
+            "Data Type": NaN,
+            "Modbus": 440,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 444,
-            "Unit": "b"
+            "Sr.No": 122,
+            "Symbol": NaN,
+            "Address": "%M15.1",
+            "Data Type": NaN,
+            "Modbus": 441,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 445,
-            "Unit": "b"
+            "Sr.No": 123,
+            "Symbol": NaN,
+            "Address": "%M15.2",
+            "Data Type": NaN,
+            "Modbus": 442,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 446,
-            "Unit": "b"
+            "Sr.No": 124,
+            "Symbol": NaN,
+            "Address": "%M15.3",
+            "Data Type": NaN,
+            "Modbus": 443,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 447,
-            "Unit": "b"
+            "Sr.No": 125,
+            "Symbol": NaN,
+            "Address": "%M15.4",
+            "Data Type": NaN,
+            "Modbus": 444,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 448,
-            "Unit": "b"
+            "Sr.No": 126,
+            "Symbol": NaN,
+            "Address": "%M15.5",
+            "Data Type": NaN,
+            "Modbus": 445,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 449,
-            "Unit": "b"
+            "Sr.No": 127,
+            "Symbol": NaN,
+            "Address": "%M15.6",
+            "Data Type": NaN,
+            "Modbus": 446,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 450,
-            "Unit": "b"
+            "Sr.No": 128,
+            "Symbol": NaN,
+            "Address": "%M15.7",
+            "Data Type": NaN,
+            "Modbus": 447,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 451,
-            "Unit": "b"
+            "Sr.No": 129,
+            "Symbol": NaN,
+            "Address": "%M16.0",
+            "Data Type": NaN,
+            "Modbus": 448,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 452,
-            "Unit": "b"
+            "Sr.No": 130,
+            "Symbol": NaN,
+            "Address": "%M16.1",
+            "Data Type": NaN,
+            "Modbus": 449,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 453,
-            "Unit": "b"
+            "Sr.No": 131,
+            "Symbol": NaN,
+            "Address": "%M16.2",
+            "Data Type": NaN,
+            "Modbus": 450,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 454,
-            "Unit": "b"
+            "Sr.No": 132,
+            "Symbol": NaN,
+            "Address": "%M16.3",
+            "Data Type": NaN,
+            "Modbus": 451,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 455,
-            "Unit": "b"
+            "Sr.No": 133,
+            "Symbol": NaN,
+            "Address": "%M16.4",
+            "Data Type": NaN,
+            "Modbus": 452,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 456,
-            "Unit": "b"
+            "Sr.No": 134,
+            "Symbol": NaN,
+            "Address": "%M16.5",
+            "Data Type": NaN,
+            "Modbus": 453,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 457,
-            "Unit": "b"
+            "Sr.No": 135,
+            "Symbol": NaN,
+            "Address": "%M16.6",
+            "Data Type": NaN,
+            "Modbus": 454,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 458,
-            "Unit": "b"
+            "Sr.No": 136,
+            "Symbol": NaN,
+            "Address": "%M16.7",
+            "Data Type": NaN,
+            "Modbus": 455,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 459,
-            "Unit": "b"
+            "Sr.No": 137,
+            "Symbol": NaN,
+            "Address": "%M17.0",
+            "Data Type": NaN,
+            "Modbus": 456,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 460,
-            "Unit": "b"
+            "Sr.No": 138,
+            "Symbol": NaN,
+            "Address": "%M17.1",
+            "Data Type": NaN,
+            "Modbus": 457,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 461,
-            "Unit": "b"
+            "Sr.No": 139,
+            "Symbol": NaN,
+            "Address": "%M17.2",
+            "Data Type": NaN,
+            "Modbus": 458,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 462,
-            "Unit": "b"
+            "Sr.No": 140,
+            "Symbol": NaN,
+            "Address": "%M17.3",
+            "Data Type": NaN,
+            "Modbus": 459,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 463,
-            "Unit": "b"
+            "Sr.No": 141,
+            "Symbol": NaN,
+            "Address": "%M17.4",
+            "Data Type": NaN,
+            "Modbus": 460,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 464,
-            "Unit": "b"
+            "Sr.No": 142,
+            "Symbol": NaN,
+            "Address": "%M17.5",
+            "Data Type": NaN,
+            "Modbus": 461,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 465,
-            "Unit": "b"
+            "Sr.No": 143,
+            "Symbol": NaN,
+            "Address": "%M17.6",
+            "Data Type": NaN,
+            "Modbus": 462,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 466,
-            "Unit": "b"
+            "Sr.No": 144,
+            "Symbol": NaN,
+            "Address": "%M17.7",
+            "Data Type": NaN,
+            "Modbus": 463,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 467,
-            "Unit": "b"
+            "Sr.No": 145,
+            "Symbol": NaN,
+            "Address": "%M18.0",
+            "Data Type": NaN,
+            "Modbus": 464,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 468,
-            "Unit": "b"
+            "Sr.No": 146,
+            "Symbol": NaN,
+            "Address": "%M18.1",
+            "Data Type": NaN,
+            "Modbus": 465,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 469,
-            "Unit": "b"
+            "Sr.No": 147,
+            "Symbol": NaN,
+            "Address": "%M18.2",
+            "Data Type": NaN,
+            "Modbus": 466,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 470,
-            "Unit": "b"
+            "Sr.No": 148,
+            "Symbol": NaN,
+            "Address": "%M18.3",
+            "Data Type": NaN,
+            "Modbus": 467,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 471,
-            "Unit": "b"
+            "Sr.No": 149,
+            "Symbol": NaN,
+            "Address": "%M18.4",
+            "Data Type": NaN,
+            "Modbus": 468,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 472,
-            "Unit": "b"
+            "Sr.No": 150,
+            "Symbol": NaN,
+            "Address": "%M18.5",
+            "Data Type": NaN,
+            "Modbus": 469,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 473,
-            "Unit": "b"
+            "Sr.No": 151,
+            "Symbol": NaN,
+            "Address": "%M18.6",
+            "Data Type": NaN,
+            "Modbus": 470,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 474,
-            "Unit": "b"
+            "Sr.No": 152,
+            "Symbol": NaN,
+            "Address": "%M18.7",
+            "Data Type": NaN,
+            "Modbus": 471,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 475,
-            "Unit": "b"
+            "Sr.No": 153,
+            "Symbol": NaN,
+            "Address": "%M19.0",
+            "Data Type": NaN,
+            "Modbus": 472,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 476,
-            "Unit": "b"
+            "Sr.No": 154,
+            "Symbol": NaN,
+            "Address": "%M19.1",
+            "Data Type": NaN,
+            "Modbus": 473,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 477,
-            "Unit": "b"
+            "Sr.No": 155,
+            "Symbol": NaN,
+            "Address": "%M19.2",
+            "Data Type": NaN,
+            "Modbus": 474,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 478,
-            "Unit": "b"
+            "Sr.No": 156,
+            "Symbol": NaN,
+            "Address": "%M19.3",
+            "Data Type": NaN,
+            "Modbus": 475,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 479,
-            "Unit": "b"
+            "Sr.No": 157,
+            "Symbol": NaN,
+            "Address": "%M19.4",
+            "Data Type": NaN,
+            "Modbus": 476,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 480,
-            "Unit": "b"
+            "Sr.No": 158,
+            "Symbol": NaN,
+            "Address": "%M19.5",
+            "Data Type": NaN,
+            "Modbus": 477,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 481,
-            "Unit": "b"
+            "Sr.No": 159,
+            "Symbol": NaN,
+            "Address": "%M19.6",
+            "Data Type": NaN,
+            "Modbus": 478,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 482,
-            "Unit": "b"
+            "Sr.No": 160,
+            "Symbol": NaN,
+            "Address": "%M19.7",
+            "Data Type": NaN,
+            "Modbus": 479,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 483,
-            "Unit": "b"
+            "Sr.No": 161,
+            "Symbol": NaN,
+            "Address": "%M20.0",
+            "Data Type": NaN,
+            "Modbus": 480,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 484,
-            "Unit": "b"
+            "Sr.No": 162,
+            "Symbol": NaN,
+            "Address": "%M20.1",
+            "Data Type": NaN,
+            "Modbus": 481,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 485,
-            "Unit": "b"
+            "Sr.No": 163,
+            "Symbol": NaN,
+            "Address": "%M20.2",
+            "Data Type": NaN,
+            "Modbus": 482,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 486,
-            "Unit": "b"
+            "Sr.No": 164,
+            "Symbol": NaN,
+            "Address": "%M20.3",
+            "Data Type": NaN,
+            "Modbus": 483,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 487,
-            "Unit": "b"
+            "Sr.No": 165,
+            "Symbol": NaN,
+            "Address": "%M20.4",
+            "Data Type": NaN,
+            "Modbus": 484,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 488,
-            "Unit": "b"
+            "Sr.No": 166,
+            "Symbol": NaN,
+            "Address": "%M20.5",
+            "Data Type": NaN,
+            "Modbus": 485,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 489,
-            "Unit": "b"
+            "Sr.No": 167,
+            "Symbol": NaN,
+            "Address": "%M20.6",
+            "Data Type": NaN,
+            "Modbus": 486,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 490,
-            "Unit": "b"
+            "Sr.No": 168,
+            "Symbol": NaN,
+            "Address": "%M20.7",
+            "Data Type": NaN,
+            "Modbus": 487,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 491,
-            "Unit": "b"
+            "Sr.No": 169,
+            "Symbol": NaN,
+            "Address": "%M21.0",
+            "Data Type": NaN,
+            "Modbus": 488,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 492,
-            "Unit": "b"
+            "Sr.No": 170,
+            "Symbol": NaN,
+            "Address": "%M21.1",
+            "Data Type": NaN,
+            "Modbus": 489,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 493,
-            "Unit": "b"
+            "Sr.No": 171,
+            "Symbol": NaN,
+            "Address": "%M21.2",
+            "Data Type": NaN,
+            "Modbus": 490,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 494,
-            "Unit": "b"
+            "Sr.No": 172,
+            "Symbol": NaN,
+            "Address": "%M21.3",
+            "Data Type": NaN,
+            "Modbus": 491,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 495,
-            "Unit": "b"
+            "Sr.No": 173,
+            "Symbol": NaN,
+            "Address": "%M21.4",
+            "Data Type": NaN,
+            "Modbus": 492,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 496,
-            "Unit": "b"
+            "Sr.No": 174,
+            "Symbol": NaN,
+            "Address": "%M21.5",
+            "Data Type": NaN,
+            "Modbus": 493,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 497,
-            "Unit": "b"
+            "Sr.No": 175,
+            "Symbol": NaN,
+            "Address": "%M21.6",
+            "Data Type": NaN,
+            "Modbus": 494,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 498,
-            "Unit": "b"
+            "Sr.No": 176,
+            "Symbol": NaN,
+            "Address": "%M21.7",
+            "Data Type": NaN,
+            "Modbus": 495,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 499,
-            "Unit": "b"
+            "Sr.No": 177,
+            "Symbol": NaN,
+            "Address": "%M22.0",
+            "Data Type": NaN,
+            "Modbus": 496,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 500,
-            "Unit": "b"
+            "Sr.No": 178,
+            "Symbol": NaN,
+            "Address": "%M22.1",
+            "Data Type": NaN,
+            "Modbus": 497,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 501,
-            "Unit": "b"
+            "Sr.No": 179,
+            "Symbol": NaN,
+            "Address": "%M22.2",
+            "Data Type": NaN,
+            "Modbus": 498,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 502,
-            "Unit": "b"
+            "Sr.No": 180,
+            "Symbol": NaN,
+            "Address": "%M22.3",
+            "Data Type": NaN,
+            "Modbus": 499,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 503,
-            "Unit": "b"
+            "Sr.No": 181,
+            "Symbol": NaN,
+            "Address": "%M22.4",
+            "Data Type": NaN,
+            "Modbus": 500,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 504,
-            "Unit": "b"
+            "Sr.No": 182,
+            "Symbol": NaN,
+            "Address": "%M22.5",
+            "Data Type": NaN,
+            "Modbus": 501,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 505,
-            "Unit": "b"
+            "Sr.No": 183,
+            "Symbol": NaN,
+            "Address": "%M22.6",
+            "Data Type": NaN,
+            "Modbus": 502,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 506,
-            "Unit": "b"
+            "Sr.No": 184,
+            "Symbol": NaN,
+            "Address": "%M22.7",
+            "Data Type": NaN,
+            "Modbus": 503,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 507,
-            "Unit": "b"
+            "Sr.No": 185,
+            "Symbol": NaN,
+            "Address": "%M23.0",
+            "Data Type": NaN,
+            "Modbus": 504,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 508,
-            "Unit": "b"
+            "Sr.No": 186,
+            "Symbol": NaN,
+            "Address": "%M23.1",
+            "Data Type": NaN,
+            "Modbus": 505,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 509,
-            "Unit": "b"
+            "Sr.No": 187,
+            "Symbol": NaN,
+            "Address": "%M23.2",
+            "Data Type": NaN,
+            "Modbus": 506,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 510,
-            "Unit": "b"
+            "Sr.No": 188,
+            "Symbol": NaN,
+            "Address": "%M23.3",
+            "Data Type": NaN,
+            "Modbus": 507,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 511,
-            "Unit": "b"
+            "Sr.No": 189,
+            "Symbol": NaN,
+            "Address": "%M23.4",
+            "Data Type": NaN,
+            "Modbus": 508,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 512,
-            "Unit": "b"
+            "Sr.No": 190,
+            "Symbol": NaN,
+            "Address": "%M23.5",
+            "Data Type": NaN,
+            "Modbus": 509,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 513,
-            "Unit": "b"
+            "Sr.No": 191,
+            "Symbol": NaN,
+            "Address": "%M23.6",
+            "Data Type": NaN,
+            "Modbus": 510,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 514,
-            "Unit": "b"
+            "Sr.No": 192,
+            "Symbol": NaN,
+            "Address": "%M23.7",
+            "Data Type": NaN,
+            "Modbus": 511,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 515,
-            "Unit": "b"
+            "Sr.No": 193,
+            "Symbol": NaN,
+            "Address": "%M24.0",
+            "Data Type": NaN,
+            "Modbus": 512,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 516,
-            "Unit": "b"
+            "Sr.No": 194,
+            "Symbol": NaN,
+            "Address": "%M24.1",
+            "Data Type": NaN,
+            "Modbus": 513,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 517,
-            "Unit": "b"
+            "Sr.No": 195,
+            "Symbol": NaN,
+            "Address": "%M24.2",
+            "Data Type": NaN,
+            "Modbus": 514,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 518,
-            "Unit": "b"
+            "Sr.No": 196,
+            "Symbol": NaN,
+            "Address": "%M24.3",
+            "Data Type": NaN,
+            "Modbus": 515,
+            "Comment": NaN
         },
         {
-            "Label": NaN,
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 519,
-            "Unit": "b"
+            "Sr.No": 197,
+            "Symbol": NaN,
+            "Address": "%M24.4",
+            "Data Type": NaN,
+            "Modbus": 516,
+            "Comment": NaN
         },
         {
-            "Label": "LOAD_62_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 520,
-            "Unit": "b"
+            "Sr.No": 198,
+            "Symbol": NaN,
+            "Address": "%M24.5",
+            "Data Type": NaN,
+            "Modbus": 517,
+            "Comment": NaN
         },
         {
-            "Label": "LOAD_62_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 521,
-            "Unit": "b"
+            "Sr.No": 199,
+            "Symbol": NaN,
+            "Address": "%M24.6",
+            "Data Type": NaN,
+            "Modbus": 518,
+            "Comment": NaN
         },
         {
-            "Label": "LOAD_62_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 522,
-            "Unit": "b"
+            "Sr.No": 200,
+            "Symbol": NaN,
+            "Address": "%M24.7",
+            "Data Type": NaN,
+            "Modbus": 519,
+            "Comment": NaN
         },
         {
-            "Label": "LOAD_62_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 523,
-            "Unit": "b"
+            "Sr.No": 201,
+            "Symbol": "LOAD_62_IN_E_D",
+            "Address": "%M25.0",
+            "Data Type": "BOOL",
+            "Modbus": 520,
+            "Comment": "Tank NO 62 Load Inner Enable Disable"
         },
         {
-            "Label": "DELV_62_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 524,
-            "Unit": "b"
+            "Sr.No": 202,
+            "Symbol": "LOAD_62_IN_A_M",
+            "Address": "%M25.1",
+            "Data Type": "BOOL",
+            "Modbus": 521,
+            "Comment": "Tank No 62 Load Inner Side Auto Manual"
         },
         {
-            "Label": "DELV_62_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 525,
-            "Unit": "b"
+            "Sr.No": 203,
+            "Symbol": "LOAD_62_OUT_E_D",
+            "Address": "%M25.2",
+            "Data Type": "BOOL",
+            "Modbus": 522,
+            "Comment": "Tank No 62 Load Outter Side Enable Disable"
         },
         {
-            "Label": "DELV_62_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 526,
-            "Unit": "b"
+            "Sr.No": 204,
+            "Symbol": "LOAD_62_OUT_A_M",
+            "Address": "%M25.3",
+            "Data Type": "BOOL",
+            "Modbus": 523,
+            "Comment": "Tank NO 62 Load Outter Side Auto Manual"
         },
         {
-            "Label": "DELV_62_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 527,
-            "Unit": "b"
+            "Sr.No": 205,
+            "Symbol": "DELV_62_IN_E_D",
+            "Address": "%M25.4",
+            "Data Type": "BOOL",
+            "Modbus": 524,
+            "Comment": "Tank No 62 Delivery Inner Enable Disable"
         },
         {
-            "Label": "PWR_OFF_62_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 528,
-            "Unit": "b"
+            "Sr.No": 206,
+            "Symbol": "DELV_62_IN_A_M",
+            "Address": "%M25.5",
+            "Data Type": "BOOL",
+            "Modbus": 525,
+            "Comment": "Tank No 62 Delivery Inner Auto Manual"
         },
         {
-            "Label": "LOAD_62_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 529,
-            "Unit": "b"
+            "Sr.No": 207,
+            "Symbol": "DELV_62_OUT_E_D",
+            "Address": "%M25.6",
+            "Data Type": "BOOL",
+            "Modbus": 526,
+            "Comment": "Tank No 62 Delivery Outter Enable Disable"
         },
         {
-            "Label": "DELV_62_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 530,
-            "Unit": "b"
+            "Sr.No": 208,
+            "Symbol": "DELV_62_OUT_A_M",
+            "Address": "%M25.7",
+            "Data Type": "BOOL",
+            "Modbus": 527,
+            "Comment": "Tank No 62 Delivery Outter Auto Manual"
         },
         {
-            "Label": "LOAD_62_OUT_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 531,
-            "Unit": "b"
+            "Sr.No": 209,
+            "Symbol": "PWR_OFF_62_TANK",
+            "Address": "%M26.0",
+            "Data Type": "BOOL",
+            "Modbus": 528,
+            "Comment": "Tank No 62 Power OFF"
         },
         {
-            "Label": "DELV_62_OUT_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 532,
-            "Unit": "b"
+            "Sr.No": 210,
+            "Symbol": "LOAD_62_IN_VLV_STATUS",
+            "Address": "%M26.1",
+            "Data Type": "BOOL",
+            "Modbus": 529,
+            "Comment": "Tank No 62 Loadding Inner Valve Status"
         },
         {
-            "Label": "Tank_No_62_Set",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 533,
-            "Unit": "b"
+            "Sr.No": 211,
+            "Symbol": "DELV_62_IN_VLV_STATUS",
+            "Address": "%M26.2",
+            "Data Type": "BOOL",
+            "Modbus": 530,
+            "Comment": "Tank No 62 Delivery Inner Valve Status"
         },
         {
-            "Label": "Spare_62_tank_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 534,
-            "Unit": "b"
+            "Sr.No": 212,
+            "Symbol": "LOAD_62_OUT_STATUS",
+            "Address": "%M26.3",
+            "Data Type": "BOOL",
+            "Modbus": 531,
+            "Comment": "Tank No 62 Loadding Outter Valve Status"
         },
         {
-            "Label": "Spare_62_tank_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 535,
-            "Unit": "b"
+            "Sr.No": 213,
+            "Symbol": "DELV_62_OUT_STATUS",
+            "Address": "%M26.4",
+            "Data Type": "BOOL",
+            "Modbus": 532,
+            "Comment": "Tank No 62 Delivery Outter Valve Status"
         },
         {
-            "Label": "LOAD_84_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 536,
-            "Unit": "b"
+            "Sr.No": 214,
+            "Symbol": "Tank_No_62_Set",
+            "Address": "%M26.5",
+            "Data Type": "BOOL",
+            "Modbus": 533,
+            "Comment": "Tank No 62 Valve Opration"
         },
         {
-            "Label": "LOAD_84_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 537,
-            "Unit": "b"
+            "Sr.No": 215,
+            "Symbol": "Spare_62_tank_1",
+            "Address": "%M26.6",
+            "Data Type": "BOOL",
+            "Modbus": 534,
+            "Comment": "Spare"
         },
         {
-            "Label": "LOAD_84_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 538,
-            "Unit": "b"
+            "Sr.No": 216,
+            "Symbol": "Spare_62_tank_2",
+            "Address": "%M26.7",
+            "Data Type": "BOOL",
+            "Modbus": 535,
+            "Comment": "Spare"
         },
         {
-            "Label": "LOAD_84_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 539,
-            "Unit": "b"
+            "Sr.No": 217,
+            "Symbol": "LOAD_84_IN_E_D",
+            "Address": "%M27.0",
+            "Data Type": "BOOL",
+            "Modbus": 536,
+            "Comment": "Tank NO 84 Inner Enable Disable"
         },
         {
-            "Label": "DELV_84_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 540,
-            "Unit": "b"
+            "Sr.No": 218,
+            "Symbol": "LOAD_84_IN_A_M",
+            "Address": "%M27.1",
+            "Data Type": "BOOL",
+            "Modbus": 537,
+            "Comment": "Tank No 84 Inner Side Auto Manual"
         },
         {
-            "Label": "DELV_84_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 541,
-            "Unit": "b"
+            "Sr.No": 219,
+            "Symbol": "LOAD_84_OUT_E_D",
+            "Address": "%M27.2",
+            "Data Type": "BOOL",
+            "Modbus": 538,
+            "Comment": "Tank No 84 Outter Side Enable Disable"
         },
         {
-            "Label": "DELV_84_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 542,
-            "Unit": "b"
+            "Sr.No": 220,
+            "Symbol": "LOAD_84_OUT_A_M",
+            "Address": "%M27.3",
+            "Data Type": "BOOL",
+            "Modbus": 539,
+            "Comment": "Tank NO 84 Outter Side Auto Manual"
         },
         {
-            "Label": "DELV_84_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 543,
-            "Unit": "b"
+            "Sr.No": 221,
+            "Symbol": "DELV_84_IN_E_D",
+            "Address": "%M27.4",
+            "Data Type": "BOOL",
+            "Modbus": 540,
+            "Comment": "Tank No 84 Delivery Inner Enable Disable"
         },
         {
-            "Label": "PWR_OFF_84_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 544,
-            "Unit": "b"
+            "Sr.No": 222,
+            "Symbol": "DELV_84_IN_A_M",
+            "Address": "%M27.5",
+            "Data Type": "BOOL",
+            "Modbus": 541,
+            "Comment": "Tank No 84 Delivery Inner Auto Manual"
         },
         {
-            "Label": "LOAD_84_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 545,
-            "Unit": "b"
+            "Sr.No": 223,
+            "Symbol": "DELV_84_OUT_E_D",
+            "Address": "%M27.6",
+            "Data Type": "BOOL",
+            "Modbus": 542,
+            "Comment": "Tank No 84 Delivery Outter Enable Disable"
         },
         {
-            "Label": "DELV_84_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 546,
-            "Unit": "b"
+            "Sr.No": 224,
+            "Symbol": "DELV_84_OUT_A_M",
+            "Address": "%M27.7",
+            "Data Type": "BOOL",
+            "Modbus": 543,
+            "Comment": "Tank No 84 Delivery Outter Auto Manual"
         },
         {
-            "Label": "LOAD_84_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 547,
-            "Unit": "b"
+            "Sr.No": 225,
+            "Symbol": "PWR_OFF_84_TANK",
+            "Address": "%M28.0",
+            "Data Type": "BOOL",
+            "Modbus": 544,
+            "Comment": "POWER_OFF_84"
         },
         {
-            "Label": "DELV_84_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 548,
-            "Unit": "b"
+            "Sr.No": 226,
+            "Symbol": "LOAD_84_IN_VLV_STATUS",
+            "Address": "%M28.1",
+            "Data Type": "BOOL",
+            "Modbus": 545,
+            "Comment": "Tank No 84 Loadding Inner Valve Status"
         },
         {
-            "Label": "TANK_NO_84_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 549,
-            "Unit": "b"
+            "Sr.No": 227,
+            "Symbol": "DELV_84_IN_VLV_STATUS",
+            "Address": "%M28.2",
+            "Data Type": "BOOL",
+            "Modbus": 546,
+            "Comment": "Tank No 84 Delivery Inner Valve Status"
         },
         {
-            "Label": "Tank_84_Spare_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 550,
-            "Unit": "b"
+            "Sr.No": 228,
+            "Symbol": "LOAD_84_OUT_VLV_STATUS",
+            "Address": "%M28.3",
+            "Data Type": "BOOL",
+            "Modbus": 547,
+            "Comment": "Tank No 84 Loadding Outter Valve Status"
         },
         {
-            "Label": "Tank_84_Spare_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 551,
-            "Unit": "b"
+            "Sr.No": 229,
+            "Symbol": "DELV_84_OUT_VLV_STATUS",
+            "Address": "%M28.4",
+            "Data Type": "BOOL",
+            "Modbus": 548,
+            "Comment": "Tank No 84 Delivery Outter Valve Status"
         },
         {
-            "Label": "LOAD_85_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 552,
-            "Unit": "b"
+            "Sr.No": 230,
+            "Symbol": "TANK_NO_84_OPRATION",
+            "Address": "%M28.5",
+            "Data Type": "BOOL",
+            "Modbus": 549,
+            "Comment": "Tank No 84 Valve Opration"
         },
         {
-            "Label": "LOAD_85_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 553,
-            "Unit": "b"
+            "Sr.No": 231,
+            "Symbol": "Tank_84_Spare_1",
+            "Address": "%M28.6",
+            "Data Type": "BOOL",
+            "Modbus": 550,
+            "Comment": "Spare"
         },
         {
-            "Label": "LOAD_85_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 554,
-            "Unit": "b"
+            "Sr.No": 232,
+            "Symbol": "Tank_84_Spare_2",
+            "Address": "%M28.7",
+            "Data Type": "BOOL",
+            "Modbus": 551,
+            "Comment": "Spare"
         },
         {
-            "Label": "LOAD_85_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 555,
-            "Unit": "b"
+            "Sr.No": 233,
+            "Symbol": "LOAD_85_IN_E_D",
+            "Address": "%M29.0",
+            "Data Type": "BOOL",
+            "Modbus": 552,
+            "Comment": "Tank NO 85 Inner Enable Disable"
         },
         {
-            "Label": "DELV_85_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 556,
-            "Unit": "b"
+            "Sr.No": 234,
+            "Symbol": "LOAD_85_IN_A_M",
+            "Address": "%M29.1",
+            "Data Type": "BOOL",
+            "Modbus": 553,
+            "Comment": "Tank No 85 Inner Side Auto Manual"
         },
         {
-            "Label": "DELV_85_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 557,
-            "Unit": "b"
+            "Sr.No": 235,
+            "Symbol": "LOAD_85_OUT_E_D",
+            "Address": "%M29.2",
+            "Data Type": "BOOL",
+            "Modbus": 554,
+            "Comment": "Tank No 85 Outter Side Enable Disable"
         },
         {
-            "Label": "DELV_85_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 558,
-            "Unit": "b"
+            "Sr.No": 236,
+            "Symbol": "LOAD_85_OUT_A_M",
+            "Address": "%M29.3",
+            "Data Type": "BOOL",
+            "Modbus": 555,
+            "Comment": "Tank NO 85 Outter Side Auto Manual"
         },
         {
-            "Label": "DELV_85_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 559,
-            "Unit": "b"
+            "Sr.No": 237,
+            "Symbol": "DELV_85_IN_E_D",
+            "Address": "%M29.4",
+            "Data Type": "BOOL",
+            "Modbus": 556,
+            "Comment": "Tank No 85 Delivery Inner Enable Disable"
         },
         {
-            "Label": "PWR_OFF_85_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 560,
-            "Unit": "b"
+            "Sr.No": 238,
+            "Symbol": "DELV_85_IN_A_M",
+            "Address": "%M29.5",
+            "Data Type": "BOOL",
+            "Modbus": 557,
+            "Comment": "Tank No 85 Delivery Inner Auto Manual"
         },
         {
-            "Label": "LOAD_85_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 561,
-            "Unit": "b"
+            "Sr.No": 239,
+            "Symbol": "DELV_85_OUT_E_D",
+            "Address": "%M29.6",
+            "Data Type": "BOOL",
+            "Modbus": 558,
+            "Comment": "Tank No 85 Delivery Outter Enable Disable"
         },
         {
-            "Label": "DELV_85_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 562,
-            "Unit": "b"
+            "Sr.No": 240,
+            "Symbol": "DELV_85_OUT_A_M",
+            "Address": "%M29.7",
+            "Data Type": "BOOL",
+            "Modbus": 559,
+            "Comment": "Tank No 85 Delivery Outter Auto Manual"
         },
         {
-            "Label": "LOAD_85_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 563,
-            "Unit": "b"
+            "Sr.No": 241,
+            "Symbol": "PWR_OFF_85_TANK",
+            "Address": "%M30.0",
+            "Data Type": "BOOL",
+            "Modbus": 560,
+            "Comment": "POWER_OFF_85"
         },
         {
-            "Label": "DELV_85_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 564,
-            "Unit": "b"
+            "Sr.No": 242,
+            "Symbol": "LOAD_85_IN_VLV_STATUS",
+            "Address": "%M30.1",
+            "Data Type": "BOOL",
+            "Modbus": 561,
+            "Comment": "Tank No 85 Loadding Inner Valve Status"
         },
         {
-            "Label": "TANK_NO_85_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 565,
-            "Unit": "b"
+            "Sr.No": 243,
+            "Symbol": "DELV_85_IN_VLV_STATUS",
+            "Address": "%M30.2",
+            "Data Type": "BOOL",
+            "Modbus": 562,
+            "Comment": "Tank No 85 Delivery Inner Valve Status"
         },
         {
-            "Label": "Tank_85_Spare_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 566,
-            "Unit": "b"
+            "Sr.No": 244,
+            "Symbol": "LOAD_85_OUT_VLV_STATUS",
+            "Address": "%M30.3",
+            "Data Type": "BOOL",
+            "Modbus": 563,
+            "Comment": "Tank No 85 Loadding Outter Valve Status"
         },
         {
-            "Label": "Tank_85_Spare_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 567,
-            "Unit": "b"
+            "Sr.No": 245,
+            "Symbol": "DELV_85_OUT_VLV_STATUS",
+            "Address": "%M30.4",
+            "Data Type": "BOOL",
+            "Modbus": 564,
+            "Comment": "Tank No 85 Delivery Outter Valve Status"
         },
         {
-            "Label": "LOAD_66A_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 568,
-            "Unit": "b"
+            "Sr.No": 246,
+            "Symbol": "TANK_NO_85_OPRATION",
+            "Address": "%M30.5",
+            "Data Type": "BOOL",
+            "Modbus": 565,
+            "Comment": "Tank No 85 Valve Opration"
         },
         {
-            "Label": "LOAD_66A_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 569,
-            "Unit": "b"
+            "Sr.No": 247,
+            "Symbol": "Tank_85_Spare_1",
+            "Address": "%M30.6",
+            "Data Type": "BOOL",
+            "Modbus": 566,
+            "Comment": "Spare"
         },
         {
-            "Label": "DELV_66A_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 570,
-            "Unit": "b"
+            "Sr.No": 248,
+            "Symbol": "Tank_85_Spare_2",
+            "Address": "%M30.7",
+            "Data Type": "BOOL",
+            "Modbus": 567,
+            "Comment": "Spare"
         },
         {
-            "Label": "DELV_66A_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 571,
-            "Unit": "b"
+            "Sr.No": 249,
+            "Symbol": "LOAD_66A_IN_E_D",
+            "Address": "%M31.0",
+            "Data Type": "BOOL",
+            "Modbus": 568,
+            "Comment": "Tank NO 66A Inner Enable Disable"
         },
         {
-            "Label": "PWR_OFF_66A_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 572,
-            "Unit": "b"
+            "Sr.No": 250,
+            "Symbol": "LOAD_66A_IN_A_M",
+            "Address": "%M31.1",
+            "Data Type": "BOOL",
+            "Modbus": 569,
+            "Comment": "Tank No 66A Inner Side Auto Manual"
         },
         {
-            "Label": "LOAD_66A_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 573,
-            "Unit": "b"
+            "Sr.No": 251,
+            "Symbol": "DELV_66A_IN_E_D",
+            "Address": "%M31.2",
+            "Data Type": "BOOL",
+            "Modbus": 570,
+            "Comment": "Tank No 66A Delivery Inner Enable Disable"
         },
         {
-            "Label": "DELV_66A_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 574,
-            "Unit": "b"
+            "Sr.No": 252,
+            "Symbol": "DELV_66A_IN_A_M",
+            "Address": "%M31.3",
+            "Data Type": "BOOL",
+            "Modbus": 571,
+            "Comment": "Tank No 66A Delivery Inner Auto Manual"
         },
         {
-            "Label": "TANK_NO_66A_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 575,
-            "Unit": "b"
+            "Sr.No": 253,
+            "Symbol": "PWR_OFF_66A_TANK",
+            "Address": "%M31.4",
+            "Data Type": "BOOL",
+            "Modbus": 572,
+            "Comment": "POWER_OFF_66A"
         },
         {
-            "Label": "LOAD_SUN_SET_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 576,
-            "Unit": "b"
+            "Sr.No": 254,
+            "Symbol": "LOAD_66A_IN_VLV_STATUS",
+            "Address": "%M31.5",
+            "Data Type": "BOOL",
+            "Modbus": 573,
+            "Comment": "Tank No 66A Loadding Inner Valve Status"
         },
         {
-            "Label": "LOAD_SUN_SET_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 577,
-            "Unit": "b"
+            "Sr.No": 255,
+            "Symbol": "DELV_66A_IN_VLV_STATUS",
+            "Address": "%M31.6",
+            "Data Type": "BOOL",
+            "Modbus": 574,
+            "Comment": "Tank No 66A Delivery Inner Valve Status"
         },
         {
-            "Label": "LOAD_SUN_SET_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 578,
-            "Unit": "b"
+            "Sr.No": 256,
+            "Symbol": "TANK_NO_66A_OPRATION",
+            "Address": "%M31.7",
+            "Data Type": "BOOL",
+            "Modbus": 575,
+            "Comment": "Tank No 66A Valve Opration"
         },
         {
-            "Label": "LOAD_SUN_SET_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 579,
-            "Unit": "b"
+            "Sr.No": 257,
+            "Symbol": "LOAD_SUN_SET_IN_E_D",
+            "Address": "%M32.0",
+            "Data Type": "BOOL",
+            "Modbus": 576,
+            "Comment": NaN
         },
         {
-            "Label": "DELV_SUN_SET_IN_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 580,
-            "Unit": "b"
+            "Sr.No": 258,
+            "Symbol": "LOAD_SUN_SET_IN_A_M",
+            "Address": "%M32.1",
+            "Data Type": "BOOL",
+            "Modbus": 577,
+            "Comment": NaN
         },
         {
-            "Label": "DELV_SUN_SET_IN_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 581,
-            "Unit": "b"
+            "Sr.No": 259,
+            "Symbol": "LOAD_SUN_SET_OUT_E_D",
+            "Address": "%M32.2",
+            "Data Type": "BOOL",
+            "Modbus": 578,
+            "Comment": NaN
         },
         {
-            "Label": "DELV_SUN_SET_OUT_E_D",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 582,
-            "Unit": "b"
+            "Sr.No": 260,
+            "Symbol": "LOAD_SUN_SET_OUT_A_M",
+            "Address": "%M32.3",
+            "Data Type": "BOOL",
+            "Modbus": 579,
+            "Comment": NaN
         },
         {
-            "Label": "DELV_SUN_SET_OUT_A_M",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 583,
-            "Unit": "b"
+            "Sr.No": 261,
+            "Symbol": "DELV_SUN_SET_IN_E_D",
+            "Address": "%M32.4",
+            "Data Type": "BOOL",
+            "Modbus": 580,
+            "Comment": NaN
         },
         {
-            "Label": "PWR_OFF_SUN_SET_TANK",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 584,
-            "Unit": "b"
+            "Sr.No": 262,
+            "Symbol": "DELV_SUN_SET_IN_A_M",
+            "Address": "%M32.5",
+            "Data Type": "BOOL",
+            "Modbus": 581,
+            "Comment": NaN
         },
         {
-            "Label": "LOAD_SUN_SET_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 585,
-            "Unit": "b"
+            "Sr.No": 263,
+            "Symbol": "DELV_SUN_SET_OUT_E_D",
+            "Address": "%M32.6",
+            "Data Type": "BOOL",
+            "Modbus": 582,
+            "Comment": NaN
         },
         {
-            "Label": "DELV_SUN_SET_IN_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 586,
-            "Unit": "b"
+            "Sr.No": 264,
+            "Symbol": "DELV_SUN_SET_OUT_A_M",
+            "Address": "%M32.7",
+            "Data Type": "BOOL",
+            "Modbus": 583,
+            "Comment": NaN
         },
         {
-            "Label": "LOAD_SUN_SET_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 587,
-            "Unit": "b"
+            "Sr.No": 265,
+            "Symbol": "PWR_OFF_SUN_SET_TANK",
+            "Address": "%M33.0",
+            "Data Type": "BOOL",
+            "Modbus": 584,
+            "Comment": NaN
         },
         {
-            "Label": "DELV_SUN_SET_OUT_VLV_STATUS",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 588,
-            "Unit": "b"
+            "Sr.No": 266,
+            "Symbol": "LOAD_SUN_SET_IN_VLV_STATUS",
+            "Address": "%M33.1",
+            "Data Type": "BOOL",
+            "Modbus": 585,
+            "Comment": NaN
         },
         {
-            "Label": "TANK_NO_SUN_SET_OPRATION",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 589,
-            "Unit": "b"
+            "Sr.No": 267,
+            "Symbol": "DELV_SUN_SET_IN_VLV_STATUS",
+            "Address": "%M33.2",
+            "Data Type": "BOOL",
+            "Modbus": 586,
+            "Comment": NaN
         },
         {
-            "Label": "TANK_SUN_SET_SPARE_1",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 590,
-            "Unit": "b"
-        },
-        {
-            "Label": "TANK_SUN_SET_SPARE_2",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 591,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_TNK_62",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 592,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_TNK_84",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 593,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_TNK_85",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 594,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_TNK_66A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 595,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_TNK_SUNSET",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 596,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_EM_P11",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 597,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_EM_P12",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 598,
-            "Unit": "b"
-        },
-        {
-            "Label": "SLV_EM_P12A",
-            "Register Type": "MB_PARAM_COIL",
-            "Address": 599,
-            "Unit": "b"
-        },
-        {
-            "Label": "VC_P1_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 100,
-            "Unit": "b"
-        },
-        {
-            "Label": "VC_P2_EN_DIS",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 101,
-            "Unit": "b"
-        },
-        {
-            "Label": "TIME_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 102,
-            "Unit": "b"
-        },
-        {
-            "Label": "TIME_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 103,
-            "Unit": "b"
-        },
-        {
-            "Label": "TIME_3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 104,
-            "Unit": "b"
-        },
-        {
-            "Label": "UG_TNK_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 125,
-            "Unit": "I"
-        },
-        {
-            "Label": "LOW_SET_POINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 126,
-            "Unit": "I"
-        },
-        {
-            "Label": "LVL_DELAY_COIL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 127,
-            "Unit": "I"
-        },
-        {
-            "Label": "TIM_TNK_UG_LOW",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 128,
-            "Unit": "I"
-        },
-        {
-            "Label": "SEQ_RESET_VP_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 129,
-            "Unit": "I"
-        },
-        {
-            "Label": "RESSURE_HIGH_SET_POINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 130,
-            "Unit": "R"
-        },
-        {
-            "Label": "SEQ_RESET_VP_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 132,
-            "Unit": "I"
-        },
-        {
-            "Label": "VP_TIME_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 133,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_VP_TIME_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 134,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_TIME_PER_MIN",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 135,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_LVL_SUFFICIENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 136,
-            "Unit": "I"
-        },
-        {
-            "Label": "VACCUME_PUMP_SET_TIME",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 137,
-            "Unit": "I"
-        },
-        {
-            "Label": "PRESSURE_TIME",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 138,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_PRESSURE_TIME",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 139,
-            "Unit": "I"
-        },
-        {
-            "Label": "PRESSURE_LOW_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 140,
-            "Unit": "I"
-        },
-        {
-            "Label": "SUFFICENT_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 142,
-            "Unit": "I"
-        },
-        {
-            "Label": "LEVEL_ERROR_OH_TANK",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 143,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_90_PER_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 144,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK__100_PER_SET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 145,
-            "Unit": "I"
-        },
-        {
-            "Label": "MOVE_0",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 146,
-            "Unit": "I"
-        },
-        {
-            "Label": "MOVE_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 147,
-            "Unit": "I"
-        },
-        {
-            "Label": "UG_TANK_LVL_DINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 150,
-            "Unit": "I"
-        },
-        {
-            "Label": "UG_TANK_LVL_REAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 152,
-            "Unit": "I"
-        },
-        {
-            "Label": "LINE_PRESSURE_DINT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 156,
-            "Unit": "I"
-        },
-        {
-            "Label": "LINE_PRESSURE_REAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 158,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_62_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 160,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_62_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 161,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_84_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 162,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_84_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 163,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_85_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 164,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_85_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 165,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_66A_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 166,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_SUNSET_INNER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 167,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_SUNSET_OUTTER_LEVEL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 168,
-            "Unit": "I"
-        },
-        {
-            "Label": "PRIMING_TANK",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 169,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_INNER_62_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 170,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_OUTTER_62_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 171,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_INNER_84_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 172,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_OUTTER_84_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 173,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_INNER_85_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 174,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_OUTTER_85_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 175,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_INNER_66A_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 176,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_INNER_SUNSET_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 177,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_OUTTER_SUNSET_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 178,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_IN_OUT_62_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 179,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_IN_OUT_84_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 180,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_IN_OUT_85_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 181,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_IN_OUT_66A_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 182,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_IN_OUT_SUNSET_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 183,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_62_84_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 184,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_85_66A_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 185,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_SUNSET_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 186,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_62_84_85_66A_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 187,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_62_84_85_66A_SUNSET_MOV",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 188,
-            "Unit": "I"
-        },
-        {
-            "Label": "TNK_SET_NO",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 189,
-            "Unit": "I"
-        },
-        {
-            "Label": "MAIN_MOTOR_RESET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 190,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_62_INNER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 200,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_62_OUTTER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 201,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_84_INNER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 202,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_84_OUTTER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 203,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_85_INNER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 204,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_85_OUTTER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 205,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_66A_INNER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 206,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_SUNSET_INNER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 207,
-            "Unit": "I"
-        },
-        {
-            "Label": "TANK_SUNSET_OUTTER_LEVEL_MOVE",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 208,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_TNK_62",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 209,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_TNK_84",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 210,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_TNK_85",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 211,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_TNK_66A",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 212,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_TNK_SUNSET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 213,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_EM_P11",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 214,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_EM_P12",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 215,
-            "Unit": "I"
-        },
-        {
-            "Label": "CV_SLV_EM_P12A",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 216,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_TNK_62",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 217,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_TNK_84",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 218,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_TNK_85",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 219,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_TNK_66A",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 220,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_TNK_SUNSET",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 221,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_P11",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 222,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_P12",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 223,
-            "Unit": "I"
-        },
-        {
-            "Label": "COMM_ERROR_P12A",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 224,
-            "Unit": "I"
-        },
-        {
-            "Label": "EM_P11_V1N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 250,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_V2N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 252,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_V3N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 254,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_AVG_LN",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 256,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_V12",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 258,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_V23",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 260,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_V13",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 262,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_AVG_LL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 264,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_I1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 266,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_I2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 268,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_I3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 270,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_NUTRAL_CURRENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 272,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_AVG_CURRENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 274,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_ACTIVE_PWR_KW1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 276,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_ACTIVE_PWR_KW2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 278,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_ACTIVE_PWR_KW3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 280,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_APPARENT_PWR_KVA1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 282,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_APPARENT_PWR_KVA2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 284,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_APPARENT_PWR_KVA3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 286,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_REACTIVE_PWR_KVAR1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 288,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_REACTIVE_PWR_KVAR2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 290,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_REACTIVE_PWR_KVAR3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 292,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_ACTIVE_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 294,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_APPARENT_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 296,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_REACTIVE_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 298,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_PF_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 300,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_PF_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 302,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_PF_3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 304,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_PF_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 306,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_FREQUENCY",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 308,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_ACTIVE_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 310,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_ACTIVE_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 312,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_APPARENT_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 314,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_APPARENT_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 316,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_REACTIVE_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 318,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_REACTIVE_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 320,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_SPARE1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 322,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P11_SPARE2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 324,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_V1N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 326,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_V2N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 328,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_V3N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 330,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_AVG_LN",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 332,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_V12",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 334,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_V23",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 336,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_V13",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 338,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_AVG_LL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 340,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_I1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 342,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_I2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 344,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_I3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 346,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_NUTRAL_CURRENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 348,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_AVG_CURRENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 350,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_ACTIVE_PWR_KW1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 352,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_ACTIVE_PWR_KW2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 354,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_ACTIVE_PWR_KW3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 356,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_APPARENT_PWR_KVA1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 358,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_APPARENT_PWR_KVA2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 360,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_APPARENT_PWR_KVA3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 362,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_REACTIVE_PWR_KVAR1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 364,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_REACTIVE_PWR_KVAR2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 366,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_REACTIVE_PWR_KVAR3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 368,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_ACTIVE_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 370,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_APPARENT_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 372,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_REACTIVE_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 374,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_PF_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 376,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_PF_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 378,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_PF_3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 380,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_PF_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 382,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_FREQUENCY",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 384,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_ACTIVE_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 386,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_ACTIVE_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 388,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_APPARENT_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 390,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_APPARENT_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 392,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_REACTIVE_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 394,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_REACTIVE_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 396,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_SPARE1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 398,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12_SPARE2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 400,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_V1N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 402,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_V2N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 404,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_V3N",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 406,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_AVG_LN",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 408,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_V12",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 410,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_V23",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 412,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_V13",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 414,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_AVG_LL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 416,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_I1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 418,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_I2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 420,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_I3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 422,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_NUTRAL_CURRENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 424,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_AVG_CURRENT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 426,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_ACTIVE_PWR_KW1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 428,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_ACTIVE_PWR_KW2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 430,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_ACTIVE_PWR_KW3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 432,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_APPARENT_PWR_KVA1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 434,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_APPARENT_PWR_KVA2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 436,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_APPARENT_PWR_KVA3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 438,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_REACTIVE_PWR_KVAR1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 440,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_REACTIVE_PWR_KVAR2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 442,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_REACTIVE_PWR_KVAR3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 444,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_ACTIVE_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 446,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_APPARENT_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 448,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_REACTIVE_PWR_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 450,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_PF_1",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 452,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_PF_2",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 454,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_PF_3",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 456,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_PF_TOTAL",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 458,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_FREQUENCY",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 460,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_ACTIVE_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 462,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_ACTIVE_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 464,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_APPARENT_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 466,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_APPARENT_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 468,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_REACTIVE_IMPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 470,
-            "Unit": "r"
-        },
-        {
-            "Label": "EM_P12A_REACTIVE_EXPORT",
-            "Register Type": "MB_PARAM_HOLDING",
-            "Address": 472,
-            "Unit": "r"
+            "Sr.No": 268,
+            "Symbol": "LOAD_SUN_SET_OUT_VLV_STATUS",
+            "Address": "%M33.3",
+            "Data Type": "BOOL",
+            "Modbus": 587,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 269,
+            "Symbol": "DELV_SUN_SET_OUT_VLV_STATUS",
+            "Address": "%M33.4",
+            "Data Type": "BOOL",
+            "Modbus": 588,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 270,
+            "Symbol": "TANK_NO_SUN_SET_OPRATION",
+            "Address": "%M33.5",
+            "Data Type": "BOOL",
+            "Modbus": 589,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 271,
+            "Symbol": "TANK_SUN_SET_SPARE_1",
+            "Address": "%M33.6",
+            "Data Type": "BOOL",
+            "Modbus": 590,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 272,
+            "Symbol": "TANK_SUN_SET_SPARE_2",
+            "Address": "%M33.7",
+            "Data Type": "BOOL",
+            "Modbus": 591,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 273,
+            "Symbol": "SLV_TNK_62",
+            "Address": "%M34.0",
+            "Data Type": "BOOL",
+            "Modbus": 592,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 274,
+            "Symbol": "SLV_TNK_84",
+            "Address": "%M34.1",
+            "Data Type": "BOOL",
+            "Modbus": 593,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 275,
+            "Symbol": "SLV_TNK_85",
+            "Address": "%M34.2",
+            "Data Type": "BOOL",
+            "Modbus": 594,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 276,
+            "Symbol": "SLV_TNK_66A",
+            "Address": "%M34.3",
+            "Data Type": "BOOL",
+            "Modbus": 595,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 277,
+            "Symbol": "SLV_TNK_SUNSET",
+            "Address": "%M34.4",
+            "Data Type": "BOOL",
+            "Modbus": 596,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 278,
+            "Symbol": "SLV_EM_P11",
+            "Address": "%M34.5",
+            "Data Type": "BOOL",
+            "Modbus": 597,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 279,
+            "Symbol": "SLV_EM_P12",
+            "Address": "%M34.6",
+            "Data Type": "BOOL",
+            "Modbus": 598,
+            "Comment": NaN
+        },
+        {
+            "Sr.No": 280,
+            "Symbol": "SLV_EM_P12A",
+            "Address": "%M34.7",
+            "Data Type": "BOOL",
+            "Modbus": 599,
+            "Comment": NaN
         }
     ]
 }

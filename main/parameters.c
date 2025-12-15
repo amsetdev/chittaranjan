@@ -32,6 +32,8 @@
 static const char *TAG = "parameters";
 
 void parameters_init(void){
+       ESP_LOGI(TAG, "Initializing NVS...");
+    esp_err_t nvs_ret = nvs_flash_init();
     // Check if modbus data is stored
     ESP_LOGI(TAG, "Checking if data is stored in NVS...");
     if (is_data_stored())
