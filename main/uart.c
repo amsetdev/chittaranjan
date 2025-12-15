@@ -63,12 +63,11 @@ typedef struct {
     uint16_t records_received;
     uint16_t expected_packets;
     uint16_t packets_received;
-    uint16_t current_data_index;  // Track where to store next data record
+    uint16_t current_data_index; 
 } config_state_t;
 
 static config_state_t config_state = {0};
 
-// Global variables
 mb_parameter_descriptor_t *device_parameters = NULL;
 own_mb_parameter_descriptor_t *own_device_parameters = NULL;
 static uint8_t holding_counter = 0;
@@ -82,7 +81,6 @@ uint8_t input_arr[3] = {0};
 uint8_t coils_num = 0;
 uint8_t alert_count = 0;
 
-// Function declarations
 esp_err_t save_wifi_credentials(const char* ssid, const char* password);
 esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t *params, size_t count);
 esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters);
@@ -106,7 +104,7 @@ void send_uart(char *data, int len);
 static void send_ack(const char *status);
 static void finalize_configuration(void);
 
-// Save WiFi credentials to NVS
+// Save 1ST STORE WIFI CONFIG
 esp_err_t save_wifi_credentials(const char* ssid, const char* password) {
     nvs_handle_t my_handle;
     esp_err_t err;
@@ -153,7 +151,7 @@ esp_err_t store_device_parameters(const char *namespace, const char *key,
         return err;
     }
     
-    // Store device parameters
+ 
     err = nvs_set_blob(my_handle, key, params, count * sizeof(own_mb_parameter_descriptor_t));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing device parameters blob: %s", esp_err_to_name(err));
@@ -161,7 +159,6 @@ esp_err_t store_device_parameters(const char *namespace, const char *key,
         return err;
     }
     
-    // Store counters and arrays
     err = nvs_set_u8(my_handle, "coils_num", coils_num);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing coils_num: %s", esp_err_to_name(err));
@@ -717,12 +714,9 @@ static void process_data_packet(cJSON *packet) {
              array_size, config_state.records_received, config_state.total_records);
     
     config_state.packets_received++;
+  
     
-    // Send ACK first, then store to NVS (non-blocking for sender)
-    //  vTaskDelay(pdMS_TO_TICKS(1000));
-    // send_ack("DATA_OK");
     
-    // Now store to NVS
     ESP_LOGI(TAG, "Storing to NVS...");
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open("storage", NVS_READWRITE, &my_handle);
@@ -735,6 +729,8 @@ static void process_data_packet(cJSON *packet) {
                 err = nvs_commit(my_handle);
                 if (err == ESP_OK) {
                     ESP_LOGI(TAG, "NVS updated: %d parameters stored", config_state.current_data_index);
+
+                    //CALL AFTER STORE ADDRESS IN NVS , AND ALSO ADD A DELAY FOR GAP
                     vTaskDelay(pdMS_TO_TICKS(1000));
                     send_ack("DATA_OK");
                 } else {
@@ -1005,7 +1001,6 @@ void uart_init(void) {
         .source_clk = UART_SCLK_DEFAULT,
     };
     
-    // Initialize packet receiver
     memset(&packet_receiver, 0, sizeof(packet_receiver));
     memset(&config_state, 0, sizeof(config_state));
     
@@ -1014,16 +1009,16 @@ void uart_init(void) {
     ESP_ERROR_CHECK(uart_param_config(EX_UART_NUM, &uart_config));
     ESP_ERROR_CHECK(uart_set_pin(EX_UART_NUM, UART_TX_PIN, UART_RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
     
-    // Set TX timeout to ensure data is sent
+    
     ESP_ERROR_CHECK(uart_set_tx_idle_num(EX_UART_NUM, 10));
     
-    // Create UART event task
+
     xTaskCreate(uart_event_task, "uart_event_task", 8192, NULL, 20, NULL);
     
     ESP_LOGI(TAG, "UART initialized successfully");
     
-    // Send ready message to confirm UART TX is working
-    vTaskDelay(pdMS_TO_TICKS(500));  // Wait for system to stabilize
+   
+    vTaskDelay(pdMS_TO_TICKS(500));
     const char *ready_msg = "ACK:READY\r\n";
     uart_write_bytes(EX_UART_NUM, ready_msg, strlen(ready_msg));
     uart_wait_tx_done(EX_UART_NUM, pdMS_TO_TICKS(100));
