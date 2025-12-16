@@ -82,6 +82,7 @@ void parameters_init(void){
                     ESP_LOGI(TAG, "... and %d more parameters", num_device_parameters - max_log_parameters);
                 }
                 
+                wifi_init();
                 // Initialize modbus only if parameters were loaded successfully
                 ESP_LOGI(TAG, "Initializing Modbus...");
                 ESP_ERROR_CHECK(master_init());

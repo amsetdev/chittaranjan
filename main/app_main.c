@@ -54,7 +54,6 @@ void app_main(void)
     ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
     //erase_nvs_flash();
 
-    //wifi_init();
     parameters_init();
     //setClock();
 
