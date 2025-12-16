@@ -143,8 +143,8 @@ void wifi_event_handler(void *arg, esp_event_base_t event_base,
 // Function to load Wi-Fi credentials from NVS (from wifi_creds namespace)
 esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, size_t password_len)
 {
-    nvs_handle_t nvs_handle;
-    esp_err_t err = nvs_open("wifi_creds", NVS_READONLY, &nvs_handle);
+    nvs_handle_t my_handle;
+    esp_err_t err = nvs_open("wifi_creds", NVS_READONLY, &my_handle);
 
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error opening NVS handle for wifi_creds: %s", esp_err_to_name(err));
@@ -153,49 +153,49 @@ esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, siz
 
     // Get SSID
     size_t required_size = 0;
-    err = nvs_get_str(nvs_handle, "ssid", NULL, &required_size);
+    err = nvs_get_str(my_handle, "ssid", NULL, &required_size);
     if (err != ESP_OK) {
-        nvs_close(nvs_handle);
+        nvs_close(my_handle);
         ESP_LOGE(TAG, "Error getting SSID size: %s", esp_err_to_name(err));
         return err;
     }
     
     if (required_size > ssid_len) {
-        nvs_close(nvs_handle);
+        nvs_close(my_handle);
         ESP_LOGE(TAG, "SSID buffer too small: required %d, available %d", required_size, ssid_len);
         return ESP_FAIL;
     }
     
-    err = nvs_get_str(nvs_handle, "ssid", ssid, &required_size);
+    err = nvs_get_str(my_handle, "ssid", ssid, &required_size);
     if (err != ESP_OK) {
-        nvs_close(nvs_handle);
+        nvs_close(my_handle);
         ESP_LOGE(TAG, "Error getting SSID: %s", esp_err_to_name(err));
         return err;
     }
 
     // Get password
     required_size = 0;
-    err = nvs_get_str(nvs_handle, "password", NULL, &required_size);
+    err = nvs_get_str(my_handle, "password", NULL, &required_size);
     if (err != ESP_OK) {
-        nvs_close(nvs_handle);
+        nvs_close(my_handle);
         ESP_LOGE(TAG, "Error getting password size: %s", esp_err_to_name(err));
         return err;
     }
     
     if (required_size > password_len) {
-        nvs_close(nvs_handle);
+        nvs_close(my_handle);
         ESP_LOGE(TAG, "Password buffer too small: required %d, available %d", required_size, password_len);
         return ESP_FAIL;
     }
     
-    err = nvs_get_str(nvs_handle, "password", password, &required_size);
+    err = nvs_get_str(my_handle, "password", password, &required_size);
     if (err != ESP_OK) {
-        nvs_close(nvs_handle);
+        nvs_close(my_handle);
         ESP_LOGE(TAG, "Error getting password: %s", esp_err_to_name(err));
         return err;
     }
 
-    nvs_close(nvs_handle);
+    nvs_close(my_handle);
     ESP_LOGI(TAG, "Loaded Wi-Fi credentials: SSID='%s', Password length=%d", ssid, strlen(password));
     return ESP_OK;
 }
@@ -203,8 +203,8 @@ esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, siz
 // Check if WiFi credentials exist in NVS
 bool has_wifi_credentials(void)
 {
-    nvs_handle_t nvs_handle;
-    esp_err_t err = nvs_open("wifi_creds", NVS_READONLY, &nvs_handle);
+    nvs_handle_t my_handle;
+    esp_err_t err = nvs_open("wifi_creds", NVS_READONLY, &my_handle);
     
     if (err != ESP_OK) {
         ESP_LOGI(TAG, "No wifi_creds namespace found: %s", esp_err_to_name(err));
@@ -212,8 +212,8 @@ bool has_wifi_credentials(void)
     }
     
     size_t required_size = 0;
-    err = nvs_get_str(nvs_handle, "ssid", NULL, &required_size);
-    nvs_close(nvs_handle);
+    err = nvs_get_str(my_handle, "ssid", NULL, &required_size);
+    nvs_close(my_handle);
     
     bool has_creds = (err == ESP_OK && required_size > 0);
     ESP_LOGI(TAG, "WiFi credentials check: %s", has_creds ? "Found" : "Not found");
