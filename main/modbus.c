@@ -72,23 +72,29 @@ static void* master_get_param_data(const mb_parameter_descriptor_t* param_descri
 float master_read_coil(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
-    bool coil_value = false;  // Default to false, representing either 0 or an error state
+    bool coil_value = false;
+
+    // Check if Modbus is in valid state
+    if (is_disconnected) {
+        ESP_LOGE(TAG, "Modbus is disconnected, cannot read CID: %u", cid);
+        return false;
+    }
 
     ESP_LOGI(TAG, "Start reading coil for CID: %u...", cid);
 
-    // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);
 
-    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_COIL) {
-        void* temp_data_ptr = master_get_param_data(param_descriptor);
-        assert(temp_data_ptr);
-
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && 
+        param_descriptor->mb_param_type == MB_PARAM_COIL) {
+        
+        uint8_t temp_coil_value = 0;
         uint8_t type = 0;
+        
         err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key,
-                                       (uint8_t*)temp_data_ptr, &type);
+                                       &temp_coil_value, &type);
 
         if (err == ESP_OK) {
-            coil_value = (*(uint8_t*)temp_data_ptr != 0);  // Convert the coil value to bool
+            coil_value = (temp_coil_value != 0);
             ESP_LOGI(TAG, "Coil CID #%u (%s) value = %u read successfully.",
                     param_descriptor->cid,
                     param_descriptor->param_key,
@@ -98,7 +104,12 @@ float master_read_coil(uint16_t cid) {
                     param_descriptor->cid,
                     param_descriptor->param_key,
                     (int)err,
-                    (char*)esp_err_to_name(err));
+                    esp_err_to_name(err));
+            // Check if error is due to invalid state
+            if (err == ESP_ERR_INVALID_STATE) {
+                ESP_LOGE(TAG, "Modbus controller is in invalid state!");
+                is_disconnected = true;
+            }
         }
     } else {
         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);

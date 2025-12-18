@@ -1,9 +1,9 @@
 {
   "slave_id": 1,
-  "coils": 159,
+  "coils": 115,
   "alerts": 10,
   "holdings": {
-    "ints": 340,
+    "ints": 385,
     "floats": 0,
     "double_ints": 0
   },
