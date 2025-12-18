@@ -41,6 +41,7 @@ typedef struct {
 
 bool is_data_stored();
 void uart_init(void);
+void erase_nvs_flash();
 void send_uart(char* data, int len);
 esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params,  uint16_t * count);
 void modbus_call(uint64_t timestamp);

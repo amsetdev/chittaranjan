@@ -386,6 +386,21 @@ esp_err_t set_wifi_credentials_manually(const char* ssid, const char* password)
     return err;
 }
 
+void erase_nvs_flash() {
+    esp_err_t err = nvs_flash_erase();
+    if (err == ESP_OK) {
+        ESP_LOGI("NVS", "NVS flash erased successfully.");
+    } else {
+        ESP_LOGE("NVS", "Failed to erase NVS flash: %s", esp_err_to_name(err));
+    }
+    err = nvs_flash_init();
+    if (err == ESP_OK) {
+        ESP_LOGI("NVS", "NVS flash initialized successfully.");
+    } else {
+        ESP_LOGE("NVS", "Failed to initialize NVS flash: %s", esp_err_to_name(err));
+    }
+}
+
 // Add this function to check if WiFi is connected
 bool is_wifi_connected(void)
 {

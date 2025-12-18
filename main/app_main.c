@@ -52,7 +52,7 @@ void app_main(void)
     assert(fault_mutex != NULL);  // ADD THIS
 
     ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
-    //erase_nvs_flash();
+    erase_nvs_flash();
 
     parameters_init();
     //setClock();

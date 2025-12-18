@@ -199,7 +199,8 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
     mqtt_connected = true;
 
     // if (upload_task_handle == NULL) {
-    //         xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, &upload_task_handle);
+        process_all_files("/sdcard");
+        xTaskCreate(publish_sd_card_data, "publish_sd_card_data", 7168, "/sdcard", 7, &upload_task_handle);
     // }
 }
 

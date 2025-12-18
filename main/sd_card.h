@@ -17,5 +17,5 @@ esp_err_t mount_sd_card(const char *mount_point, sdmmc_card_t *card);
 void save_data_to_sd(const char *json_str, uint64_t timestamp);
 void create_file(const char *file_path, const char *data);
 void publish_sd_card_data(void *pvParameters);
-
+void process_all_files(const char *dir_path);
 #endif // SD_CARD_H

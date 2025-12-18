@@ -78,7 +78,7 @@ pin_configuration_t config = {
 #define PIN_NUM_CLK 18
 #define PIN_NUM_CS 5
 
-static char buffer[4096];
+static char buffer[8096];
 
 bool read_next_line_from_sd(FILE *file, char *line_buffer, size_t buffer_size);
 char* generate_log_filename(uint64_t timestamp);
@@ -343,82 +343,146 @@ bool sd_load_file(const char *file_path, size_t *out_len)
     return true;
 }
 
-// Function to list and process files in a directory
-void publish_sd_card_data(void *pvParameters)
-{
-    const char *path = (const char *)pvParameters;
+void process_file(const char *file_path) {
+    FILE *file = fopen(file_path, "r");
+    if (!file) {
+        printf("Failed to open file: %s\n", file_path);
+        return;
+    }
 
-    while (1) {
+    // Determine file size
+    fseek(file, 0, SEEK_END);
+    long file_size = ftell(file);
+    rewind(file);
 
-        // Only process files when MQTT is connected
-        if (!mqtt_connected) {
-            vTaskDelay(pdMS_TO_TICKS(2000));
+    // Check if file fits in the static buffer
+    if (file_size >= sizeof(buffer)) {
+        ESP_LOGE(TAG, "File %s too large (%ld bytes) for buffer (%d bytes)", 
+                 file_path, file_size, sizeof(buffer));
+        fclose(file);
+        return;
+    }
+    
+    ESP_LOGI(TAG, "Available heap before processing: %" PRIu32, esp_get_free_heap_size());
+
+    // Read file into the static buffer
+    size_t bytes_read = fread(buffer, 1, file_size, file);
+    if (bytes_read != file_size) {
+        ESP_LOGE(TAG, "Failed to read full file %s: expected %ld, read %d", 
+                 file_path, file_size, bytes_read);
+        fclose(file);
+        return;
+    }
+    buffer[file_size] = '\0'; // Null-terminate the string
+
+    // Process the JSON data
+    ESP_LOGI(TAG, "Processing file: %s, Size: %ld, Heap: %" PRIu32, 
+             file_path, file_size, esp_get_free_heap_size());
+
+    // Publish telemetry data (since all files are now just timestamp.json)
+    int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
+    if (msg == -1) {
+        ESP_LOGE(TAG, "Failed to publish telemetry data");
+        fclose(file);
+    } else {
+        ESP_LOGI(TAG, "Telemetry data published successfully");
+        //vTaskDelay(pdMS_TO_TICKS(5000));
+        fclose(file);
+
+        // Delete the file after processing
+        if (remove(file_path) == 0) {
+            printf("File deleted successfully: %s\n", file_path);
+
+        } else {
+            printf("Failed to delete file: %s\n", file_path);
+        }
+    }
+
+    ESP_LOGI(TAG, "After processing, Free Heap: %" PRIu32, esp_get_free_heap_size());
+    vTaskDelay(pdMS_TO_TICKS(5000));
+}
+
+void process_all_files(const char *directory_path) {
+    DIR *dir = opendir(directory_path);
+    if (!dir) {
+        printf("Failed to open directory: %s\n", directory_path);
+        return;
+    }
+
+    struct dirent *entry;
+    while (mqtt_connected && (entry = readdir(dir)) != NULL) {
+        // Skip `.` and `..`
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
             continue;
         }
 
-        DIR *dir = opendir(path);
-        if (!dir) {
-            ESP_LOGW(TAG, "Failed to open SD directory");
-            vTaskDelay(pdMS_TO_TICKS(2000));
-            continue;
-        }
+        // Dynamically allocate buffer for file path
+        size_t required_size = strlen(directory_path) + strlen(entry->d_name) + 2;
+        char *file_path = malloc(required_size);
+        
+        if (file_path) {
+            // Construct the full path to the file
+            snprintf(file_path, required_size, "%s/%s", directory_path, entry->d_name);
 
-        struct dirent *entry;
-
-        while ((entry = readdir(dir)) != NULL) {
-
-            if (!strstr(entry->d_name, ".json"))
-                continue;
-
-            // Build full path
-            char file_path[256];
-            //snprintf(file_path, sizeof(file_path), "%s/%s", path, entry->d_name);
-
-            size_t json_len = 0;
-
-            // --------- STAGE A: SD FILE READ + DELETE (protected) ---------
-            xSemaphoreTake(file_access_mutex, portMAX_DELAY);
-            bool loaded = sd_load_file(file_path, &json_len);
-            xSemaphoreGive(file_access_mutex);
-            // ----------------------------------------------------------------
-
-            if (!loaded) {
-                ESP_LOGW(TAG, "Skipping invalid file: %s", file_path);
-                continue;
+            // Process only .json files (e.g., 946685641000.json)
+            if (strstr(entry->d_name, ".json")) {
+                process_file(file_path);
             }
 
-            // --------- STAGE B: MQTT PUBLISH (NO SD LOCK HERE) -------------
-            int res = esp_mqtt_client_publish(
-                client,
-                "v1/devices/me/telemetry",
-                buffer,
-                json_len,
-                1,
-                0
-            );
+            free(file_path);
+        } else {
+            printf("Memory allocation failed for file path\n");
+        } 
 
-            if (res == -1) {
-                ESP_LOGW(TAG, "MQTT failed mid-upload, restoring file");
-                uint64_t current_time = 1022956200000ULL; // Fallback timestamp
-                // (Optional) Re-save file if publish failed
-                xSemaphoreTake(file_access_mutex, portMAX_DELAY);
-                save_data_to_sd(buffer, current_time);
-                xSemaphoreGive(file_access_mutex);
-                break; // stop processing until MQTT stable
-            }
-
-            ESP_LOGI(TAG, "Uploaded SD entry successfully");
-
-            // Delay to prevent burst flooding
-            vTaskDelay(pdMS_TO_TICKS(500));
-        }
-
-        closedir(dir);
-
-        // Scan again after short delay
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
+
+    closedir(dir);
 }
+
+
+
+// Function to list and process files in a directory
+void publish_sd_card_data(void *pvParameters) {
+    const char* directory_path = (const char*)pvParameters;
+    DIR *dir = opendir(directory_path);
+    if (!dir) {
+        printf("Failed to open directory: %s\n", directory_path);
+        vTaskDelete(NULL);
+        return;
+    }
+
+    struct dirent *entry;
+    while (mqtt_connected && (entry = readdir(dir)) != NULL) {
+        // Skip `.` and `..`
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+
+        // Dynamically allocate buffer for file path
+        size_t required_size = strlen(directory_path) + strlen(entry->d_name) + 2;
+        char *file_path = malloc(required_size);
+        
+        if (file_path) {
+            // Construct the full path to the file
+            snprintf(file_path, required_size, "%s/%s", directory_path, entry->d_name);
+
+            // Process only .json files (e.g., 946685641000.json)
+            if (strstr(entry->d_name, ".json")) {
+                process_file(file_path);
+            }
+
+            free(file_path);
+        } else {
+            printf("Memory allocation failed for file path\n");
+        } 
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+
+    closedir(dir);
+    vTaskDelete(NULL);
+}
+
 
 void create_file(const char *file_path, const char *data) {
     char full_path[256];
