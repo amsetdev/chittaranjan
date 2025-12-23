@@ -25,7 +25,7 @@
 #define STR(fieldname) ((const char*)( fieldname ))
 #define OPTS(min_val, max_val, step_val) { .opt1 = min_val, .opt2 = max_val, .opt3 = step_val }
 float master_read_coil(uint16_t cid);
-float master_read_holding_register(uint16_t cid);
+int32_t master_read_holding_register(uint16_t cid);
 float master_read_input(uint16_t cid);
 esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value);
 esp_err_t master_write_holding_register_float(uint16_t cid, float value);

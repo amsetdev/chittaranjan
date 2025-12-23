@@ -118,12 +118,10 @@ float master_read_coil(uint16_t cid) {
     return coil_value;
 }
 
-float master_read_holding_register(uint16_t cid) {
+int32_t master_read_holding_register(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
-    float value = NAN;  // Default to NAN to indicate an error if read fails
-
-    // ESP_LOGI(TAG, "Start reading holding register for CID: %u...", cid);
+    int32_t value = INT32_MIN;  // Default to INT32_MIN to indicate an error if read fails
 
     // Get parameter descriptor for the provided CID
     err = mbc_master_get_cid_info(cid, &param_descriptor);
@@ -138,20 +136,21 @@ float master_read_holding_register(uint16_t cid) {
                                        (uint8_t*)temp_data_ptr, &type);
 
         if (err == ESP_OK) {
-            uint16_t raw_value = *(uint16_t*)temp_data_ptr;
-            ESP_LOGI(TAG, "Raw value = %u", raw_value);
-            value = (float)raw_value;  // Convert raw value to float
-            ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = %f read successfully.",
+            // Read as int16_t to handle signed values correctly
+            int16_t raw_value = *(int16_t*)temp_data_ptr;
+            ESP_LOGI(TAG, "Raw value = %d", raw_value);
+            value = (int32_t)raw_value;  // Convert to int32_t (sign extends automatically)
+            ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = %d read successfully.",
                      param_descriptor->cid,
                      param_descriptor->param_key,
                      param_descriptor->param_units,
                      value);
             
             // Check if value is within the expected range
-            if ((value > param_descriptor->param_opts.max) || (value < param_descriptor->param_opts.min)) {
-                ESP_LOGW(TAG, "Value is out of range: %f", value);
-                return NAN;  // Return NAN if the value is out of range
-            }
+            // if ((value > (int32_t)param_descriptor->param_opts.max) || (value < (int32_t)param_descriptor->param_opts.min)) {
+            //     ESP_LOGW(TAG, "Value is out of range: %d", value);
+            //     return INT32_MIN;  // Return INT32_MIN if the value is out of range
+            // }
         } else {
             ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
                      param_descriptor->cid,
