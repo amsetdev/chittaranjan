@@ -1,9 +1,9 @@
 {
   "slave_id": 1,
-  "coils": 115,
-  "alerts": 0,
+  "coils": 155,
+  "alerts": 10,
   "holdings": {
-    "ints": 24,
+    "ints": 23,
     "floats": 21,
     "double_ints": 0
   },
@@ -13,8 +13,8 @@
     "double_ints": 0
   },
   "wifi": {
-    "ssid": "prasad",
-    "password": "PRASAD#12$a"
+    "ssid": "admin",
+    "password": "password"
   },
   "data": [
     {

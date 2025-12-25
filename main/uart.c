@@ -344,7 +344,7 @@ void modbus_call(uint64_t timestamp) {
         if (i < coils_num + holding_arr[0]) {
             value = master_read_holding_register(device_parameters[i].cid);
         } else if (i < coils_num + holding_arr[0] + holding_arr[1]) {
-            value = master_read_holding_register_float(device_parameters[i].cid);
+            value = master_read_holding_register_float_test(device_parameters[i].cid);
         } else {
             value = master_read_holding_register(device_parameters[i].cid);
         }

@@ -441,7 +441,7 @@ void mqtt_app_start(void)
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "ktho1iBa417rC3Oa06or" 
+            .username = "pwEGaReuoimuiZcKdz4h" 
         },
     };
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
@@ -449,6 +449,45 @@ void mqtt_app_start(void)
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
+// void mqtt_app_start(void)
+// {
+//     const esp_mqtt_client_config_t mqtt_cfg = {
+//         .broker = {
+//             .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
+//             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
+//         },
+//         .credentials = {
+//             .username = "prasad",
+//             .authentication.password = "prasad#12$A"
+//         },
+//         .session = {
+//             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
+//             .last_will.msg = "offline"
+//         },
+//         .network = {
+//             .timeout_ms = 10000,  // 10 second timeout
+//             .disable_auto_reconnect = false,  // Allow auto-reconnect
+//             .reconnect_timeout_ms = 5000  // 5 second reconnect delay
+//         }
+//     };
+
+//     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
+
+//     client = esp_mqtt_client_init(&mqtt_cfg);
+    
+//     if (client == NULL) {
+//         ESP_LOGE(TAG, "Failed to initialize MQTT client");
+//         return;
+//     }
+    
+//     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
+//     esp_err_t err = esp_mqtt_client_start(client);
+    
+//     if (err != ESP_OK) {
+//         ESP_LOGE(TAG, "Failed to start MQTT client: %s", esp_err_to_name(err));
+//     }
+// }
+
 
 // Task to read Modbus addresses and update is_fault
 void fault_task(void *pvParameters)
