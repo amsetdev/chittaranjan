@@ -56,8 +56,6 @@ void app_main(void)
     //wifi_init();
     parameters_init();
     //setClock();
-
-    // xTaskCreate(memory_cleanup_task,"memory_cleanup",2048, NULL, 1,NULL);
     
     ESP_LOGI(TAG, "[APP] Memory cleanup task started");
     esp_log_level_set("heap_task_tracking", ESP_LOG_NONE);
