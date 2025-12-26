@@ -27,7 +27,6 @@ extern "C" {
  * 5. Starts Modbus task if parameters are successfully loaded
  */
 void parameters_init(void);
-void memory_cleanup_task(void *pvParameters);
 #ifdef __cplusplus
 }
 #endif
