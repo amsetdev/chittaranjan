@@ -30,7 +30,7 @@ static const char *TAG = "mqtt";
 #include "uart.h"
 //#include <inttypes.h>
 #include <inttypes.h>
-
+#include "ota.h"
 
 #define MAX_RETRIES 3
 #define SYNC_TASK_STACK_SIZE 4096
@@ -60,63 +60,14 @@ void handle_ota_request(esp_mqtt_event_handle_t event);
 esp_mqtt_client_handle_t client;
 SemaphoreHandle_t fault_mutex;  // Add this line
 
+extern const uint8_t client_cert_pem_start[] asm("_binary_certificate_pem_crt_start");
+extern const uint8_t client_cert_pem_end[] asm("_binary_certificate_pem_crt_end");
+extern const uint8_t private_key_pem_start[] asm("_binary_private_pem_key_start");
+extern const uint8_t private_key_pem_end[] asm("_binary_private_pem_key_end");
+extern const uint8_t ca_cert_pem_start[] asm("_binary_AmazonRootCA1_pem_start");
+extern const uint8_t ca_cert_pem_end[] asm("_binary_AmazonRootCA1_pem_end");
+
 int last_sent_minute;
-static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
------BEGIN CERTIFICATE-----
-MIIELzCCAxegAwIBAgIUOf/DU37zRr1vCaN38zIDI9moXhQwDQYJKoZIhvcNAQEL
-BQAwgaYxCzAJBgNVBAYTAklOMRMwEQYDVQQIDApNYWhhcmFzdHJhMQ0wCwYDVQQH
-DARQdW5lMQ4wDAYDVQQKDAVBbXNldDEjMCEGA1UECwwaIlJlc2VhcmNoIGFuZCBE
-dWxpa3NoaXJzYWdhcnZrMThAZ21haWwuY29tMB4XDTI0MDcyNjA1MjM1MVoXDTI5
-MDgwMjA1MjM1MVowgaYxCzAJBgNVBAYTAklOMRMwEQYDVQQIDApNYWhhcmFzdHJh
-MQ0wCwYDVQQHDARQdW5lMQ4wDAYDVQQKDAVBbXNldDEjMCEGA1UECwwaIlJlc2Vh
-cmNoIGFuZCBEZXZlbG9wbWVudCIxEDAOBgNVBAMMB1ZhaWJoYXYxLDAqBgkqhkiG
-9w0BCQEWHW1hdWxpa3NoaXJzYWdhcnZrMThAZ21haWwuY29tMIIBIjANBgkqhkiG
-9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5S7ubEu8VVP6fGBIoV+ICood1RD+9Jp2IiW3
-jDDJ7s3nGZL6muFnmtH25L4LVi2VmQnxmS0zwhiiRlJl0yH0Si11/bNBIGwstEOr
-oXLie/jfMguH7at2SKUbNJu2xn7gSfB8BnUBetxfCNmR0tT/6ok0e7QsSUYcGdcU
-QmU6u0wgtWt4r+ehr1FHdhN8GO8e4UsLXaahs5BH+sOUiPQvTGAWDf0SueRRglpS
-y6pNUlZ2dhr0ZTOCX9xFs+DxEkTcp52AYV4RoZCpy7Ew4UigdT1NePLL2pZV/cup
-uV3GjtFZDkIYO5YPLDAiEe+BIBiQ7X5vPX3OjVwWCJjTu5WUHwIDAQABo1MwUTAd
-BgNVHQ4EFgQU6DZUpp0spihMDv9TZXnGxT3pmRMwHwYDVR0jBBgwFoAU6DZUpp0s
-pihMDv9TZXnGxT3pmRMwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC
-AQEAMvtkeGnPTErUj71GZ2cCCX8Uj68DzggVoJmvDe2mDjaunsw35v6QVzRgjno8
-iZv52X5Vi07MBwXkwwSo0G4DXbvV87h5XH214gBwnXhz+pG8J7yPt9B0DXnY+kp1
-vtvgokEMNTS8xYlulsGHAgZdKu0IyxSKvQKzu2vxI1KbK0deMr6OGz6iB6Bi+LfZ
-Fqsq1yenTz5ZUBAeb5Fbl6m3atEgX6aFpv5kMRWfgjvd1FNbl3bNv0N72YehOJl5
-yRjEtxxVH1pKtyFDxP03ICsevCZ3cKajIedX9CulHyG4gc7JWP59D4ZkiBxX7Le5
-0XbVWZ2rs3HQxPjks3HqWV1ehA==
------END CERTIFICATE-----
------BEGIN CERTIFICATE-----
-MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
-TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
-cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
-WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
-ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
-MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
-h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
-0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
-A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
-T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
-B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
-B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
-KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
-OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
-jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
-qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
-rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
-HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
-hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
-ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
-3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
-NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
-ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
-TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
-jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
-oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
-4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
-mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
-emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
------END CERTIFICATE-----)EOF";
 
 volatile bool mqtt_connected = false;
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
@@ -238,10 +189,42 @@ void handle_mqtt_data(esp_mqtt_event_handle_t event)
     else if(strncmp(event->topic, "v1/devices/me/ota/", strlen("v1/devices/me/ota/")) == 0) {
         handle_ota_request(event);
     }
+    else if(strncmp(event->topic, "devices/Device_003/commands", strlen("devices/Device_003/commands")) == 0) {
+        handle_ota_request(event);
+    }
     else {
         printf("%s.\r\n", event->topic);
         printf("Data received from unknown topic.\r\n");
     }
+}
+
+void handle_ota_request(esp_mqtt_event_handle_t event)
+{
+    printf("Data received from OTA request topic.\r\n");
+    // Add your OTA request processing logic here
+    cJSON *root = parse_and_validate_json(event->data, event->data_len);
+    if (root == NULL) {
+        return;
+    }
+    cJSON *method = cJSON_GetObjectItem(root, "method");
+    if (method == NULL || !cJSON_IsString(method)) {
+        ESP_LOGE("JSON", "No 'method' field or 'method' is not a string");
+        cJSON_Delete(root);
+        return;
+    }
+    char *command_type = method->valuestring;
+    if (strcmp(command_type, "firmware_version") == 0) {
+        cJSON *params    = cJSON_GetObjectItem(root, "params");
+        cJSON *version_j = params ? cJSON_GetObjectItem(params, "version") : NULL;
+        if (cJSON_IsString(version_j)) {
+            ota_start_https(version_j->valuestring);
+        } else {
+            ESP_LOGE(TAG, "firmware_version: params must contain 'version' string");
+        }
+    } else {
+        ESP_LOGW(TAG, "Unknown OTA command type: %s", command_type);
+    }
+    cJSON_Delete(root);
 }
 
 // RPC request handler
@@ -432,22 +415,34 @@ void handle_mqtt_error(esp_mqtt_event_handle_t event)
     }
 }
 
-void mqtt_app_start(void)
-{
+void mqtt_app_start(void) {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://thingsboard.cloud:8883",
-            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
+            .address.uri = "mqtts://a38rhx6jdboq9n-ats.iot.ap-south-1.amazonaws.com:8883",
+            .verification.certificate = (const char *)ca_cert_pem_start,
         },
         .credentials = {
-            .username = "pwEGaReuoimuiZcKdz4h" 
+            .client_id = "Device_003",
+            .authentication = {
+                .certificate = (const char *)client_cert_pem_start,
+                .key = (const char *)private_key_pem_start,
+            },
         },
+        .session = {
+            .last_will.topic = "/oneM2M/req/irn/willMessage/json",
+            .last_will.msg = "offline",
+            .last_will.qos = 1,
+            .last_will.retain = 0
+        }
     };
+
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
+
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
+
 // void mqtt_app_start(void)
 // {
 //     const esp_mqtt_client_config_t mqtt_cfg = {
@@ -516,7 +511,7 @@ void publish_data(void *pvParameters)
         }
         xSemaphoreGive(fault_mutex);
 
-        bool periodic = (timeinfo.tm_min % 5 == 0 && (last_sent_minute != timeinfo.tm_min));
+        bool periodic = (timeinfo.tm_min % 1 == 0 && (last_sent_minute != timeinfo.tm_min));
 
         if (fault || periodic) {
 
@@ -589,28 +584,28 @@ void send_rpc_response(uint8_t cid, uint16_t request_id)
     cJSON_Delete(root);
 }
 
-void handle_ota_request(esp_mqtt_event_handle_t event)
-{
-    cJSON *root = parse_and_validate_json(event->data, event->data_len);
-    if (root == NULL) {
-        return;
-    }
-    cJSON *version = cJSON_GetObjectItem(root, "version");
-    if (version == NULL || !cJSON_IsString(version)) {
-        ESP_LOGE("JSON", "No 'version' field or 'version' is not a string");
-        cJSON_Delete(root);
-        return;
-    }
-    cJSON *link = cJSON_GetObjectItem(root, "link");
-    if (link == NULL || !cJSON_IsString(link)) {
-        ESP_LOGE("JSON", "No 'link' field or 'link' is not a string");
-        cJSON_Delete(root);
-        return;
-    }
-    const char *ota_version = version->valuestring;
-    const char *ota_link = link->valuestring;
-    ESP_LOGI(TAG, "OTA request received: version=%s, link=%s", ota_version, ota_link);
-    // ota_init(ota_link);
-    // perform_ota_update();
-    cJSON_Delete(root);
-}
+// void handle_ota_request(esp_mqtt_event_handle_t event)
+// {
+//     cJSON *root = parse_and_validate_json(event->data, event->data_len);
+//     if (root == NULL) {
+//         return;
+//     }
+//     cJSON *version = cJSON_GetObjectItem(root, "version");
+//     if (version == NULL || !cJSON_IsString(version)) {
+//         ESP_LOGE("JSON", "No 'version' field or 'version' is not a string");
+//         cJSON_Delete(root);
+//         return;
+//     }
+//     cJSON *link = cJSON_GetObjectItem(root, "link");
+//     if (link == NULL || !cJSON_IsString(link)) {
+//         ESP_LOGE("JSON", "No 'link' field or 'link' is not a string");
+//         cJSON_Delete(root);
+//         return;
+//     }
+//     const char *ota_version = version->valuestring;
+//     const char *ota_link = link->valuestring;
+//     ESP_LOGI(TAG, "OTA request received: version=%s, link=%s", ota_version, ota_link);
+//     // ota_init(ota_link);
+//     // perform_ota_update();
+//     cJSON_Delete(root);
+// }

@@ -51,11 +51,12 @@ void app_main(void)
     fault_mutex = xSemaphoreCreateMutex();
     assert(fault_mutex != NULL);  // ADD THIS
 
-    ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
+    // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
     // erase_nvs_flash();
-    //wifi_init();
+    // wifi_init();
+
     parameters_init();
-    //setClock();
+    // setClock();
     
     ESP_LOGI(TAG, "[APP] Memory cleanup task started");
     esp_log_level_set("heap_task_tracking", ESP_LOG_NONE);
