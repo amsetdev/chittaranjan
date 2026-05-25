@@ -32,7 +32,7 @@
 static const char *TAG = "parameters";
 
 void parameters_init(void){
-       ESP_LOGI(TAG, "Initializing NVS...");
+    ESP_LOGI(TAG, "Initializing NVS...");
     esp_err_t ret = nvs_flash_init();
     // Check if modbus data is stored
     ESP_LOGI(TAG, "Checking if data is stored in NVS...");
@@ -54,8 +54,7 @@ void parameters_init(void){
             if (device_parameters == NULL) {
                 ESP_LOGE(TAG, "Memory allocation failed for device_parameters");
             } else {
-                printf("num_device_parameters: %d\n", num_device_parameters);
-                
+                ESP_LOGI(TAG, "Device parameters loaded successfully, num_device_parameters: %d", num_device_parameters);
                 // Reduced logging to save memory - only log first few parameters
                 size_t max_log_parameters = (num_device_parameters > 5) ? 5 : num_device_parameters;
                 
@@ -88,7 +87,7 @@ void parameters_init(void){
                 ESP_ERROR_CHECK(master_init());
                 init_fault_buffers(alert_count);
                 xTaskCreate(publish_data, "publish_data", 4096, NULL, 10, NULL);
-                xTaskCreate(fault_task, "fault_task", 4096, NULL, 10, NULL);
+                xTaskCreate(fault_task, "fault_task", 4096, NULL, 5, NULL);
                 ESP_LOGI(TAG, "Modbus task started");
                 ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
             }

@@ -213,7 +213,7 @@ bool fault_check()
     }
     coil_states[alert_count] = '\0'; // Ensure null termination
     
-    ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
+    // ESP_LOGI(TAG, "Free heap after coil read: %ld bytes", esp_get_free_heap_size());
     
     // Check if state has changed
     if (memcmp(coil_states, previous_states, alert_count) != 0)

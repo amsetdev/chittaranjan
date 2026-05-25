@@ -10,7 +10,7 @@
 #include "mdns.h"
 #include "nvs.h"
 #include "mqtt.h"
-
+#include "wifi.h"
 #define EXAMPLE_ESP_MAXIMUM_RETRY 10
 #define RECONNECT_TASK_PRIORITY 2
 #define RECONNECT_INTERVAL_MS 2000
@@ -47,16 +47,14 @@
 static const char *TAG = "wifi";
 static int s_retry_num = 0;
 
-static EventGroupHandle_t s_wifi_event_group;
+EventGroupHandle_t s_wifi_event_group;
 static bool wifi_connected = false;
 static bool wifi_reconnect_enabled = false;
 static TaskHandle_t wifi_reconnect_task_handle = NULL;
 static bool mdns_initialized = false;
 
-#define WIFI_CONNECTED_BIT BIT0
-#define WIFI_FAIL_BIT BIT1
 
-static void start_mdns_service(void);
+void start_mdns_service(void);
 static void wifi_reconnect_task(void *pvParameters);
 static void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data);
@@ -225,7 +223,7 @@ esp_err_t set_wifi_credentials_manually(const char* ssid, const char* password)
     return err;
 }
 
-static void start_mdns_service(void)
+void start_mdns_service(void)
 {
     if (mdns_initialized) {
         return;

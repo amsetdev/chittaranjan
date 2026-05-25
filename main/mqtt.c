@@ -141,11 +141,11 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
     int msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
     ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-    msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
-    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+    // msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
+    // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-    msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
-    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+    // msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
+    // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
     
     mqtt_connected = true;
 
@@ -180,18 +180,19 @@ void handle_mqtt_data(esp_mqtt_event_handle_t event)
     if (strncmp(event->topic, "v1/devices/me/rpc/request/", strlen("v1/devices/me/rpc/request/")) == 0) {
         handle_rpc_request(event);
     }
-    else if (strncmp(event->topic, "v1/devices/me/attributes", strlen("v1/devices/me/attributes")) == 0) {
-        handle_attributes_data(event);
-    }
-    else if (strncmp(event->topic, "v1/devices/me/attributes/response", event->topic_len) == 0) {
-        handle_attributes_response(event);
-    }
+    // else if (strncmp(event->topic, "v1/devices/me/attributes", strlen("v1/devices/me/attributes")) == 0) {
+    //     handle_attributes_data(event);
+    // }
+    // else if (strncmp(event->topic, "v1/devices/me/attributes/response", event->topic_len) == 0) {
+    //     handle_attributes_response(event);
+    // }
     else if(strncmp(event->topic, "v1/devices/me/ota/", strlen("v1/devices/me/ota/")) == 0) {
         handle_ota_request(event);
     }
     else if(strncmp(event->topic, "devices/Device_003/commands", strlen("devices/Device_003/commands")) == 0) {
         handle_ota_request(event);
     }
+
     else {
         printf("%s.\r\n", event->topic);
         printf("Data received from unknown topic.\r\n");
@@ -493,7 +494,7 @@ void fault_task(void *pvParameters)
         is_fault = fault;
         xSemaphoreGive(fault_mutex);
 
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelay(pdMS_TO_TICKS(2000));
     }
 }
 
@@ -510,11 +511,9 @@ void publish_data(void *pvParameters)
             is_fault = false;  // clear it
         }
         xSemaphoreGive(fault_mutex);
-
         bool periodic = (timeinfo.tm_min % 1 == 0 && (last_sent_minute != timeinfo.tm_min));
 
         if (fault || periodic) {
-
             timeinfo.tm_sec = 0;
             uint64_t ts = (uint64_t)mktime(&timeinfo) * 1000ULL;
 
@@ -529,7 +528,7 @@ void publish_data(void *pvParameters)
 void telemetry_publish(char *data, uint64_t timestamp)
 {
 
-    int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", data, 0, 1, 0);
+    int msg = esp_mqtt_client_publish(client, "me/device/publish", data, 0, 1, 0);
     if (msg > 0) {
         ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg, timestamp);
     } else {

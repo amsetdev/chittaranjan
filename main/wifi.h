@@ -5,10 +5,12 @@
 #include "esp_err.h"
 #include "freertos/event_groups.h"
 
+#define WIFI_CONNECTED_BIT BIT0
+#define WIFI_FAIL_BIT BIT1
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+extern EventGroupHandle_t s_wifi_event_group;
 // Function declarations
 void wifi_init(void);
 esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, size_t password_len);

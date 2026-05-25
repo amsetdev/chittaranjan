@@ -1,6 +1,7 @@
 import sys
 import json
 import serial
+import traceback
 import pandas as pd
 import time
 from datetime import datetime
@@ -1152,7 +1153,7 @@ class MainWindow(QWidget):
                 
                 for row_idx, row in df.iterrows():
                     for col_idx in range(min(4, len(row))):
-                        self.table.setItem(row_idx, col_idx, QTableWidgetItem(str(row[col_idx])))
+                        self.table.setItem(row_idx, col_idx, QTableWidgetItem(str(row.iloc[col_idx])))
                 
                 # Calculate and show packet info
                 packet_size = self.packet_size_input.value()
@@ -1166,7 +1167,13 @@ class MainWindow(QWidget):
                 self.response_label.setText(f"Loaded {total_records} records from {file_path.split('/')[-1]}")
                 
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to read file: {e}")
+                print(traceback.format_exc())
+
+                QMessageBox.critical(
+                    self,
+                    "Error",
+                    f"Failed to read file:\n{traceback.format_exc()}"
+                )
         else:
             self.file_name_label.setText("No file selected")
             

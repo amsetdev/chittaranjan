@@ -304,6 +304,7 @@ esp_err_t load_device_parameters(const char *namespace, const char *key,
 
 // Check if data is stored in NVS
 bool is_data_stored(void) {
+    printf("Checking if data is stored in NVS...\n");
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open("storage", NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
@@ -320,6 +321,7 @@ bool is_data_stored(void) {
 
 // Modbus polling task
 void modbus_call(uint64_t timestamp) {
+    printf("Modbus call at timestamp: %llu\n", timestamp);
     cJSON *values_object = cJSON_CreateObject();
     if (values_object == NULL) {
         ESP_LOGE(TAG, "Failed to create JSON object for modbus data");

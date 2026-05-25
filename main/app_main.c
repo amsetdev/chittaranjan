@@ -28,6 +28,7 @@
 #include "parameters.h"
 #include "rtc_ds3231.h"
 #include <inttypes.h>
+#include "log_server.h"
 
 
 static const char *TAG = "main";
@@ -49,15 +50,23 @@ void app_main(void)
     esp_log_level_set("MB_CONTROLLER_MASTER", ESP_LOG_DEBUG);
     esp_log_level_set("MB_PORT_COMM_MASTER", ESP_LOG_DEBUG);
 
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+    	ESP_ERROR_CHECK(nvs_flash_erase());
+    	ret = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(ret);
+
     fault_mutex = xSemaphoreCreateMutex();
     assert(fault_mutex != NULL);  // ADD THIS
 
     // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
-    // erase_nvs_flash();
+        // nvs_flash_erase();   
     // wifi_init();
 
     parameters_init();
     // setClock();
+    init_webhook();
     
     ESP_LOGI(TAG, "[APP] Memory cleanup task started");
     esp_log_level_set("heap_task_tracking", ESP_LOG_NONE);

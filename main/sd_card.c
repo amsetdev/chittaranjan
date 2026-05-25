@@ -380,7 +380,7 @@ void process_file(const char *file_path) {
              file_path, file_size, esp_get_free_heap_size());
 
     // Publish telemetry data (since all files are now just timestamp.json)
-    int msg = esp_mqtt_client_publish(client, "v1/devices/me/telemetry", buffer, strlen(buffer), 0, 0);
+    int msg = esp_mqtt_client_publish(client, "me/device/publish", buffer, strlen(buffer), 0, 0);
     if (msg == -1) {
         ESP_LOGE(TAG, "Failed to publish telemetry data");
         fclose(file);
