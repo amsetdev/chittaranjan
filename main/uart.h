@@ -23,33 +23,24 @@
 #define STR(fieldname) ((const char*)( fieldname ))
 #define OPTS(min_val, max_val, step_val) { .opt1 = min_val, .opt2 = max_val, .opt3 = step_val }
 
+// Compact struct for NVS storage - only label and address are stored
+// Register type, size, offset etc. are rebuilt from counts on boot
 typedef struct {
-    uint16_t            cid;                /*!< Characteristic cid */
-    char          param_key[60];      /*!< The key (name) of the parameter */
-    char          param_units[10];    /*!< The physical units of the parameter */
-    uint8_t             mb_slave_addr;      /*!< Slave address of device in the Modbus segment */
-    mb_param_type_t     mb_param_type;      /*!< Type of modbus parameter */
-    uint16_t            mb_reg_start;       /*!< This is the Modbus register address. This is the 0-based value. */
-    uint16_t            mb_size;            /*!< Size of mb parameter in registers */
-    uint16_t            param_offset;       /*!< Offset of the parameter in the structure */
-    mb_descr_type_t     param_type;         /*!< Float, U8, U16, U32, ASCII, etc. */
-    mb_descr_size_t     param_size;         /*!< Number of bytes in the parameter */
-    mb_parameter_opt_t  param_opts;         /*!< Parameter options used to check limits, etc. */
-    mb_param_perms_t    access;             /*!< Access permissions based on mode */
-} own_mb_parameter_descriptor_t;
+    char     label[60];     /*!< Parameter label/name */
+    uint16_t address;       /*!< Modbus register address */
+} nvs_param_entry_t;
 
 
 bool is_data_stored();
 void uart_init(void);
 void erase_nvs_flash();
 void send_uart(char* data, int len);
-esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params,  uint16_t * count);
+esp_err_t load_device_parameters(const char *namespace, const char *key, nvs_param_entry_t **entries, uint16_t *count);
+void rebuild_params_from_nvs(nvs_param_entry_t *entries, uint16_t count);
 void modbus_call(uint64_t timestamp);
 extern char *combined_data;
 extern size_t combined_len;
-extern mb_parameter_descriptor_t *device_parameters; 
-extern own_mb_parameter_descriptor_t *device_parameters_copy;
-extern own_mb_parameter_descriptor_t *own_device_parameters;
+extern mb_parameter_descriptor_t *device_parameters;
 extern uint16_t num_device_parameters;
 extern uint8_t alert_count;
 #endif // UART_H

@@ -39,7 +39,8 @@ void parameters_init(void){
     if (is_data_stored())
     {
         ESP_LOGI(TAG, "Data already stored. Loading from NVS...");
-        esp_err_t err = load_device_parameters("storage", "device_params", &own_device_parameters, &num_device_parameters);
+        nvs_param_entry_t *entries = NULL;
+        esp_err_t err = load_device_parameters("storage", "device_params", &entries, &num_device_parameters);
         vTaskDelay(pdMS_TO_TICKS(10));
         if (err != ESP_OK)
         {
@@ -49,48 +50,22 @@ void parameters_init(void){
         }
         else
         {
-            ESP_LOGI(TAG, "Device parameters loaded successfully, num_device_parameters: %d", num_device_parameters);
-            device_parameters = (mb_parameter_descriptor_t *)malloc(num_device_parameters * sizeof(mb_parameter_descriptor_t));
-            if (device_parameters == NULL) {
-                ESP_LOGE(TAG, "Memory allocation failed for device_parameters");
-            } else {
-                ESP_LOGI(TAG, "Device parameters loaded successfully, num_device_parameters: %d", num_device_parameters);
-                // Reduced logging to save memory - only log first few parameters
-                size_t max_log_parameters = (num_device_parameters > 5) ? 5 : num_device_parameters;
-                
-                for (size_t i = 0; i < num_device_parameters; i++)
-                {
-                    device_parameters[i].cid = own_device_parameters[i].cid;
-                    device_parameters[i].param_key = own_device_parameters[i].param_key;
-                    device_parameters[i].param_units = own_device_parameters[i].param_units;
-                    device_parameters[i].mb_slave_addr = own_device_parameters[i].mb_slave_addr;
-                    device_parameters[i].mb_param_type = own_device_parameters[i].mb_param_type;
-                    device_parameters[i].mb_reg_start = own_device_parameters[i].mb_reg_start;
-                    device_parameters[i].mb_size = own_device_parameters[i].mb_size;
-                    device_parameters[i].param_offset = own_device_parameters[i].param_offset;
-                    device_parameters[i].param_type = own_device_parameters[i].param_type;
-                    device_parameters[i].param_size = own_device_parameters[i].param_size;
-                    device_parameters[i].param_opts.opt1 = own_device_parameters[i].param_opts.opt1;
-                    device_parameters[i].param_opts.opt2 = own_device_parameters[i].param_opts.opt2;
-                    device_parameters[i].param_opts.opt3 = own_device_parameters[i].param_opts.opt3;
-                    device_parameters[i].access = own_device_parameters[i].access;
-                    vTaskDelay(pdMS_TO_TICKS(5)); // Reduced delay
-                }
-                
-                if (num_device_parameters > max_log_parameters) {
-                    ESP_LOGI(TAG, "... and %d more parameters", num_device_parameters - max_log_parameters);
-                }
-                
-                wifi_init();
-                // Initialize modbus only if parameters were loaded successfully
-                ESP_LOGI(TAG, "Initializing Modbus...");
-                ESP_ERROR_CHECK(master_init());
-                init_fault_buffers(alert_count);
-                xTaskCreate(publish_data, "publish_data", 4096, NULL, 10, NULL);
-                xTaskCreate(fault_task, "fault_task", 4096, NULL, 5, NULL);
-                ESP_LOGI(TAG, "Modbus task started");
-                ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-            }
+            ESP_LOGI(TAG, "Compact entries loaded: %d parameters", num_device_parameters);
+
+            // Rebuild full device_parameters from compact entries + counts
+            rebuild_params_from_nvs(entries, num_device_parameters);
+
+            // entries data is referenced by device_parameters[].param_key pointers,
+            // so do NOT free entries here - it must stay alive
+
+            wifi_init();
+            ESP_LOGI(TAG, "Initializing Modbus...");
+            ESP_ERROR_CHECK(master_init());
+            init_fault_buffers(alert_count);
+            xTaskCreate(publish_data, "publish_data", 4096, NULL, 10, NULL);
+            xTaskCreate(fault_task, "fault_task", 4096, NULL, 5, NULL);
+            ESP_LOGI(TAG, "Modbus task started");
+            ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
         }
     }
     else

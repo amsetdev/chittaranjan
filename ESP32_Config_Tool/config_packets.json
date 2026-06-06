@@ -1,0 +1,97 @@
+{
+  "slave_id": 1,
+  "coils": 0,
+  "alerts": 0,
+  "holdings": {
+    "ints": 8,
+    "floats": 11,
+    "double_ints": 0
+  },
+  "inputs": {
+    "ints": 0,
+    "floats": 0,
+    "double_ints": 0
+  },
+  "wifi": {
+    "ssid": "Amset",
+    "password": "Amset@123"
+  },
+  "data": [
+    {
+      "Label": "TSS_Offset",
+      "Address": 304
+    },
+    {
+      "Label": "TDS_Offset",
+      "Address": 300
+    },
+    {
+      "Label": "PH_Offset",
+      "Address": 302
+    },
+    {
+      "Label": "COD_Offset",
+      "Address": 306
+    },
+    {
+      "Label": "BOD_Offset",
+      "Address": 308
+    },
+    {
+      "Label": "PH_LOW",
+      "Address": 227
+    },
+    {
+      "Label": "PH_HIGH",
+      "Address": 228
+    },
+    {
+      "Label": "PH_Output",
+      "Address": 154
+    },
+    {
+      "Label": "TSS_Output",
+      "Address": 150
+    },
+    {
+      "Label": "TDS_Output",
+      "Address": 152
+    },
+    {
+      "Label": "COD_Output",
+      "Address": 156
+    },
+    {
+      "Label": "BOD_Output",
+      "Address": 158
+    },
+    {
+      "Label": "COD_LOW",
+      "Address": 208
+    },
+    {
+      "Label": "COD_HIGH",
+      "Address": 210
+    },
+    {
+      "Label": "BOD_LOW",
+      "Address": 212
+    },
+    {
+      "Label": "BOD_HIGH",
+      "Address": 214
+    },
+    {
+      "Label": "TSS_LOW",
+      "Address": 216
+    },
+    {
+      "Label": "TSS_HIGH",
+      "Address": 218
+    },
+    {
+      "Label": "Out_Total",
+      "Address": 215
+    }
+  ]
+}

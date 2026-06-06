@@ -94,9 +94,10 @@ float master_read_coil(uint16_t cid) {
                     param_descriptor->param_key,
                     coil_value);
         } else {
-            ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
+            ESP_LOGE(TAG, "Characteristic #%u (%s) (%u) read failed, err = 0x%x (%s).",
                     param_descriptor->cid,
                     param_descriptor->param_key,
+                    param_descriptor->mb_reg_start,
                     (int)err,
                     (char*)esp_err_to_name(err));
         }
@@ -140,9 +141,10 @@ int32_t master_read_holding_register(uint16_t cid) {
             //     return INT32_MIN;  // Return INT32_MIN if the value is out of range
             // }
         } else {
-            ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
+            ESP_LOGE(TAG, "Characteristic #%u (%s) (%u) read failed, err = 0x%x (%s).",
                      param_descriptor->cid,
                      param_descriptor->param_key,
+                     param_descriptor->mb_reg_start,
                      (int)err,
                      (char*)esp_err_to_name(err));
         }
@@ -190,9 +192,10 @@ float master_read_holding_register_float(uint16_t cid) {
             }
         } else { 
             printf("In error\n");
-            ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
+            ESP_LOGE(TAG, "Characteristic #%u (%s) (%u) read failed, err = 0x%x (%s).",
                      param_descriptor->cid,
                      param_descriptor->param_key,
+                     param_descriptor->mb_reg_start,
                      (int)err,
                      (char*)esp_err_to_name(err));
         }
@@ -374,9 +377,10 @@ void master_write_coil(uint16_t cid, uint8_t value) {
 //                 return NAN;  // Return NAN if the value is out of range
 //             }
 //         } else {
-//             ESP_LOGE(TAG, "Characteristic #%u (%s) read failed, err = 0x%x (%s).",
+//             ESP_LOGE(TAG, "Characteristic #%u (%s) (%u) read failed, err = 0x%x (%s).",
 //                      param_descriptor->cid,
 //                      param_descriptor->param_key,
+//                      param_descriptor->mb_reg_start,
 //                      (int)err,
 //                      (char*)esp_err_to_name(err));
 //         }

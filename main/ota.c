@@ -209,7 +209,7 @@ void ota_start_https(const char *version)
     s_state = OTA_STATE_IN_PROGRESS;
     ESP_LOGI(TAG, "OTA scheduled: %s", data->url);
 
-    if (xTaskCreate(ota_task, "ota_task", 8192, data, 5, NULL) != pdPASS) {
+    if (xTaskCreate(ota_task, "ota_task", 8192, data, 15, NULL) != pdPASS) {
         ESP_LOGE(TAG, "Failed to create OTA task");
         free(data);
         s_state = OTA_STATE_IDLE;

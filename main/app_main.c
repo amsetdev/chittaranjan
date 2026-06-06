@@ -60,12 +60,12 @@ void app_main(void)
     fault_mutex = xSemaphoreCreateMutex();
     assert(fault_mutex != NULL);  // ADD THIS
 
-    // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));
-        // nvs_flash_erase();   
-    // wifi_init();
+    // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));  
+    // ESP_ERROR_CHECK(nvs_flash_erase());
 
     parameters_init();
-    // setClock();
+    // wifi_init();
+    // setClock();                // Commented out to save memory, as we are using RTC for timekeeping
     init_webhook();
     
     ESP_LOGI(TAG, "[APP] Memory cleanup task started");

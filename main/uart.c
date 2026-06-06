@@ -69,10 +69,7 @@ typedef struct {
 static config_state_t config_state = {0};
 
 mb_parameter_descriptor_t *device_parameters = NULL;
-own_mb_parameter_descriptor_t *own_device_parameters = NULL;
-static uint8_t holding_counter = 0;
-static uint8_t input_counter = 0;
-static uint8_t coil_counter = 0;
+static nvs_param_entry_t *nvs_entries = NULL;
 static uint8_t mb_slave_addr = 1;
 uint16_t num_device_parameters;
 
@@ -82,17 +79,12 @@ uint8_t coils_num = 0;
 uint8_t alert_count = 0;
 
 esp_err_t save_wifi_credentials(const char* ssid, const char* password);
-esp_err_t store_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t *params, size_t count);
-esp_err_t load_device_parameters(const char *namespace, const char *key, own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters);
+esp_err_t store_device_parameters(const char *namespace, const char *key, nvs_param_entry_t *entries, size_t count);
+esp_err_t load_device_parameters(const char *namespace, const char *key, nvs_param_entry_t **entries, uint16_t *count);
 bool is_data_stored(void);
+void rebuild_params_from_nvs(nvs_param_entry_t *entries, uint16_t count);
 void modbus_call(uint64_t timestamp);
 void uart_deinit(void);
-static inline mb_param_type_t register_type_fun(const char *type);
-static inline mb_descr_type_t param_type(const char *type);
-static inline int param_size(const char *type);
-static inline int register_size(const char *type);
-static inline mb_param_perms_t access_perms(void);
-static inline uint16_t params_offset(const char *type, uint8_t holding_counter, uint8_t input_counter, uint8_t coil_counter);
 static void process_config_packet(cJSON *packet);
 static void process_data_packet(cJSON *packet);
 static void process_end_packet(cJSON *packet);
@@ -141,24 +133,30 @@ esp_err_t save_wifi_credentials(const char* ssid, const char* password) {
     return ESP_OK;
 }
 
-// Store device parameters in NVS
-esp_err_t store_device_parameters(const char *namespace, const char *key, 
-                                 own_mb_parameter_descriptor_t *params, size_t count) {
+// Store compact device parameters in NVS (only label + address)
+esp_err_t store_device_parameters(const char *namespace, const char *key,
+                                 nvs_param_entry_t *entries, size_t count) {
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open(namespace, NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error opening NVS namespace: %s", esp_err_to_name(err));
         return err;
     }
-    
- 
-    err = nvs_set_blob(my_handle, key, params, count * sizeof(own_mb_parameter_descriptor_t));
+
+    err = nvs_set_blob(my_handle, key, entries, count * sizeof(nvs_param_entry_t));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing device parameters blob: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
     
+    err = nvs_set_u8(my_handle, "slave_addr", mb_slave_addr);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error storing slave_addr: %s", esp_err_to_name(err));
+        nvs_close(my_handle);
+        return err;
+    }
+
     err = nvs_set_u8(my_handle, "coils_num", coils_num);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing coils_num: %s", esp_err_to_name(err));
@@ -171,21 +169,21 @@ esp_err_t store_device_parameters(const char *namespace, const char *key,
         nvs_close(my_handle);
         return err;
     }
-    
+
     err = nvs_set_blob(my_handle, "holding_arr", holding_arr, sizeof(holding_arr));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing holding_arr: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
-    
+
     err = nvs_set_blob(my_handle, "input_arr", input_arr, sizeof(input_arr));
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing input_arr: %s", esp_err_to_name(err));
         nvs_close(my_handle);
         return err;
     }
-    
+
     err = nvs_set_u16(my_handle, "num_params", num_device_parameters);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error storing num_params: %s", esp_err_to_name(err));
@@ -214,16 +212,16 @@ esp_err_t store_device_parameters(const char *namespace, const char *key,
     return ESP_OK;
 }
 
-// Load device parameters from NVS
-esp_err_t load_device_parameters(const char *namespace, const char *key, 
-                                own_mb_parameter_descriptor_t **params, uint16_t *num_device_parameters) {
+// Load compact device parameters from NVS (label + address only)
+esp_err_t load_device_parameters(const char *namespace, const char *key,
+                                nvs_param_entry_t **entries, uint16_t *count) {
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open(namespace, NVS_READWRITE, &my_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error opening NVS namespace: %s", esp_err_to_name(err));
         return err;
     }
-    
+
     // Check if data exists
     uint8_t flag;
     err = nvs_get_u8(my_handle, "data_stored", &flag);
@@ -232,8 +230,8 @@ esp_err_t load_device_parameters(const char *namespace, const char *key,
         nvs_close(my_handle);
         return ESP_ERR_NVS_NOT_FOUND;
     }
-    
-    // Get device parameters
+
+    // Get compact entries blob
     size_t required_size = 0;
     err = nvs_get_blob(my_handle, key, NULL, &required_size);
     if (err != ESP_OK) {
@@ -241,64 +239,71 @@ esp_err_t load_device_parameters(const char *namespace, const char *key,
         nvs_close(my_handle);
         return err;
     }
-    
-    *num_device_parameters = required_size / sizeof(own_mb_parameter_descriptor_t);
-    *params = (own_mb_parameter_descriptor_t *)malloc(required_size);
-    if (*params == NULL) {
-        ESP_LOGE(TAG, "Memory allocation failed for device parameters");
+
+    *count = required_size / sizeof(nvs_param_entry_t);
+    *entries = (nvs_param_entry_t *)malloc(required_size);
+    if (*entries == NULL) {
+        ESP_LOGE(TAG, "Memory allocation failed for NVS entries");
         nvs_close(my_handle);
         return ESP_ERR_NO_MEM;
     }
-    
-    err = nvs_get_blob(my_handle, key, *params, &required_size);
+
+    err = nvs_get_blob(my_handle, key, *entries, &required_size);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read device parameters: %s", esp_err_to_name(err));
-        free(*params);
-        *params = NULL;
+        free(*entries);
+        *entries = NULL;
         nvs_close(my_handle);
         return err;
     }
-    
-    // Load counters and arrays
+
+    // Load counts
     size_t arr_size = sizeof(holding_arr);
     err = nvs_get_blob(my_handle, "holding_arr", holding_arr, &arr_size);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read holding_arr: %s", esp_err_to_name(err));
-        free(*params);
-        *params = NULL;
+        free(*entries);
+        *entries = NULL;
         nvs_close(my_handle);
         return err;
     }
-    
+
     arr_size = sizeof(input_arr);
     err = nvs_get_blob(my_handle, "input_arr", input_arr, &arr_size);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read input_arr: %s", esp_err_to_name(err));
-        free(*params);
-        *params = NULL;
+        free(*entries);
+        *entries = NULL;
         nvs_close(my_handle);
         return err;
     }
-    
+
     err = nvs_get_u8(my_handle, "coils_num", &coils_num);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read coils_num: %s", esp_err_to_name(err));
-        free(*params);
-        *params = NULL;
+        free(*entries);
+        *entries = NULL;
         nvs_close(my_handle);
         return err;
     }
+
     err = nvs_get_u8(my_handle, "alerts_num", &alert_count);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to read alerts_num: %s", esp_err_to_name(err));
-        free(*params);
-        *params = NULL;
+        free(*entries);
+        *entries = NULL;
         nvs_close(my_handle);
         return err;
     }
-    
+
+    err = nvs_get_u8(my_handle, "slave_addr", &mb_slave_addr);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "slave_addr not in NVS, using default 1");
+        mb_slave_addr = 1;
+    }
+
     nvs_close(my_handle);
-    ESP_LOGI(TAG, "Device parameters loaded successfully from NVS");
+    ESP_LOGI(TAG, "Compact parameters loaded from NVS: %d entries, slave_addr:%d", *count, mb_slave_addr);
     return ESP_OK;
 }
 
@@ -425,52 +430,78 @@ void uart_deinit(void) {
     }
 }
 
-// Helper functions for register type conversion
-static inline mb_param_type_t register_type_fun(const char *type) {
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return MB_PARAM_HOLDING;
-    if (strcmp(type, "MB_PARAM_INPUT") == 0) return MB_PARAM_INPUT;
-    if (strcmp(type, "MB_PARAM_COIL") == 0) return MB_PARAM_COIL;
-    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return MB_PARAM_DISCRETE;
-    return MB_PARAM_UNKNOWN;
-}
-
-static inline mb_descr_type_t param_type(const char *type) {
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return PARAM_TYPE_FLOAT;
-    if (strcmp(type, "MB_PARAM_INPUT") == 0) return PARAM_TYPE_FLOAT;
-    if (strcmp(type, "MB_PARAM_COIL") == 0) return PARAM_TYPE_U8;
-    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return PARAM_TYPE_U8;
-    return PARAM_TYPE_U16;
-}
-
-static inline int param_size(const char *type) {
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return 4;
-    if (strcmp(type, "MB_PARAM_INPUT") == 0) return 4;
-    if (strcmp(type, "MB_PARAM_COIL") == 0) return 1;
-    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return 1;
-    return 2;
-}
-
-static inline int register_size(const char *type) {
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0) return 2;
-    if (strcmp(type, "MB_PARAM_INPUT") == 0) return 2;
-    if (strcmp(type, "MB_PARAM_COIL") == 0) return 1;
-    if (strcmp(type, "MB_PARAM_DISCRETE") == 0) return 1;
-    return 2;
-}
-
-static inline mb_param_perms_t access_perms(void) {
-    return PAR_PERMS_READ_WRITE_TRIGGER;
-}
-
-static inline uint16_t params_offset(const char *type, uint8_t holding_counter, 
-                                   uint8_t input_counter, uint8_t coil_counter) {
-    if (strcmp(type, "MB_PARAM_HOLDING") == 0) {
-        return offsetof(holding_reg_params_t1, holding_data0) + (holding_counter * sizeof(float));
+// Rebuild full device_parameters array from compact NVS entries + counts
+// Position order: coils, then holding (int/float/dint), then input (int/float/dint)
+void rebuild_params_from_nvs(nvs_param_entry_t *entries, uint16_t count) {
+    if (device_parameters != NULL) {
+        free(device_parameters);
     }
-    if (strcmp(type, "MB_PARAM_INPUT") == 0) {
-        return offsetof(input_reg_params_t, input_data0) + (input_counter * sizeof(float));
+    device_parameters = (mb_parameter_descriptor_t *)malloc(count * sizeof(mb_parameter_descriptor_t));
+    if (device_parameters == NULL) {
+        ESP_LOGE(TAG, "Failed to allocate device_parameters for rebuild");
+        return;
     }
-    return 0;
+
+    uint16_t holding_total = holding_arr[0] + holding_arr[1] + holding_arr[2];
+    uint16_t holding_start = coils_num;
+    uint16_t input_start = coils_num + holding_total;
+
+    uint8_t h_counter = 0;
+    uint8_t i_counter = 0;
+
+    for (uint16_t idx = 0; idx < count; idx++) {
+        mb_param_type_t reg_type;
+        mb_descr_type_t desc_type;
+        int desc_size;
+        int reg_size;
+        uint16_t offset;
+
+        if (idx < coils_num) {
+            // Coil register
+            reg_type = MB_PARAM_COIL;
+            desc_type = PARAM_TYPE_U8;
+            desc_size = 1;
+            reg_size = 1;
+            offset = 0;
+        } else if (idx < input_start) {
+            // Holding register (int, float, or dint - all use same descriptor fields)
+            reg_type = MB_PARAM_HOLDING;
+            desc_type = PARAM_TYPE_FLOAT;
+            desc_size = 4;
+            reg_size = 2;
+            // +1 because master_get_param_data checks (param_offset != 0) and subtracts 1
+            offset = offsetof(holding_reg_params_t1, holding_data0) + (h_counter * sizeof(float)) + 1;
+            h_counter++;
+        } else {
+            // Input register
+            reg_type = MB_PARAM_INPUT;
+            desc_type = PARAM_TYPE_FLOAT;
+            desc_size = 4;
+            reg_size = 2;
+            // +1 same convention as holding
+            offset = offsetof(input_reg_params_t, input_data0) + (i_counter * sizeof(float)) + 1;
+            i_counter++;
+        }
+
+        device_parameters[idx] = (mb_parameter_descriptor_t){
+            .cid = idx,
+            .param_key = entries[idx].label,
+            .param_units = "",
+            .mb_slave_addr = mb_slave_addr,
+            .mb_param_type = reg_type,
+            .mb_reg_start = entries[idx].address,
+            .mb_size = reg_size,
+            .param_offset = offset,
+            .param_type = desc_type,
+            .param_size = desc_size,
+            .param_opts = OPTS_NO_LIMIT,
+            .access = PAR_PERMS_READ_WRITE_TRIGGER,
+        };
+    }
+
+    num_device_parameters = count;
+    ESP_LOGI(TAG, "Rebuilt %d device parameters from NVS (coils:%d, holding:%d, input:%d)",
+             count, coils_num, holding_total, input_arr[0] + input_arr[1] + input_arr[2]);
 }
 
 // Send acknowledgment
@@ -583,27 +614,20 @@ static void process_config_packet(cJSON *packet) {
         }
     }
     
-    // Allocate memory for device parameters
+    // Allocate compact entries array for NVS storage
     if (config_state.total_records > 0) {
         num_device_parameters = config_state.total_records;
-        
-        device_parameters = (mb_parameter_descriptor_t *)malloc(
-            num_device_parameters * sizeof(mb_parameter_descriptor_t));
-        own_device_parameters = (own_mb_parameter_descriptor_t *)malloc(
-            num_device_parameters * sizeof(own_mb_parameter_descriptor_t));
-        
-        if (device_parameters == NULL || own_device_parameters == NULL) {
-            ESP_LOGE(TAG, "Failed to allocate memory for device parameters");
+
+        nvs_entries = (nvs_param_entry_t *)malloc(
+            num_device_parameters * sizeof(nvs_param_entry_t));
+
+        if (nvs_entries == NULL) {
+            ESP_LOGE(TAG, "Failed to allocate memory for NVS entries");
             send_ack("ERROR_MEMORY");
             return;
         }
-        
-        ESP_LOGI(TAG, "Allocated memory for %d parameters", num_device_parameters);
-        
-        // Initialize counters
-        holding_counter = 0;
-        input_counter = 0;
-        coil_counter = 0;
+
+        ESP_LOGI(TAG, "Allocated memory for %d compact entries", num_device_parameters);
         config_state.current_data_index = 0;
     }
     
@@ -632,79 +656,33 @@ static void process_data_packet(cJSON *packet) {
     int array_size = cJSON_GetArraySize(data_array);
     ESP_LOGI(TAG, "Processing %d data records", array_size);
     
-    // Process each data record
+    // Process each data record - only extract Label and Address
     for (int i = 0; i < array_size; i++) {
         if (config_state.current_data_index >= num_device_parameters) {
             ESP_LOGW(TAG, "Reached maximum parameters, ignoring extra data");
             break;
         }
-        
+
         cJSON *item = cJSON_GetArrayItem(data_array, i);
         if (!item || !cJSON_IsObject(item)) {
             ESP_LOGW(TAG, "Invalid data item at index %d", i);
             continue;
         }
-        
+
         cJSON *label = cJSON_GetObjectItem(item, "Label");
-        cJSON *reg_type = cJSON_GetObjectItem(item, "Register Type");
         cJSON *address = cJSON_GetObjectItem(item, "Address");
-        cJSON *unit = cJSON_GetObjectItem(item, "Unit");
-        
-        if (!label || !reg_type || !address || !unit ||
-            !cJSON_IsString(label) || !cJSON_IsString(reg_type) ||
-            !cJSON_IsNumber(address) || !cJSON_IsString(unit)) {
-            ESP_LOGW(TAG, "Missing required fields in data item %d", i);
+
+        if (!label || !address || !cJSON_IsString(label) || !cJSON_IsNumber(address)) {
+            ESP_LOGW(TAG, "Missing Label or Address in data item %d", i);
             continue;
         }
-        
-        // Update counters based on register type
-        if (strcmp(reg_type->valuestring, "MB_PARAM_HOLDING") == 0) {
-            holding_counter++;
-        } else if (strcmp(reg_type->valuestring, "MB_PARAM_INPUT") == 0) {
-            input_counter++;
-        } else if (strcmp(reg_type->valuestring, "MB_PARAM_COIL") == 0) {
-            coil_counter++;
-        }
-        
-        // Create parameter descriptor
+
+        // Store in compact NVS entry
         size_t idx = config_state.current_data_index;
-        
-        device_parameters[idx] = (mb_parameter_descriptor_t){
-            .cid = idx,
-            .param_key = label->valuestring,
-            .param_units = unit->valuestring,
-            .mb_slave_addr = mb_slave_addr,
-            .mb_param_type = register_type_fun(reg_type->valuestring),
-            .mb_reg_start = address->valueint,
-            .mb_size = register_size(reg_type->valuestring),
-            .param_offset = params_offset(reg_type->valuestring, holding_counter, input_counter, coil_counter),
-            .param_type = param_type(reg_type->valuestring),
-            .param_size = param_size(reg_type->valuestring),
-            .param_opts = OPTS_NO_LIMIT,
-            .access = access_perms(),
-        };
-        
-        own_device_parameters[idx] = (own_mb_parameter_descriptor_t){
-            .cid = idx,
-            .mb_slave_addr = mb_slave_addr,
-            .mb_param_type = register_type_fun(reg_type->valuestring),
-            .mb_reg_start = address->valueint,
-            .mb_size = register_size(reg_type->valuestring),
-            .param_offset = params_offset(reg_type->valuestring, holding_counter, input_counter, coil_counter),
-            .param_type = param_type(reg_type->valuestring),
-            .param_size = param_size(reg_type->valuestring),
-            .param_opts = OPTS_NO_LIMIT,
-            .access = access_perms(),
-        };
-        
-        strncpy(own_device_parameters[idx].param_key, label->valuestring,
-                sizeof(own_device_parameters[idx].param_key) - 1);
-        own_device_parameters[idx].param_key[sizeof(own_device_parameters[idx].param_key) - 1] = '\0';
-        
-        strncpy(own_device_parameters[idx].param_units, unit->valuestring,
-                sizeof(own_device_parameters[idx].param_units) - 1);
-        own_device_parameters[idx].param_units[sizeof(own_device_parameters[idx].param_units) - 1] = '\0';
-        
+        strncpy(nvs_entries[idx].label, label->valuestring, sizeof(nvs_entries[idx].label) - 1);
+        nvs_entries[idx].label[sizeof(nvs_entries[idx].label) - 1] = '\0';
+        nvs_entries[idx].address = (uint16_t)address->valueint;
+
         config_state.current_data_index++;
         config_state.records_received++;
     }
@@ -716,12 +694,12 @@ static void process_data_packet(cJSON *packet) {
   
     
     
-    ESP_LOGI(TAG, "Storing to NVS...");
+    ESP_LOGI(TAG, "Storing compact entries to NVS...");
     nvs_handle_t my_handle;
     esp_err_t err = nvs_open("storage", NVS_READWRITE, &my_handle);
     if (err == ESP_OK) {
-        err = nvs_set_blob(my_handle, "device_params", own_device_parameters, 
-                          config_state.current_data_index * sizeof(own_mb_parameter_descriptor_t));
+        err = nvs_set_blob(my_handle, "device_params", nvs_entries,
+                          config_state.current_data_index * sizeof(nvs_param_entry_t));
         if (err == ESP_OK) {
             err = nvs_set_u16(my_handle, "num_params", config_state.current_data_index);
             if (err == ESP_OK) {
@@ -771,32 +749,32 @@ static void process_end_packet(cJSON *packet) {
 // Finalize configuration and start Modbus
 static void finalize_configuration(void) {
     ESP_LOGI(TAG, "Finalizing configuration...");
-    
-    // Store parameters in NVS
-    if (own_device_parameters != NULL && num_device_parameters > 0) {
-        esp_err_t err = store_device_parameters("storage", "device_params", 
-                                                own_device_parameters, num_device_parameters);
+
+    // Store compact parameters in NVS
+    if (nvs_entries != NULL && num_device_parameters > 0) {
+        esp_err_t err = store_device_parameters("storage", "device_params",
+                                                nvs_entries, num_device_parameters);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "Failed to store parameters in NVS");
             return;
         }
     }
-    
+
+    // Rebuild full device_parameters array from compact entries + counts
+    rebuild_params_from_nvs(nvs_entries, num_device_parameters);
+
     // Initialize Modbus master
     ESP_LOGI(TAG, "Initializing Modbus master");
     ESP_ERROR_CHECK(master_init());
     init_fault_buffers(alert_count);
-    
+
     // Create tasks
     xTaskCreate(publish_data, "publish_data", 8192, NULL, 10, NULL);
     xTaskCreate(fault_task, "fault_task", 4096, NULL, 9, NULL);
-    
-    // Free temporary memory
-    if (own_device_parameters != NULL) {
-        free(own_device_parameters);
-        own_device_parameters = NULL;
-    }
-    
+
+    // Note: nvs_entries is NOT freed here because device_parameters[].param_key
+    // points into nvs_entries[].label - it must stay alive for the program lifetime
+
     ESP_LOGI(TAG, "Configuration finalized successfully");
 }
 

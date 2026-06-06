@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c:*)",
+      "Bash(python -m PyInstaller:*)",
+      "Bash(for f in esp32_config_tool/__init__.py esp32_config_tool/__main__.py esp32_config_tool/styles.py esp32_config_tool/serial_thread.py esp32_config_tool/packet_builder.py esp32_config_tool/config_manager.py esp32_config_tool/main_window.py esp32_config_tool/tabs/__init__.py esp32_config_tool/tabs/main_tab.py esp32_config_tool/tabs/wifi_tab.py esp32_config_tool/tabs/serial_tab.py esp32_config_tool/tabs/settings_tab.py)",
+      "Bash(do cp \"$f\" \"ESP32_Config_Tool/$f\")",
+      "Bash(done)"
+    ]
+  }
+}

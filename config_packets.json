@@ -3,8 +3,8 @@
   "coils": 0,
   "alerts": 0,
   "holdings": {
-    "ints": 5,
-    "floats": 0,
+    "ints": 1,
+    "floats": 4,
     "double_ints": 0
   },
   "inputs": {
@@ -13,14 +13,20 @@
     "double_ints": 0
   },
   "wifi": {
-    "ssid": "KCP",
-    "password": "123456789"
+    "ssid": "Amset",
+    "password": "Amset@123"
   },
   "data": [
     {
+      "Label": "PH_Output",
+      "Register Type": "MB_PARAM_HOLDING",
+      "Address": 154,
+      "Unit": "i"
+    },
+    {
       "Label": "TSS_Output",
       "Register Type": "MB_PARAM_HOLDING",
-      "Address": 151,
+      "Address": 150,
       "Unit": "i"
     },
     {
@@ -30,21 +36,15 @@
       "Unit": "i"
     },
     {
-      "Label": "PH_Output",
-      "Register Type": "MB_PARAM_HOLDING",
-      "Address": 153,
-      "Unit": "i"
-    },
-    {
       "Label": "COD_Output",
       "Register Type": "MB_PARAM_HOLDING",
-      "Address": 154,
+      "Address": 156,
       "Unit": "i"
     },
     {
       "Label": "BOD_Output",
       "Register Type": "MB_PARAM_HOLDING",
-      "Address": 155,
+      "Address": 158,
       "Unit": "i"
     }
   ]

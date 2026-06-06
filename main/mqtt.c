@@ -144,8 +144,8 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
     // msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
     // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
 
-    // msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes/response/+", 0);
-    // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+    msg_id = esp_mqtt_client_subscribe(client, "devices/Device_003/commands", 0);
+    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
     
     mqtt_connected = true;
 
@@ -186,9 +186,6 @@ void handle_mqtt_data(esp_mqtt_event_handle_t event)
     // else if (strncmp(event->topic, "v1/devices/me/attributes/response", event->topic_len) == 0) {
     //     handle_attributes_response(event);
     // }
-    else if(strncmp(event->topic, "v1/devices/me/ota/", strlen("v1/devices/me/ota/")) == 0) {
-        handle_ota_request(event);
-    }
     else if(strncmp(event->topic, "devices/Device_003/commands", strlen("devices/Device_003/commands")) == 0) {
         handle_ota_request(event);
     }
@@ -216,11 +213,11 @@ void handle_ota_request(esp_mqtt_event_handle_t event)
     char *command_type = method->valuestring;
     if (strcmp(command_type, "firmware_version") == 0) {
         cJSON *params    = cJSON_GetObjectItem(root, "params");
-        cJSON *version_j = params ? cJSON_GetObjectItem(params, "version") : NULL;
+        cJSON *version_j = params ? cJSON_GetObjectItem(params, "value") : NULL;
         if (cJSON_IsString(version_j)) {
             ota_start_https(version_j->valuestring);
         } else {
-            ESP_LOGE(TAG, "firmware_version: params must contain 'version' string");
+            ESP_LOGE(TAG, "firmware_version: params must contain 'value' string");
         }
     } else {
         ESP_LOGW(TAG, "Unknown OTA command type: %s", command_type);
