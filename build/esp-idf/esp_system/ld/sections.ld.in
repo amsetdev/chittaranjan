@@ -20,12 +20,13 @@
 
  * Automatically generated file. DO NOT EDIT.
 
- * Espressif IoT Development Framework (ESP-IDF) 5.5.1 Configuration Header
+ * Espressif IoT Development Framework (ESP-IDF) 5.5.4 Configuration Header
 
  */
        
 /* List of deprecated options */
 /* CPU instruction prefetch padding size for flash mmap scenario */
+/* Copy from esp_secure_boot.h */
 /*
 
  * PMP region granularity size
@@ -451,6 +452,7 @@ SECTIONS
     *(.tbss.*)
     _thread_local_end = ABSOLUTE(.);
   } > default_rodata_seg
+ 
   _flash_rodata_align = ALIGNOF(.flash.rodata);
   /**
 

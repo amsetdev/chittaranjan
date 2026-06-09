@@ -18,8 +18,8 @@ end
 
 # Load bootloader symbols
 set confirm off
-    add-symbol-file C:/Users/Vaibhav/Desktop/Project/mb_slave/build/bootloader/bootloader.elf
+    add-symbol-file C:/Users/Admin/mb_salve/build/bootloader/bootloader.elf
 set confirm on
 
 # Load application symbols
-file C:/Users/Vaibhav/Desktop/Project/mb_slave/build/modbus_slave.elf
+file C:/Users/Admin/mb_salve/build/modbus_slave.elf

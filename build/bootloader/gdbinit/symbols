@@ -22,4 +22,4 @@ set confirm off
 set confirm on
 
 # Load application symbols
-file C:/Users/Vaibhav/Desktop/Project/mb_slave/build/bootloader/bootloader.elf
+file C:/Users/Admin/mb_salve/build/bootloader/bootloader.elf

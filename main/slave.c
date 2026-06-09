@@ -10,9 +10,11 @@
 #include <stdint.h>
 #include "esp_err.h"
 #include "mbcontroller.h"       // for mbcontroller defines and api
-#include "modbus_params.h"      // for modbus parameters structures
+//#include "modbus_params.h"      // for modbus parameters structures
 #include "esp_log.h"            // for log_write
 #include "sdkconfig.h"
+#include "wifi.h"
+#include "slave.h"
 
 #define MB_PORT_NUM     (CONFIG_MB_UART_PORT_NUM)   // Number of UART port used for Modbus connection
 #define MB_SLAVE_ADDR   (CONFIG_MB_SLAVE_ADDR)      // The address of device in Modbus network
@@ -22,14 +24,14 @@
 // Please refer to documentation for selected board and target to configure pins using Kconfig.
 
 // Defines below are used to define register start address for each type of Modbus registers
-#define HOLD_OFFSET(field) ((uint16_t)(offsetof(holding_reg_params_t, field) >> 1))
-#define INPUT_OFFSET(field) ((uint16_t)(offsetof(input_reg_params_t, field) >> 1))
+//#define HOLD_OFFSET(field) ((uint16_t)(offsetof(holding_reg_params_t, field) >> 1))
+//#define INPUT_OFFSET(field) ((uint16_t)(offsetof(input_reg_params_t, field) >> 1))
 #define MB_REG_DISCRETE_INPUT_START         (0x0000)
 #define MB_REG_COILS_START                  (0x0000)
 #define MB_REG_INPUT_START_AREA0            (INPUT_OFFSET(input_data0)) // register offset input area 0
-#define MB_REG_INPUT_START_AREA1            (INPUT_OFFSET(input_data4)) // register offset input area 1
+//#define MB_REG_INPUT_START_AREA1            (INPUT_OFFSET(input_data4)) // register offset input area 1
 #define MB_REG_HOLDING_START_AREA0          (HOLD_OFFSET(holding_data0))
-#define MB_REG_HOLDING_START_AREA1          (HOLD_OFFSET(holding_data4))
+//#define MB_REG_HOLDING_START_AREA1          (HOLD_OFFSET(holding_data4))
 
 #define MB_PAR_INFO_GET_TOUT                (10) // Timeout for get parameter info
 #define MB_CHAN_DATA_MAX_VAL                (6)
@@ -46,6 +48,11 @@ static const char *TAG = "SLAVE_TEST";
 
 static portMUX_TYPE param_lock = portMUX_INITIALIZER_UNLOCKED;
 
+// Global Modbus register storage instances
+holding_reg_params_t  holding_reg_params  = {0};
+input_reg_params_t    input_reg_params    = {0};
+coil_reg_params_t     coil_reg_params     = {0};
+discrete_reg_params_t discrete_reg_params = {0};
 // Set register values into known state
 static void setup_reg_data(void)
 {
@@ -59,16 +66,19 @@ static void setup_reg_data(void)
     discrete_reg_params.discrete_input6 = 1;
     discrete_reg_params.discrete_input7 = 0;
 
-    holding_reg_params.holding_data0 = 1.34;
-    holding_reg_params.holding_data1 = 2.56;
-    holding_reg_params.holding_data2 = 3.78;
-    holding_reg_params.holding_data3 = 4.90;
+    holding_reg_params.holding_data0 = 1.0f;
+    holding_reg_params.holding_data1 = 1.1f;
+    holding_reg_params.holding_data2 = 1.2f;
+    holding_reg_params.holding_data3 = 1.3f;
+    holding_reg_params.holding_data4 = 1.4f;
+    holding_reg_params.holding_data5 = 1.5f;
+    holding_reg_params.holding_data6 = 1.6f;
+    holding_reg_params.holding_data7 = 1.7f;
 
-    holding_reg_params.holding_data4 = 5.67;
-    holding_reg_params.holding_data5 = 6.78;
-    holding_reg_params.holding_data6 = 7.79;
-    holding_reg_params.holding_data7 = 8.80;
-
+    // Initialize the extended array (indices 8..1200) with a loop
+    for (int i = 0; i < 1193; i++) {
+        holding_reg_params.holding_data_ext[i] = (float)(i + 8) * 0.1f + 1.0f;
+    }
     coil_reg_params.coils_port0 = 0x55;
     coil_reg_params.coils_port1 = 0xAA;
 
@@ -117,43 +127,34 @@ void app_main(void)
     // When external master trying to access the register in the area that is not initialized
     // by mbc_slave_set_descriptor() API call then Modbus stack
     // will send exception response for this register area.
-    reg_area.type = MB_PARAM_HOLDING; // Set type of register area
-    reg_area.start_offset = MB_REG_HOLDING_START_AREA0; // Offset of register area in Modbus protocol
-    reg_area.address = (void*)&holding_reg_params.holding_data0; // Set pointer to storage instance
-    // Set the size of register storage instance = 150 holding registers
-    reg_area.size = (size_t)(HOLD_OFFSET(holding_data4) - HOLD_OFFSET(test_regs));
-    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
-    reg_area.type = MB_PARAM_HOLDING; // Set type of register area
-    reg_area.start_offset = MB_REG_HOLDING_START_AREA1; // Offset of register area in Modbus protocol
-    reg_area.address = (void*)&holding_reg_params.holding_data4; // Set pointer to storage instance
-    reg_area.size = sizeof(float) << 2; // Set the size of register storage instance
-    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+    // Area 0 — covers holding_data0 through holding_data_ext
+    // Holding registers — single area, all 1208 floats
+reg_area.type = MB_PARAM_HOLDING;
+reg_area.start_offset = 0x0000;
+reg_area.address = (void*)&holding_reg_params;
+reg_area.size = sizeof(holding_reg_params_t) - sizeof(holding_reg_params.test_regs);
+ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-    // Initialization of Input Registers area
-    reg_area.type = MB_PARAM_INPUT;
-    reg_area.start_offset = MB_REG_INPUT_START_AREA0;
-    reg_area.address = (void*)&input_reg_params.input_data0;
-    reg_area.size = sizeof(float) << 2;
-    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
-    reg_area.type = MB_PARAM_INPUT;
-    reg_area.start_offset = MB_REG_INPUT_START_AREA1;
-    reg_area.address = (void*)&input_reg_params.input_data4;
-    reg_area.size = sizeof(float) << 2;
-    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+// Input registers — single area, 8 floats
+reg_area.type = MB_PARAM_INPUT;
+reg_area.start_offset = 0x0000;
+reg_area.address = (void*)&input_reg_params;
+reg_area.size = sizeof(input_reg_params_t);
+ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-    // Initialization of Coils register area
-    reg_area.type = MB_PARAM_COIL;
-    reg_area.start_offset = MB_REG_COILS_START;
-    reg_area.address = (void*)&coil_reg_params;
-    reg_area.size = sizeof(coil_reg_params);
-    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+// Coils
+reg_area.type = MB_PARAM_COIL;
+reg_area.start_offset = 0x0000;
+reg_area.address = (void*)&coil_reg_params;
+reg_area.size = sizeof(coil_reg_params);
+ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-    // Initialization of Discrete Inputs register area
-    reg_area.type = MB_PARAM_DISCRETE;
-    reg_area.start_offset = MB_REG_DISCRETE_INPUT_START;
-    reg_area.address = (void*)&discrete_reg_params;
-    reg_area.size = sizeof(discrete_reg_params);
-    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+// Discrete inputs
+reg_area.type = MB_PARAM_DISCRETE;
+reg_area.start_offset = 0x0000;
+reg_area.address = (void*)&discrete_reg_params;
+reg_area.size = sizeof(discrete_reg_params);
+ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
     setup_reg_data(); // Set values into known state
 
