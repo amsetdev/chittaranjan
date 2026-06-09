@@ -198,7 +198,7 @@ class MainConfigTab(QWidget):
 
         grid.addWidget(QLabel("Coils:"), 0, 0)
         self.num_coils_input = QSpinBox()
-        self.num_coils_input.setRange(0, 1000)
+        self.num_coils_input.setRange(0, 1500)
         grid.addWidget(self.num_coils_input, 0, 1)
         grid.addWidget(QLabel("Alerts:"), 0, 2)
         self.num_alerts_input = QSpinBox()
@@ -215,32 +215,32 @@ class MainConfigTab(QWidget):
 
         grid.addWidget(QLabel("Ints:"), 2, 0)
         self.num_holding_ints = QSpinBox()
-        self.num_holding_ints.setRange(0, 1000)
+        self.num_holding_ints.setRange(0, 1500)
         grid.addWidget(self.num_holding_ints, 2, 1)
 
         grid.addWidget(QLabel("Floats:"), 3, 0)
         self.num_holding_floats = QSpinBox()
-        self.num_holding_floats.setRange(0, 100)
+        self.num_holding_floats.setRange(0, 1500)
         grid.addWidget(self.num_holding_floats, 3, 1)
 
         grid.addWidget(QLabel("DblInt:"), 4, 0)
         self.num_holding_double_ints = QSpinBox()
-        self.num_holding_double_ints.setRange(0, 1000)
+        self.num_holding_double_ints.setRange(0, 1500)
         grid.addWidget(self.num_holding_double_ints, 4, 1)
 
         grid.addWidget(QLabel("Ints:"), 2, 2)
         self.num_input_ints = QSpinBox()
-        self.num_input_ints.setRange(0, 100)
+        self.num_input_ints.setRange(0, 1500)
         grid.addWidget(self.num_input_ints, 2, 3)
 
         grid.addWidget(QLabel("Floats:"), 3, 2)
         self.num_input_floats = QSpinBox()
-        self.num_input_floats.setRange(0, 100)
+        self.num_input_floats.setRange(0, 1500)
         grid.addWidget(self.num_input_floats, 3, 3)
 
         grid.addWidget(QLabel("DblInt:"), 4, 2)
         self.num_input_double_ints = QSpinBox()
-        self.num_input_double_ints.setRange(0, 100)
+        self.num_input_double_ints.setRange(0, 1500)
         grid.addWidget(self.num_input_double_ints, 4, 3)
 
         grid.setColumnStretch(0, 0)
