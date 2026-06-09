@@ -10,6 +10,9 @@
 // holding_data_ext[1193] covers registers 8..1200.
 // test_regs is kept at the end for HOLD_OFFSET size calculations.
 
+
+void slave_task(void *pvParameters);
+
 #pragma pack(push, 1)
 typedef struct {
     float    holding_data0;

@@ -7,6 +7,7 @@
 #include "nvs_flash.h"
 #include "esp_event.h"
 #include "esp_netif.h"
+#include "nvs_sec_provider.h"
 
 
 #include "freertos/FreeRTOS.h"
@@ -16,11 +17,12 @@
 #include "esp_log.h"
 #include "mqtt_client.h"
 #include "esp_tls.h"
-#include "esp_ota_ops.h"
+//#include "esp_ota_ops.h"
 #include <sys/param.h>
 
 #include "mqtt.h"
 #include "wifi.h"
+#include "slave.h"
 
 static const char *TAG = "main";
 
@@ -48,9 +50,11 @@ void app_main(void)
     ESP_LOGI(TAG, "ESP_WIFI_MODE_STA");
 
 
-    // erase_nvs_flash();
-    wifi_init();
+   //ESP_ERROR_CHECK(nvs_flash_erase());
+       wifi_init();
+       xTaskCreate(slave_task, "slave_task", 4096, NULL, 5, NULL);
+   
 
     // mqtt_app_start();
-    // uart_init();
+    
 }

@@ -97,7 +97,7 @@ static void setup_reg_data(void)
 // See deviceparams.h file for more information about assigned Modbus parameters.
 // These parameters can be accessed from main application and also can be changed
 // by external Modbus master host.
-void app_main(void)
+void slave_task(void *pvParameters)
 {
     mb_param_info_t reg_info; // keeps the Modbus registers access information
     mb_communication_info_t comm_info; // Modbus communication parameters

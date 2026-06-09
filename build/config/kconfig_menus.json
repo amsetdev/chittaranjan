@@ -19156,6 +19156,54 @@
             {
                 "children": [
                     {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "SECURE_FLASH_ENC_ENABLED && <choice NVS_SEC_KEY_PROTECTION_SCHEME>",
+                                "help": "Protect the NVS Encryption Keys using Flash Encryption\nRequires a separate 'nvs_keys' partition (which will be encrypted by flash encryption)\nfor storing the NVS encryption keys",
+                                "id": "NVS_SEC_KEY_PROTECT_USING_FLASH_ENC",
+                                "name": "NVS_SEC_KEY_PROTECT_USING_FLASH_ENC",
+                                "range": null,
+                                "title": "Using Flash Encryption",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "SOC_HMAC_SUPPORTED && <choice NVS_SEC_KEY_PROTECTION_SCHEME>",
+                                "help": "Derive and protect the NVS Encryption Keys using the HMAC peripheral\nRequires the specified eFuse block (NVS_SEC_HMAC_EFUSE_KEY_ID or the v2 API argument)\nto be empty or pre-written with a key with the purpose ESP_EFUSE_KEY_PURPOSE_HMAC_UP",
+                                "id": "NVS_SEC_KEY_PROTECT_USING_HMAC",
+                                "name": "NVS_SEC_KEY_PROTECT_USING_HMAC",
+                                "range": null,
+                                "title": "Using HMAC peripheral",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": "NVS_ENCRYPTION",
+                        "help": "This choice defines the default NVS encryption keys protection scheme;\nwhich will be used for the default NVS partition.\nUsers can use the corresponding scheme registration APIs to register other\nschemes for the default as well as other NVS partitions.",
+                        "id": "component-config-nvs-security-provider-nvs-encryption-key-protection-scheme",
+                        "name": "NVS_SEC_KEY_PROTECTION_SCHEME",
+                        "title": "NVS Encryption: Key Protection Scheme",
+                        "type": "choice"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "NVS_SEC_KEY_PROTECT_USING_HMAC",
+                        "help": "eFuse block key ID storing the HMAC key for deriving the NVS encryption keys\n\nNote: The eFuse block key ID required by the HMAC scheme\n(CONFIG_NVS_SEC_KEY_PROTECT_USING_HMAC) is set using this config when the default\nNVS partition is initialized with nvs_flash_init(). The eFuse block key ID can\nalso be set at runtime by passing the appropriate value to the NVS security scheme\nregistration APIs.",
+                        "id": "NVS_SEC_HMAC_EFUSE_KEY_ID",
+                        "name": "NVS_SEC_HMAC_EFUSE_KEY_ID",
+                        "range": null,
+                        "title": "eFuse key ID storing the HMAC key",
+                        "type": "int"
+                    }
+                ],
+                "depends_on": null,
+                "id": "component-config-nvs-security-provider",
+                "title": "NVS Security Provider",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
                         "children": [],
                         "depends_on": null,
                         "help": "Priority used to create new tasks with default pthread parameters.",
