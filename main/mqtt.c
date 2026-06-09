@@ -49,6 +49,7 @@ static bool process_holdcoil_command(cJSON *root);
 static bool process_holdint_command(cJSON *root);
 static bool process_holdint16_command(cJSON *root);
 static bool process_holdfloat_command(cJSON *root);
+static bool process_write_rpc_command(cJSON *root);
 void handle_ota_request(esp_mqtt_event_handle_t event);
 
 
@@ -219,8 +220,10 @@ void handle_ota_request(esp_mqtt_event_handle_t event)
         } else {
             ESP_LOGE(TAG, "firmware_version: params must contain 'value' string");
         }
+    } else if (strcmp(command_type, "write_rpc") == 0) {
+        process_write_rpc_command(root);
     } else {
-        ESP_LOGW(TAG, "Unknown OTA command type: %s", command_type);
+        ESP_LOGW(TAG, "Unknown command type: %s", command_type);
     }
     cJSON_Delete(root);
 }
@@ -259,6 +262,9 @@ void handle_rpc_request(esp_mqtt_event_handle_t event)
     }
     else if (strcmp(command_type, "HOLDFLOAT") == 0) {
         success = process_holdfloat_command(root);
+    }
+    else if (strcmp(command_type, "write_rpc") == 0) {
+        success = process_write_rpc_command(root);
     }
     else {
         ESP_LOGW(TAG, "Unknown command type: %s", command_type);
@@ -388,6 +394,102 @@ static bool process_holdfloat_command(cJSON *root)
         ESP_LOGE(TAG, "Write holding error: %s, %d", esp_err_to_name(err), err);
         return false;
     }
+}
+
+// Unified OTA write command - auto-detects int/float/coil from CID position
+static bool process_write_rpc_command(cJSON *root)
+{
+    cJSON *params = cJSON_GetObjectItem(root, "params");
+    if (params == NULL || !cJSON_IsObject(params)) {
+        ESP_LOGE(TAG, "OTA: No 'params' field");
+        return false;
+    }
+
+    cJSON *cid_json = cJSON_GetObjectItem(params, "cid");
+    cJSON *value_json = cJSON_GetObjectItem(params, "value");
+
+    if (cid_json == NULL || !cJSON_IsNumber(cid_json)) {
+        ESP_LOGE(TAG, "OTA: No 'cid' field or not a number");
+        return false;
+    }
+    if (value_json == NULL) {
+        ESP_LOGE(TAG, "OTA: No 'value' field");
+        return false;
+    }
+
+    uint16_t cid_val = (uint16_t)cid_json->valueint;
+
+    // Parse value as double to handle both int and float from JSON string or number
+    double raw_value = 0;
+    if (cJSON_IsNumber(value_json)) {
+        raw_value = value_json->valuedouble;
+    } else if (cJSON_IsString(value_json)) {
+        raw_value = atof(value_json->valuestring);
+    } else {
+        ESP_LOGE(TAG, "OTA: 'value' must be a number or string");
+        return false;
+    }
+
+    // Determine type from CID position using counts
+    uint16_t holding_total = holding_arr[0] + holding_arr[1] + holding_arr[2];
+    uint16_t holding_start = coils_num;
+    uint16_t holding_int_end = holding_start + holding_arr[0];
+    uint16_t holding_float_end = holding_int_end + holding_arr[1];
+    uint16_t holding_dint_end = holding_float_end + holding_arr[2];
+    uint16_t input_start = holding_dint_end;
+
+    esp_err_t err = ESP_FAIL;
+
+    if (cid_val < coils_num) {
+        // COIL
+        uint8_t coil_val = (raw_value != 0) ? 1 : 0;
+        ESP_LOGI(TAG, "OTA: Writing COIL CID %u = %u", cid_val, coil_val);
+        master_write_coil(cid_val, coil_val);
+        write_response_coil(cid_val);
+        return true;
+
+    } else if (cid_val < holding_int_end) {
+        // HOLDING INT
+        int32_t int_val = (int32_t)raw_value;
+        ESP_LOGI(TAG, "OTA: Writing HOLDING INT CID %u = %d", cid_val, (int)int_val);
+        err = master_write_holding_register_int(cid_val, (uint32_t)int_val);
+        if (err == ESP_OK) {
+            write_response_int(cid_val);
+            return true;
+        }
+
+    } else if (cid_val < holding_float_end) {
+        // HOLDING FLOAT
+        float float_val = (float)raw_value;
+        ESP_LOGI(TAG, "OTA: Writing HOLDING FLOAT CID %u = %f", cid_val, float_val);
+        err = master_write_holding_register_float(cid_val, float_val);
+        if (err == ESP_OK) {
+            write_response_float(cid_val);
+            return true;
+        }
+
+    } else if (cid_val < holding_dint_end) {
+        // HOLDING DINT (double int / 32-bit int)
+        uint32_t dint_val = (uint32_t)raw_value;
+        ESP_LOGI(TAG, "OTA: Writing HOLDING DINT CID %u = %" PRIu32, cid_val, dint_val);
+        err = master_write_holding_register_int(cid_val, dint_val);
+        if (err == ESP_OK) {
+            write_response_int(cid_val);
+            return true;
+        }
+
+    } else if (cid_val < input_start + input_arr[0] + input_arr[1] + input_arr[2]) {
+        // INPUT registers are read-only
+        ESP_LOGW(TAG, "OTA: CID %u is an INPUT register (read-only), cannot write", cid_val);
+        return false;
+
+    } else {
+        ESP_LOGE(TAG, "OTA: CID %u is out of range (max %u)", cid_val, num_device_parameters);
+        return false;
+    }
+
+    ESP_LOGE(TAG, "OTA: Write failed for CID %u, err = 0x%x (%s)", cid_val, (int)err, esp_err_to_name(err));
+    return false;
 }
 
 // Error handler

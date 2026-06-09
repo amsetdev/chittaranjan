@@ -43,4 +43,7 @@ extern size_t combined_len;
 extern mb_parameter_descriptor_t *device_parameters;
 extern uint16_t num_device_parameters;
 extern uint8_t alert_count;
+extern uint8_t coils_num;
+extern uint8_t holding_arr[3];
+extern uint8_t input_arr[3];
 #endif // UART_H

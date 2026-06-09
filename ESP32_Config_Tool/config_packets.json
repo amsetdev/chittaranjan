@@ -3,8 +3,8 @@
   "coils": 0,
   "alerts": 0,
   "holdings": {
-    "ints": 8,
-    "floats": 11,
+    "ints": 4,
+    "floats": 15,
     "double_ints": 0
   },
   "inputs": {
@@ -18,36 +18,20 @@
   },
   "data": [
     {
-      "Label": "TSS_Offset",
-      "Address": 304
-    },
-    {
-      "Label": "TDS_Offset",
-      "Address": 300
-    },
-    {
-      "Label": "PH_Offset",
-      "Address": 302
-    },
-    {
-      "Label": "COD_Offset",
-      "Address": 306
-    },
-    {
-      "Label": "BOD_Offset",
-      "Address": 308
+      "Label": "PH_Output",
+      "Address": 154
     },
     {
       "Label": "PH_LOW",
       "Address": 227
     },
     {
-      "Label": "PH_HIGH",
-      "Address": 228
+      "Label": "PH_Offset",
+      "Address": 302
     },
     {
-      "Label": "PH_Output",
-      "Address": 154
+      "Label": "PH_HIGH",
+      "Address": 228
     },
     {
       "Label": "TSS_Output",
@@ -82,6 +66,10 @@
       "Address": 214
     },
     {
+      "Label": "Out_Total",
+      "Address": 215
+    },
+    {
       "Label": "TSS_LOW",
       "Address": 216
     },
@@ -90,8 +78,20 @@
       "Address": 218
     },
     {
-      "Label": "Out_Total",
-      "Address": 215
+      "Label": "TDS_Offset",
+      "Address": 300
+    },
+    {
+      "Label": "TSS_Offset",
+      "Address": 304
+    },
+    {
+      "Label": "COD_Offset",
+      "Address": 306
+    },
+    {
+      "Label": "BOD_Offset",
+      "Address": 308
     }
   ]
 }
