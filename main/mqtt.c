@@ -522,7 +522,7 @@ void mqtt_app_start(void) {
             .verification.certificate = (const char *)ca_cert_pem_start,
         },
         .credentials = {
-            .client_id = "Device_003",
+            .client_id = "Device_002",
             .authentication = {
                 .certificate = (const char *)client_cert_pem_start,
                 .key = (const char *)private_key_pem_start,
@@ -619,6 +619,13 @@ void publish_data(void *pvParameters)
             modbus_call(ts);
 
             last_sent_minute = timeinfo.tm_min;
+            ESP_LOGI(TAG,
+                    "Free heap: %lu",
+                    esp_get_free_heap_size());
+
+            ESP_LOGI(TAG,
+                    "Largest block: %lu",
+                    heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
         }
 
         vTaskDelay(pdMS_TO_TICKS(500));

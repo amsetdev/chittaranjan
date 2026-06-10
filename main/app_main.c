@@ -64,9 +64,7 @@ void app_main(void)
     // ESP_ERROR_CHECK(nvs_flash_erase());
 
     parameters_init();
-    // wifi_init();
-    // setClock();                // Commented out to save memory, as we are using RTC for timekeeping
-    init_webhook();
+    // init_webhook();
     
     ESP_LOGI(TAG, "[APP] Memory cleanup task started");
     esp_log_level_set("heap_task_tracking", ESP_LOG_NONE);
