@@ -1,40 +1,21 @@
-/*
- * SPDX-FileCopyrightText: 2016-2023 Espressif Systems (Shanghai) CO LTD
- *
- * SPDX-License-Identifier: Apache-2.0
- */
-
-// FreeModbus Slave Example ESP32
-
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 #include "esp_err.h"
-#include "mbcontroller.h"       // for mbcontroller defines and api
-//#include "modbus_params.h"      // for modbus parameters structures
-#include "esp_log.h"            // for log_write
+#include "mbcontroller.h"
+#include "esp_log.h"
 #include "sdkconfig.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "wifi.h"
 #include "slave.h"
+#include "mqtt.h"
 
-#define MB_PORT_NUM     (CONFIG_MB_UART_PORT_NUM)   // Number of UART port used for Modbus connection
-#define MB_SLAVE_ADDR   (CONFIG_MB_SLAVE_ADDR)      // The address of device in Modbus network
-#define MB_DEV_SPEED    (CONFIG_MB_UART_BAUD_RATE)  // The communication speed of the UART
+#define MB_PORT_NUM     (CONFIG_MB_UART_PORT_NUM)
+#define MB_SLAVE_ADDR   (CONFIG_MB_SLAVE_ADDR)
+#define MB_DEV_SPEED    (CONFIG_MB_UART_BAUD_RATE)
 
-// Note: Some pins on target chip cannot be assigned for UART communication.
-// Please refer to documentation for selected board and target to configure pins using Kconfig.
-
-// Defines below are used to define register start address for each type of Modbus registers
-//#define HOLD_OFFSET(field) ((uint16_t)(offsetof(holding_reg_params_t, field) >> 1))
-//#define INPUT_OFFSET(field) ((uint16_t)(offsetof(input_reg_params_t, field) >> 1))
-#define MB_REG_DISCRETE_INPUT_START         (0x0000)
-#define MB_REG_COILS_START                  (0x0000)
-#define MB_REG_INPUT_START_AREA0            (INPUT_OFFSET(input_data0)) // register offset input area 0
-//#define MB_REG_INPUT_START_AREA1            (INPUT_OFFSET(input_data4)) // register offset input area 1
-#define MB_REG_HOLDING_START_AREA0          (HOLD_OFFSET(holding_data0))
-//#define MB_REG_HOLDING_START_AREA1          (HOLD_OFFSET(holding_data4))
-
-#define MB_PAR_INFO_GET_TOUT                (10) // Timeout for get parameter info
-#define MB_CHAN_DATA_MAX_VAL                (6)
+#define MB_PAR_INFO_GET_TOUT                (10)
 #define MB_CHAN_DATA_OFFSET                 (0.2f)
 #define MB_READ_MASK                        (MB_EVENT_INPUT_REG_RD \
                                                 | MB_EVENT_HOLDING_REG_RD \
@@ -45,18 +26,15 @@
 #define MB_READ_WRITE_MASK                  (MB_READ_MASK | MB_WRITE_MASK)
 
 static const char *TAG = "SLAVE_TEST";
-
 static portMUX_TYPE param_lock = portMUX_INITIALIZER_UNLOCKED;
 
-// Global Modbus register storage instances
 holding_reg_params_t  holding_reg_params  = {0};
 input_reg_params_t    input_reg_params    = {0};
 coil_reg_params_t     coil_reg_params     = {0};
 discrete_reg_params_t discrete_reg_params = {0};
-// Set register values into known state
+
 static void setup_reg_data(void)
 {
-    // Define initial state of parameters
     discrete_reg_params.discrete_input0 = 1;
     discrete_reg_params.discrete_input1 = 0;
     discrete_reg_params.discrete_input2 = 1;
@@ -75,41 +53,61 @@ static void setup_reg_data(void)
     holding_reg_params.holding_data6 = 1.6f;
     holding_reg_params.holding_data7 = 1.7f;
 
-    // Initialize the extended array (indices 8..1200) with a loop
     for (int i = 0; i < 1193; i++) {
         holding_reg_params.holding_data_ext[i] = (float)(i + 8) * 0.1f + 1.0f;
     }
+
     coil_reg_params.coils_port0 = 0x55;
     coil_reg_params.coils_port1 = 0xAA;
 
-    input_reg_params.input_data0 = 1.12;
-    input_reg_params.input_data1 = 2.34;
-    input_reg_params.input_data2 = 3.56;
-    input_reg_params.input_data3 = 4.78;
-
-    input_reg_params.input_data4 = 1.12;
-    input_reg_params.input_data5 = 2.34;
-    input_reg_params.input_data6 = 3.56;
-    input_reg_params.input_data7 = 4.78;
+    input_reg_params.input_data0 = 1.12f;
+    input_reg_params.input_data1 = 2.34f;
+    input_reg_params.input_data2 = 3.56f;
+    input_reg_params.input_data3 = 4.78f;
+    input_reg_params.input_data4 = 1.12f;
+    input_reg_params.input_data5 = 2.34f;
+    input_reg_params.input_data6 = 3.56f;
+    input_reg_params.input_data7 = 4.78f;
 }
 
-// An example application of Modbus slave. It is based on freemodbus stack.
-// See deviceparams.h file for more information about assigned Modbus parameters.
-// These parameters can be accessed from main application and also can be changed
-// by external Modbus master host.
+// Called by mqtt.c whenever data arrives on subscribed topic /gwtest2
+void mqtt_data_received(const char *topic, int topic_len,
+                        const char *data,  int data_len)
+{
+    char topic_str[64] = {0};
+    char data_str[256] = {0};
+
+    snprintf(topic_str, sizeof(topic_str), "%.*s", topic_len, topic);
+    snprintf(data_str,  sizeof(data_str),  "%.*s", data_len,  data);
+
+    ESP_LOGI(TAG, "MQTT RX — Topic: %s", topic_str);
+    ESP_LOGI(TAG, "MQTT RX — Data:  %s", data_str);
+
+    // ── Act on received commands ──────────────────────────────────────
+    // Example: send {"cmd":"reset"} from MQTTX to /gwtest2
+    if (strstr(data_str, "reset")) {
+        ESP_LOGW(TAG, "Reset command received — restarting...");
+        esp_restart();
+    }
+
+    // Example: send {"cmd":"status"} to log current holding_data0
+    if (strstr(data_str, "status")) {
+        ESP_LOGI(TAG, "holding_data0 = %.4f", holding_reg_params.holding_data0);
+    }
+    // ─────────────────────────────────────────────────────────────────
+}
+
 void slave_task(void *pvParameters)
 {
-    mb_param_info_t reg_info; // keeps the Modbus registers access information
-    mb_communication_info_t comm_info; // Modbus communication parameters
-    mb_register_area_descriptor_t reg_area; // Modbus register area descriptor structure
+    mb_param_info_t reg_info;
+    mb_communication_info_t comm_info;
+    mb_register_area_descriptor_t reg_area;
 
-    // Set UART log level
     esp_log_level_set(TAG, ESP_LOG_INFO);
     void* mbc_slave_handler = NULL;
 
-    ESP_ERROR_CHECK(mbc_slave_init(MB_PORT_SERIAL_SLAVE, &mbc_slave_handler)); // Initialization of Modbus controller
+    ESP_ERROR_CHECK(mbc_slave_init(MB_PORT_SERIAL_SLAVE, &mbc_slave_handler));
 
-    // Setup communication mode and start stack
 #if CONFIG_MB_COMM_MODE_ASCII
     comm_info.mode = MB_MODE_ASCII;
 #elif CONFIG_MB_COMM_MODE_RTU
@@ -121,110 +119,76 @@ void slave_task(void *pvParameters)
     comm_info.parity = MB_PARITY_NONE;
     ESP_ERROR_CHECK(mbc_slave_setup((void*)&comm_info));
 
-    // The code below initializes Modbus register area descriptors
-    // for Modbus Holding Registers, Input Registers, Coils and Discrete Inputs
-    // Initialization should be done for each supported Modbus register area according to register map.
-    // When external master trying to access the register in the area that is not initialized
-    // by mbc_slave_set_descriptor() API call then Modbus stack
-    // will send exception response for this register area.
-    // Area 0 — covers holding_data0 through holding_data_ext
-    // Holding registers — single area, all 1208 floats
-reg_area.type = MB_PARAM_HOLDING;
-reg_area.start_offset = 0x0000;
-reg_area.address = (void*)&holding_reg_params;
-reg_area.size = sizeof(holding_reg_params_t) - sizeof(holding_reg_params.test_regs);
-ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+    reg_area.type = MB_PARAM_HOLDING;
+    reg_area.start_offset = 0x0000;
+    reg_area.address = (void*)&holding_reg_params;
+    reg_area.size = sizeof(holding_reg_params_t) - sizeof(holding_reg_params.test_regs);
+    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-// Input registers — single area, 8 floats
-reg_area.type = MB_PARAM_INPUT;
-reg_area.start_offset = 0x0000;
-reg_area.address = (void*)&input_reg_params;
-reg_area.size = sizeof(input_reg_params_t);
-ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+    reg_area.type = MB_PARAM_INPUT;
+    reg_area.start_offset = 0x0000;
+    reg_area.address = (void*)&input_reg_params;
+    reg_area.size = sizeof(input_reg_params_t);
+    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-// Coils
-reg_area.type = MB_PARAM_COIL;
-reg_area.start_offset = 0x0000;
-reg_area.address = (void*)&coil_reg_params;
-reg_area.size = sizeof(coil_reg_params);
-ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+    reg_area.type = MB_PARAM_COIL;
+    reg_area.start_offset = 0x0000;
+    reg_area.address = (void*)&coil_reg_params;
+    reg_area.size = sizeof(coil_reg_params);
+    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-// Discrete inputs
-reg_area.type = MB_PARAM_DISCRETE;
-reg_area.start_offset = 0x0000;
-reg_area.address = (void*)&discrete_reg_params;
-reg_area.size = sizeof(discrete_reg_params);
-ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
+    reg_area.type = MB_PARAM_DISCRETE;
+    reg_area.start_offset = 0x0000;
+    reg_area.address = (void*)&discrete_reg_params;
+    reg_area.size = sizeof(discrete_reg_params);
+    ESP_ERROR_CHECK(mbc_slave_set_descriptor(reg_area));
 
-    setup_reg_data(); // Set values into known state
+    setup_reg_data();
 
-    // Starts of modbus controller and stack
     ESP_ERROR_CHECK(mbc_slave_start());
 
-    // Set UART pin numbers
     ESP_ERROR_CHECK(uart_set_pin(MB_PORT_NUM, CONFIG_MB_UART_TXD,
                             CONFIG_MB_UART_RXD, CONFIG_MB_UART_RTS,
                             UART_PIN_NO_CHANGE));
-
-    // Set UART driver mode to Half Duplex
     ESP_ERROR_CHECK(uart_set_mode(MB_PORT_NUM, UART_MODE_RS485_HALF_DUPLEX));
 
     ESP_LOGI(TAG, "Modbus slave stack initialized.");
     ESP_LOGI(TAG, "Start modbus test...");
 
-    // The cycle below will be terminated when parameter holdingRegParams.dataChan0
-    // incremented each access cycle reaches the CHAN_DATA_MAX_VAL value.
-    for(;holding_reg_params.holding_data0 < MB_CHAN_DATA_MAX_VAL;) {
-        // Check for read/write events of Modbus master for certain events
+    while (1) {
         (void)mbc_slave_check_event(MB_READ_WRITE_MASK);
         ESP_ERROR_CHECK_WITHOUT_ABORT(mbc_slave_get_param_info(&reg_info, MB_PAR_INFO_GET_TOUT));
         const char* rw_str = (reg_info.type & MB_READ_MASK) ? "READ" : "WRITE";
-        // Filter events and process them accordingly
-        if(reg_info.type & (MB_EVENT_HOLDING_REG_WR | MB_EVENT_HOLDING_REG_RD)) {
-            // Get parameter information from parameter queue
+
+        if (reg_info.type & (MB_EVENT_HOLDING_REG_WR | MB_EVENT_HOLDING_REG_RD)) {
             ESP_LOGI(TAG, "HOLDING %s (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
-                            rw_str,
-                            reg_info.time_stamp,
-                            (unsigned)reg_info.mb_offset,
-                            (unsigned)reg_info.type,
-                            (uint32_t)reg_info.address,
-                            (unsigned)reg_info.size);
-            if (reg_info.address == (uint8_t*)&holding_reg_params.holding_data0)
-            {
+                            rw_str, reg_info.time_stamp,
+                            (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,
+                            (uint32_t)reg_info.address, (unsigned)reg_info.size);
+
+            if (reg_info.address == (uint8_t*)&holding_reg_params.holding_data0) {
                 portENTER_CRITICAL(&param_lock);
                 holding_reg_params.holding_data0 += MB_CHAN_DATA_OFFSET;
-                if (holding_reg_params.holding_data0 >= (MB_CHAN_DATA_MAX_VAL - MB_CHAN_DATA_OFFSET)) {
-                    coil_reg_params.coils_port1 = 0xFF;
-                }
                 portEXIT_CRITICAL(&param_lock);
             }
         } else if (reg_info.type & MB_EVENT_INPUT_REG_RD) {
             ESP_LOGI(TAG, "INPUT READ (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
-                            reg_info.time_stamp,
-                            (unsigned)reg_info.mb_offset,
-                            (unsigned)reg_info.type,
-                            (uint32_t)reg_info.address,
+                            reg_info.time_stamp, (unsigned)reg_info.mb_offset,
+                            (unsigned)reg_info.type, (uint32_t)reg_info.address,
                             (unsigned)reg_info.size);
         } else if (reg_info.type & MB_EVENT_DISCRETE_RD) {
             ESP_LOGI(TAG, "DISCRETE READ (%" PRIu32 " us): ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
-                            reg_info.time_stamp,
-                            (unsigned)reg_info.mb_offset,
-                            (unsigned)reg_info.type,
-                            (uint32_t)reg_info.address,
+                            reg_info.time_stamp, (unsigned)reg_info.mb_offset,
+                            (unsigned)reg_info.type, (uint32_t)reg_info.address,
                             (unsigned)reg_info.size);
         } else if (reg_info.type & (MB_EVENT_COILS_RD | MB_EVENT_COILS_WR)) {
             ESP_LOGI(TAG, "COILS %s (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
-                            rw_str,
-                            reg_info.time_stamp,
-                            (unsigned)reg_info.mb_offset,
-                            (unsigned)reg_info.type,
-                            (uint32_t)reg_info.address,
-                            (unsigned)reg_info.size);
-            if (coil_reg_params.coils_port1 == 0xFF) break;
+                            rw_str, reg_info.time_stamp,
+                            (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,
+                            (uint32_t)reg_info.address, (unsigned)reg_info.size);
         }
     }
-    // Destroy of Modbus controller on alarm
-    ESP_LOGI(TAG,"Modbus controller destroyed.");
-    vTaskDelay(100);
+
+    // Never reached
     ESP_ERROR_CHECK(mbc_slave_destroy());
 }

@@ -1,19 +1,28 @@
+
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "freertos/event_groups.h"
+#include "esp_mac.h"
 #include "esp_wifi.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
-#include "esp_netif.h"
+#include "esp_http_server.h"
+#include "esp_netif_types.h"
+#include "lwip/err.h"
+#include "lwip/sys.h"
+#include "esp_system.h"
 #include "mdns.h"
-#include "nvs.h"
+
+
 #include "mqtt.h"
-#include "wifi.h"
-#define EXAMPLE_ESP_MAXIMUM_RETRY 10
-#define RECONNECT_TASK_PRIORITY 2
-#define RECONNECT_INTERVAL_MS 2000
+//#include "uart.h"
+
+#define EXAMPLE_ESP_WIFI_SSID CONFIG_ESP_WIFI_SSID
+#define EXAMPLE_ESP_WIFI_PASS CONFIG_ESP_WIFI_PASSWORD
+#define EXAMPLE_ESP_WIFI_CHANNEL 1
+#define EXAMPLE_MAX_STA_CONN 4
+#define EXAMPLE_ESP_MAXIMUM_RETRY 7
 
 #if CONFIG_ESP_WPA3_SAE_PWE_HUNT_AND_PECK
 #define ESP_WIFI_SAE_MODE WPA3_SAE_PWE_HUNT_AND_PECK
@@ -25,7 +34,6 @@
 #define ESP_WIFI_SAE_MODE WPA3_SAE_PWE_BOTH
 #define EXAMPLE_H2E_IDENTIFIER CONFIG_ESP_WIFI_PW_ID
 #endif
-
 #if CONFIG_ESP_WIFI_AUTH_OPEN
 #define ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD WIFI_AUTH_OPEN
 #elif CONFIG_ESP_WIFI_AUTH_WEP
@@ -44,300 +52,498 @@
 #define ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD WIFI_AUTH_WAPI_PSK
 #endif
 
-static const char *TAG = "wifi";
+#define WIFI_CONNECTED_BIT BIT0
+#define WIFI_FAIL_BIT BIT1
+
+static const char *TAG = "wifi softAP";
+static const char *TAG_F = "wifi_ap_http";
 static int s_retry_num = 0;
 
-EventGroupHandle_t s_wifi_event_group;
-static bool wifi_connected = false;
-static bool wifi_reconnect_enabled = false;
-static TaskHandle_t wifi_reconnect_task_handle = NULL;
-static bool mdns_initialized = false;
+/* FreeRTOS event group to signal when we are connected*/
+static EventGroupHandle_t s_wifi_event_group;
 
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+// #define CONFIG_HTTPD_MAX_REQ_HDR_LEN 1024n
+unsigned visitor_count = 0; // Static or global variable
 
-void start_mdns_service(void);
-static void wifi_reconnect_task(void *pvParameters);
-static void wifi_event_handler(void *arg, esp_event_base_t event_base,
-                               int32_t event_id, void *event_data);
+// HTML form to collect SSID and password
+const char *form_html = "<!DOCTYPE html>\
+<html>\
+<body>\
+  <h2>Enter WiFi Credentials</h2>\
+  <form action=\"/submit\" method=\"post\">\
+    SSID:<br>\
+    <input type=\"text\" name=\"ssid\"><br>\
+    Password:<br>\
+    <input type=\"password\" name=\"password\"><br><br>\
+    <input type=\"submit\" value=\"Submit\">\
+  </form>\
+</body>\
+</html>";
 
-static void start_wifi_reconnect_task(void)
-{
-    if (wifi_reconnect_task_handle == NULL) {
-        wifi_reconnect_enabled = true;
-        xTaskCreate(wifi_reconnect_task, "wifi_reconnect", 2048, NULL, 
-                   RECONNECT_TASK_PRIORITY, &wifi_reconnect_task_handle);
-        ESP_LOGI(TAG, "WiFi reconnect task created");
-    }
-}
-
-static void stop_wifi_reconnect_task(void)
-{
-    wifi_reconnect_enabled = false;
-    if (wifi_reconnect_task_handle != NULL) {
-        vTaskDelete(wifi_reconnect_task_handle);
-        wifi_reconnect_task_handle = NULL;
-        ESP_LOGI(TAG, "WiFi reconnect task stopped");
-    }
-}
-
-static void wifi_reconnect_task(void *pvParameters)
-{
-    ESP_LOGI(TAG, "WiFi reconnect task started");
-    
-    while (wifi_reconnect_enabled) {
-        if (!wifi_connected) {
-            ESP_LOGI(TAG, "WiFi disconnected. Attempting to reconnect...");
-            esp_wifi_connect();
-        }
-        
-        vTaskDelay(RECONNECT_INTERVAL_MS / portTICK_PERIOD_MS);
-    }
-    
-    ESP_LOGI(TAG, "WiFi reconnect task stopped");
-    vTaskDelete(NULL);
-}
+void start_webserver(void);
 
 static void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data)
 {
-    if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
-        wifi_connected = false;
-        ESP_LOGI(TAG, "WiFi disconnected. Starting reconnection task...");
-        start_wifi_reconnect_task();
+    if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_AP_STACONNECTED)
+    {
+        wifi_event_ap_staconnected_t *event = (wifi_event_ap_staconnected_t *)event_data;
+        ESP_LOGI(TAG, "Station " MACSTR " joined, AID=%d",
+                 MAC2STR(event->mac), event->aid);
+        vTaskDelay(pdMS_TO_TICKS(20000));
     }
-    else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
+    else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_AP_STADISCONNECTED)
+    {
+        wifi_event_ap_stadisconnected_t *event = (wifi_event_ap_stadisconnected_t *)event_data;
+        ESP_LOGI(TAG, "Station " MACSTR " left, AID=%d, reason:%d",
+                 MAC2STR(event->mac), event->aid, event->reason);
+    }
+    else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED)
+    {
+        if (s_retry_num < EXAMPLE_ESP_MAXIMUM_RETRY)
+        {
+            esp_wifi_connect();
+            s_retry_num++;
+            ESP_LOGI("sta....", "retry to connect to the AP");
+            // vTaskDelay(pdMS_TO_TICKS(4000)); // Delay between retries (10 seconds)
+            
+        }
+        else
+        {
+            esp_restart(); // This is the built-in function to restart the ESP32
+            // ESP_LOGI(TAG, "Failed to connect, restarting Wi-Fi");
+            // esp_wifi_disconnect(); // Disconnect before retrying
+            // esp_wifi_connect();    // Attempt to reconnect
+        }
+        ESP_LOGI("sta....", "connect to the AP fail");
+    }
+    else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START)
+    {
         esp_wifi_connect();
-        ESP_LOGI(TAG, "Station started, attempting to connect...");
+
+        ESP_LOGI("sta connection ...", "Station started");
+        start_webserver(); // Ensure the server is started in STA mode as well
     }
-    else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+    else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP)
+    {
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
-        ESP_LOGI(TAG, "Got IP:" IPSTR, IP2STR(&event->ip_info.ip));
+        ESP_LOGI("Tag _ sta ...", "Got IP:" IPSTR, IP2STR(&event->ip_info.ip));
         s_retry_num = 0;
-        wifi_connected = true;
-        
-        stop_wifi_reconnect_task();
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
-        start_mdns_service();
-        mqtt_app_start();
     }
 }
 
-esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, size_t password_len)
+void got_ip_event_handler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
 {
-    nvs_handle_t my_handle;
-    esp_err_t err = nvs_open("wifi_creds", NVS_READONLY, &my_handle);
-
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Error opening NVS handle: %s", esp_err_to_name(err));
-        return err;
-    }
-
-    size_t required_size = ssid_len;
-    err = nvs_get_str(my_handle, "ssid", ssid, &required_size);
-    if (err != ESP_OK) {
-        nvs_close(my_handle);
-        ESP_LOGE(TAG, "Error getting SSID: %s", esp_err_to_name(err));
-        return err;
-    }
-
-    required_size = password_len;
-    err = nvs_get_str(my_handle, "password", password, &required_size);
-    if (err != ESP_OK) {
-        nvs_close(my_handle);
-        ESP_LOGE(TAG, "Error getting password: %s", esp_err_to_name(err));
-        return err;
-    }
-
-    nvs_close(my_handle);
-    ESP_LOGI(TAG, "Loaded Wi-Fi credentials: SSID='%s'", ssid);
+    printf("got ip event handler started ..................\n");
+    ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
+    ESP_LOGI(TAG, "got ip:" IPSTR, IP2STR(&event->ip_info.ip));
+}
+// Handle HTTP GET request to serve the form
+esp_err_t form_get_handler(httpd_req_t *req)
+{
+    httpd_resp_send(req, form_html, strlen(form_html));
     return ESP_OK;
 }
 
-bool has_wifi_credentials(void)
+void wifi_init_sta(char ssid[], char password[])
 {
-    nvs_handle_t my_handle;
-    esp_err_t err = nvs_open("wifi_creds", NVS_READONLY, &my_handle);
-    
-    if (err != ESP_OK) {
-        return false;
-    }
-    
-    size_t required_size = 0;
-    err = nvs_get_str(my_handle, "ssid", NULL, &required_size);
-    nvs_close(my_handle);
-    
-    return (err == ESP_OK && required_size > 0);
-}
+    s_wifi_event_group = xEventGroupCreate();
 
-esp_err_t clear_wifi_credentials(void)
-{
-    nvs_handle_t my_handle;
-    esp_err_t err = nvs_open("wifi_creds", NVS_READWRITE, &my_handle);
-    
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Error opening NVS handle: %s", esp_err_to_name(err));
-        return err;
-    }
-    
-    nvs_erase_key(my_handle, "ssid");
-    nvs_erase_key(my_handle, "password");
-    
-    err = nvs_commit(my_handle);
-    nvs_close(my_handle);
-    
-    if (err == ESP_OK) {
-        ESP_LOGI(TAG, "Wi-Fi credentials cleared from NVS");
-    }
-    
-    return err;
-}
+    ESP_ERROR_CHECK(esp_netif_init());
 
-esp_err_t set_wifi_credentials_manually(const char* ssid, const char* password)
-{
-    nvs_handle_t my_handle;
-    esp_err_t err = nvs_open("wifi_creds", NVS_READWRITE, &my_handle);
-    
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Error opening NVS handle: %s", esp_err_to_name(err));
-        return err;
-    }
-    
-    err = nvs_set_str(my_handle, "ssid", ssid);
-    if (err != ESP_OK) {
-        nvs_close(my_handle);
-        return err;
-    }
-    
-    err = nvs_set_str(my_handle, "password", password);
-    if (err != ESP_OK) {
-        nvs_close(my_handle);
-        return err;
-    }
-    
-    err = nvs_commit(my_handle);
-    nvs_close(my_handle);
-    
-    if (err == ESP_OK) {
-        ESP_LOGI(TAG, "WiFi credentials saved: SSID='%s'", ssid);
-    }
-    
-    return err;
-}
+    // ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_sta();
 
-void start_mdns_service(void)
-{
-    if (mdns_initialized) {
-        return;
-    }
-    
-    esp_err_t err = mdns_init();
-    if (err) {
-        ESP_LOGE(TAG, "MDNS Init failed: %d", err);
-        return;
-    }
-    
-    mdns_hostname_set("esp32-device");
-    mdns_instance_name_set("ESP32 Device");
-    
-    mdns_txt_item_t serviceTxtData[] = {
-        {"board", "esp32"},
-        {"path", "/"}
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+
+    esp_event_handler_instance_t instance_any_id;
+    esp_event_handler_instance_t instance_got_ip;
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
+                                                        ESP_EVENT_ANY_ID,
+                                                        &wifi_event_handler,
+                                                        NULL,
+                                                        &instance_any_id));
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT,
+                                                        IP_EVENT_STA_GOT_IP,
+                                                        &wifi_event_handler,
+                                                        NULL,
+                                                        &instance_got_ip));
+
+    wifi_config_t wifi_config = {
+        .sta = {
+
+            .threshold.authmode = ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD,
+            .sae_pwe_h2e = ESP_WIFI_SAE_MODE,
+            .sae_h2e_identifier = EXAMPLE_H2E_IDENTIFIER,
+        },
     };
-    
-    err = mdns_service_add("ESP32-WebServer", "_http", "_tcp", 80, serviceTxtData, 2);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to add mDNS service: %s", esp_err_to_name(err));
-        return;
+
+    // Copy the SSID and password into the wifi_config structure
+    strncpy((char *)wifi_config.sta.ssid, ssid, sizeof(wifi_config.sta.ssid) - 1);
+    strncpy((char *)wifi_config.sta.password, password, sizeof(wifi_config.sta.password) - 1);
+
+    // Ensure null-termination of strings
+    wifi_config.sta.ssid[sizeof(wifi_config.sta.ssid) - 1] = '\0';
+    wifi_config.sta.password[sizeof(wifi_config.sta.password) - 1] = '\0';
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    ESP_LOGI(TAG, "wifi_init_sta finished.");
+
+    /* Waiting until either the connection is established (WIFI_CONNECTED_BIT) or connection failed for the maximum
+     * number of re-tries (WIFI_FAIL_BIT). The bits are set by event_handler() (see above) */
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group,
+                                           WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
+                                           pdFALSE,
+                                           pdFALSE,
+                                           portMAX_DELAY);
+
+    /* xEventGroupWaitBits() returns the bits before the call returned, hence we can test which event actually
+     * happened. */
+    if (bits & WIFI_CONNECTED_BIT)
+    {
+        ESP_LOGI(TAG, "connected to ap SSID:%s password:%s",
+                 EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS);
     }
-    
-    mdns_initialized = true;
-    ESP_LOGI(TAG, "mDNS service started: esp32-device.local");
+    else if (bits & WIFI_FAIL_BIT)
+    {
+        ESP_LOGI(TAG, "Failed to connect to SSID:%s, password:%s",
+                 EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS);
+    }
+    else
+    {
+        ESP_LOGE(TAG, "UNEXPECTED EVENT");
+    }
+}
+void wifi_init_sta_poweroff(char ssid[], char password[])
+{
+    s_wifi_event_group = xEventGroupCreate();
+
+    ESP_ERROR_CHECK(esp_netif_init());
+
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_sta();
+
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+
+    esp_event_handler_instance_t instance_any_id;
+    esp_event_handler_instance_t instance_got_ip;
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
+                                                        ESP_EVENT_ANY_ID,
+                                                        &wifi_event_handler,
+                                                        NULL,
+                                                        &instance_any_id));
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT,
+                                                        IP_EVENT_STA_GOT_IP,
+                                                        &wifi_event_handler,
+                                                        NULL,
+                                                        &instance_got_ip));
+
+    wifi_config_t wifi_config = {
+        .sta = {
+
+            .threshold.authmode = ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD,
+            .sae_pwe_h2e = ESP_WIFI_SAE_MODE,
+            .sae_h2e_identifier = EXAMPLE_H2E_IDENTIFIER,
+        },
+    };
+
+    // Copy the SSID and password into the wifi_config structure
+    strncpy((char *)wifi_config.sta.ssid, ssid, sizeof(wifi_config.sta.ssid) - 1);
+    strncpy((char *)wifi_config.sta.password, password, sizeof(wifi_config.sta.password) - 1);
+
+    // Ensure null-termination of strings
+    wifi_config.sta.ssid[sizeof(wifi_config.sta.ssid) - 1] = '\0';
+    wifi_config.sta.password[sizeof(wifi_config.sta.password) - 1] = '\0';
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    ESP_LOGI(TAG, "wifi_init_sta finished.");
+
+    /* Waiting until either the connection is established (WIFI_CONNECTED_BIT) or connection failed for the maximum
+     * number of re-tries (WIFI_FAIL_BIT). The bits are set by event_handler() (see above) */
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group,
+                                           WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
+                                           pdFALSE,
+                                           pdFALSE,
+                                           portMAX_DELAY);
+
+    /* xEventGroupWaitBits() returns the bits before the call returned, hence we can test which event actually
+     * happened. */
+    if (bits & WIFI_CONNECTED_BIT)
+    {
+        ESP_LOGI(TAG, "connected to ap SSID:%s password:%s",
+                 EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS);
+    }
+    else if (bits & WIFI_FAIL_BIT)
+    {
+        ESP_LOGI(TAG, "Failed to connect to SSID:%s, password:%s",
+                 EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS);
+    }
+    else
+    {
+        ESP_LOGE(TAG, "UNEXPECTED EVENT");
+    }
 }
 
-static void wifi_init_sta(void)
+// Function to save Wi-Fi credentials to NVS
+static esp_err_t save_wifi_credentials(const char *ssid, const char *password)
 {
-    ESP_LOGI(TAG, "Initializing Wi-Fi Station mode");
-    
-    char ssid[32] = {0};
-    char password[64] = {0};
-    
-    esp_err_t load_err = load_wifi_credentials(ssid, sizeof(ssid), password, sizeof(password));
-    
-    if (load_err == ESP_OK) {
-        wifi_config_t wifi_config = {
-            .sta = {
-                .threshold.authmode = ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD,
-                .sae_pwe_h2e = ESP_WIFI_SAE_MODE,
-                .sae_h2e_identifier = EXAMPLE_H2E_IDENTIFIER,
-            },
-        };
-        
-        strncpy((char*)wifi_config.sta.ssid, ssid, sizeof(wifi_config.sta.ssid) - 1);
-        strncpy((char*)wifi_config.sta.password, password, sizeof(wifi_config.sta.password) - 1);
-        
-        wifi_config.sta.ssid[sizeof(wifi_config.sta.ssid) - 1] = '\0';
-        wifi_config.sta.password[sizeof(wifi_config.sta.password) - 1] = '\0';
-        
-        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-        ESP_ERROR_CHECK(esp_wifi_set_config(ESP_IF_WIFI_STA, &wifi_config));
-        ESP_ERROR_CHECK(esp_wifi_start());
-        
-        ESP_LOGI(TAG, "WiFi started in STA mode, connecting to %s", ssid);
-        
-        EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group,
-            WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
-            pdFALSE, pdFALSE, 15000 / portTICK_PERIOD_MS);
+    nvs_handle_t nvs_handle;
+    esp_err_t err = nvs_open("wifi_creds", NVS_READWRITE, &nvs_handle);
 
-        if (bits & WIFI_CONNECTED_BIT) {
-            ESP_LOGI(TAG, "Connected to AP successfully");
-        } else if (bits & WIFI_FAIL_BIT) {
-            ESP_LOGI(TAG, "Failed to connect to AP");
-        } else {
-            ESP_LOGE(TAG, "WiFi connection timeout");
+    if (err == ESP_OK)
+    {
+        nvs_set_str(nvs_handle, "ssid", ssid);
+        nvs_set_str(nvs_handle, "password", password);
+        nvs_commit(nvs_handle);
+        nvs_close(nvs_handle);
+        ESP_LOGI(TAG_F, "Wi-Fi credentials saved to NVS");
+        return ESP_OK;
+    }
+    else
+    {
+        ESP_LOGE(TAG_F, "Failed to open NVS for writing");
+        return ESP_FAIL;
+    }
+}
+// Function to load Wi-Fi credentials from NVS
+static esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, size_t password_len)
+{
+    nvs_handle_t nvs_handle;
+    esp_err_t err = nvs_open("wifi_creds", NVS_READWRITE, &nvs_handle);
+
+    if (err == ESP_OK)
+    {
+        err = nvs_get_str(nvs_handle, "ssid", ssid, &ssid_len);
+        if (err == ESP_OK)
+        {
+            err = nvs_get_str(nvs_handle, "password", password, &password_len);
+            if (err == ESP_OK)
+            {
+                ESP_LOGI(TAG_F, "Loaded SSID: %s", ssid);
+                ESP_LOGI(TAG_F, "Loaded Password: %s", password);
+                nvs_close(nvs_handle);
+                return ESP_OK;
+            }
         }
-        
-    } else {
-        ESP_LOGE(TAG, "No WiFi credentials found in NVS");
+        ESP_LOGE(TAG_F, "Failed to load Wi-Fi credentials from NVS");
+        nvs_close(nvs_handle);
+        return ESP_FAIL;
+    }
+    else
+    {
+        ESP_LOGE(TAG_F, "Failed to open NVS for reading");
+        return ESP_FAIL;
+    }
+}
+static esp_err_t form_post_handler(httpd_req_t *req)
+{
+    /* Log total visitors (optional, not critical to the main logic) */
+    printf("post handler started ..................\n");
+    unsigned *visitors = (unsigned *)req->user_ctx;
+    if (visitors != NULL)
+    {
+        ESP_LOGI(TAG_F, "/submit visitor count = %d", ++(*visitors));
+    }
+    else
+    {
+        ESP_LOGE(TAG_F, "visitors pointer is NULL");
+    }
+
+    char buf[200];                         // Buffer to store incoming request data
+    int ret, remaining = req->content_len; // Length of the incoming content
+
+    /* Read data received in the request */
+    while (remaining > 0)
+    {
+        if ((ret = httpd_req_recv(req, buf, MIN(remaining, sizeof(buf)))) <= 0)
+        {
+            if (ret == HTTPD_SOCK_ERR_TIMEOUT)
+            {
+                httpd_resp_send_408(req); // If timeout, respond with 408 error
+            }
+            return ESP_FAIL;
+        }
+        remaining -= ret;
+        buf[ret] = '\0'; // Null-terminate the buffer
+    }
+
+    /* Variables to hold the SSID and password */
+    char ssid[32] = {0}, password[64] = {0};
+
+    /* Parse the SSID and password from the received data */
+    sscanf(buf, "ssid=%[^&]&password=%s", ssid, password);
+
+    /* Log the received SSID and password for debugging */
+    ESP_LOGI(TAG_F, "Received SSID: %s", ssid);
+    ESP_LOGI(TAG_F, "Received Password: %s", password);
+
+    /* Save Wi-Fi credentials to NVS */
+    save_wifi_credentials(ssid, password);
+
+    wifi_init_sta(ssid, password);
+
+    const char *resp = "Wi-Fi credentials received and attempting to connect";
+    httpd_resp_send(req, resp, strlen(resp));
+
+    return ESP_OK;
+}
+
+// Set up HTTP server
+void start_webserver(void)
+{
+    httpd_handle_t server = NULL;
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+
+    // Modify the HTTP server configuration to increase limits
+
+    config.max_uri_handlers = 1024; // Increase URI length (default is 512)
+    // config.max_req_handlers = 1024;  // Increase request header length (default is 512)
+    config.max_resp_headers = 1024; // Increase response header length (default is 512)
+    config.stack_size = 8192;       // Adjust stack size if necessary
+
+    // Increase HTTP request header size
+    config.lru_purge_enable = true; // Enable purging of least recently used connections if memory is tight
+
+    // Start the HTTP server
+    if (httpd_start(&server, &config) == ESP_OK)
+    {
+        // Set up the route to serve the form (GET request)
+        httpd_uri_t form_get_uri = {
+            .uri = "/",
+            .method = HTTP_GET,
+            .handler = form_get_handler,
+            .user_ctx = NULL};
+        httpd_register_uri_handler(server, &form_get_uri);
+
+        // Set up the route to handle form submission (POST request)
+        httpd_uri_t form_post_uri = {
+            .uri = "/submit",
+            .method = HTTP_POST,
+            .handler = form_post_handler,
+            .user_ctx = NULL};
+        httpd_register_uri_handler(server, &form_post_uri);
     }
 }
 
-void wifi_init(void)
+void wifi_init_softap(void)
 {
-    ESP_LOGI(TAG, "Initializing WiFi...");
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_ap();
+
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+
+    esp_event_handler_instance_t instance_any_id;
+    esp_event_handler_instance_t instance_got_ip;
+
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
+                                                        ESP_EVENT_ANY_ID,
+                                                        &wifi_event_handler,
+                                                        NULL,
+                                                        &instance_any_id));
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT,
+                                                        IP_EVENT_STA_GOT_IP,
+                                                        &wifi_event_handler,
+                                                        NULL,
+                                                        &instance_got_ip));
+
+    wifi_config_t wifi_config = {
+        .ap = {
+            .ssid = EXAMPLE_ESP_WIFI_SSID,
+            .ssid_len = strlen(EXAMPLE_ESP_WIFI_SSID),
+            .channel = EXAMPLE_ESP_WIFI_CHANNEL,
+            .password = EXAMPLE_ESP_WIFI_PASS,
+            .max_connection = EXAMPLE_MAX_STA_CONN,
+#ifdef CONFIG_ESP_WIFI_SOFTAP_SAE_SUPPORT
+            .authmode = WIFI_AUTH_WPA3_PSK,
+            .sae_pwe_h2e = WPA3_SAE_PWE_BOTH,
+#else /* CONFIG_ESP_WIFI_SOFTAP_SAE_SUPPORT */
+            .authmode = WIFI_AUTH_WPA2_PSK,
+#endif
+            .pmf_cfg = {
+                .required = true,
+            },
+        },
+    };
+    if (strlen(EXAMPLE_ESP_WIFI_PASS) == 0)
+    {
+        wifi_config.ap.authmode = WIFI_AUTH_OPEN;
+    }
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    ESP_LOGI(TAG, "wifi_init_softap finished. SSID:%s password:%s channel:%d",
+             EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS, EXAMPLE_ESP_WIFI_CHANNEL);
+}
+
+void erase_nvs_flash() {
+    esp_err_t err = nvs_flash_erase();
     
+    if (err == ESP_OK) {
+        ESP_LOGI("NVS", "NVS flash erased successfully.");
+    } else {
+        ESP_LOGE("NVS", "Failed to erase NVS flash: %s", esp_err_to_name(err));
+    }
+}
+
+
+void start_mdns_service(void) {
+    // Initialize mDNS
+    ESP_ERROR_CHECK(mdns_init());
+    ESP_ERROR_CHECK(mdns_hostname_set("esp32"));
+    ESP_ERROR_CHECK(mdns_instance_name_set("ESP32 Web Server"));
+
+    // Add an HTTP service
+    ESP_ERROR_CHECK(mdns_service_add("ESP32 Web Server", "_http", "_tcp", 80, NULL, 0));
+
+    ESP_LOGI("mDNS", "mDNS started with hostname: esp32.local");
+}
+
+// Function to initialize NVS and Wi-Fi
+void wifi_init()
+{
+        // Get and log the reason for the reset
+    esp_reset_reason_t reason = esp_reset_reason();
+    ESP_LOGI(TAG_F, "Reset reason: %d", reason);  // Log the reset reason
     esp_err_t ret = nvs_flash_init();
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_LOGI(TAG, "Erasing NVS and reinitializing...");
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
+    {
         ESP_ERROR_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
 
-    ESP_ERROR_CHECK(esp_netif_init());
-    ESP_ERROR_CHECK(esp_event_loop_create_default());
-    esp_netif_create_default_wifi_sta();
-    
-    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-    
-    ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
-                                                        ESP_EVENT_ANY_ID,
-                                                        &wifi_event_handler,
-                                                        NULL,
-                                                        NULL));
-    ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT,
-                                                        IP_EVENT_STA_GOT_IP,
-                                                        &wifi_event_handler,
-                                                        NULL,
-                                                        NULL));
-
-    s_wifi_event_group = xEventGroupCreate();
-
-    if (has_wifi_credentials()) {
-        ESP_LOGI(TAG, "Wi-Fi credentials found, starting STA mode");
-        wifi_init_sta();
-    } else {
-        ESP_LOGW(TAG, "No Wi-Fi credentials found in NVS");
+    char ssid[32] = {0};
+    char password[64] = {0};
+    ESP_LOGI(TAG_F, "Not a new flash, Wi-Fi credentials are intact.");
+    // Load Wi-Fi credentials from NVS
+    if (load_wifi_credentials(ssid, sizeof(ssid), password, sizeof(password)) == ESP_OK)
+    {
+        // If credentials exist, connect in STA mode
+        wifi_init_sta_poweroff(ssid, password);
+        // Start the mDNS service
+        // idf.py add-dependency espressif/mdns   -> to add mDNS to the project
         start_mdns_service();
-
+        mqtt_app_start();
+        //uart_init();
+    }
+    else
+    {
+        printf("else part exicuting .......................................................");
+        wifi_init_softap();
+        // Start the web server to serve the HTML form
+        start_webserver();
+        vTaskDelay(pdMS_TO_TICKS(20000));
     }
 }

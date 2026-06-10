@@ -6,14 +6,10 @@
 #include "esp_log.h"
 #include "mqtt_client.h"
 #include "esp_tls.h"
-//#include "esp_ota_ops.h"
-//#include "uart.h"
 
 static const char *TAG = "mqtt";
 
-#define ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD WIFI_AUTH_WPA2_PSK
-
-esp_mqtt_client_handle_t client; //= event->client;
+esp_mqtt_client_handle_t client;
 
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
 -----BEGIN CERTIFICATE-----
@@ -49,37 +45,28 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 -----END CERTIFICATE-----
 )EOF";
 
-void publish_json (char *json_resp);
-
-char *cnt_json;
-char *rec_json;
-
-uint32_t json_len;
-
-char *json_resp;
-
-// static void send_binary(esp_mqtt_client_handle_t client)
-// {
-//     esp_partition_mmap_handle_t out_handle;
-//     const void *binary_address;
-//     const esp_partition_t *partition = esp_ota_get_running_partition();
-//     esp_partition_mmap(partition, 0, partition->size, ESP_PARTITION_MMAP_DATA, &binary_address, &out_handle);
-//     int binary_size = MIN(CONFIG_BROKER_BIN_SIZE_TO_SEND, partition->size);
-//     int msg_id = esp_mqtt_client_publish(client, "/topic/binary", binary_address, binary_size, 0, 0);
-//     ESP_LOGI(TAG, "binary sent with msg_id=%d", msg_id);
-// }
-
-static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
+// ── Callback: called by mqtt.c whenever data arrives on /gwtest2 ──
+// Override this in another file if you want to process the data there
+__attribute__((weak)) void mqtt_data_received(const char *topic, int topic_len,
+                                               const char *data,  int data_len)
 {
-    ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%" PRIi32, base, event_id);
+    // Default handler — just prints. Override in slave.c or app_main.c if needed.
+    ESP_LOGI(TAG, "Received on topic [%.*s]: %.*s", topic_len, topic, data_len, data);
+}
+
+static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
+                                int32_t event_id, void *event_data)
+{
     esp_mqtt_event_handle_t event = event_data;
     int msg_id;
-    
+
     switch ((esp_mqtt_event_id_t)event_id) {
+
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+        // Subscribe to topic on connect (and re-subscribe on reconnect)
         msg_id = esp_mqtt_client_subscribe(client, "/gwtest2", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+        ESP_LOGI(TAG, "Subscribed to /gwtest2, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -88,8 +75,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
     case MQTT_EVENT_SUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-        msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-        ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_UNSUBSCRIBED:
@@ -102,28 +87,27 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
     case MQTT_EVENT_DATA:
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
-        printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
-        printf("DATA=%.*s\r\n", event->data_len, event->data);
-
-        // Parse data
-        //send_uart(event->data, event->data_len);
-        //break;
+        // Forward to application callback
+        mqtt_data_received(event->topic, event->topic_len,
+                           event->data,  event->data_len);
+        break;
 
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
         if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
-            ESP_LOGI(TAG, "Last error code reported from esp-tls: 0x%x", event->error_handle->esp_tls_last_esp_err);
-            ESP_LOGI(TAG, "Last tls stack error number: 0x%x", event->error_handle->esp_tls_stack_err);
-            ESP_LOGI(TAG, "Last captured errno : %d (%s)",  event->error_handle->esp_transport_sock_errno,
+            ESP_LOGI(TAG, "esp-tls error: 0x%x", event->error_handle->esp_tls_last_esp_err);
+            ESP_LOGI(TAG, "tls stack error: 0x%x", event->error_handle->esp_tls_stack_err);
+            ESP_LOGI(TAG, "errno: %d (%s)", event->error_handle->esp_transport_sock_errno,
                      strerror(event->error_handle->esp_transport_sock_errno));
         } else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
-            ESP_LOGI(TAG, "Connection refused error: 0x%x", event->error_handle->connect_return_code);
+            ESP_LOGI(TAG, "Connection refused: 0x%x", event->error_handle->connect_return_code);
         } else {
-            ESP_LOGW(TAG, "Unknown error type: 0x%x", event->error_handle->error_type);
+            ESP_LOGW(TAG, "Unknown error: 0x%x", event->error_handle->error_type);
         }
         break;
+
     default:
-        ESP_LOGI(TAG, "Other event id:%d", event->event_id);
+        ESP_LOGI(TAG, "Other event id: %d", event->event_id);
         break;
     }
 }
@@ -132,29 +116,28 @@ void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://ec393076e59344abb53d83ea55537d06.s1.eu.hivemq.cloud:8883",
+            .address.uri = "mqtts://25d1470809e1409796c6dd8bd937c33c.s1.eu.hivemq.cloud:8883",
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .username = "test1",
-            .authentication.password = "Test1234"
+            .username = "slave",
+            .authentication.password = "Slave1234"
         },
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
-            .last_will.msg = "offline",
-            .last_will.qos = 2,
+            .last_will.msg   = "offline",
+            .last_will.qos   = 2,
             .last_will.retain = 0
         }
     };
 
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-
     client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
 
-void publish_data(char *data, int len) {
-    int msg_id;
-    msg_id = esp_mqtt_client_publish(client, "/gwtest1", data, len, 0, 0);
+void publish_data(char *data, int len)
+{
+    esp_mqtt_client_publish(client, "/gwtest1", data, len, 0, 0);
 }
