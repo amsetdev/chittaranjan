@@ -117,7 +117,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base,
         stop_wifi_reconnect_task();
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
         start_mdns_service();
-        // mqtt_app_start();
+        mqtt_app_start();
     }
 }
 

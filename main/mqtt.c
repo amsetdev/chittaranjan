@@ -36,7 +36,8 @@ static const char *TAG = "mqtt";
 #define SYNC_TASK_STACK_SIZE 4096
 #define UPLOAD_TIMEOUT_MS 5000
 #define BATCH_UPLOAD_COUNT 10
-
+#define PUBLISH_TOPIC "telemetry/tank_1"
+#define SUBSCRIBE_TOPIC "commands/tank_1"
 
 static TaskHandle_t upload_task_handle = NULL;
 
@@ -53,6 +54,39 @@ static bool process_write_rpc_command(cJSON *root);
 void handle_ota_request(esp_mqtt_event_handle_t event);
 
 
+static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
+-----BEGIN CERTIFICATE-----
+MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
+TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
+cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
+WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
+ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
+MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
+h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
+A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
+T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
+B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
+B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
+KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
+OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
+jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
+qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
+rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
+HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
+hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
+ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
+3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
+NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
+ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
+TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
+jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
+oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
+4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
+mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
+emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
+-----END CERTIFICATE-----
+)EOF";
 
 // Forward declarations
 //void perform_ota_update(void);  // Function declaration
@@ -515,23 +549,49 @@ void handle_mqtt_error(esp_mqtt_event_handle_t event)
     }
 }
 
-void mqtt_app_start(void) {
+// void mqtt_app_start(void) {
+//     const esp_mqtt_client_config_t mqtt_cfg = {
+//         .broker = {
+//             .address.uri = "mqtts://a38rhx6jdboq9n-ats.iot.ap-south-1.amazonaws.com:8883",
+//             .verification.certificate = (const char *)ca_cert_pem_start,
+//         },
+//         .credentials = {
+//             .client_id = "Device_002",
+//             .authentication = {
+//                 .certificate = (const char *)client_cert_pem_start,
+//                 .key = (const char *)private_key_pem_start,
+//             },
+//         },
+//         .session = {
+//             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
+//             .last_will.msg = "offline",
+//             .last_will.qos = 1,
+//             .last_will.retain = 0
+//         }
+//     };
+
+//     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
+
+//     client = esp_mqtt_client_init(&mqtt_cfg);
+//     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
+//     esp_mqtt_client_start(client);
+// }
+
+void mqtt_app_start(void)
+{
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://a38rhx6jdboq9n-ats.iot.ap-south-1.amazonaws.com:8883",
-            .verification.certificate = (const char *)ca_cert_pem_start,
+            .address.uri = "mqtts://cc69379b25af4909b22e3604d61ebd0b.s1.eu.hivemq.cloud:8883",
+            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
         },
         .credentials = {
-            .client_id = "Device_002",
-            .authentication = {
-                .certificate = (const char *)client_cert_pem_start,
-                .key = (const char *)private_key_pem_start,
-            },
+            .username = "test1",
+            .authentication.password = "Test1234"
         },
         .session = {
             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
             .last_will.msg = "offline",
-            .last_will.qos = 1,
+            .last_will.qos = 2,
             .last_will.retain = 0
         }
     };
@@ -542,45 +602,6 @@ void mqtt_app_start(void) {
     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
     esp_mqtt_client_start(client);
 }
-
-// void mqtt_app_start(void)
-// {
-//     const esp_mqtt_client_config_t mqtt_cfg = {
-//         .broker = {
-//             .address.uri = "mqtts://3c333a7049c6462bafb84074d95530fe.s1.eu.hivemq.cloud:8883",
-//             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
-//         },
-//         .credentials = {
-//             .username = "prasad",
-//             .authentication.password = "prasad#12$A"
-//         },
-//         .session = {
-//             .last_will.topic = "/oneM2M/req/irn/willMessage/json",
-//             .last_will.msg = "offline"
-//         },
-//         .network = {
-//             .timeout_ms = 10000,  // 10 second timeout
-//             .disable_auto_reconnect = false,  // Allow auto-reconnect
-//             .reconnect_timeout_ms = 5000  // 5 second reconnect delay
-//         }
-//     };
-
-//     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
-
-//     client = esp_mqtt_client_init(&mqtt_cfg);
-    
-//     if (client == NULL) {
-//         ESP_LOGE(TAG, "Failed to initialize MQTT client");
-//         return;
-//     }
-    
-//     esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
-//     esp_err_t err = esp_mqtt_client_start(client);
-    
-//     if (err != ESP_OK) {
-//         ESP_LOGE(TAG, "Failed to start MQTT client: %s", esp_err_to_name(err));
-//     }
-// }
 
 
 // Task to read Modbus addresses and update is_fault
@@ -633,10 +654,9 @@ void publish_data(void *pvParameters)
 }
 void telemetry_publish(char *data, uint64_t timestamp)
 {
-
-    int msg = esp_mqtt_client_publish(client, "me/device/publish", data, 0, 1, 0);
+    int msg = esp_mqtt_client_publish(client, PUBLISH_TOPIC, data, 0, 1, 0);
     if (msg > 0) {
-        ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu)", msg, timestamp);
+        ESP_LOGI(TAG, "Published to MQTT (msg_id=%d, ts=%llu), topic: %s", msg, timestamp, PUBLISH_TOPIC);
     } else {
         ESP_LOGW(TAG, "Failed to publish to MQTT, saving to SD");
         save_data_to_sd(data, timestamp);
