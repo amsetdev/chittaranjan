@@ -343,6 +343,13 @@ C:/Users/Admin/mb_salve/build/esp-idf/nvs_sec_provider/CMakeFiles/list_install_c
 C:/Users/Admin/mb_salve/build/esp-idf/nvs_sec_provider/CMakeFiles/install.dir
 C:/Users/Admin/mb_salve/build/esp-idf/nvs_sec_provider/CMakeFiles/install/local.dir
 C:/Users/Admin/mb_salve/build/esp-idf/nvs_sec_provider/CMakeFiles/install/strip.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/__idf_json.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/edit_cache.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/rebuild_cache.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/list_install_components.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/install.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/install/local.dir
+C:/Users/Admin/mb_salve/build/esp-idf/json/CMakeFiles/install/strip.dir
 C:/Users/Admin/mb_salve/build/esp-idf/esp_event/CMakeFiles/__idf_esp_event.dir
 C:/Users/Admin/mb_salve/build/esp-idf/esp_event/CMakeFiles/edit_cache.dir
 C:/Users/Admin/mb_salve/build/esp-idf/esp_event/CMakeFiles/rebuild_cache.dir

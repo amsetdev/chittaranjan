@@ -11,6 +11,12 @@ static const char *TAG = "mqtt";
 
 esp_mqtt_client_handle_t client;
 
+// ── Chunked payload reassembly ────────────────────────────────────────────────
+#define MQTT_MAX_PAYLOAD 4096
+static char s_payload_buf[MQTT_MAX_PAYLOAD + 1];
+static int s_payload_len = 0;
+static int s_payload_total = 0;
+
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
 -----BEGIN CERTIFICATE-----
 MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
@@ -45,28 +51,53 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 -----END CERTIFICATE-----
 )EOF";
 
-// ── Callback: called by mqtt.c whenever data arrives on /gwtest2 ──
-// Override this in another file if you want to process the data there
+// ── Weak default callback — override in slave.c ───────────────────────────────
 __attribute__((weak)) void mqtt_data_received(const char *topic, int topic_len,
-                                               const char *data,  int data_len)
+                                              const char *data, int data_len)
 {
-    // Default handler — just prints. Override in slave.c or app_main.c if needed.
     ESP_LOGI(TAG, "Received on topic [%.*s]: %.*s", topic_len, topic, data_len, data);
 }
 
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
-                                int32_t event_id, void *event_data)
+                               int32_t event_id, void *event_data)
 {
     esp_mqtt_event_handle_t event = event_data;
     int msg_id;
 
-    switch ((esp_mqtt_event_id_t)event_id) {
+    switch ((esp_mqtt_event_id_t)event_id)
+    {
 
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
-        // Subscribe to topic on connect (and re-subscribe on reconnect)
-        msg_id = esp_mqtt_client_subscribe(client, "/gwtest2", 0);
-        ESP_LOGI(TAG, "Subscribed to /gwtest2, msg_id=%d", msg_id);
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_1", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_1, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_2", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_2, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_3", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_3, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_4", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_4, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_5", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_5, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_6", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_6, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_7", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_7, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_8", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_8, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_9", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_9, msg_id=%d", msg_id);
+        
+        msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_10", 0);
+        ESP_LOGI(TAG, "Subscribed to telemetry/tank_10, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_DISCONNECTED:
@@ -86,22 +117,63 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         break;
 
     case MQTT_EVENT_DATA:
-        ESP_LOGI(TAG, "MQTT_EVENT_DATA");
-        // Forward to application callback
-        mqtt_data_received(event->topic, event->topic_len,
-                           event->data,  event->data_len);
+        ESP_LOGI(TAG, "MQTT_EVENT_DATA  offset=%d  chunk=%d  total=%d",
+                 event->current_data_offset, event->data_len, event->total_data_len);
+
+        // ── First chunk: reset buffer ─────────────────────────────────────
+        if (event->current_data_offset == 0)
+        {
+            s_payload_len = 0;
+            s_payload_total = event->total_data_len;
+
+            if (s_payload_total > MQTT_MAX_PAYLOAD)
+            {
+                ESP_LOGW(TAG, "Payload %d bytes exceeds buffer %d — dropping",
+                         s_payload_total, MQTT_MAX_PAYLOAD);
+                s_payload_total = -1; // mark as dropped
+                break;
+            }
+        }
+
+        // ── Ignore if previously dropped ─────────────────────────────────
+        if (s_payload_total < 0)
+            break;
+
+        // ── Append this chunk ────────────────────────────────────────────
+        if ((s_payload_len + event->data_len) <= MQTT_MAX_PAYLOAD)
+        {
+            memcpy(s_payload_buf + s_payload_len, event->data, event->data_len);
+            s_payload_len += event->data_len;
+        }
+
+        // ── Fire callback only when ALL chunks received ───────────────────
+        if (s_payload_len >= s_payload_total)
+        {
+            s_payload_buf[s_payload_len] = '\0';
+            // Preserve topic from first chunk (event->topic valid on first chunk only,
+            // topic_len set correctly on every chunk per ESP-IDF docs)
+            mqtt_data_received(event->topic, event->topic_len,
+                               s_payload_buf, s_payload_len);
+            s_payload_len = 0;
+            s_payload_total = 0;
+        }
         break;
 
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
-        if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
+        if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT)
+        {
             ESP_LOGI(TAG, "esp-tls error: 0x%x", event->error_handle->esp_tls_last_esp_err);
             ESP_LOGI(TAG, "tls stack error: 0x%x", event->error_handle->esp_tls_stack_err);
             ESP_LOGI(TAG, "errno: %d (%s)", event->error_handle->esp_transport_sock_errno,
                      strerror(event->error_handle->esp_transport_sock_errno));
-        } else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
+        }
+        else if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED)
+        {
             ESP_LOGI(TAG, "Connection refused: 0x%x", event->error_handle->connect_return_code);
-        } else {
+        }
+        else
+        {
             ESP_LOGW(TAG, "Unknown error: 0x%x", event->error_handle->error_type);
         }
         break;
@@ -116,20 +188,10 @@ void mqtt_app_start(void)
 {
     const esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
-            .address.uri = "mqtts://25d1470809e1409796c6dd8bd937c33c.s1.eu.hivemq.cloud:8883",
-            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start
-        },
-        .credentials = {
-            .username = "slave",
-            .authentication.password = "Slave1234"
-        },
-        .session = {
-            .last_will.topic = "/oneM2M/req/irn/willMessage/json",
-            .last_will.msg   = "offline",
-            .last_will.qos   = 2,
-            .last_will.retain = 0
-        }
-    };
+            .address.uri = "mqtts://cc69379b25af4909b22e3604d61ebd0b.s1.eu.hivemq.cloud:8883",
+            .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start},
+        .credentials = {.username = "test1", .authentication.password = "Test1234"},
+        .session = {.last_will.topic = "/oneM2M/req/irn/willMessage/json", .last_will.msg = "offline", .last_will.qos = 2, .last_will.retain = 0}};
 
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());
     client = esp_mqtt_client_init(&mqtt_cfg);
