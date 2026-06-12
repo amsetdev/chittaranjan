@@ -197,7 +197,7 @@ void mqtt_app_start(void)
         .broker = {
             .address.uri = "mqtts://cc69379b25af4909b22e3604d61ebd0b.s1.eu.hivemq.cloud:8883",
             .verification.certificate = (const char *)mqtt_eclipseprojects_io_pem_start},
-        .credentials = {.username = "test1", .authentication.password = "Test1234"},
+        .credentials = {.username = "test1", .authentication.password = "Test1234", .client_id = "mb_slave_gw"},
         .session = {.last_will.topic = "/oneM2M/req/irn/willMessage/json", .last_will.msg = "offline", .last_will.qos = 2, .last_will.retain = 0}};
 
     ESP_LOGI(TAG, "[APP] Free memory: %" PRIu32 " bytes", esp_get_free_heap_size());

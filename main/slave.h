@@ -94,6 +94,8 @@ typedef struct {
     float       AI3_A1_HL;              // addr 1089-1090  (holding_data60)
     float       AI3_A1_LH;              // addr 1091-1092  (holding_data61)
     float       AI3_A1_LL;              // addr 1093-1094  (holding_data62)
+    /* pad to 100 registers per tank (master uses tank offset of 100) */
+    uint16_t    _pad_end[6];            // addr 1095-1100
 } tank_registers_t;
 
 

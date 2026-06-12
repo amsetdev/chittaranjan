@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "modbus_slave",
-    "project_version":    "58bea75-dirty",
+    "project_version":    "fe63a6f-dirty",
     "project_path":       "C:/Users/Vaibhav/Desktop/Project/mb_slave",
     "idf_path":           "C:/Espressif/frameworks/esp-idf-v5.5.1",
     "build_dir":          "C:/Users/Vaibhav/Desktop/Project/mb_slave/build",

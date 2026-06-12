@@ -149,6 +149,7 @@ esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, siz
 
     nvs_close(my_handle);
     ESP_LOGI(TAG, "Loaded Wi-Fi credentials: SSID='%s'", ssid);
+    ESP_LOGI(TAG, "Loaded Wi-Fi credentials: Password: %s ", password);
     return ESP_OK;
 }
 

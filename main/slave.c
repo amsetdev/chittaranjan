@@ -279,12 +279,6 @@ void slave_task(void *pvParameters)
                             (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,
                             (uint32_t)reg_info.address, (unsigned)reg_info.size);
 
-            // if (reg_info.address == (uint8_t*)&holding_reg_params.holding_data0) {  // OLD
-            if (reg_info.address == (uint8_t*)&holding_reg_params.tanks[0].REG_1) {
-                portENTER_CRITICAL(&param_lock);
-                holding_reg_params.tanks[0].REG_1 += (uint16_t)1;
-                portEXIT_CRITICAL(&param_lock);
-            }
         } else if (reg_info.type & MB_EVENT_INPUT_REG_RD) {
             ESP_LOGI(TAG, "INPUT READ (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
                             reg_info.time_stamp, (unsigned)reg_info.mb_offset,
@@ -306,4 +300,16 @@ void slave_task(void *pvParameters)
     // Never reached
     ESP_ERROR_CHECK(mbc_slave_destroy());
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
