@@ -13,9 +13,12 @@ esp_mqtt_client_handle_t client;
 
 // ── Chunked payload reassembly ────────────────────────────────────────────────
 #define MQTT_MAX_PAYLOAD 4096
+#define MQTT_MAX_TOPIC   64
 static char s_payload_buf[MQTT_MAX_PAYLOAD + 1];
 static int s_payload_len = 0;
 static int s_payload_total = 0;
+static char s_topic_buf[MQTT_MAX_TOPIC];
+static int  s_topic_len = 0;
 
 static const uint8_t mqtt_eclipseprojects_io_pem_start[] = R"EOF(
 -----BEGIN CERTIFICATE-----
@@ -120,11 +123,16 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         ESP_LOGI(TAG, "MQTT_EVENT_DATA  offset=%d  chunk=%d  total=%d",
                  event->current_data_offset, event->data_len, event->total_data_len);
 
-        // ── First chunk: reset buffer ─────────────────────────────────────
+        // ── First chunk: reset buffer and save topic ─────────────────────
         if (event->current_data_offset == 0)
         {
             s_payload_len = 0;
             s_payload_total = event->total_data_len;
+
+            // topic is only valid on the first chunk — save it
+            s_topic_len = MIN(event->topic_len, MQTT_MAX_TOPIC - 1);
+            memcpy(s_topic_buf, event->topic, s_topic_len);
+            s_topic_buf[s_topic_len] = '\0';
 
             if (s_payload_total > MQTT_MAX_PAYLOAD)
             {
@@ -150,9 +158,8 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         if (s_payload_len >= s_payload_total)
         {
             s_payload_buf[s_payload_len] = '\0';
-            // Preserve topic from first chunk (event->topic valid on first chunk only,
-            // topic_len set correctly on every chunk per ESP-IDF docs)
-            mqtt_data_received(event->topic, event->topic_len,
+            // Use saved topic from first chunk
+            mqtt_data_received(s_topic_buf, s_topic_len,
                                s_payload_buf, s_payload_len);
             s_payload_len = 0;
             s_payload_total = 0;

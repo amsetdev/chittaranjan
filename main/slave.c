@@ -17,10 +17,10 @@ static const char *TAG = "SLAVE";
 #define START_ADDR          1001
 #define TANK_OFFSET         sizeof(tank_registers_t)
 
-// Modbus slave configuration
-#define MB_SLAVE_ADDR       1               // RS485 slave address (1–247)
-#define MB_PORT_NUM         UART_NUM_1      // UART port wired to the RS485 transceiver
-#define MB_DEV_SPEED        MB_DEVICE_SPEED // 115200 baud (from esp_modbus_common.h)
+// Modbus slave configuration — pulled from menuconfig (Kconfig)
+#define MB_SLAVE_ADDR       CONFIG_MB_SLAVE_ADDR
+#define MB_PORT_NUM         CONFIG_MB_UART_PORT_NUM
+#define MB_DEV_SPEED        CONFIG_MB_UART_BAUD_RATE
 
 // Event mask aliases missing from esp-modbus headers
 #define MB_READ_MASK        (MB_EVENT_HOLDING_REG_RD | MB_EVENT_INPUT_REG_RD | \

@@ -873,6 +873,16 @@
         "children": [],
         "depends_on": null,
         "help": null,
+        "id": "SOC_GPIO_SUPPORT_HOLD_IO_IN_DSLP",
+        "name": "SOC_GPIO_SUPPORT_HOLD_IO_IN_DSLP",
+        "range": null,
+        "title": null,
+        "type": "bool"
+    },
+    {
+        "children": [],
+        "depends_on": null,
+        "help": null,
         "id": "SOC_I2C_NUM",
         "name": "SOC_I2C_NUM",
         "range": null,
@@ -1563,16 +1573,6 @@
         "children": [],
         "depends_on": null,
         "help": null,
-        "id": "SOC_RTC_CNTL_NEEDS_ATOMIC_ACCESS",
-        "name": "SOC_RTC_CNTL_NEEDS_ATOMIC_ACCESS",
-        "range": null,
-        "title": null,
-        "type": "bool"
-    },
-    {
-        "children": [],
-        "depends_on": null,
-        "help": null,
         "id": "SOC_SDM_GROUPS",
         "name": "SOC_SDM_GROUPS",
         "range": null,
@@ -1678,6 +1678,46 @@
         "range": null,
         "title": null,
         "type": "int"
+    },
+    {
+        "children": [],
+        "depends_on": null,
+        "help": null,
+        "id": "SOC_MEMSPI_SRC_FREQ_80M_SUPPORTED",
+        "name": "SOC_MEMSPI_SRC_FREQ_80M_SUPPORTED",
+        "range": null,
+        "title": null,
+        "type": "bool"
+    },
+    {
+        "children": [],
+        "depends_on": null,
+        "help": null,
+        "id": "SOC_MEMSPI_SRC_FREQ_40M_SUPPORTED",
+        "name": "SOC_MEMSPI_SRC_FREQ_40M_SUPPORTED",
+        "range": null,
+        "title": null,
+        "type": "bool"
+    },
+    {
+        "children": [],
+        "depends_on": null,
+        "help": null,
+        "id": "SOC_MEMSPI_SRC_FREQ_26M_SUPPORTED",
+        "name": "SOC_MEMSPI_SRC_FREQ_26M_SUPPORTED",
+        "range": null,
+        "title": null,
+        "type": "bool"
+    },
+    {
+        "children": [],
+        "depends_on": null,
+        "help": null,
+        "id": "SOC_MEMSPI_SRC_FREQ_20M_SUPPORTED",
+        "name": "SOC_MEMSPI_SRC_FREQ_20M_SUPPORTED",
+        "range": null,
+        "title": null,
+        "type": "bool"
     },
     {
         "children": [],
@@ -2755,7 +2795,7 @@
                     }
                 ],
                 "depends_on": null,
-                "help": "Select the way the application is built.\n\nBy default, the application is built as a binary file in a format compatible with\nthe ESP-IDF bootloader. In addition to this application, 2nd stage bootloader is\nalso built. Application and bootloader binaries can be written into flash and\nloaded/executed from there.\n\nAnother option, useful for only very small and limited applications, is to only link\nthe .elf file of the application, such that it can be loaded directly into RAM over\nJTAG or UART. Note that since IRAM and DRAM sizes are very limited, it is not possible\nto build any complex application this way. However for some kinds of testing and debugging,\nthis option may provide faster iterations, since the application does not need to be\nwritten into flash.\n\nNote: when APP_BUILD_TYPE_RAM is selected and loaded with JTAG, ESP-IDF does not contain\nall the startup code required to initialize the CPUs and ROM memory (data/bss).\nTherefore it is necessary to execute a bit of ROM code prior to executing the application.\nA gdbinit file may look as follows (for ESP32):\n\n    # Connect to a running instance of OpenOCD\n    target remote :3333\n    # Reset and halt the target\n    mon reset halt\n    # Run to a specific point in ROM code,\n    #  where most of initialization is complete.\n    thb *0x40007d54\n    c\n    # Load the application into RAM\n    load\n    # Run till app_main\n    tb app_main\n    c\n\nExecute this gdbinit file as follows:\n\n    xtensa-esp32-elf-gdb build/app-name.elf -x gdbinit\n\nExample gdbinit files for other targets can be found in tools/test_apps/system/gdb_loadable_elf/\n\nWhen loading the BIN with UART, the ROM will jump to ram and run the app after finishing the ROM\nstartup code, so there's no additional startup initialization required. You can use the\n`load_ram` in esptool.py to load the generated .bin file into ram and execute.\n\nExample:\n    esptool.py --chip {chip} -p {port} -b {baud} --no-stub load_ram {app.bin}\n\nRecommended sdkconfig.defaults for building loadable ELF files is as follows.\nCONFIG_APP_BUILD_TYPE_RAM is required, other options help reduce application\nmemory footprint.\n\n    CONFIG_APP_BUILD_TYPE_RAM=y\n    CONFIG_VFS_SUPPORT_TERMIOS=\n    CONFIG_LIBC_NEWLIB_NANO_FORMAT=y\n    CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=y\n    CONFIG_ESP_DEBUG_STUBS_ENABLE=\n    CONFIG_ESP_ERR_TO_NAME_LOOKUP=",
+                "help": "Select the way the application is built.\n\nBy default, the application is built as a binary file in a format compatible with\nthe ESP-IDF bootloader. In addition to this application, 2nd stage bootloader is\nalso built. Application and bootloader binaries can be written into flash and\nloaded/executed from there.\n\nAnother option, useful for only very small and limited applications, is to only link\nthe .elf file of the application, such that it can be loaded directly into RAM over\nJTAG or UART. Note that since IRAM and DRAM sizes are very limited, it is not possible\nto build any complex application this way. However for some kinds of testing and debugging,\nthis option may provide faster iterations, since the application does not need to be\nwritten into flash.\n\nNote: when APP_BUILD_TYPE_RAM is selected and loaded with JTAG, ESP-IDF does not contain\nall the startup code required to initialize the CPUs and ROM memory (data/bss).\nTherefore it is necessary to execute a bit of ROM code prior to executing the application.\nA gdbinit file may look as follows (for ESP32):\n\n    # Connect to a running instance of OpenOCD\n    target remote :3333\n    # Reset and halt the target\n    mon reset halt\n    # Run to a specific point in ROM code,\n    #  where most of initialization is complete.\n    thb *0x40007d54\n    c\n    # Load the application into RAM\n    load\n    # Run till app_main\n    tb app_main\n    c\n\nExecute this gdbinit file as follows:\n\n    xtensa-esp32-elf-gdb build/app-name.elf -x gdbinit\n\nExample gdbinit files for other targets can be found in tools/test_apps/system/gdb_loadable_elf/\n\nWhen loading the BIN with UART, the ROM will jump to ram and run the app after finishing the ROM\nstartup code, so there's no additional startup initialization required. You can use the\n`load_ram` in esptool.py to load the generated .bin file into ram and execute.\n\nExample:\n    esptool.py --chip {chip} -p {port} -b {baud} --no-stub load_ram {app.bin}\n\nRecommended sdkconfig.defaults for building loadable ELF files is as follows.\nCONFIG_APP_BUILD_TYPE_RAM is required, other options help reduce application\nmemory footprint.\n\n    CONFIG_APP_BUILD_TYPE_RAM=y\n    CONFIG_VFS_SUPPORT_TERMIOS=\n    CONFIG_NEWLIB_NANO_FORMAT=y\n    CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=y\n    CONFIG_ESP_DEBUG_STUBS_ENABLE=\n    CONFIG_ESP_ERR_TO_NAME_LOOKUP=",
                 "id": "build-type-application-build-type",
                 "name": "APP_BUILD_TYPE",
                 "title": "Application build type",
@@ -4224,16 +4264,6 @@
                     },
                     {
                         "children": [],
-                        "depends_on": "SOC_ECDSA_SUPPORT_CURVE_P384 && SOC_FLASH_ENCRYPTION_XTS_AES_SUPPORT_PSEUDO_ROUND",
-                        "help": "If not set (default, recommended), on the first boot when Secure Boot is enabled for\ntargets that support Secure Boot using ECDSA-P384, the bootloader will burn the write-protection bit of\nof SECURE_BOOT_SHA384_EN that could be shared by multiple other efuse bits like\nSECURE_FLASH_PSEUDO_ROUND_FUNC_STRENGTH / XTS_DPA_PSEUDO_LEVEL.\n\nOnce this efuse bit is write-protected you cannot update the values of the shared efuses, for example,\nthe security strength value of XTS_DPA_PSEUDO_LEVEL or setting ECC_FORCE_CONST_TIME.\n\nList of eFuses with the same write protection bit:\n\nESP32-C5: XTS_DPA_PSEUDO_LEVEL and ECC_FORCE_CONST_TIME",
-                        "id": "SECURE_BOOT_SKIP_WRITE_PROTECTION_SCA",
-                        "name": "SECURE_BOOT_SKIP_WRITE_PROTECTION_SCA",
-                        "range": null,
-                        "title": "Skip write-protection of SECURE_FLASH_PSEUDO_ROUND_FUNC_STRENGTH",
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
                         "depends_on": "SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT",
                         "help": "If not set (default), the bootloader will permanently disable UART bootloader encryption access on\nfirst boot. If set, the UART bootloader will still be able to access hardware encryption.\n\nIt is recommended to only set this option in testing environments.",
                         "id": "SECURE_FLASH_UART_BOOTLOADER_ALLOW_ENC",
@@ -4295,7 +4325,7 @@
                 "id": "SECURE_FLASH_ENCRYPT_ONLY_IMAGE_LEN_IN_APP_PART",
                 "name": "SECURE_FLASH_ENCRYPT_ONLY_IMAGE_LEN_IN_APP_PART",
                 "range": null,
-                "title": "Encrypt contents upto app image length in app partition",
+                "title": "Encrypt only the app image that is present in the partition of type app",
                 "type": "bool"
             },
             {
@@ -4344,14 +4374,14 @@
                             }
                         ],
                         "depends_on": "SECURE_FLASH_PSEUDO_ROUND_FUNC",
-                        "help": "The strength of the pseudo rounds functions can be configured to low, medium and high,\neach denoting the values that would be stored in the efuses field.\nBy default the value to set to low.\n\nIt is recommended that the required strength of the pseudo rounds function should be set during the\nfirst boot itself. If your workflow needs to update the function's strength after the first boot,\nyou should enable CONFIG_SECURE_BOOT_SKIP_WRITE_PROTECTION_SCA to avoid write protecting this\nbit during the boot up for targets that support Secure Boot using ECDSA-P384.\n\nYou can configure the strength of the pseudo rounds functions according to your use cases,\nfor example, increasing the strength would provide higher security but would slow down the\nflash encryption/decryption operations.\nFor more info regarding the performance impact, please checkout the pseudo round function section of the\nsecurity guide documentation.",
+                        "help": "The strength of the pseudo rounds functions can be configured to low, medium and high,\neach denoting the values that would be stored in the efuses field.\nBy default the value to set to low.\nYou can configure the strength of the pseudo rounds functions according to your use cases,\nfor example, increasing the strength would provide higher security but would slow down the\nflash encryption/decryption operations.\nFor more info regarding the performance impact, please checkout the pseudo round function section of the\nsecurity guide documentation.",
                         "id": "security-features-permanently-enable-xts-aes-s-pseudo-rounds-function-strength-of-the-pseudo-rounds-function",
                         "name": "SECURE_FLASH_PSEUDO_ROUND_FUNC_STRENGTH",
                         "title": "Strength of the pseudo rounds function",
                         "type": "choice"
                     }
                 ],
-                "depends_on": "SECURE_FLASH_ENC_ENABLED && SOC_FLASH_ENCRYPTION_XTS_AES_SUPPORT_PSEUDO_ROUND",
+                "depends_on": "SECURE_FLASH_ENCRYPTION_MODE_RELEASE && SOC_FLASH_ENCRYPTION_XTS_AES_SUPPORT_PSEUDO_ROUND",
                 "help": "If set (default), the bootloader will permanently enable the XTS-AES peripheral's pseudo rounds function.\nNote: Enabling this config would burn an efuse.",
                 "id": "SECURE_FLASH_PSEUDO_ROUND_FUNC",
                 "name": "SECURE_FLASH_PSEUDO_ROUND_FUNC",
@@ -6734,7 +6764,7 @@
                     {
                         "children": [],
                         "depends_on": "ESP_TLS_USING_MBEDTLS",
-                        "help": "When this option is enabled, the ESP-TLS server can be configured to\nrequest client certificates optionally. This is done by setting the\nclient_cert_authmode_optional field in the esp_https_server_config_t structure.\n\nmbedtls_ssl_get_verify_result() can be called after the handshake is complete to\nretrieve status of verification of the client certificate, if presented.",
+                        "help": "When this option is enabled, the peer (here, the client) certificate is checked by the server,\nhowever the handshake continues even if verification failed. By default, the\npeer certificate is not checked and ignored by the server.\n\nmbedtls_ssl_get_verify_result() can be called after the handshake is complete to\nretrieve status of verification.",
                         "id": "ESP_TLS_SERVER_MIN_AUTH_MODE_OPTIONAL",
                         "name": "ESP_TLS_SERVER_MIN_AUTH_MODE_OPTIONAL",
                         "range": null,
@@ -7137,8 +7167,8 @@
                     }
                 ],
                 "depends_on": "SOC_BITSCRAMBLER_SUPPORTED",
-                "id": "component-config-esp-driver-bitscrambler-configurations",
-                "title": "ESP-Driver:BitScrambler Configurations",
+                "id": "component-config-bitscrambler-configurations",
+                "title": "BitScrambler Configurations",
                 "type": "menu"
             },
             {
@@ -7694,7 +7724,7 @@
                     {
                         "children": [],
                         "depends_on": "SOC_GPSPI_SUPPORTED",
-                        "help": "Normally only the ISR of SPI slave is placed in the IRAM, so that it\ncan work without the flash when interrupt is triggered.\nFor other functions, there is some possibility that the flash cache\nmiss when running inside and out of SPI functions, which may increase\nthe interval of SPI transactions.\nEnable this to put ``queue_trans``, ``get_trans_result`` and\n``transmit`` functions into the IRAM to avoid possible cache miss.",
+                        "help": "Normally only the ISR of SPI slave is placed in the IRAM, so that it\ncan work without the flash when interrupt is triggered.\nFor other functions, there's some possibility that the flash cache\nmiss when running inside and out of SPI functions, which may increase\nthe interval of SPI transactions.\nEnable this to put ``queue_trans``, ``get_trans_result`` and\n``transmit`` functions into the IRAM to avoid possible cache miss.",
                         "id": "SPI_SLAVE_IN_IRAM",
                         "name": "SPI_SLAVE_IN_IRAM",
                         "range": null,
@@ -7755,16 +7785,6 @@
                         "name": "TWAI_ISR_IN_IRAM",
                         "range": null,
                         "title": "Place TWAI ISR function in IRAM",
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "SOC_TWAI_SUPPORTED",
-                        "help": "Place certain TWAI I/O functions (like twai_transmit) in IRAM to reduce latency",
-                        "id": "TWAI_IO_FUNC_IN_IRAM",
-                        "name": "TWAI_IO_FUNC_IN_IRAM",
-                        "range": null,
-                        "title": "Place TWAI I/O functions in IRAM",
                         "type": "bool"
                     },
                     {
@@ -8011,16 +8031,6 @@
                         "range": null,
                         "title": "Time in millisecond to wait for posting event",
                         "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "HTTPD_WS_SUPPORT",
-                        "help": "Enable this option to use WebSocket pre-handshake callback. This will allow the server to register\na callback function that will be called before the WebSocket handshake is processed i.e. before switching\nto the WebSocket protocol.",
-                        "id": "HTTPD_WS_PRE_HANDSHAKE_CB_SUPPORT",
-                        "name": "HTTPD_WS_PRE_HANDSHAKE_CB_SUPPORT",
-                        "range": null,
-                        "title": "WebSocket pre-handshake callback support",
-                        "type": "bool"
                     }
                 ],
                 "depends_on": null,
@@ -8030,16 +8040,6 @@
             },
             {
                 "children": [
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "ESP_HW_SUPPORT_FUNC_IN_IRAM",
-                        "name": "ESP_HW_SUPPORT_FUNC_IN_IRAM",
-                        "range": null,
-                        "title": null,
-                        "type": "bool"
-                    },
                     {
                         "children": [
                             {
@@ -8411,7 +8411,7 @@
                             {
                                 "children": [],
                                 "depends_on": null,
-                                "help": "All existing chips except esp32 and esp32s2 will reset on wake-up if a GPIO receives\na small electrostatic pulse during light sleep, with specific conditions.\n\n- GPIO needs to be configured as input-mode only\n- The pin receives a small electrostatic pulse, and reset occurs when the pulse\n  voltage is higher than 6 V\n\nFor GPIO set to input mode only, it is not a good practice to leave it open/floating,\nThe hardware design needs to controlled it with determined supply or ground voltage\nis necessary.\n\nThis option provides a software workaround for this issue. Configure to isolate all\nGPIO pins in sleep state.",
+                                "help": "esp32c2, esp32c3, esp32s3, esp32c5, esp32c6 and esp32h2 will reset at wake-up if GPIO is received\na small electrostatic pulse during light sleep, with specific condition\n\n- GPIO needs to be configured as input-mode only\n- The pin receives a small electrostatic pulse, and reset occurs when the pulse\n  voltage is higher than 6 V\n\nFor GPIO set to input mode only, it is not a good practice to leave it open/floating,\nThe hardware design needs to controlled it with determined supply or ground voltage\nis necessary.\n\nThis option provides a software workaround for this issue. Configure to isolate all\nGPIO pins in sleep state.",
                                 "id": "ESP_SLEEP_GPIO_RESET_WORKAROUND",
                                 "name": "ESP_SLEEP_GPIO_RESET_WORKAROUND",
                                 "range": null,
@@ -8591,26 +8591,6 @@
                                 "range": null,
                                 "title": "Number of attempts to repeat 32k XTAL calibration",
                                 "type": "int"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": null,
-                                "help": "Place RTC clock module (all rtc clock functions and const data) into IRAM.",
-                                "id": "RTC_CLK_FUNC_IN_IRAM",
-                                "name": "RTC_CLK_FUNC_IN_IRAM",
-                                "range": null,
-                                "title": "Place RTC clock module functions into IRAM",
-                                "type": "bool"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": null,
-                                "help": "Place RTC time module (all rtc clock functions) into IRAM.",
-                                "id": "RTC_TIME_FUNC_IN_IRAM",
-                                "name": "RTC_TIME_FUNC_IN_IRAM",
-                                "range": null,
-                                "title": "Place RTC time module functions into IRAM",
-                                "type": "bool"
                             }
                         ],
                         "depends_on": null,
@@ -9092,26 +9072,6 @@
                         "range": null,
                         "title": "Place esp_intr_alloc functions in IRAM",
                         "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "IDF_TARGET_ESP32P4",
-                        "help": null,
-                        "id": "P4_REV3_MSPI_CRASH_AFTER_POWER_UP_WORKAROUND",
-                        "name": "P4_REV3_MSPI_CRASH_AFTER_POWER_UP_WORKAROUND",
-                        "range": null,
-                        "title": null,
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "IDF_TARGET_ESP32P4",
-                        "help": null,
-                        "id": "P4_REV3_MSPI_WORKAROUND_SIZE",
-                        "name": "P4_REV3_MSPI_WORKAROUND_SIZE",
-                        "range": null,
-                        "title": null,
-                        "type": "hex"
                     }
                 ],
                 "depends_on": null,
@@ -9679,7 +9639,7 @@
                     },
                     {
                         "children": [],
-                        "depends_on": "PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP || (ESP32P4_SELECTS_REV_LESS_V3 && PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP)",
+                        "depends_on": "PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP || (SOC_CPU_IN_TOP_DOMAIN && PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP)",
                         "help": "This option is invisible to users, and it is only used for ci testing,\nenabling it in the application will increase the sleep and wake-up time overhead",
                         "id": "PM_CHECK_SLEEP_RETENTION_FRAME",
                         "name": "PM_CHECK_SLEEP_RETENTION_FRAME",
@@ -9710,7 +9670,7 @@
                                 "type": "bool"
                             }
                         ],
-                        "depends_on": "SOC_PM_SUPPORT_CPU_PD && !ESP32P4_SELECTS_REV_LESS_V3",
+                        "depends_on": "SOC_PM_SUPPORT_CPU_PD",
                         "help": "If enabled, the CPU will be powered down in light sleep,\nESP chips supports saving and restoring CPU's running context before and after light sleep,\nthe feature provides applications with seamless CPU powerdowned lightsleep without user awareness.\nBut this will takes up some internal memory.\nOn esp32c3 soc, enabling this option will consume 1.68 KB of internal RAM\nand will reduce sleep current consumption by about 100 uA.\nOn esp32s3 soc, enabling this option will consume 8.58 KB of internal RAM\nand will reduce sleep current consumption by about 650 uA.",
                         "id": "PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP",
                         "name": "PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP",
@@ -9720,7 +9680,7 @@
                     },
                     {
                         "children": [],
-                        "depends_on": "SOC_PM_SUPPORT_TOP_PD && SOC_PAU_SUPPORTED && !(IDF_TARGET_ESP32P4 && ESP_REV_MIN_FULL = 300 && SPIRAM)",
+                        "depends_on": "SOC_PM_SUPPORT_TOP_PD && SOC_PAU_SUPPORTED",
                         "help": "If enabled, digital peripherals will try to powered down in light sleep, then all related peripherals will\nnot be available during sleep, including wake-up sources from the peripherals (For detailed availability\ninformation, see the note of the corresponding wakeup source enable function).\nThe chip will automatically save/restore register context during sleep/wakeup to make the upper layer\nuser unaware of the peripheral powerdown during sleep. Enabling this option will increase static RAM and\nheap usage but will also significantly reduce power.\nconsumption during lightsleep, the actual memory cost depends on the peripherals you have initialized,\nfor specific power consumption data in this mode, please refer to Electrical Characteristics section\nin the chip datasheet.\n(In order to save/restore the context of the necessary hardware for FreeRTOS to run, it will need\nat least 4.55 KB free heap at sleep time. Otherwise sleep will not power down the peripherals.)\n\nNote1: Please use this option with caution, the current IDF does not support the retention of\nall peripherals. When the digital peripherals are powered off and a sleep and wake-up is completed,\nthe peripherals that have not saved the running context are equivalent to performing a reset.\n!!! Please confirm the peripherals used in your application and their sleep retention support status\nbefore enabling this option, peripherals sleep retention driver support status is tracked in\npower_management.rst\n\nNote2: When this option is enabled simultaneously with FREERTOS_USE_TICKLESS_IDLE, since the UART will\nbe powered down, the uart FIFO will be flushed before sleep to avoid data loss, however, this has the\npotential to block the sleep process and cause the wakeup time to be skipped, which will cause the tick\nof freertos to not be compensated correctly when returning from sleep and cause the system to crash.\nTo avoid this, you can increase FREERTOS_IDLE_TIME_BEFORE_SLEEP threshold in menuconfig.\n\nNote3: Enabling this option does not necessarily mean that the peripheral power domain will be\nturned down during sleep. The control priority of `esp_sleep_pd_config` is higher than this option,\nuser code can still prevent the peripheral power domain from powering down during sleep by\n`esp_sleep_pd_config(ESP_PD_DOMAIN_TOP, ESP_PD_OPTION_ON)`. In addition, whether the peripheral power\ndomain is powered down during sleep also depends on the sleep working strategy selected by the driver.\nIf any module belonging to the peripheral power domain chooses not to be powered down during sleep,\nthen the peripheral power domain will not be powered off either.",
                         "id": "PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP",
                         "name": "PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP",
@@ -9747,650 +9707,11 @@
                         "range": null,
                         "title": "Enable registration of pm light sleep callbacks",
                         "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": "Workaround for frequency limit during encrypted flash writes.\nOnly enabled when SPI_FLASH_FREQ_LIMIT_C5_240MHZ is enabled.\nThis is an internal configuration, automatically set based on SPI Flash configuration.",
-                        "id": "PM_WORKAROUND_FREQ_LIMIT_ENABLED",
-                        "name": "PM_WORKAROUND_FREQ_LIMIT_ENABLED",
-                        "range": null,
-                        "title": null,
-                        "type": "bool"
                     }
                 ],
                 "depends_on": null,
                 "id": "component-config-power-management",
                 "title": "Power Management",
-                "type": "menu"
-            },
-            {
-                "children": [
-                    {
-                        "children": [
-                            {
-                                "children": [
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": null,
-                                        "id": "SPIRAM_MODE_QUAD",
-                                        "name": "SPIRAM_MODE_QUAD",
-                                        "range": null,
-                                        "title": null,
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_TYPE>",
-                                                "help": null,
-                                                "id": "SPIRAM_TYPE_AUTO",
-                                                "name": "SPIRAM_TYPE_AUTO",
-                                                "range": null,
-                                                "title": "Auto-detect",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_TYPE>",
-                                                "help": null,
-                                                "id": "SPIRAM_TYPE_ESPPSRAM16",
-                                                "name": "SPIRAM_TYPE_ESPPSRAM16",
-                                                "range": null,
-                                                "title": "ESP-PSRAM16 or APS1604",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_TYPE>",
-                                                "help": null,
-                                                "id": "SPIRAM_TYPE_ESPPSRAM32",
-                                                "name": "SPIRAM_TYPE_ESPPSRAM32",
-                                                "range": null,
-                                                "title": "ESP-PSRAM32",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_TYPE>",
-                                                "help": null,
-                                                "id": "SPIRAM_TYPE_ESPPSRAM64",
-                                                "name": "SPIRAM_TYPE_ESPPSRAM64",
-                                                "range": null,
-                                                "title": "ESP-PSRAM64 or LY68L6400",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": null,
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-type-of-spi-ram-chip-in-use",
-                                        "name": "SPIRAM_TYPE",
-                                        "title": "Type of SPI RAM chip in use",
-                                        "type": "choice"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_SPEED>",
-                                                "help": null,
-                                                "id": "SPIRAM_SPEED_40M",
-                                                "name": "SPIRAM_SPEED_40M",
-                                                "range": null,
-                                                "title": "40MHz clock speed",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "ESPTOOLPY_FLASHFREQ_80M && <choice SPIRAM_SPEED>",
-                                                "help": null,
-                                                "id": "SPIRAM_SPEED_80M",
-                                                "name": "SPIRAM_SPEED_80M",
-                                                "range": null,
-                                                "title": "80MHz clock speed",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Select the speed for the SPI RAM chip.\nIf SPI RAM is enabled, we only support three combinations of SPI speed mode we supported now:\n\n1. Flash SPI running at 40Mhz and RAM SPI running at 40Mhz\n2. Flash SPI running at 80Mhz and RAM SPI running at 40Mhz\n3. Flash SPI running at 80Mhz and RAM SPI running at 80Mhz\n\nNote: If the third mode(80Mhz+80Mhz) is enabled for SPI RAM of type 32MBit, one of the HSPI/VSPI host\nwill be occupied by the system. Which SPI host to use can be selected by the config item\nSPIRAM_OCCUPY_SPI_HOST. Application code should never touch HSPI/VSPI hardware in this case. The\noption to select 80MHz will only be visible if the flash SPI speed is also 80MHz.\n(ESPTOOLPY_FLASHFREQ_80M is true)",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-set-ram-clock-speed",
-                                        "name": "SPIRAM_SPEED",
-                                        "title": "Set RAM clock speed",
-                                        "type": "choice"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": null,
-                                        "id": "SPIRAM_SPEED",
-                                        "name": "SPIRAM_SPEED",
-                                        "range": null,
-                                        "title": null,
-                                        "type": "int"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_BOOT_HW_INIT && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "If this is enabled, the PSRAM will be enabled during initial boot. Unless you\nhave specific requirements, you'll want to leave this enabled so memory allocated\nduring boot-up can also be placed in PSRAM.",
-                                                "id": "SPIRAM_BOOT_INIT",
-                                                "name": "SPIRAM_BOOT_INIT",
-                                                "range": null,
-                                                "title": "Initialize PSRAM during startup, including the hardware and memory related configurations",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "If this is enabled, the PSRAM hardware will be initialized during startup.\nEnabling this config does not ensure make sure the availability of the PSRAM for usage,\nbut just initialises the PSRAM hardware.\nThis is necessary to configure PSRAM memory protection during the boot up.",
-                                        "id": "SPIRAM_BOOT_HW_INIT",
-                                        "name": "SPIRAM_BOOT_HW_INIT",
-                                        "range": null,
-                                        "title": "Initialise the PSRAM related hardware",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "If this is enabled, the PSRAM will be pre-configured for memory protection during initial boot.\nThis configuration takes into consideration the PSRAM memory configurations that are performed\nby ESP-IDF's default PSRAM initialization function, esp_psram_init().\nThus, the config is enabled by default when SPIRAM_BOOT_INIT is enabled,\nbecause the function esp_psram_init() would be called in the startup code.\n\nIn case you wish to disable SPIRAM_BOOT_INIT just for delaying the PSRAM initialization and plan\nto use the ESP-IDF's default PSRAM initialization function, esp_psram_init() in the application code,\nyou should still enable this config to enable memory protection for the PSRAM.\n\nNote that enabling this config also considers that the rest of the PSRAM memory that is left after\nthe memory configurations are performed by esp_psram_init(), can be allocated to the heap using the function\nesp_psram_extram_add_to_heap_allocator(), thus configures this region with heap memory protection (RW).\n\nAs an advanced usage, if you plan to initialize the PSRAM memory regions manually by yourself without\nusing the function esp_psram_init(), you should disable this config to avoid any memory protection and\nusage conflicts.",
-                                        "id": "SPIRAM_PRE_CONFIGURE_MEMORY_PROTECTION",
-                                        "name": "SPIRAM_PRE_CONFIGURE_MEMORY_PROTECTION",
-                                        "range": null,
-                                        "title": "Pre-configure memory protection for PSRAM",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM_BOOT_HW_INIT && !SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY && !SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Normally, if psram initialization is enabled during compile time but not found at runtime, it\nis seen as an error making the CPU panic. If this is enabled, booting will complete\nbut no PSRAM will be available. In particular, it is important to note that when SPIRAM_IGNORE_NOTFOUND\nis enabled, some WIFI related configs will be set to the default value used when SPIRAM is disabled.\nIt can be assumed that by enabling this config, WIFI and LWIP will assume that the current chip does not\nhave SPIRAM. SPIRAM_TRY_ALLOCATE_WIFI_LWIP will not work, buffers in WIFI and LWIP will be set to smaller\nranges and default values. WIFI_CACHE_TX_BUFFER_NUM and ESP_WIFI_AMSDU_TX_ENABLED will be disabled,\nESP_WIFI_TX_BUFFER will be set to ESP_WIFI_DYNAMIC_TX_BUFFER.",
-                                        "id": "SPIRAM_IGNORE_NOTFOUND",
-                                        "name": "SPIRAM_IGNORE_NOTFOUND",
-                                        "range": null,
-                                        "title": "Ignore PSRAM when not found",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_USE>",
-                                                "help": null,
-                                                "id": "SPIRAM_USE_MEMMAP",
-                                                "name": "SPIRAM_USE_MEMMAP",
-                                                "range": null,
-                                                "title": "Integrate RAM into memory map",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_USE>",
-                                                "help": null,
-                                                "id": "SPIRAM_USE_CAPS_ALLOC",
-                                                "name": "SPIRAM_USE_CAPS_ALLOC",
-                                                "range": null,
-                                                "title": "Make RAM allocatable using heap_caps_malloc(..., MALLOC_CAP_SPIRAM)",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_USE>",
-                                                "help": null,
-                                                "id": "SPIRAM_USE_MALLOC",
-                                                "name": "SPIRAM_USE_MALLOC",
-                                                "range": null,
-                                                "title": "Make RAM allocatable using malloc() as well",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "The SPI RAM can be accessed in multiple methods: by just having it available as an unmanaged\nmemory region in the CPU's memory map, by integrating it in the heap as 'special' memory\nneeding heap_caps_malloc to allocate, or by fully integrating it making malloc() also able to\nreturn SPI RAM pointers.",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-spi-ram-access-method",
-                                        "name": "SPIRAM_USE",
-                                        "title": "SPI RAM access method",
-                                        "type": "choice"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM_BOOT_INIT && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Runs a rudimentary memory test on initialization. Aborts when memory test fails. Disable this for\nslightly faster startup.",
-                                        "id": "SPIRAM_MEMTEST",
-                                        "name": "SPIRAM_MEMTEST",
-                                        "range": null,
-                                        "title": "Run memory test on SPI RAM initialization",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM_USE_MALLOC && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "If malloc() is capable of also allocating SPI-connected ram, its allocation strategy will prefer to\nallocate chunks less than this size in internal memory, while allocations larger than this will be\ndone from external RAM. If allocation from the preferred region fails, an attempt is made to allocate\nfrom the non-preferred region instead, so malloc() will not suddenly fail when either internal or\nexternal memory is full.",
-                                        "id": "SPIRAM_MALLOC_ALWAYSINTERNAL",
-                                        "name": "SPIRAM_MALLOC_ALWAYSINTERNAL",
-                                        "range": null,
-                                        "title": "Maximum malloc() size, in bytes, to always put in internal memory",
-                                        "type": "int"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "(SPIRAM_USE_CAPS_ALLOC || SPIRAM_USE_MALLOC) && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Try to allocate memories of WiFi and LWIP in SPIRAM firstly. If failed, try to allocate internal\nmemory then.",
-                                        "id": "SPIRAM_TRY_ALLOCATE_WIFI_LWIP",
-                                        "name": "SPIRAM_TRY_ALLOCATE_WIFI_LWIP",
-                                        "range": null,
-                                        "title": "Try to allocate memories of WiFi and LWIP in SPIRAM firstly. If failed, allocate internal memory",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM_USE_MALLOC && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Because the external/internal RAM allocation strategy is not always perfect, it sometimes may happen\nthat the internal memory is entirely filled up. This causes allocations that are specifically done in\ninternal memory, for example the stack for new tasks or memory to service DMA or have memory that's\nalso available when SPI cache is down, to fail. This option reserves a pool specifically for requests\nlike that; the memory in this pool is not given out when a normal malloc() is called.\n\nSet this to 0 to disable this feature.\n\nNote that because FreeRTOS stacks are forced to internal memory, they will also use this memory pool;\nbe sure to keep this in mind when adjusting this value.\n\nNote also that the DMA reserved pool may not be one single contiguous memory region, depending on the\nconfigured size and the static memory usage of the app.",
-                                        "id": "SPIRAM_MALLOC_RESERVE_INTERNAL",
-                                        "name": "SPIRAM_MALLOC_RESERVE_INTERNAL",
-                                        "range": null,
-                                        "title": "Reserve this amount of bytes for data that specifically needs to be in DMA or internal memory",
-                                        "type": "int"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "If enabled, variables with EXT_RAM_BSS_ATTR attribute will be placed in SPIRAM instead of internal DRAM.\nBSS section of `lwip`, `net80211`, `pp`, `bt` libraries will be automatically placed\nin SPIRAM. BSS sections from other object files and libraries can also be placed in SPIRAM through\nlinker fragment scheme `extram_bss`.\n\nNote that the variables placed in SPIRAM using EXT_RAM_BSS_ATTR will be zero initialized.",
-                                        "id": "SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY",
-                                        "name": "SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY",
-                                        "range": null,
-                                        "title": "Allow .bss segment placed in external memory",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "If enabled, noinit variables can be placed in PSRAM using EXT_RAM_NOINIT_ATTR.\n\nNote the values placed into this section will not be initialized at startup and should keep its value\nafter software restart.",
-                                        "id": "SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY",
-                                        "name": "SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY",
-                                        "range": null,
-                                        "title": "Allow .noinit segment placed in external memory",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "(SPIRAM_USE_MEMMAP || SPIRAM_USE_CAPS_ALLOC || SPIRAM_USE_MALLOC) && ESP32_REV_MIN_FULL < 300 && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Revision 1 of the ESP32 has a bug that can cause a write to PSRAM not to take place in some situations\nwhen the cache line needs to be fetched from external RAM and an interrupt occurs. This enables a\nfix in the compiler (-mfix-esp32-psram-cache-issue) that makes sure the specific code that is\nvulnerable to this will not be emitted.\n\nThis will also not use any bits of newlib that are located in ROM, opting for a version that is\ncompiled with the workaround and located in flash instead.\n\nThe workaround is not required for ESP32 revision 3 and above.",
-                                        "id": "SPIRAM_CACHE_WORKAROUND",
-                                        "name": "SPIRAM_CACHE_WORKAROUND",
-                                        "range": null,
-                                        "title": "Enable workaround for bug in SPI RAM cache for Rev1 ESP32s",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [
-                                                    {
-                                                        "children": [],
-                                                        "depends_on": "<choice SPIRAM_CACHE_WORKAROUND_STRATEGY>",
-                                                        "help": null,
-                                                        "id": "SPIRAM_CACHE_WORKAROUND_STRATEGY_MEMW",
-                                                        "name": "SPIRAM_CACHE_WORKAROUND_STRATEGY_MEMW",
-                                                        "range": null,
-                                                        "title": "Insert memw after vulnerable instructions (default)",
-                                                        "type": "bool"
-                                                    },
-                                                    {
-                                                        "children": [],
-                                                        "depends_on": "<choice SPIRAM_CACHE_WORKAROUND_STRATEGY>",
-                                                        "help": null,
-                                                        "id": "SPIRAM_CACHE_WORKAROUND_STRATEGY_DUPLDST",
-                                                        "name": "SPIRAM_CACHE_WORKAROUND_STRATEGY_DUPLDST",
-                                                        "range": null,
-                                                        "title": "Duplicate LD/ST for 32-bit, memw for 8/16 bit",
-                                                        "type": "bool"
-                                                    },
-                                                    {
-                                                        "children": [],
-                                                        "depends_on": "<choice SPIRAM_CACHE_WORKAROUND_STRATEGY>",
-                                                        "help": null,
-                                                        "id": "SPIRAM_CACHE_WORKAROUND_STRATEGY_NOPS",
-                                                        "name": "SPIRAM_CACHE_WORKAROUND_STRATEGY_NOPS",
-                                                        "range": null,
-                                                        "title": "Insert nops between vulnerable loads/stores (old strategy, obsolete)",
-                                                        "type": "bool"
-                                                    }
-                                                ],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "Select the workaround strategy. Note that the strategy for precompiled\nlibraries (libgcc, newlib, bt, wifi) is not affected by this selection.\n\nUnless you know you need a different strategy, it's suggested you stay\nwith the default MEMW strategy. Note that DUPLDST can interfere with hardware\nencryption and this will be automatically disabled if this workaround is selected.\n'Insert nops' is the workaround that was used in older esp-idf versions. This workaround\nstill can cause faulty data transfers from/to SPI RAM in some situation.",
-                                                "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-spiram-cache-workaround-debugging-workaround-strategy",
-                                                "name": "SPIRAM_CACHE_WORKAROUND_STRATEGY",
-                                                "title": "Workaround strategy",
-                                                "type": "choice"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": null,
-                                                "id": "SPIRAM_WORKAROUND_NEED_VOLATILE_SPINLOCK",
-                                                "name": "SPIRAM_WORKAROUND_NEED_VOLATILE_SPINLOCK",
-                                                "range": null,
-                                                "title": null,
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-spiram-cache-workaround-debugging",
-                                        "title": "SPIRAM cache workaround debugging",
-                                        "type": "menu"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: longjmp and setjmp.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBJMP_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBJMP_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's jump related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: abs, div, labs, ldiv, quorem, fpclassify,\nand nan.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBMATH_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBMATH_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's math related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: utoa, itoa, atoi, atol, strtol, and strtoul.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBNUMPARSER_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBNUMPARSER_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's number parsing related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: wcrtomb, fvwrite, wbuf, wsetup, fputwc, wctomb_r,\nungetc, makebuf, fflush, refill, and sccl.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBIO_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBIO_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's I/O related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: asctime, asctime_r, ctime, ctime_r, lcltime, lcltime_r,\ngmtime, gmtime_r, strftime, mktime, tzset_r, tzset, time, gettzinfo, systimes, month_lengths,\ntimelocal, tzvars, tzlock, tzcalc_limits, and strptime.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBTIME_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBTIME_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's time related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: ctype_, toupper, tolower, toascii, strupr, bzero,\nisalnum, isalpha, isascii, isblank, iscntrl, isdigit, isgraph, islower, isprint, ispunct,\nisspace, and isupper.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBCHAR_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBCHAR_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's characters related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: memccpy, memchr memmove, and memrchr.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBMEM_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBMEM_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's memory related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: strcasecmp, strcasestr, strchr, strcoll,\nstrcpy, strcspn, strdup, strdup_r, strlcat, strlcpy, strlen, strlwr, strncasecmp,\nstrncat, strncmp, strncpy, strndup, strndup_r, strrchr, strsep, strspn, strstr,\nstrtok_r, and strupr.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBSTR_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBSTR_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's string related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: srand, rand, and rand_r.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBRAND_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBRAND_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's random related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: environ, envlock, and getenv_r.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBENV_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBENV_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's environment related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: lock, isatty, fclose, open, close, creat, read,\nrshift, sbrk, stdio, syssbrk, sysclose, sysopen, creat, sysread, syswrite, impure, fwalk,\nand findfp.\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBFILE_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBFILE_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's file related functions in IRAM",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_CACHE_WORKAROUND && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The functions affected by this option are: raise and system\nPutting these function in IRAM will allow them to be called when flash cache is disabled\nbut it will also reduce the available size of free IRAM for the user application.",
-                                                "id": "SPIRAM_CACHE_LIBMISC_IN_IRAM",
-                                                "name": "SPIRAM_CACHE_LIBMISC_IN_IRAM",
-                                                "range": null,
-                                                "title": "Put libc's miscellaneous functions in IRAM, see help",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-spiram-workaround-libraries-placement",
-                                        "title": "SPIRAM workaround libraries placement",
-                                        "type": "menu"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM_BANKSWITCH_ENABLE && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "Select the amount of banks reserved for bank switching. Note that the amount of RAM allocatable with\nmalloc/esp_heap_alloc_caps will decrease by 32K for each page reserved here.\n\nNote that this reservation is only actually done if your program actually uses the himem API. Without\nany himem calls, the reservation is not done and the original amount of memory will be available\nto malloc/esp_heap_alloc_caps.",
-                                                "id": "SPIRAM_BANKSWITCH_RESERVE",
-                                                "name": "SPIRAM_BANKSWITCH_RESERVE",
-                                                "range": null,
-                                                "title": "Amount of 32K pages to reserve for bank switching",
-                                                "type": "int"
-                                            }
-                                        ],
-                                        "depends_on": "(SPIRAM_USE_MEMMAP || SPIRAM_USE_CAPS_ALLOC || SPIRAM_USE_MALLOC) && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "The ESP32 only supports 4MiB of external RAM in its address space. The hardware does support larger\nmemories, but these have to be bank-switched in and out of this address space. Enabling this allows you\nto reserve some MMU pages for this, which allows the use of the esp_himem api to manage these banks.\n\n#Note that this is limited to 62 banks, as esp_psram_extram_writeback_cache needs some kind of mapping of\n#some banks below that mark to work. We cannot at this moment guarantee this to exist when himem is\n#enabled.\n\nIf spiram 2T mode is enabled, the size of 64Mbit psram will be changed as 32Mbit, so himem will be\nunusable.",
-                                        "id": "SPIRAM_BANKSWITCH_ENABLE",
-                                        "name": "SPIRAM_BANKSWITCH_ENABLE",
-                                        "range": null,
-                                        "title": "Enable bank switching for >4MiB external RAM",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_OCCUPY_SPI_HOST>",
-                                                "help": null,
-                                                "id": "SPIRAM_OCCUPY_HSPI_HOST",
-                                                "name": "SPIRAM_OCCUPY_HSPI_HOST",
-                                                "range": null,
-                                                "title": "HSPI host (SPI2)",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_OCCUPY_SPI_HOST>",
-                                                "help": null,
-                                                "id": "SPIRAM_OCCUPY_VSPI_HOST",
-                                                "name": "SPIRAM_OCCUPY_VSPI_HOST",
-                                                "range": null,
-                                                "title": "VSPI host (SPI3)",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "<choice SPIRAM_OCCUPY_SPI_HOST>",
-                                                "help": null,
-                                                "id": "SPIRAM_OCCUPY_NO_HOST",
-                                                "name": "SPIRAM_OCCUPY_NO_HOST",
-                                                "range": null,
-                                                "title": "Will not try to use any host, will abort if not able to use the PSRAM",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM_SPEED_80M && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "When both flash and PSRAM is working under 80MHz, and the PSRAM is of type 32MBit, one of the HSPI/VSPI\nhost will be used to output the clock. Select which one to use here.",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-spi-host-to-use-for-32mbit-psram",
-                                        "name": "SPIRAM_OCCUPY_SPI_HOST",
-                                        "title": "SPI host to use for 32MBit PSRAM",
-                                        "type": "choice"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The PSRAM CLOCK IO can be any unused GPIO, user can config it based on hardware design. If user use\n1.8V flash and 1.8V psram, this value can only be one of 6, 7, 8, 9, 10, 11, 16, 17.\n\nIf configured to the same pin as Flash, PSRAM shouldn't be rev0. Contact Espressif for more\ninformation.",
-                                                "id": "D0WD_PSRAM_CLK_IO",
-                                                "name": "D0WD_PSRAM_CLK_IO",
-                                                "range": null,
-                                                "title": "PSRAM CLK IO number",
-                                                "type": "int"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The PSRAM CS IO can be any unused GPIO, user can config it based on hardware design. If user use\n1.8V flash and 1.8V psram, this value can only be one of 6, 7, 8, 9, 10, 11, 16, 17.",
-                                                "id": "D0WD_PSRAM_CS_IO",
-                                                "name": "D0WD_PSRAM_CS_IO",
-                                                "range": null,
-                                                "title": "PSRAM CS IO number",
-                                                "type": "int"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-psram-clock-and-cs-io-for-esp32-dowd",
-                                        "title": "PSRAM clock and cs IO for ESP32-DOWD",
-                                        "type": "menu"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "User can config it based on hardware design. For ESP32-D2WD chip, the psram can only be 1.8V psram,\nso this value can only be one of 6, 7, 8, 9, 10, 11, 16, 17.\n\nIf configured to the same pin (GPIO6) as Flash, PSRAM shouldn't be rev0. Contact Espressif for more\ninformation.",
-                                                "id": "D2WD_PSRAM_CLK_IO",
-                                                "name": "D2WD_PSRAM_CLK_IO",
-                                                "range": null,
-                                                "title": "PSRAM CLK IO number",
-                                                "type": "int"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "User can config it based on hardware design. For ESP32-D2WD chip, the psram can only be 1.8V psram,\nso this value can only be one of 6, 7, 8, 9, 10, 11, 16, 17.",
-                                                "id": "D2WD_PSRAM_CS_IO",
-                                                "name": "D2WD_PSRAM_CS_IO",
-                                                "range": null,
-                                                "title": "PSRAM CS IO number",
-                                                "type": "int"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-psram-clock-and-cs-io-for-esp32-d2wd",
-                                        "title": "PSRAM clock and cs IO for ESP32-D2WD",
-                                        "type": "menu"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [],
-                                                "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                                "help": "The PSRAM CS IO can be any unused GPIO, user can config it based on hardware design.\n\nFor ESP32-PICO chip, the psram share clock with flash, so user do not need to configure the clock\nIO.\nFor the reference hardware design, please refer to\nhttps://www.espressif.com/sites/default/files/documentation/esp32-pico-d4_datasheet_en.pdf",
-                                                "id": "PICO_PSRAM_CS_IO",
-                                                "name": "PICO_PSRAM_CS_IO",
-                                                "range": null,
-                                                "title": "PSRAM CS IO number",
-                                                "type": "int"
-                                            }
-                                        ],
-                                        "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config-psram-clock-and-cs-io-for-esp32-pico-d4",
-                                        "title": "PSRAM clock and cs IO for ESP32-PICO-D4",
-                                        "type": "menu"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "IDF_TARGET_ESP32 && (ESPTOOLPY_FLASHMODE_DIO || ESPTOOLPY_FLASHMODE_DOUT) && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "This setting is only used if the SPI flash pins have been overridden by setting the eFuses\nSPI_PAD_CONFIG_xxx, and the SPI flash mode is DIO or DOUT.\n\nWhen this is the case, the eFuse config only defines 3 of the 4 Quad I/O data pins. The WP pin (aka\nESP32 pin \"SD_DATA_3\" or SPI flash pin \"IO2\") is not specified in eFuse. The psram only has QPI\nmode, so a WP pin setting is necessary.\n\nIf this config item is set to N (default), the correct WP pin will be automatically used for any\nEspressif chip or module with integrated flash. If a custom setting is needed, set this config item\nto Y and specify the GPIO number connected to the WP pin.\n\nWhen flash mode is set to QIO or QOUT, the PSRAM WP pin will be set the same as the SPI Flash WP pin\nconfigured in the bootloader.",
-                                        "id": "SPIRAM_CUSTOM_SPIWP_SD3_PIN",
-                                        "name": "SPIRAM_CUSTOM_SPIWP_SD3_PIN",
-                                        "range": null,
-                                        "title": "Use custom SPI PSRAM WP(SD3) Pin when flash pins set in eFuse (read help)",
-                                        "type": "bool"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "IDF_TARGET_ESP32 && (ESPTOOLPY_FLASHMODE_DIO || ESPTOOLPY_FLASHMODE_DOUT) && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "The option \"Use custom SPI PSRAM WP(SD3) pin\" must be set or this value is ignored\n\nIf burning a customized set of SPI flash pins in eFuse and using DIO or DOUT mode for flash, set this\nvalue to the GPIO number of the SPIRAM WP pin.",
-                                        "id": "SPIRAM_SPIWP_SD3_PIN",
-                                        "name": "SPIRAM_SPIWP_SD3_PIN",
-                                        "range": null,
-                                        "title": "Custom SPI PSRAM WP(SD3) Pin",
-                                        "type": "int"
-                                    },
-                                    {
-                                        "children": [],
-                                        "depends_on": "SPIRAM && SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                        "help": "Enable this option to fix single bit errors inside 64Mbit PSRAM.\n\nSome 64Mbit PSRAM chips have a hardware issue in the RAM which causes bit errors at multiple\nfixed bit positions.\n\nNote: If this option is enabled, the 64Mbit PSRAM chip will appear to be 32Mbit in size.\nApplications will not be affected unless the use the esp_himem APIs, which are not supported\nin 2T mode.",
-                                        "id": "SPIRAM_2T_MODE",
-                                        "name": "SPIRAM_2T_MODE",
-                                        "range": null,
-                                        "title": "Enable SPI PSRAM 2T mode",
-                                        "type": "bool"
-                                    }
-                                ],
-                                "depends_on": "SPIRAM && !APP_BUILD_TYPE_PURE_RAM_APP",
-                                "id": "component-config-esp-psram-support-for-external-spi-connected-ram-spi-ram-config",
-                                "title": "SPI RAM config",
-                                "type": "menu"
-                            }
-                        ],
-                        "depends_on": "!APP_BUILD_TYPE_PURE_RAM_APP",
-                        "help": "This enables support for an external SPI RAM chip, connected in parallel with the\nmain SPI flash chip.",
-                        "id": "SPIRAM",
-                        "name": "SPIRAM",
-                        "range": null,
-                        "title": "Support for external, SPI-connected RAM",
-                        "type": "bool"
-                    }
-                ],
-                "depends_on": "!APP_BUILD_TYPE_PURE_RAM_APP",
-                "id": "component-config-esp-psram",
-                "title": "ESP PSRAM",
                 "type": "menu"
             },
             {
@@ -10514,7 +9835,7 @@
                     {
                         "children": [],
                         "depends_on": "SOC_ECC_CONSTANT_TIME_POINT_MUL",
-                        "help": "If enabled, the app startup code will burn the ECC_FORCE_CONST_TIME efuse bit to force the\nECC peripheral to always perform constant time point multiplication operations,\nirrespective of the ECC_MULT_SECURITY_MODE status bit that is present in the ECC_MULT_CONF_REG\nregister. By default, ESP-IDF configures the ECC peripheral to perform constant time point\nmultiplication operations, so enabling this config would provide security enhancement only in\nthe cases when trusted boot is not enabled and the attacker tries carrying out non-constant\ntime point multiplication operations by changing the default ESP-IDF configurations.\nPerforming constant time operations protect the ECC multiplication operations from timing attacks.\n\nFor targets that support Secure Boot using ECDSA-P384, the write-protection bit of the efuse\nbit could be shared by multiple other efuse bits and can be programmed by the application when\nSecure Boot is enabled.\nThus, you could select CONFIG_SECURE_BOOT_SKIP_WRITE_PROTECTION_SCA, in case you would like\nto skip the write-protection of the efuse bit.",
+                        "help": "If enabled, the app startup code will burn the ECC_FORCE_CONST_TIME efuse bit to force the\nECC peripheral to always perform constant time point multiplication operations,\nirrespective of the ECC_MULT_SECURITY_MODE status bit that is present in the ECC_MULT_CONF_REG\nregister. By default, ESP-IDF configures the ECC peripheral to perform constant time point\nmultiplication operations, so enabling this config would provide security enhancement only in\nthe cases when trusted boot is not enabled and the attacker tries carrying out non-constant\ntime point multiplication operations by changing the default ESP-IDF configurations.\nPerforming constant time operations protect the ECC multiplication operations from timing attacks.",
                         "id": "ESP_CRYPTO_FORCE_ECC_CONSTANT_TIME_POINT_MUL",
                         "name": "ESP_CRYPTO_FORCE_ECC_CONSTANT_TIME_POINT_MUL",
                         "range": null,
@@ -12558,7 +11879,7 @@
                     },
                     {
                         "children": [],
-                        "depends_on": "ESP_WIFI_ENTERPRISE_SUPPORT && SOC_WIFI_GCMP_SUPPORT && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
+                        "depends_on": "SOC_WIFI_GCMP_SUPPORT && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
                         "help": "Select this option to enable 192 bit NSA suite-B.\nThis is necessary to support WPA3 192 bit security.",
                         "id": "ESP_WIFI_SUITE_B_192",
                         "name": "ESP_WIFI_SUITE_B_192",
@@ -12801,6 +12122,16 @@
                                                 "range": null,
                                                 "title": "Scan results expiry window (in seconds)",
                                                 "type": "int"
+                                            },
+                                            {
+                                                "children": [],
+                                                "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
+                                                "help": "Max candidates that can be considered while scanning as a part of the\nnetwork at one time.",
+                                                "id": "ESP_WIFI_ROAMING_MAX_CANDIDATES",
+                                                "name": "ESP_WIFI_ROAMING_MAX_CANDIDATES",
+                                                "range": null,
+                                                "title": "Max Candidates in the network",
+                                                "type": "int"
                                             }
                                         ],
                                         "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
@@ -12848,76 +12179,6 @@
                                         "range": null,
                                         "title": "Send periodic neighbor report request to AP for internal list updation",
                                         "type": "bool"
-                                    },
-                                    {
-                                        "children": [
-                                            {
-                                                "children": [
-                                                    {
-                                                        "children": [
-                                                            {
-                                                                "children": [],
-                                                                "depends_on": "ESP_WIFI_ROAMING_AUTO_BLACKLISTING && ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                                                "help": "Maximum number of connection failures before a BSSID is blacklisted.",
-                                                                "id": "ESP_WIFI_ROAMING_MAX_CONN_FAILURES",
-                                                                "name": "ESP_WIFI_ROAMING_MAX_CONN_FAILURES",
-                                                                "range": null,
-                                                                "title": "Maximum connection failures",
-                                                                "type": "int"
-                                                            }
-                                                        ],
-                                                        "depends_on": "ESP_WIFI_ROAMING_BSSID_BLACKLIST && ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                                        "help": "Enable this to automatically blacklist BSSIDs after multiple failed connection attempts.",
-                                                        "id": "ESP_WIFI_ROAMING_AUTO_BLACKLISTING",
-                                                        "name": "ESP_WIFI_ROAMING_AUTO_BLACKLISTING",
-                                                        "range": null,
-                                                        "title": "Enable automatic BSSID blacklisting",
-                                                        "type": "bool"
-                                                    },
-                                                    {
-                                                        "children": [],
-                                                        "depends_on": "ESP_WIFI_ROAMING_BSSID_BLACKLIST && ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                                        "help": "Time in seconds for which a BSSID remains in the blacklist.\nThis applies to both automatically and manually blacklisted BSSIDs.",
-                                                        "id": "ESP_WIFI_ROAMING_BLACKLIST_TIMEOUT",
-                                                        "name": "ESP_WIFI_ROAMING_BLACKLIST_TIMEOUT",
-                                                        "range": null,
-                                                        "title": "Blacklist timeout (in seconds)",
-                                                        "type": "int"
-                                                    }
-                                                ],
-                                                "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                                "help": "Enable this to blacklist BSSIDs.",
-                                                "id": "ESP_WIFI_ROAMING_BSSID_BLACKLIST",
-                                                "name": "ESP_WIFI_ROAMING_BSSID_BLACKLIST",
-                                                "range": null,
-                                                "title": "Enable BSSID blacklisting",
-                                                "type": "bool"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                                "help": "Maximum number of roaming candidates to consider. This also defines the size of the blacklist.",
-                                                "id": "ESP_WIFI_ROAMING_MAX_CANDIDATES",
-                                                "name": "ESP_WIFI_ROAMING_MAX_CANDIDATES",
-                                                "range": null,
-                                                "title": "Maximum number of roaming candidates",
-                                                "type": "int"
-                                            },
-                                            {
-                                                "children": [],
-                                                "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                                "help": "If the currently connected AP sends a \"transition disable\" bit,\nthis option will make the roaming logic ignore less secure APs.\nThis helps prevent security downgrades when roaming in a mixed\nsecurity environment (e.g., WPA2/WPA3).",
-                                                "id": "ESP_WIFI_ROAMING_PREVENT_DOWNGRADE",
-                                                "name": "ESP_WIFI_ROAMING_PREVENT_DOWNGRADE",
-                                                "range": null,
-                                                "title": "Prevent security downgrade when roaming",
-                                                "type": "bool"
-                                            }
-                                        ],
-                                        "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                                        "id": "component-config-wi-fi-advanced-support-for-wi-fi-roaming-experimental--configure-roaming-app-blacklist-configuration",
-                                        "title": "Blacklist Configuration",
-                                        "type": "menu"
                                     }
                                 ],
                                 "depends_on": "ESP_WIFI_ENABLE_ROAMING_APP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
@@ -13066,16 +12327,6 @@
                                 "range": null,
                                 "title": "Get WPA2 passphrase in WPS config",
                                 "type": "bool"
-                            },
-                            {
-                                "children": [],
-                                "depends_on": "ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED",
-                                "help": "Select this option to enable reconnection to previous SSID if WPS fails.\nThis option will only work if station was connected to a network\nwhen WPS was started.",
-                                "id": "ESP_WIFI_WPS_RECONNECT_ON_FAIL",
-                                "name": "ESP_WIFI_WPS_RECONNECT_ON_FAIL",
-                                "range": null,
-                                "title": "Reconnect to previous SSID if WPS failed",
-                                "type": "bool"
                             }
                         ],
                         "depends_on": "ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED",
@@ -13091,6 +12342,16 @@
                         "name": "ESP_WIFI_DEBUG_PRINT",
                         "range": null,
                         "title": "Print debug messages from WPA Supplicant",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED",
+                        "help": "Select this to enable unity test for DPP.",
+                        "id": "ESP_WIFI_TESTING_OPTIONS",
+                        "name": "ESP_WIFI_TESTING_OPTIONS",
+                        "range": null,
+                        "title": "Add DPP testing code",
                         "type": "bool"
                     },
                     {
@@ -13112,16 +12373,6 @@
                         "name": "ESP_WIFI_ENTERPRISE_SUPPORT",
                         "range": null,
                         "title": "Enable enterprise option",
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "ESP_WIFI_ENHANCED_LIGHT_SLEEP && (ESP_WIFI_ENABLED || ESP_HOST_WIFI_ENABLED)",
-                        "help": "Enable debug assertions to verify modem RF flag update operations.\nThis option enables assert checks to verify that modem RF power state\nis correctly cleared before pmu sleep.",
-                        "id": "ESP_WIFI_MODEM_RF_FLAG_UPDATE_DEBUG",
-                        "name": "ESP_WIFI_MODEM_RF_FLAG_UPDATE_DEBUG",
-                        "range": null,
-                        "title": "Enable debug assertions for modem RF flag update",
                         "type": "bool"
                     }
                 ],
@@ -15947,27 +15198,6 @@
                         "range": null,
                         "title": "Max number of entries in IPv6 destinations cache",
                         "type": "int"
-                    },
-                    {
-                        "children": [
-                            {
-                                "children": [],
-                                "depends_on": "LWIP_IPV6_ND6_ROUTE_INFO_OPTION_SUPPORT",
-                                "help": "Maximum number of entries in IPv6 route information options cache",
-                                "id": "LWIP_IPV6_ND6_NUM_ROUTE_INFO",
-                                "name": "LWIP_IPV6_ND6_NUM_ROUTE_INFO",
-                                "range": null,
-                                "title": "Max number of entries in IPv6 route information options cache",
-                                "type": "int"
-                            }
-                        ],
-                        "depends_on": "LWIP_ND6",
-                        "help": "Enable route information option (RIO) support in IPV6 ND6",
-                        "id": "LWIP_IPV6_ND6_ROUTE_INFO_OPTION_SUPPORT",
-                        "name": "LWIP_IPV6_ND6_ROUTE_INFO_OPTION_SUPPORT",
-                        "range": null,
-                        "title": "Enable IPV6 ND6 route information option support",
-                        "type": "bool"
                     },
                     {
                         "children": [
@@ -18870,12 +18100,12 @@
                             },
                             {
                                 "children": [],
-                                "depends_on": "!IDF_TOOLCHAIN_CLANG && <choice LIBC>",
+                                "depends_on": "!IDF_TOOLCHAIN_CLANG && IDF_EXPERIMENTAL_FEATURES && <choice LIBC>",
                                 "help": null,
                                 "id": "LIBC_PICOLIBC",
                                 "name": "LIBC_PICOLIBC",
                                 "range": null,
-                                "title": "Picolibc",
+                                "title": "Picolibc (EXPERIMENTAL)",
                                 "type": "bool"
                             }
                         ],
@@ -18885,16 +18115,6 @@
                         "name": "LIBC",
                         "title": "LibC to build application with",
                         "type": "choice"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "LIBC_PICOLIBC",
-                        "help": "This option provides limited compatibility with libraries built using Newlib headers by:\n\nEnabling hidden system-header inclusions that exist in Newlib.\nAdding tls_stdio, tls_stdout, and tls_stderr variables to Thread Local Storage\nto allow prebuilt libraries to access them via getreent().\nProviding an implementation of getreent() that returns the value of the thread-pointer register.\n\nLimitations:\n\n1. If your application or an external prebuilt library accesses Newlib \"struct _reent\" implicitly,\nthis may cause memory corruption on the task stack. You have two options:\n\n- Use libc API calls instead of directly accessing \"struct _reent\" fields.\n- Switch ESP-IDF to use the Newlib implementation by setting CONFIG_LIBC_NEWLIB=y in sdkconfig.\n\n2. If your application uses a prebuilt library built with Newlib headers, you may encounter\nunexpected behavior when overriding stdin, stdout, and stderr. External prebuilt libraries\ncan only read these streams, so overriding them will not affect as it was for Newlib.\nYou have two options to fix this:\n\n- Rebuild the library with Picolibc headers that follow POSIX-standardized stdin, stdout,\n  and stderr declarations.\n- Switch ESP-IDF to use the Newlib implementation by setting CONFIG_LIBC_NEWLIB=y in sdkconfig.",
-                        "id": "LIBC_PICOLIBC_NEWLIB_COMPATIBILITY",
-                        "name": "LIBC_PICOLIBC_NEWLIB_COMPATIBILITY",
-                        "range": null,
-                        "title": "Provides limited interoperability with libraries built using Newlib headers",
-                        "type": "bool"
                     },
                     {
                         "children": [],
@@ -18908,7 +18128,7 @@
                     },
                     {
                         "children": [],
-                        "depends_on": null,
+                        "depends_on": "LIBC_NEWLIB",
                         "help": "Enable this option to include be able to call the lock API from\ncode that runs while cache is disabled, e.g. IRAM interrupts.",
                         "id": "LIBC_LOCKS_PLACE_IN_IRAM",
                         "name": "LIBC_LOCKS_PLACE_IN_IRAM",
@@ -19059,25 +18279,12 @@
                     {
                         "children": [],
                         "depends_on": "ESP_ROM_HAS_SUBOPTIMAL_NEWLIB_ON_MISALIGNED_MEMORY",
-                        "help": "Enables performance-optimized implementations of memory and string functions\nwhen handling misaligned memory.\n\nRequire approximately 800\u20131000 bytes of IRAM.\n\nOptimized functions include:\n    - memcpy\n    - memset\n    - memmove\n    - str[n]cpy\n    - str[n]cmp",
+                        "help": "Enables performance-optimized implementations of memory and string functions\nwhen handling misaligned memory.\n\nThis increases the image size by ~1000 bytes.\n\nOptimized functions include:\n    - memcpy\n    - memset\n    - memmove\n    - str[n]cpy\n    - str[n]cmp",
                         "id": "LIBC_OPTIMIZED_MISALIGNED_ACCESS",
                         "name": "LIBC_OPTIMIZED_MISALIGNED_ACCESS",
                         "range": null,
                         "title": "Use performance-optimized memXXX/strXXX functions on misaligned memory access",
                         "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": "Size of the buffer used to format assert failure messages.\n\nWhen assertions fail, the system formats a message containing the function name,\nfile name, line number, and the failed expression. This option controls the\nmaximum length of this message.\n\nIf you encounter truncated assert messages (especially with C++ templates or\nlong function names), increase this value. The default value of 200 bytes\nshould be sufficient for most cases, but complex template expressions may\nrequire larger buffers.",
-                        "id": "LIBC_ASSERT_BUFFER_SIZE",
-                        "name": "LIBC_ASSERT_BUFFER_SIZE",
-                        "range": [
-                            100,
-                            2048
-                        ],
-                        "title": "Assert message buffer size",
-                        "type": "int"
                     }
                 ],
                 "depends_on": null,
@@ -19453,7 +18660,7 @@
                                         "type": "bool"
                                     }
                                 ],
-                                "depends_on": "SOC_SPI_MEM_FLASH_SUPPORT_HPM && !ESPTOOLPY_OCT_FLASH && !APP_BUILD_TYPE_PURE_RAM_APP",
+                                "depends_on": "(IDF_TARGET_ESP32S3 || IDF_TARGET_ESP32P4) && !ESPTOOLPY_OCT_FLASH && !APP_BUILD_TYPE_PURE_RAM_APP",
                                 "help": "Whether the High Performance Mode of Flash is enabled. As an optional feature, user needs to manually\nenable this option as a confirmation. To be back-compatible with earlier IDF version, this option is\nautomatically enabled with warning when Flash running > 80Mhz.",
                                 "id": "component-config-main-flash-configuration-optional-and-experimental-features-read-docs-first--high-performance-mode-read-docs-first-80mhz-",
                                 "name": "SPI_FLASH_HPM",
@@ -19535,7 +18742,7 @@
                             },
                             {
                                 "children": [],
-                                "depends_on": "SOC_SPI_MEM_SUPPORT_TSUS_TRES_SEPERATE_CTR && !ESP32P4_SELECTS_REV_LESS_V3 && !APP_BUILD_TYPE_PURE_RAM_APP",
+                                "depends_on": "SOC_SPI_MEM_SUPPORT_TSUS_TRES_SEPERATE_CTR && !APP_BUILD_TYPE_PURE_RAM_APP",
                                 "help": "This config is used for setting Trs parameter. Trs means CS Latency Between Resume And Next Suspend.\nYou can refer to the chapter of AC CHARACTERISTICS of flash datasheet.\nFor high-performance scenarios, some flash chips allow this set value to be smaller than the\ngiven value in the datasheet without causing errors in the flash state machine.\nWhen you have any related needs, please contact espressif business team.",
                                 "id": "SPI_FLASH_SUSPEND_TRS_VAL_US",
                                 "name": "SPI_FLASH_SUSPEND_TRS_VAL_US",
@@ -19948,16 +19155,6 @@
                         "name": "SPI_FLASH_ENABLE_ENCRYPTED_READ_WRITE",
                         "range": null,
                         "title": "Enable encrypted partition read/write operations",
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": "!APP_BUILD_TYPE_PURE_RAM_APP",
-                        "help": "Enable frequency limit workaround for encrypted flash writes on ESP32-C5 at 240MHz default CPU frequency.\nThis is an internal configuration, automatically set based on target chip and CPU frequency.",
-                        "id": "SPI_FLASH_FREQ_LIMIT_C5_240MHZ",
-                        "name": "SPI_FLASH_FREQ_LIMIT_C5_240MHZ",
-                        "range": null,
-                        "title": null,
                         "type": "bool"
                     }
                 ],
@@ -20848,7 +20045,7 @@
     {
         "children": [],
         "depends_on": null,
-        "help": "By enabling this option, ESP-IDF experimental feature options will be visible.\n\nNote you should still enable a certain experimental feature option to use it, and you\nshould read the corresponding risk warning and known issue list carefully.\n\nCurrent experimental feature list:\n\n- CONFIG_ESPTOOLPY_FLASHFREQ_120M && CONFIG_ESPTOOLPY_FLASH_SAMPLE_MODE_DTR\n- CONFIG_SPIRAM_SPEED_120M && CONFIG_SPIRAM_MODE_OCT\n- CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH\n- CONFIG_ESP_WIFI_EAP_TLS1_3\n- CONFIG_ESP_WIFI_ENABLE_ROAMING_APP\n- CONFIG_USB_HOST_EXT_PORT_RESET_ATTEMPTS",
+        "help": "By enabling this option, ESP-IDF experimental feature options will be visible.\n\nNote you should still enable a certain experimental feature option to use it, and you\nshould read the corresponding risk warning and known issue list carefully.\n\nCurrent experimental feature list:\n\n- CONFIG_ESPTOOLPY_FLASHFREQ_120M && CONFIG_ESPTOOLPY_FLASH_SAMPLE_MODE_DTR\n- CONFIG_SPIRAM_SPEED_120M && CONFIG_SPIRAM_MODE_OCT\n- CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH\n- CONFIG_ESP_WIFI_EAP_TLS1_3\n- CONFIG_ESP_WIFI_ENABLE_ROAMING_APP\n- CONFIG_USB_HOST_EXT_PORT_RESET_ATTEMPTS\n- CONFIG_LIBC_PICOLIBC",
         "id": "IDF_EXPERIMENTAL_FEATURES",
         "name": "IDF_EXPERIMENTAL_FEATURES",
         "range": null,

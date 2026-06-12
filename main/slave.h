@@ -7,6 +7,8 @@
 #include <stdlib.h>    // atoi — used by topic_to_tank_index in slave.c
 
 #define NUM_TANKS               10
+
+#pragma pack(push, 1)
 typedef struct {
     /* Address 1001-1003 */
     uint16_t    REG_1;                  // addr 1001  (holding_data0)
@@ -99,52 +101,16 @@ typedef struct {
 //  Register struct definitions
 // ════════════════════════════════════════════════════════════════════════════
 
-// Holding registers — flat uint16 array, written by cloud MQTT → cJSON parser
-#pragma pack(push, 1)
+// Holding registers — written by cloud MQTT → cJSON parser
 typedef struct {
-    tank_registers_t tanks[NUM_TANKS];   // 10 tanks × 100 regs each = 1000 total
+    tank_registers_t tanks[NUM_TANKS];   // 10 tanks × 94 regs each
 } holding_reg_params_t;
 #pragma pack(pop)
 
 extern holding_reg_params_t  holding_reg_params;
 
-// Raw register read/write — t = tank index 0..9, off = within-tank offset
-#define TANK_REG(t, off)   (holding_reg_params.tanks[(t)].reg[(off)])
-
-// Float32 CDAB encode/decode
-// CDAB layout:  reg[off]   = high 16 bits of float
-//               reg[off+1] = low  16 bits of float
-static inline float reg_to_float_cdab(uint16_t hi, uint16_t lo) {
-    uint32_t raw = ((uint32_t)hi << 16) | (uint32_t)lo;
-    float v;
-    __builtin_memcpy(&v, &raw, 4);
-    return v;
-}
-
-static inline void float_to_reg_cdab(float f, uint16_t *hi, uint16_t *lo) {
-    uint32_t raw;
-    __builtin_memcpy(&raw, &f, 4);
-    *hi = (uint16_t)(raw >> 16);
-    *lo = (uint16_t)(raw & 0xFFFFu);
-}
-
-// Read float (2 regs) at within-tank offset
-#define TANK_GET_FLOAT(t, off) \
-    reg_to_float_cdab(TANK_REG(t, off), TANK_REG(t, (off) + 1))
-
-// Write float (2 regs) at within-tank offset
-#define TANK_SET_FLOAT(t, off, fval) \
-    float_to_reg_cdab((fval), &TANK_REG(t, (off)), &TANK_REG(t, (off) + 1))
-
-// Bit-level helpers on a U16 register
-#define TANK_GET_BIT(t, off, bit)   ((TANK_REG(t, off) >>  (bit)) & 0x01u)
-#define TANK_SET_BIT(t, off, bit)   (TANK_REG(t, off) |=  (1u << (bit)))
-#define TANK_CLR_BIT(t, off, bit)   (TANK_REG(t, off) &= ~(1u << (bit)))
-
-// Byte-offset helpers used by mbc_slave_set_descriptor to set area sizes
-// Divide by 2 because Modbus counts in 16-bit words, not bytes
+// Byte-offset helper used by mbc_slave_set_descriptor
 #define HOLD_OFFSET(field)  ((uint16_t)(offsetof(holding_reg_params_t, field) >> 1))
-#define INPUT_OFFSET(field) ((uint16_t)(offsetof(input_reg_params_t,   field) >> 1))
 
 // ════════════════════════════════════════════════════════════════════════════
 //  Public API — implemented in slave.c
