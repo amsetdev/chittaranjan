@@ -637,7 +637,7 @@ void publish_data(void *pvParameters)
             timeinfo.tm_sec = 0;
             uint64_t ts = (uint64_t)mktime(&timeinfo) * 1000ULL;
 
-            modbus_call(ts);
+            modbus_call_struct(ts);
 
             last_sent_minute = timeinfo.tm_min;
             ESP_LOGI(TAG,
@@ -663,6 +663,16 @@ void telemetry_publish(char *data, uint64_t timestamp)
     }
     free(data);
     data = NULL;
+}
+
+void telemetry_publish_binary(const void *data, size_t len, uint64_t timestamp)
+{
+    int msg = esp_mqtt_client_publish(client, PUBLISH_TOPIC, (const char *)data, len, 1, 0);
+    if (msg > 0) {
+        ESP_LOGI(TAG, "Published binary to MQTT (msg_id=%d, ts=%llu, len=%u), topic: %s", msg, timestamp, (unsigned)len, PUBLISH_TOPIC);
+    } else {
+        ESP_LOGW(TAG, "Failed to publish binary to MQTT");
+    }
 }
 
 void attribute_publish(char *data)

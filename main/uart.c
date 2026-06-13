@@ -407,6 +407,39 @@ void modbus_call(uint64_t timestamp) {
     cJSON_Delete(root);
 }
 
+void modbus_call_struct(uint64_t timestamp)
+{
+    printf("Modbus struct call at timestamp: %llu\n", timestamp);
+
+    // Read holding register ints (CID 0..45)
+    for (int i = 0; i < 46; i++) {
+        payload.holding_data[i] = (uint16_t)master_read_holding_register(device_parameters[i].cid);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+
+    // Read holding register floats (CID 46..65)
+    for (int i = 0; i < 20; i++) {
+        payload.holding_data_float[i] =
+            master_read_holding_register_float_test(device_parameters[46 + i].cid);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+
+    // Publish binary: timestamp + payload struct
+    if (mqtt_connected && client != NULL) {
+        // Build packet: [uint64_t ts][payload_t data]
+        size_t pkt_size = sizeof(uint64_t) + sizeof(payload_t);
+        uint8_t *pkt = malloc(pkt_size);
+        if (pkt) {
+            memcpy(pkt, &timestamp, sizeof(uint64_t));
+            memcpy(pkt + sizeof(uint64_t), &payload, sizeof(payload_t));
+            telemetry_publish_binary(pkt, pkt_size, timestamp);
+            free(pkt);
+        } else {
+            ESP_LOGE(TAG, "Failed to allocate binary packet");
+        }
+    }
+}
+
 // UART deinitialization
 void uart_deinit(void) {
     ESP_LOGI(TAG, "Deinitializing UART");

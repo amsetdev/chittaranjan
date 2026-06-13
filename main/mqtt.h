@@ -30,6 +30,7 @@ void mqtt_app_start(void);
 void publish_data_to_cloud(void *pvParameters);
 void mqtt_publish_modbus_data(int cid, float value);
 void telemetry_publish(char *data, uint64_t timestamp);
+void telemetry_publish_binary(const void *data, size_t len, uint64_t timestamp);
 void attribute_publish(char *data);
 void publish_data(void *pvParameters);
 

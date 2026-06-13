@@ -9,6 +9,14 @@
 
 #define OPTS_NO_LIMIT OPTS(0, 65535, 1)
 
+
+typedef struct {
+    uint16_t holding_data[46];
+    float holding_data_float[20];
+} payload_t;
+
+extern payload_t payload;  // Declared here, defined in modbus.c
+
 // Number of reading attempts of parameters from slave
 #define MASTER_MAX_RETRY 30
 // Timeout to update CID over Modbus

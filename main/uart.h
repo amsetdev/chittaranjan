@@ -38,6 +38,7 @@ void send_uart(char* data, int len);
 esp_err_t load_device_parameters(const char *namespace, const char *key, nvs_param_entry_t **entries, uint16_t *count);
 void rebuild_params_from_nvs(nvs_param_entry_t *entries, uint16_t count);
 void modbus_call(uint64_t timestamp);
+void modbus_call_struct(uint64_t timestamp);
 extern char *combined_data;
 extern size_t combined_len;
 extern mb_parameter_descriptor_t *device_parameters;
