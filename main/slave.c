@@ -58,6 +58,124 @@ static bool get_float(const cJSON *vals, const char *key, float *out)
 
 
 // ═════════════════════════════════════════════════════════════════════════════
+//  Binary payload → tank_registers_t
+//  Layout: 46 × uint16 (LE) then 20 × float (LE), no padding — 172 bytes
+// ═════════════════════════════════════════════════════════════════════════════
+
+#define BINARY_HEADER_SIZE  8     // 8-byte timestamp header
+#define BINARY_DATA_SIZE    172   // 46*2 + 20*4
+#define BINARY_PAYLOAD_SIZE (BINARY_HEADER_SIZE + BINARY_DATA_SIZE)  // 180
+
+static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
+{
+    if (len < BINARY_PAYLOAD_SIZE) {
+        ESP_LOGE(TAG, "Binary payload too short: %d (expected %d)", len, BINARY_PAYLOAD_SIZE);
+        return;
+    }
+
+    tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
+    const uint8_t *p = bin + BINARY_HEADER_SIZE;  // skip 8-byte timestamp header
+
+    // ── Helper macros for little-endian reads ─────────────────────────────────
+    #define RD_U16(dst) do { memcpy(&(dst), p, 2); p += 2; } while(0)
+    #define RD_F32(dst) do { memcpy(&(dst), p, 4); p += 4; } while(0)
+
+    portENTER_CRITICAL(&param_lock);
+
+    // ── Integer registers (46 × uint16, same order as JSON keys) ──────────────
+    RD_U16(t->REG_1);
+    RD_U16(t->REG_2);
+    RD_U16(t->REG_3);
+    RD_U16(t->bmA1A_LOD_VLV_STS);
+    RD_U16(t->bmA1A_SUP_VLV_STS);
+    RD_U16(t->bmA1B_LOD_VLV_STS);
+    RD_U16(t->bmA1B_SUP_VLV_STS);
+    RD_U16(t->A1_almAI1_LVL_STS);
+    RD_U16(t->A1_almAI2_LVL_STS);
+    RD_U16(t->A1_almAI3_LVL_STS);
+    RD_U16(t->A1_almAI4_LVL_STS);
+    RD_U16(t->REG_4);
+    RD_U16(t->A1_almDELAY_TIME_S);
+    RD_U16(t->A1_lvl_DELAY_TIME_S);
+    RD_U16(t->A1A_SUP_H_START1);
+    RD_U16(t->A1A_SUP_M_START1);
+    RD_U16(t->A1A_SUP_H_START2);
+    RD_U16(t->A1A_SUP_M_START2);
+    RD_U16(t->A1A_SUP_H_START3);
+    RD_U16(t->A1A_SUP_M_START3);
+    RD_U16(t->A1A_SUP_H_START4);
+    RD_U16(t->A1A_SUP_M_START4);
+    RD_U16(t->A1B_SUP_H_START1);
+    RD_U16(t->A1B_SUP_M_START1);
+    RD_U16(t->A1B_SUP_H_START2);
+    RD_U16(t->A1B_SUP_M_START2);
+    RD_U16(t->A1B_SUP_H_START3);
+    RD_U16(t->A1B_SUP_M_START3);
+    RD_U16(t->A1B_SUP_H_START4);
+    RD_U16(t->A1B_SUP_M_START4);
+    RD_U16(t->A1A_SUP_H_STOP1);
+    RD_U16(t->A1A_SUP_M_STOP1);
+    RD_U16(t->A1A_SUP_H_STOP2);
+    RD_U16(t->A1A_SUP_M_STOP2);
+    RD_U16(t->A1A_SUP_H_STOP3);
+    RD_U16(t->A1A_SUP_M_STOP3);
+    RD_U16(t->A1A_SUP_H_STOP4);
+    RD_U16(t->A1A_SUP_M_STOP4);
+    RD_U16(t->A1B_SUP_H_STOP1);
+    RD_U16(t->A1B_SUP_M_STOP1);
+    RD_U16(t->A1B_SUP_H_STOP2);
+    RD_U16(t->A1B_SUP_M_STOP2);
+    RD_U16(t->A1B_SUP_H_STOP3);
+    RD_U16(t->A1B_SUP_M_STOP3);
+    RD_U16(t->A1B_SUP_H_STOP4);
+    RD_U16(t->A1B_SUP_M_STOP4);
+
+    // ── Float alarm thresholds (16 × float) ───────────────────────────────────
+    RD_F32(t->AI0_A1A_HH);
+    RD_F32(t->AI0_A1A_HL);
+    RD_F32(t->AI0_A1A_LH);
+    RD_F32(t->AI0_A1A_LL);
+    RD_F32(t->AI1_A1B_HH);
+    RD_F32(t->AI1_A1B_HL);
+    RD_F32(t->AI1_A1B_LH);
+    RD_F32(t->AI1_A1B_LL);
+    RD_F32(t->AI2_A1_HH);
+    RD_F32(t->AI2_A1_HL);
+    RD_F32(t->AI2_A1_LH);
+    RD_F32(t->AI2_A1_LL);
+    RD_F32(t->AI3_A1_HH);
+    RD_F32(t->AI3_A1_HL);
+    RD_F32(t->AI3_A1_LH);
+    RD_F32(t->AI3_A1_LL);
+
+    // ── Float live levels (4 × float) ─────────────────────────────────────────
+    RD_F32(t->AI0_A1A_LVL);
+    RD_F32(t->AI1_A1B_LVL);
+    RD_F32(t->AI2_SCALED_A1);
+    RD_F32(t->AI3_SCALED_A1);
+
+    portEXIT_CRITICAL(&param_lock);
+
+    #undef RD_U16
+    #undef RD_F32
+
+    // ESP_LOGI(TAG, "Tank[%d] registers updated from binary (%d bytes, %d header + %d data)",
+    //          tank_idx, len, BINARY_HEADER_SIZE, (int)(p - bin - BINARY_HEADER_SIZE));
+    // ESP_LOGI(TAG, "  REG_1=%u REG_2=%u REG_3=%u REG_4=%u",
+    //          t->REG_1, t->REG_2, t->REG_3, t->REG_4);
+    // ESP_LOGI(TAG, "  bmA1A_LOD=%u bmA1A_SUP=%u bmA1B_LOD=%u bmA1B_SUP=%u",
+    //          t->bmA1A_LOD_VLV_STS, t->bmA1A_SUP_VLV_STS,
+    //          t->bmA1B_LOD_VLV_STS, t->bmA1B_SUP_VLV_STS);
+    // ESP_LOGI(TAG, "  almAI1=%u almAI2=%u almAI3=%u almAI4=%u",
+    //          t->A1_almAI1_LVL_STS, t->A1_almAI2_LVL_STS,
+    //          t->A1_almAI3_LVL_STS, t->A1_almAI4_LVL_STS);
+    // ESP_LOGI(TAG, "  AI0_LVL=%.2f AI1_LVL=%.2f AI2=%.2f AI3=%.2f",
+    //          t->AI0_A1A_LVL, t->AI1_A1B_LVL, t->AI2_SCALED_A1, t->AI3_SCALED_A1);
+    // ESP_LOGI(TAG, "  AI0_HH=%.2f AI0_HL=%.2f AI0_LH=%.2f AI0_LL=%.2f",
+    //          t->AI0_A1A_HH, t->AI0_A1A_HL, t->AI0_A1A_LH, t->AI0_A1A_LL);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
 //  Map JSON "values" object → tank_registers_t fields
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -196,33 +314,34 @@ void mqtt_data_received(const char *topic, int topic_len,
         return;
     }
 
-    // ── Parse JSON ────────────────────────────────────────────────────────────
-    cJSON *root = cJSON_ParseWithLength(data, (size_t)data_len);
-    if (!root) {
-        const char *err = cJSON_GetErrorPtr();
-        ESP_LOGE(TAG, "JSON parse error near: %.30s", err ? err : "?");
-        return;
-    }
+    // ── Detect format: JSON starts with '{', otherwise treat as binary ──────
+    if (data_len > 0 && data[0] == '{') {
+        // ── JSON path ────────────────────────────────────────────────────────
+        cJSON *root = cJSON_ParseWithLength(data, (size_t)data_len);
+        if (!root) {
+            const char *err = cJSON_GetErrorPtr();
+            ESP_LOGE(TAG, "JSON parse error near: %.30s", err ? err : "?");
+            return;
+        }
 
-    // ── Extract timestamp (optional) ──────────────────────────────────────────
-    cJSON *ts_item = cJSON_GetObjectItemCaseSensitive(root, "ts");
-    if (cJSON_IsNumber(ts_item)) {
-        ESP_LOGI(TAG, "Payload timestamp: %lld ms", (long long)ts_item->valuedouble);
-    }
+        cJSON *ts_item = cJSON_GetObjectItemCaseSensitive(root, "ts");
+        if (cJSON_IsNumber(ts_item)) {
+            ESP_LOGI(TAG, "Payload timestamp: %lld ms", (long long)ts_item->valuedouble);
+        }
 
-    // ── Extract values object ─────────────────────────────────────────────────
-    cJSON *values = cJSON_GetObjectItemCaseSensitive(root, "values");
-    if (!cJSON_IsObject(values)) {
-        ESP_LOGE(TAG, "No 'values' object in payload");
+        cJSON *values = cJSON_GetObjectItemCaseSensitive(root, "values");
+        if (!cJSON_IsObject(values)) {
+            ESP_LOGE(TAG, "No 'values' object in payload");
+            cJSON_Delete(root);
+            return;
+        }
+
+        update_tank_registers(tank_idx, values);
         cJSON_Delete(root);
-        return;
+    } else {
+        // ── Binary path ──────────────────────────────────────────────────────
+        update_tank_from_binary(tank_idx, (const uint8_t *)data, data_len);
     }
-
-    // ── Write registers ───────────────────────────────────────────────────────
-    update_tank_registers(tank_idx, values);
-
-    // ── Always free cJSON tree to avoid heap leak ─────────────────────────────
-    cJSON_Delete(root);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

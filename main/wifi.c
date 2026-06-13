@@ -9,6 +9,7 @@
 #include "esp_netif.h"
 #include "mdns.h"
 #include "nvs.h"
+#include "esp_http_server.h"
 #include "mqtt.h"
 #include "wifi.h"
 #define EXAMPLE_ESP_MAXIMUM_RETRY 10
@@ -54,10 +55,186 @@ static TaskHandle_t wifi_reconnect_task_handle = NULL;
 static bool mdns_initialized = false;
 
 
+static httpd_handle_t s_httpd = NULL;
+
 void start_mdns_service(void);
 static void wifi_reconnect_task(void *pvParameters);
 static void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data);
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Captive portal — HTML page
+// ═════════════════════════════════════════════════════════════════════════════
+
+static const char PROVISIONING_HTML[] =
+    "<!DOCTYPE html><html><head>"
+    "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+    "<title>ESP32 WiFi Setup</title>"
+    "<style>"
+    "body{font-family:sans-serif;margin:0;padding:20px;background:#f0f0f0}"
+    ".c{max-width:360px;margin:40px auto;background:#fff;padding:30px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}"
+    "h2{margin:0 0 20px;text-align:center;color:#333}"
+    "label{display:block;margin:12px 0 4px;font-size:14px;color:#555}"
+    "input[type=text],input[type=password]{width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;font-size:15px}"
+    "button{width:100%;padding:12px;margin-top:20px;background:#2196F3;color:#fff;border:none;border-radius:4px;font-size:16px;cursor:pointer}"
+    "button:hover{background:#1976D2}"
+    "</style></head><body>"
+    "<div class='c'>"
+    "<h2>WiFi Setup</h2>"
+    "<form method='POST' action='/save'>"
+    "<label>SSID</label>"
+    "<input type='text' name='ssid' maxlength='31' required>"
+    "<label>Password</label>"
+    "<input type='password' name='password' maxlength='63'>"
+    "<button type='submit'>Save &amp; Connect</button>"
+    "</form></div></body></html>";
+
+static const char PROVISIONING_OK_HTML[] =
+    "<!DOCTYPE html><html><head>"
+    "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+    "<title>Saved</title>"
+    "<style>body{font-family:sans-serif;text-align:center;padding:60px 20px}h2{color:#4CAF50}</style>"
+    "</head><body><h2>Credentials Saved</h2><p>Device is restarting...</p></body></html>";
+
+// ── URL-decode helper ─────────────────────────────────────────────────────────
+static int url_decode(const char *src, char *dst, size_t dst_len)
+{
+    size_t si = 0, di = 0;
+    while (src[si] && di < dst_len - 1) {
+        if (src[si] == '%' && src[si+1] && src[si+2]) {
+            char hex[3] = { src[si+1], src[si+2], 0 };
+            dst[di++] = (char)strtol(hex, NULL, 16);
+            si += 3;
+        } else if (src[si] == '+') {
+            dst[di++] = ' ';
+            si++;
+        } else {
+            dst[di++] = src[si++];
+        }
+    }
+    dst[di] = '\0';
+    return (int)di;
+}
+
+// ── Extract a form field value from URL-encoded body ──────────────────────────
+static bool extract_form_field(const char *body, const char *key, char *out, size_t out_len)
+{
+    size_t klen = strlen(key);
+    const char *p = body;
+    while ((p = strstr(p, key)) != NULL) {
+        if (p != body && *(p-1) != '&') { p += klen; continue; }
+        if (p[klen] != '=') { p += klen; continue; }
+        p += klen + 1;
+        const char *end = strchr(p, '&');
+        size_t vlen = end ? (size_t)(end - p) : strlen(p);
+        char encoded[128] = {0};
+        if (vlen >= sizeof(encoded)) vlen = sizeof(encoded) - 1;
+        memcpy(encoded, p, vlen);
+        encoded[vlen] = '\0';
+        url_decode(encoded, out, out_len);
+        return true;
+    }
+    return false;
+}
+
+// ── GET / — serve provisioning form ──────────────────────────────────────────
+static esp_err_t root_get_handler(httpd_req_t *req)
+{
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, PROVISIONING_HTML, HTTPD_RESP_USE_STRLEN);
+}
+
+// ── POST /save — receive credentials, save, reboot ──────────────────────────
+static esp_err_t save_post_handler(httpd_req_t *req)
+{
+    char buf[256] = {0};
+    int ret = httpd_req_recv(req, buf, sizeof(buf) - 1);
+    if (ret <= 0) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Empty body");
+        return ESP_FAIL;
+    }
+    buf[ret] = '\0';
+
+    char ssid[32] = {0};
+    char password[64] = {0};
+
+    if (!extract_form_field(buf, "ssid", ssid, sizeof(ssid)) || strlen(ssid) == 0) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "SSID is required");
+        return ESP_FAIL;
+    }
+    extract_form_field(buf, "password", password, sizeof(password));
+
+    esp_err_t err = set_wifi_credentials_manually(ssid, password);
+    if (err != ESP_OK) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Failed to save");
+        return ESP_FAIL;
+    }
+
+    httpd_resp_set_type(req, "text/html");
+    httpd_resp_send(req, PROVISIONING_OK_HTML, HTTPD_RESP_USE_STRLEN);
+
+    ESP_LOGI(TAG, "Credentials saved — restarting in 1s");
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    esp_restart();
+    return ESP_OK;
+}
+
+// ── Catch-all redirect for captive portal ────────────────────────────────────
+static esp_err_t redirect_handler(httpd_req_t *req)
+{
+    httpd_resp_set_status(req, "302 Found");
+    httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/");
+    return httpd_resp_send(req, NULL, 0);
+}
+
+// ── Start provisioning HTTP server ───────────────────────────────────────────
+static void start_provisioning_httpd(void)
+{
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.uri_match_fn = httpd_uri_match_wildcard;
+
+    if (httpd_start(&s_httpd, &config) != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to start provisioning HTTP server");
+        return;
+    }
+
+    static const httpd_uri_t root = {
+        .uri = "/", .method = HTTP_GET, .handler = root_get_handler };
+    static const httpd_uri_t save = {
+        .uri = "/save", .method = HTTP_POST, .handler = save_post_handler };
+    static const httpd_uri_t catchall = {
+        .uri = "/*", .method = HTTP_GET, .handler = redirect_handler };
+
+    httpd_register_uri_handler(s_httpd, &root);
+    httpd_register_uri_handler(s_httpd, &save);
+    httpd_register_uri_handler(s_httpd, &catchall);
+
+    ESP_LOGI(TAG, "Provisioning server started at http://192.168.4.1/");
+}
+
+// ── Start WiFi in AP mode for provisioning ───────────────────────────────────
+static void wifi_init_ap(void)
+{
+    esp_netif_create_default_wifi_ap();
+
+    wifi_config_t wifi_config = {
+        .ap = {
+            .ssid = "ESP32_Setup",
+            .ssid_len = 11,
+            .channel = 1,
+            .max_connection = 4,
+            .authmode = WIFI_AUTH_OPEN,
+        },
+    };
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    ESP_LOGI(TAG, "WiFi AP started: ESP32_Setup — connect and open 192.168.4.1");
+
+    start_provisioning_httpd();
+}
 
 static void start_wifi_reconnect_task(void)
 {
@@ -149,7 +326,6 @@ esp_err_t load_wifi_credentials(char *ssid, size_t ssid_len, char *password, siz
 
     nvs_close(my_handle);
     ESP_LOGI(TAG, "Loaded Wi-Fi credentials: SSID='%s'", ssid);
-    ESP_LOGI(TAG, "Loaded Wi-Fi credentials: Password: %s ", password);
     return ESP_OK;
 }
 
@@ -337,6 +513,7 @@ void wifi_init(void)
         ESP_LOGI(TAG, "Wi-Fi credentials found, starting STA mode");
         wifi_init_sta();
     } else {
-        ESP_LOGW(TAG, "No Wi-Fi credentials found in NVS");
+        ESP_LOGW(TAG, "No Wi-Fi credentials found in NVS — starting AP provisioning");
+        wifi_init_ap();
     }
 }
