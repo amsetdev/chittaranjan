@@ -16,6 +16,7 @@ static const char *TAG = "SLAVE";
 
 #define START_ADDR          1001
 #define TANK_OFFSET         sizeof(tank_registers_t)
+#define REGS_PER_TANK       (sizeof(tank_registers_t) / 2)  // 100 registers
 
 // Modbus slave configuration — pulled from menuconfig (Kconfig)
 #define MB_SLAVE_ADDR       CONFIG_MB_SLAVE_ADDR
@@ -397,6 +398,20 @@ void slave_task(void *pvParameters)
                             rw_str, reg_info.time_stamp,
                             (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,
                             (uint32_t)reg_info.address, (unsigned)reg_info.size);
+
+            // ── Write-back: forward register writes to Gateway Master via MQTT ──
+            if (reg_info.type & MB_EVENT_HOLDING_REG_WR) {
+                int relative   = (int)reg_info.mb_offset - START_ADDR;
+                int tank_idx   = relative / (int)REGS_PER_TANK;
+                int field_off  = relative % (int)REGS_PER_TANK;
+
+                if (tank_idx >= 0 && tank_idx < NUM_TANKS) {
+                    ESP_LOGI(TAG, "WRITE-BACK: tank=%d field_offset=%d size=%u bytes",
+                             tank_idx, field_off, (unsigned)reg_info.size);
+                    publish_command(tank_idx, (uint16_t)field_off,
+                                   reg_info.address, reg_info.size);
+                }
+            }
 
         } else if (reg_info.type & MB_EVENT_INPUT_REG_RD) {
             ESP_LOGI(TAG, "INPUT READ (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",

@@ -210,3 +210,30 @@ void publish_data(char *data, int len)
 {
     esp_mqtt_client_publish(client, "/gwtest1", data, len, 0, 0);
 }
+
+int publish_command(int tank_idx, uint16_t field_offset,
+                    const void *data, size_t num_bytes)
+{
+    char topic[32];
+    snprintf(topic, sizeof(topic), "command/tank_%d", tank_idx + 1);
+
+    // Payload: [field_offset:2B big-endian] [num_regs:2B big-endian] [raw data]
+    uint16_t num_regs = (uint16_t)(num_bytes / 2);
+    size_t payload_len = 4 + num_bytes;
+    uint8_t *payload = malloc(payload_len);
+    if (!payload) return -1;
+
+    payload[0] = (field_offset >> 8) & 0xFF;
+    payload[1] = field_offset & 0xFF;
+    payload[2] = (num_regs >> 8) & 0xFF;
+    payload[3] = num_regs & 0xFF;
+    memcpy(&payload[4], data, num_bytes);
+
+    int msg_id = esp_mqtt_client_publish(client, topic, (const char *)payload,
+                                         payload_len, 1, 0);  // QoS 1
+    free(payload);
+
+    ESP_LOGI("mqtt", "Published %zu bytes to %s (offset=%u, regs=%u) msg_id=%d",
+             num_bytes, topic, field_offset, num_regs, msg_id);
+    return msg_id;
+}

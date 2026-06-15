@@ -19,6 +19,18 @@ void mqtt_app_start(void);
 void publish_data(char *data, int len);
 
 /**
+ * @brief  Publish a write-back command to command/tank_{id}.
+ *         Binary payload: [field_offset:u16BE] [num_regs:u16BE] [raw register data...]
+ * @param  tank_idx     Zero-based tank index (0–9).
+ * @param  field_offset Register offset within the tank (0–99).
+ * @param  data         Pointer to raw register data that was written.
+ * @param  num_bytes    Number of bytes of register data.
+ * @return  msg_id on success, -1 on failure.
+ */
+int publish_command(int tank_idx, uint16_t field_offset,
+                    const void *data, size_t num_bytes);
+
+/**
  * @brief  Callback fired when a complete MQTT message is received.
  *
  *         A weak default implementation (just logs) is provided in mqtt.c.
