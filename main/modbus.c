@@ -126,7 +126,7 @@ int32_t master_read_holding_register(uint16_t cid) {
                                        (uint8_t*)temp_data_ptr, &type);
 
         if (err == ESP_OK) {
-            // Read as int16_t to handle signed values correctly
+            // Modbus stack delivers data in native LE byte order
             int16_t raw_value = *(int16_t*)temp_data_ptr;
             ESP_LOGI(TAG, "Raw value = %d", raw_value);
             value = (int32_t)raw_value;  // Convert to int32_t (sign extends automatically)
@@ -175,8 +175,7 @@ float master_read_holding_register_float(uint16_t cid) {
         err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key, (uint8_t*)temp_data_ptr, &type);
         printf("before error\n");
         if (err == ESP_OK) {
-            // Combine two 16-bit registers into a single 32-bit float
-            // uint32_t raw_value = ((uint32_t)temp_data[0] << 16) | temp_data[1];
+            // Modbus stack returns BE word order: temp_data[0]=high, temp_data[1]=low
             uint32_t raw_value = ((uint32_t)temp_data[0] << 16) | temp_data[1];
             value = IEEE(raw_value);  // Interpret as float
 
@@ -225,9 +224,9 @@ float master_read_holding_register_float_test(uint16_t cid) {
         err = mbc_master_get_parameter(cid, (char*)param_descriptor->param_key, (uint8_t*)temp_data_ptr, &type);
 
         if (err == ESP_OK) {
-            // Use union for byte and word swapping
+            // Modbus stack returns BE word order: temp_data[0]=high, temp_data[1]=low
             sw v32;
-            v32.u32 = ((uint32_t)temp_data[1] << 16) | temp_data[0];
+            v32.u32 = ((uint32_t)temp_data[0] << 16) | temp_data[1];
             printf("Raw data: temp_data[0] = 0x%04X, temp_data[1] = 0x%04X\n", temp_data[0], temp_data[1]);
             printf("value v32 .f : %f",v32.f);
             value = v32.f;
@@ -411,7 +410,7 @@ esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
 
         ESP_LOGI(TAG, "Writing to holding register for CID #%u.", param_descriptor->cid);
 
-        // Clear buffer with zeros so upper bytes don't leak into adjacent registers
+        // Clear buffer, then write value in native LE byte order
         memset(temp_data_ptr, 0, param_descriptor->param_size);
         *(uint16_t*)temp_data_ptr = value;
 
@@ -556,9 +555,12 @@ esp_err_t master_write_holding_register_float(uint16_t cid, float value) {
 
         // Compare the current value with the new value
         if (*(float*)temp_data_ptr != value) {
-            // Initialize the data memory space
-            memset((void*)temp_data_ptr, 0xAA, param_descriptor->param_size);  // Initialize with 0xAA
-            *(float*)temp_data_ptr = value;  // Set the data to be written
+            // Store float in BE word order (matching Modbus stack): high word at [0], low word at [1]
+            uint32_t raw;
+            memcpy(&raw, &value, sizeof(float));
+            uint16_t *words = (uint16_t*)temp_data_ptr;
+            words[0] = (raw >> 16) & 0xFFFF;   // high word
+            words[1] = raw & 0xFFFF;            // low word
 
             // Write the data to the holding register
             err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
