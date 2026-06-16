@@ -496,13 +496,21 @@ void rebuild_params_from_nvs(nvs_param_entry_t *entries, uint16_t count) {
             desc_size = 1;
             reg_size = 1;
             offset = 0;
+        } else if (idx < holding_start + holding_arr[0]) {
+            // Holding register INT16 — 1 Modbus register (2 bytes)
+            reg_type = MB_PARAM_HOLDING;
+            desc_type = PARAM_TYPE_U16;
+            desc_size = 2;
+            reg_size = 1;
+            // +1 because master_get_param_data checks (param_offset != 0) and subtracts 1
+            offset = offsetof(holding_reg_params_t1, holding_data0) + (h_counter * sizeof(float)) + 1;
+            h_counter++;
         } else if (idx < input_start) {
-            // Holding register (int, float, or dint - all use same descriptor fields)
+            // Holding register FLOAT or DINT — 2 Modbus registers (4 bytes)
             reg_type = MB_PARAM_HOLDING;
             desc_type = PARAM_TYPE_FLOAT;
             desc_size = 4;
             reg_size = 2;
-            // +1 because master_get_param_data checks (param_offset != 0) and subtracts 1
             offset = offsetof(holding_reg_params_t1, holding_data0) + (h_counter * sizeof(float)) + 1;
             h_counter++;
         } else {

@@ -62,8 +62,8 @@ void app_main(void)
 
     // ESP_ERROR_CHECK(mount_sd_card(mount_point, card));  
     parameters_init();
-    // init_webhook();
-   
+    init_webhook();
+
     ESP_LOGI(TAG, "[APP] Memory cleanup task started");
     esp_log_level_set("heap_task_tracking", ESP_LOG_NONE);
 }

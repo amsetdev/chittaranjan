@@ -181,6 +181,9 @@ bool validate_json_params(cJSON *root, cJSON **params, cJSON **value, cJSON **ci
 
     msg_id = esp_mqtt_client_subscribe(client, "devices/Device_003/commands", 0);
     ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+
+    msg_id = esp_mqtt_client_subscribe(client, "command/tank_1", 0);
+    ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d",msg_id);
     
     mqtt_connected = true;
 
@@ -224,12 +227,76 @@ void handle_mqtt_data(esp_mqtt_event_handle_t event)
     else if(strncmp(event->topic, "devices/Device_003/commands", strlen("devices/Device_003/commands")) == 0) {
         handle_ota_request(event);
     }
+    else if(strncmp(event->topic, "command/tank_1", strlen("command/tank_1")) == 0) {
+        handle_tank_1_rpc(event);
+    }
 
     else {
         printf("%s.\r\n", event->topic);
         printf("Data received from unknown topic.\r\n");
     }
 }
+//   void handle_command(const char *topic, int topic_len,
+//                       const uint8_t *payload, int payload_len)
+//   {
+//       // ── Extract tank index from topic ────────────────────────────────────────
+//       // Expected: "command/tank_N"
+//       const char prefix[] = "command/tank_";
+//       int prefix_len = (int)sizeof(prefix) - 1;
+//       if (topic_len <= prefix_len) return;
+//       if (memcmp(topic, prefix, prefix_len) != 0) return;
+
+//       char num_buf[4] = {0};
+//       int num_len = topic_len - prefix_len;
+//       if (num_len > 2) return;
+//       memcpy(num_buf, topic + prefix_len, num_len);
+//       int tank_id = atoi(num_buf);          // 1-based (tank_1 = 1)
+//       if (tank_id < 1 || tank_id > 10) return;
+
+//       // ── Parse binary header ──────────────────────────────────────────────────
+//       if (payload_len < 4) {
+//           ESP_LOGE(TAG, "Payload too short: %d bytes", payload_len);
+//           return;
+//       }
+
+//       uint16_t field_offset = (payload[0] << 8) | payload[1];  // big-endian
+//       uint16_t num_regs     = (payload[2] << 8) | payload[3];  // big-endian
+//       const uint8_t *reg_data = &payload[4];
+//       int data_len = payload_len - 4;
+
+//       if (data_len < num_regs * 2) {
+//           ESP_LOGE(TAG, "Data too short: %d bytes for %u registers", data_len, num_regs);
+//           return;
+//       }
+
+//       ESP_LOGI(TAG, "CMD tank_%d: offset=%u num_regs=%u (%d bytes)",
+//                tank_id, field_offset, num_regs, data_len);
+
+//       // ── Map to OH Tank PLC Modbus address ────────────────────────────────────
+//       // OH Tank PLCs use addresses 40001+, field_offset maps directly
+//       uint16_t plc_addr = 1 + field_offset;   // adjust to your OH Tank PLC base address
+
+//       // ── Write to OH Tank PLC via Modbus master ───────────────────────────────
+//       // Example using esp-modbus master API:
+//       //
+//       // mb_param_request_t request = {
+//       //     .slave_addr = tank_id,              // slave address = tank number
+//       //     .command    = 0x10,                 // FC16: Write Multiple Registers
+//       //     .reg_start  = plc_addr,
+//       //     .reg_size   = num_regs,
+//       // };
+//       // esp_err_t err = mbc_master_send_request(&request, (void *)reg_data);
+//       // if (err != ESP_OK) {
+//       //     ESP_LOGE(TAG, "Modbus write failed: %s", esp_err_to_name(err));
+//       // }
+
+//       // ── Debug: print the register values ─────────────────────────────────────
+//       for (int i = 0; i < num_regs && i < 8; i++) {
+//           uint16_t val = reg_data[i*2] | (reg_data[i*2 + 1] << 8);  // little-endian
+//           ESP_LOGI(TAG, "  reg[%u] = %u", field_offset + i, val);
+//       }
+//   }
+
 
 void handle_ota_request(esp_mqtt_event_handle_t event)
 {
@@ -524,6 +591,96 @@ static bool process_write_rpc_command(cJSON *root)
 
     ESP_LOGE(TAG, "OTA: Write failed for CID %u, err = 0x%x (%s)", cid_val, (int)err, esp_err_to_name(err));
     return false;
+}
+
+// Handle binary command received on command/tank_1
+// Binary payload: [field_offset(2B BE)][num_registers(2B BE)][register_data...]
+// field_offset = CID (device parameter index) to start writing at
+// num_registers = count of 16-bit Modbus registers in data section
+void handle_tank_1_rpc(esp_mqtt_event_handle_t event)
+{
+    if (event->data_len < 4) {
+        ESP_LOGE(TAG, "Tank command payload too short: %d bytes", event->data_len);
+        return;
+    }
+
+    const uint8_t *pld = (const uint8_t *)event->data;
+
+    // Hex dump for debugging
+    printf("Tank cmd hex (%d bytes):", event->data_len);
+    for (int i = 0; i < event->data_len && i < 32; i++) {
+        printf(" %02X", pld[i]);
+    }
+    printf("\n");
+
+    uint16_t field_offset = (pld[0] << 8) | pld[1];
+    uint16_t num_regs     = (pld[2] << 8) | pld[3];
+
+    int expected_len = 4 + (num_regs * 2);
+    if (event->data_len < expected_len) {
+        ESP_LOGE(TAG, "Tank command too short: got %d, need %d", event->data_len, expected_len);
+        return;
+    }
+
+    const uint8_t *reg_data = &pld[4];
+
+    ESP_LOGI(TAG, "Tank command: offset=%u, num_regs=%u, data_len=%d", field_offset, num_regs, event->data_len);
+
+    // CID type boundaries
+    uint16_t hi_start = coils_num;
+    uint16_t hi_end   = hi_start + holding_arr[0];
+    uint16_t hf_start = hi_end;
+    uint16_t hf_end   = hf_start + holding_arr[1];
+    uint16_t hd_start = hf_end;
+    uint16_t hd_end   = hd_start + holding_arr[2];
+
+    uint16_t cid = field_offset;
+    uint16_t pos = 0;  // current position in reg_data (register units)
+
+    // Register data is little-endian (ESP32 native byte order via memcpy on sender)
+    while (pos < num_regs && cid < num_device_parameters) {
+        if (cid < coils_num) {
+            // Coil: 1 register (LE)
+            uint16_t val = reg_data[pos * 2] | (reg_data[pos * 2 + 1] << 8);
+            ESP_LOGI(TAG, "Write COIL CID %u = %u", cid, val ? 1 : 0);
+            master_write_coil(cid, val ? 1 : 0);
+            pos++; cid++;
+        } else if (cid >= hi_start && cid < hi_end) {
+            // Holding int16: 1 register (LE)
+            uint16_t val = reg_data[pos * 2] | (reg_data[pos * 2 + 1] << 8);
+            ESP_LOGI(TAG, "Write HOLD_INT CID %u = %u", cid, val);
+            master_write_holding_register_int16(cid, val);
+            pos++; cid++;
+        } else if (cid >= hf_start && cid < hf_end) {
+            // Holding float: 2 registers (LE — 4 bytes native float)
+            if (pos + 1 >= num_regs) {
+                ESP_LOGW(TAG, "Incomplete float at CID %u", cid);
+                break;
+            }
+            float fval;
+            memcpy(&fval, &reg_data[pos * 2], sizeof(float));
+            ESP_LOGI(TAG, "Write HOLD_FLOAT CID %u = %f", cid, fval);
+            master_write_holding_register_float(cid, fval);
+            pos += 2; cid++;
+        } else if (cid >= hd_start && cid < hd_end) {
+            // Holding dint: 2 registers (LE — 4 bytes native uint32)
+            if (pos + 1 >= num_regs) {
+                ESP_LOGW(TAG, "Incomplete dint at CID %u", cid);
+                break;
+            }
+            uint32_t val;
+            memcpy(&val, &reg_data[pos * 2], sizeof(uint32_t));
+            ESP_LOGI(TAG, "Write HOLD_DINT CID %u = %" PRIu32, cid, val);
+            master_write_holding_register_int(cid, val);
+            pos += 2; cid++;
+        } else {
+            // Input register or out of range — read-only, skip
+            ESP_LOGW(TAG, "CID %u not writable, skipping", cid);
+            pos++; cid++;
+        }
+    }
+
+    ESP_LOGI(TAG, "Tank command done: %u regs processed from CID %u", pos, field_offset);
 }
 
 // Error handler

@@ -19,267 +19,267 @@
   "data": [
     {
       "Label": "REG_1",
-      "Address": 1001
+      "Address": 1
     },
     {
       "Label": "REG_2",
-      "Address": 1002
+      "Address": 2
     },
     {
       "Label": "REG_3",
-      "Address": 1003
+      "Address": 3
     },
     {
       "Label": "bmA1A_LOD_VLV_STS",
-      "Address": 1008
+      "Address": 8
     },
     {
       "Label": "bmA1A_SUP_VLV_STS",
-      "Address": 1009
+      "Address": 9
     },
     {
       "Label": "bmA1B_LOD_VLV_STS",
-      "Address": 1010
+      "Address": 10
     },
     {
       "Label": "bmA1B_SUP_VLV_STS",
-      "Address": 1011
+      "Address": 11
     },
     {
       "Label": "A1_almAI1_LVL_STS",
-      "Address": 1012
+      "Address": 12
     },
     {
       "Label": "A1_almAI2_LVL_STS",
-      "Address": 1013
+      "Address": 13
     },
     {
       "Label": "A1_almAI3_LVL_STS",
-      "Address": 1014
+      "Address": 14
     },
     {
       "Label": "A1_almAI4_LVL_STS",
-      "Address": 1015
+      "Address": 15
     },
     {
       "Label": "REG_4",
-      "Address": 1026
+      "Address": 26
     },
     {
       "Label": "A1_almDELAY_TIME_S",
-      "Address": 1028
+      "Address": 28
     },
     {
       "Label": "A1_lvl_DELAY_TIME_S",
-      "Address": 1029
+      "Address": 29
     },
     {
       "Label": "A1A_SUP_H_START1",
-      "Address": 1030
+      "Address": 30
     },
     {
       "Label": "A1A_SUP_M_START1",
-      "Address": 1031
+      "Address": 31
     },
     {
       "Label": "A1A_SUP_H_START2",
-      "Address": 1032
+      "Address": 32
     },
     {
       "Label": "A1A_SUP_M_START2",
-      "Address": 1033
+      "Address": 33
     },
     {
       "Label": "A1A_SUP_H_START3",
-      "Address": 1034
+      "Address": 34
     },
     {
       "Label": "A1A_SUP_M_START3",
-      "Address": 1035
+      "Address": 35
     },
     {
       "Label": "A1A_SUP_H_START4",
-      "Address": 1036
+      "Address": 36
     },
     {
       "Label": "A1A_SUP_M_START4",
-      "Address": 1037
+      "Address": 37
     },
     {
       "Label": "A1B_SUP_H_START1",
-      "Address": 1038
+      "Address": 38
     },
     {
       "Label": "A1B_SUP_M_START1",
-      "Address": 1039
+      "Address": 39
     },
     {
       "Label": "A1B_SUP_H_START2",
-      "Address": 1040
+      "Address": 40
     },
     {
       "Label": "A1B_SUP_M_START2",
-      "Address": 1041
+      "Address": 41
     },
     {
       "Label": "A1B_SUP_H_START3",
-      "Address": 1042
+      "Address": 42
     },
     {
       "Label": "A1B_SUP_M_START3",
-      "Address": 1043
+      "Address": 43
     },
     {
       "Label": "A1B_SUP_H_START4",
-      "Address": 1044
+      "Address": 44
     },
     {
       "Label": "A1B_SUP_M_START4",
-      "Address": 1045
+      "Address": 45
     },
     {
       "Label": "A1A_SUP_H_STOP1",
-      "Address": 1046
+      "Address": 46
     },
     {
       "Label": "A1A_SUP_M_STOP1",
-      "Address": 1047
+      "Address": 47
     },
     {
       "Label": "A1A_SUP_H_STOP2",
-      "Address": 1048
+      "Address": 48
     },
     {
       "Label": "A1A_SUP_M_STOP2",
-      "Address": 1049
+      "Address": 49
     },
     {
       "Label": "A1A_SUP_H_STOP3",
-      "Address": 1050
+      "Address": 50
     },
     {
       "Label": "A1A_SUP_M_STOP3",
-      "Address": 1051
+      "Address": 51
     },
     {
       "Label": "A1A_SUP_H_STOP4",
-      "Address": 1052
+      "Address": 52
     },
     {
       "Label": "A1A_SUP_M_STOP4",
-      "Address": 1053
+      "Address": 53
     },
     {
       "Label": "A1B_SUP_H_STOP1",
-      "Address": 1054
+      "Address": 54
     },
     {
       "Label": "A1B_SUP_M_STOP1",
-      "Address": 1055
+      "Address": 55
     },
     {
       "Label": "A1B_SUP_H_STOP2",
-      "Address": 1056
+      "Address": 56
     },
     {
       "Label": "A1B_SUP_M_STOP2",
-      "Address": 1057
+      "Address": 57
     },
     {
       "Label": "A1B_SUP_H_STOP3",
-      "Address": 1058
+      "Address": 58
     },
     {
       "Label": "A1B_SUP_M_STOP3",
-      "Address": 1059
+      "Address": 59
     },
     {
       "Label": "A1B_SUP_H_STOP4",
-      "Address": 1060
+      "Address": 60
     },
     {
       "Label": "A1B_SUP_M_STOP4",
-      "Address": 1061
+      "Address": 61
     },
     {
       "Label": "AI0_A1A_HH",
-      "Address": 1063
+      "Address": 63
     },
     {
       "Label": "AI0_A1A_HL",
-      "Address": 1065
+      "Address": 65
     },
     {
       "Label": "AI0_A1A_LH",
-      "Address": 1067
+      "Address": 67
     },
     {
       "Label": "AI0_A1A_LL",
-      "Address": 1069
+      "Address": 69
     },
     {
       "Label": "AI1_A1B_HH",
-      "Address": 1071
+      "Address": 71
     },
     {
       "Label": "AI1_A1B_HL",
-      "Address": 1073
+      "Address": 73
     },
     {
       "Label": "AI1_A1B_LH",
-      "Address": 1075
+      "Address": 75
     },
     {
       "Label": "AI1_A1B_LL",
-      "Address": 1077
+      "Address": 77
     },
     {
       "Label": "AI2_A1_HH",
-      "Address": 1079
+      "Address": 79
     },
     {
       "Label": "AI2_A1_HL",
-      "Address": 1081
+      "Address": 81
     },
     {
       "Label": "AI2_A1_LH",
-      "Address": 1083
+      "Address": 83
     },
     {
       "Label": "AI2_A1_LL",
-      "Address": 1085
+      "Address": 85
     },
     {
       "Label": "AI3_A1_HH",
-      "Address": 1087
+      "Address": 87
     },
     {
       "Label": "AI3_A1_HL",
-      "Address": 1089
+      "Address": 89
     },
     {
       "Label": "AI3_A1_LH",
-      "Address": 1091
+      "Address": 91
     },
     {
       "Label": "AI3_A1_LL",
-      "Address": 1093
+      "Address": 93
     },
     {
       "Label": "AI0_A1A_LVL",
-      "Address": 1016
+      "Address": 16
     },
     {
       "Label": "AI1_A1B_LVL",
-      "Address": 1018
+      "Address": 18
     },
     {
       "Label": "AI2_SCALED_A1",
-      "Address": 1020
+      "Address": 20
     },
     {
       "Label": "AI3_SCALED_A1",
-      "Address": 1022
+      "Address": 22
     }
   ]
 }

@@ -21,7 +21,7 @@ void handle_mqtt_data(esp_mqtt_event_handle_t event);
 void handle_mqtt_error(esp_mqtt_event_handle_t event);
 void send_rpc_response(uint8_t cid, uint16_t request_id);
 void handle_rpc_request(esp_mqtt_event_handle_t event);
-
+void handle_tank_1_rpc(esp_mqtt_event_handle_t event);
 void mqtt_app_start(void);
 
 // ============================================================

@@ -411,8 +411,8 @@ esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
 
         ESP_LOGI(TAG, "Writing to holding register for CID #%u.", param_descriptor->cid);
 
-        // Clear buffer and set new value
-        memset(temp_data_ptr, 0xAA, param_descriptor->param_size);
+        // Clear buffer with zeros so upper bytes don't leak into adjacent registers
+        memset(temp_data_ptr, 0, param_descriptor->param_size);
         *(uint16_t*)temp_data_ptr = value;
 
         uint8_t type = 0; // Not used but required
