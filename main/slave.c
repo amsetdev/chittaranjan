@@ -14,7 +14,7 @@
 
 static const char *TAG = "SLAVE";
 
-#define START_ADDR          1001
+#define START_ADDR          1000
 #define TANK_OFFSET         sizeof(tank_registers_t)
 #define REGS_PER_TANK       (sizeof(tank_registers_t) / 2)  // 100 registers
 
@@ -37,6 +37,21 @@ static portMUX_TYPE param_lock = portMUX_INITIALIZER_UNLOCKED;
 
 
 // ═════════════════════════════════════════════════════════════════════════════
+//  Float word-swap: store float as big-endian word order for Modbus
+//  ESP32 (LE): [LO_word] [HI_word]  →  Modbus (BE): [HI_word] [LO_word]
+// ═════════════════════════════════════════════════════════════════════════════
+
+static void store_float_be(float *dst, float val)
+{
+    uint16_t words[2];
+    memcpy(words, &val, 4);
+    uint16_t tmp = words[0];
+    words[0] = words[1];
+    words[1] = tmp;
+    memcpy(dst, words, 4);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
 //  JSON → register helpers
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -52,7 +67,7 @@ static bool get_float(const cJSON *vals, const char *key, float *out)
 {
     const cJSON *item = cJSON_GetObjectItemCaseSensitive(vals, key);
     if (!cJSON_IsNumber(item)) return false;
-    *out = (float)item->valuedouble;
+    store_float_be(out, (float)item->valuedouble);
     return true;
 }
 
@@ -77,9 +92,12 @@ static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
     tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
     const uint8_t *p = bin + BINARY_HEADER_SIZE;  // skip 8-byte timestamp header
 
-    // ── Helper macros for little-endian reads ─────────────────────────────────
+    // ── Helper macros ──────────────────────────────────────────────────────────
     #define RD_U16(dst) do { memcpy(&(dst), p, 2); p += 2; } while(0)
-    #define RD_F32(dst) do { memcpy(&(dst), p, 4); p += 4; } while(0)
+    #define RD_F32(dst) do {                                    \
+        float _tmp; memcpy(&_tmp, p, 4); p += 4;               \
+        store_float_be(&(dst), _tmp);                           \
+    } while(0)
 
     portENTER_CRITICAL(&param_lock);
 
@@ -405,11 +423,19 @@ void slave_task(void *pvParameters)
                 int tank_idx   = relative / (int)REGS_PER_TANK;
                 int field_off  = relative % (int)REGS_PER_TANK;
 
+                // reg_info.size: FC06 reports register count (1),
+                //                FC16 reports byte count (>=4).
+                // Normalize to bytes: if size < 4, treat as register count.
+                size_t num_bytes = reg_info.size;
+                if (num_bytes < 4) {
+                    num_bytes = reg_info.size * 2;  // registers → bytes
+                }
+
                 if (tank_idx >= 0 && tank_idx < NUM_TANKS) {
-                    ESP_LOGI(TAG, "WRITE-BACK: tank=%d field_offset=%d size=%u bytes",
-                             tank_idx, field_off, (unsigned)reg_info.size);
+                    ESP_LOGI(TAG, "WRITE-BACK: tank=%d field_offset=%d regs=%u (%zu bytes)",
+                             tank_idx, field_off, (unsigned)reg_info.size, num_bytes);
                     publish_command(tank_idx, (uint16_t)field_off,
-                                   reg_info.address, reg_info.size);
+                                   reg_info.address, num_bytes);
                 }
             }
 

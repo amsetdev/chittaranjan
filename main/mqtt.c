@@ -214,14 +214,23 @@ void publish_data(char *data, int len)
 int publish_command(int tank_idx, uint16_t field_offset,
                     const void *data, size_t num_bytes)
 {
+    // Modbus registers are 2 bytes — reject odd/zero sizes
+    if (num_bytes < 2 || (num_bytes % 2) != 0) {
+        ESP_LOGW("mqtt", "Ignoring write-back: size=%zu (not a whole register)", num_bytes);
+        return -1;
+    }
+
     char topic[32];
     snprintf(topic, sizeof(topic), "command/tank_%d", tank_idx + 1);
 
     // Payload: [field_offset:2B big-endian] [num_regs:2B big-endian] [raw data]
     uint16_t num_regs = (uint16_t)(num_bytes / 2);
     size_t payload_len = 4 + num_bytes;
-    uint8_t *payload = malloc(payload_len);
-    if (!payload) return -1;
+    uint8_t payload[208];  // stack buffer: 4 header + max 200 bytes (100 regs)
+    if (payload_len > sizeof(payload)) {
+        ESP_LOGE("mqtt", "Write-back too large: %zu bytes", payload_len);
+        return -1;
+    }
 
     payload[0] = (field_offset >> 8) & 0xFF;
     payload[1] = field_offset & 0xFF;
@@ -229,11 +238,16 @@ int publish_command(int tank_idx, uint16_t field_offset,
     payload[3] = num_regs & 0xFF;
     memcpy(&payload[4], data, num_bytes);
 
+    // Log the payload as hex
+    char hex[128] = {0};
+    int pos = 0;
+    for (size_t i = 0; i < payload_len && pos < (int)sizeof(hex) - 4; i++) {
+        pos += snprintf(hex + pos, sizeof(hex) - pos, "%02X ", payload[i]);
+    }
+    ESP_LOGI("mqtt", "CMD → %s (offset=%u, regs=%u)", topic, field_offset, num_regs);
+    ESP_LOGI("mqtt", "  payload[%zu]: %s", payload_len, hex);
+
     int msg_id = esp_mqtt_client_publish(client, topic, (const char *)payload,
                                          payload_len, 1, 0);  // QoS 1
-    free(payload);
-
-    ESP_LOGI("mqtt", "Published %zu bytes to %s (offset=%u, regs=%u) msg_id=%d",
-             num_bytes, topic, field_offset, num_regs, msg_id);
     return msg_id;
 }
