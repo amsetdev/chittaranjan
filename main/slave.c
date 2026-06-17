@@ -35,6 +35,12 @@ holding_reg_params_t  holding_reg_params  = {0};
 // ── Critical-section lock shared between Modbus task and MQTT callback ───────
 static portMUX_TYPE param_lock = portMUX_INITIALIZER_UNLOCKED;
 
+// ── Per-tank telemetry watchdog ──────────────────────────────────────────────
+#define TANK_TIMEOUT_MS     (5 * 60 * 1000)   // 5 minutes
+#define WATCHDOG_CHECK_MS   (30 * 1000)        // check every 30 seconds
+
+static TickType_t tank_last_rx[NUM_TANKS] = {0};  // last telemetry tick per tank
+
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  Float word-swap: store float as big-endian word order for Modbus
@@ -361,6 +367,34 @@ void mqtt_data_received(const char *topic, int topic_len,
         // ── Binary path ──────────────────────────────────────────────────────
         update_tank_from_binary(tank_idx, (const uint8_t *)data, data_len);
     }
+
+    // ── Record telemetry reception time & clear heartbeat timeout bit ─────
+    tank_last_rx[tank_idx] = xTaskGetTickCount();
+    holding_reg_params.tanks[tank_idx].REG_3 &= ~(1 << 8);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Per-tank telemetry watchdog task
+//  Checks every 30 s — if a tank hasn't received data in 5 min, set REG_3 bit 8
+// ═════════════════════════════════════════════════════════════════════════════
+
+static void tank_watchdog_task(void *pvParameters)
+{
+    const TickType_t timeout_ticks = pdMS_TO_TICKS(TANK_TIMEOUT_MS);
+    const TickType_t check_ticks  = pdMS_TO_TICKS(WATCHDOG_CHECK_MS);
+
+    for (;;) {
+        vTaskDelay(check_ticks);
+        TickType_t now = xTaskGetTickCount();
+
+        for (int i = 0; i < NUM_TANKS; i++) {
+            TickType_t last = tank_last_rx[i];
+            // If never received (0) or timed out, set bit 8
+            if (last == 0 || (now - last) >= timeout_ticks) {
+                holding_reg_params.tanks[i].REG_3 |= (1 << 8);
+            }
+        }
+    }
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -405,6 +439,9 @@ void slave_task(void *pvParameters)
 
     ESP_LOGI(TAG, "Modbus slave stack initialized.");
     ESP_LOGI(TAG, "Start modbus test...");
+
+    // Start per-tank telemetry watchdog (checks every 30 s, 5 min timeout)
+    xTaskCreate(tank_watchdog_task, "tank_wd", 2048, NULL, 5, NULL);
 
     while (1) {
         (void)mbc_slave_check_event(MB_READ_WRITE_MASK);

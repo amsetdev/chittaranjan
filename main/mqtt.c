@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "mqtt.h"
+#include "slave.h"
 #include "esp_log.h"
 #include "mqtt_client.h"
 #include "esp_tls.h"
@@ -72,6 +73,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
 
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+        // Clear heartbeat bit 8 in REG_3 for all tanks (MQTT is alive)
+        for (int i = 0; i < NUM_TANKS; i++) {
+            holding_reg_params.tanks[i].REG_3 &= ~(1 << 8);
+        }
         msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_1", 0);
         ESP_LOGI(TAG, "Subscribed to telemetry/tank_1, msg_id=%d", msg_id);
 
@@ -105,6 +110,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
 
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
+        // Set heartbeat bit 8 in REG_3 for all tanks (MQTT is down)
+        for (int i = 0; i < NUM_TANKS; i++) {
+            holding_reg_params.tanks[i].REG_3 |= (1 << 8);
+        }
         break;
 
     case MQTT_EVENT_SUBSCRIBED:
