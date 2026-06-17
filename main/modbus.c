@@ -553,33 +553,25 @@ esp_err_t master_write_holding_register_float(uint16_t cid, float value) {
 
         ESP_LOGI(TAG, "Writing holding register for CID #%u.", param_descriptor->cid);
 
-        // Compare the current value with the new value
-        if (*(float*)temp_data_ptr != value) {
-            // Store float in BE word order (matching Modbus stack): high word at [0], low word at [1]
-            uint32_t raw;
-            memcpy(&raw, &value, sizeof(float));
-            uint16_t *words = (uint16_t*)temp_data_ptr;
-            words[0] = (raw >> 16) & 0xFFFF;   // high word
-            words[1] = raw & 0xFFFF;            // low word
+        // Store float in native format — mbc_master_set_parameter handles wire byte order
+        memset(temp_data_ptr, 0, param_descriptor->param_size);
+        *(float*)temp_data_ptr = value;
 
-            // Write the data to the holding register
-            err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
-                                           (uint8_t*)temp_data_ptr, &type);
-            if (err == ESP_OK) {
-                ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = (%f), write successful.",
-                         param_descriptor->cid,
-                         param_descriptor->param_key,
-                         param_descriptor->param_units,
-                         *(float*)temp_data_ptr);
-            } else {
-                ESP_LOGE(TAG, "Characteristic #%u (%s) write failed, err = 0x%x (%s).",
-                         param_descriptor->cid,
-                         param_descriptor->param_key,
-                         (int)err,
-                         (char*)esp_err_to_name(err));
-            }
+        // Write the data to the holding register
+        err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "Characteristic #%u %s (%s) value = (%f), write successful.",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     param_descriptor->param_units,
+                     value);
         } else {
-            ESP_LOGI(TAG, "Value already set to %f, no need to write.", value);
+            ESP_LOGE(TAG, "Characteristic #%u (%s) write failed, err = 0x%x (%s).",
+                     param_descriptor->cid,
+                     param_descriptor->param_key,
+                     (int)err,
+                     (char*)esp_err_to_name(err));
         }
     } else {
         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
