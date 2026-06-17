@@ -409,35 +409,33 @@ void slave_task(void *pvParameters)
     while (1) {
         (void)mbc_slave_check_event(MB_READ_WRITE_MASK);
         ESP_ERROR_CHECK_WITHOUT_ABORT(mbc_slave_get_param_info(&reg_info, MB_PAR_INFO_TOUT));
-        const char* rw_str = (reg_info.type & MB_READ_MASK) ? "READ" : "WRITE";
 
-        if (reg_info.type & (MB_EVENT_HOLDING_REG_WR | MB_EVENT_HOLDING_REG_RD)) {
-            ESP_LOGI(TAG, "HOLDING %s (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
-                            rw_str, reg_info.time_stamp,
+        // ── Check WRITE first (exclusively) to avoid mixing with READ events ──
+        if (reg_info.type & MB_EVENT_HOLDING_REG_WR) {
+            ESP_LOGI(TAG, "HOLDING WRITE (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
+                            reg_info.time_stamp,
                             (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,
                             (uint32_t)reg_info.address, (unsigned)reg_info.size);
 
-            // ── Write-back: forward register writes to Gateway Master via MQTT ──
-            if (reg_info.type & MB_EVENT_HOLDING_REG_WR) {
-                int relative   = (int)reg_info.mb_offset - START_ADDR;
-                int tank_idx   = relative / (int)REGS_PER_TANK;
-                int field_off  = relative % (int)REGS_PER_TANK;
+            int relative   = (int)reg_info.mb_offset - START_ADDR;
+            int tank_idx   = relative / (int)REGS_PER_TANK;
+            int field_off  = relative % (int)REGS_PER_TANK;
 
-                // reg_info.size: FC06 reports register count (1),
-                //                FC16 reports byte count (>=4).
-                // Normalize to bytes: if size < 4, treat as register count.
-                size_t num_bytes = reg_info.size;
-                if (num_bytes < 4) {
-                    num_bytes = reg_info.size * 2;  // registers → bytes
-                }
+            // reg_info.size is always register count (FC06=1, FC16=N)
+            size_t num_bytes = reg_info.size * 2;
 
-                if (tank_idx >= 0 && tank_idx < NUM_TANKS) {
-                    ESP_LOGI(TAG, "WRITE-BACK: tank=%d field_offset=%d regs=%u (%zu bytes)",
-                             tank_idx, field_off, (unsigned)reg_info.size, num_bytes);
-                    publish_command(tank_idx, (uint16_t)field_off,
-                                   reg_info.address, num_bytes);
-                }
+            if (tank_idx >= 0 && tank_idx < NUM_TANKS) {
+                ESP_LOGI(TAG, "WRITE-BACK: tank=%d field_offset=%d regs=%u (%zu bytes)",
+                         tank_idx, field_off, (unsigned)reg_info.size, num_bytes);
+                publish_command(tank_idx, (uint16_t)field_off,
+                               reg_info.address, num_bytes);
             }
+
+        } else if (reg_info.type & MB_EVENT_HOLDING_REG_RD) {
+            ESP_LOGI(TAG, "HOLDING READ (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
+                            reg_info.time_stamp,
+                            (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,
+                            (uint32_t)reg_info.address, (unsigned)reg_info.size);
 
         } else if (reg_info.type & MB_EVENT_INPUT_REG_RD) {
             ESP_LOGI(TAG, "INPUT READ (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
@@ -450,6 +448,7 @@ void slave_task(void *pvParameters)
                             (unsigned)reg_info.type, (uint32_t)reg_info.address,
                             (unsigned)reg_info.size);
         } else if (reg_info.type & (MB_EVENT_COILS_RD | MB_EVENT_COILS_WR)) {
+            const char* rw_str = (reg_info.type & MB_EVENT_COILS_RD) ? "READ" : "WRITE";
             ESP_LOGI(TAG, "COILS %s (%" PRIu32 " us), ADDR:%u, TYPE:%u, INST_ADDR:0x%" PRIx32 ", SIZE:%u",
                             rw_str, reg_info.time_stamp,
                             (unsigned)reg_info.mb_offset, (unsigned)reg_info.type,

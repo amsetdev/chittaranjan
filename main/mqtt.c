@@ -238,6 +238,19 @@ int publish_command(int tank_idx, uint16_t field_offset,
     payload[3] = num_regs & 0xFF;
     memcpy(&payload[4], data, num_bytes);
 
+    // ── Float regions are stored as BE word order in Modbus memory.
+    //    Swap back to LE (native) for MQTT publish.
+    //    Float offsets: 15-22 (levels), 62-93 (alarm thresholds)
+    bool is_float = (field_offset >= 15 && field_offset <= 22) ||
+                    (field_offset >= 62 && field_offset <= 93);
+    if (is_float && num_bytes >= 4) {
+        for (size_t i = 4; i + 3 < payload_len; i += 4) {
+            uint8_t tmp;
+            tmp = payload[i];   payload[i]   = payload[i+2]; payload[i+2] = tmp;
+            tmp = payload[i+1]; payload[i+1] = payload[i+3]; payload[i+3] = tmp;
+        }
+    }
+
     // Log the payload as hex
     char hex[128] = {0};
     int pos = 0;
