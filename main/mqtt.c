@@ -444,8 +444,8 @@ static bool process_holdint_command(cJSON *root)
     int val = value->valueint;
     int cid_val = cid->valueint;
     
-    esp_err_t err = master_write_holding_register_int(cid_val, val);
-    
+    esp_err_t err = master_write_holding_register(cid_val, (uint32_t)val);
+
     if (err == ESP_OK) {
         write_response_int(cid_val);
         return true;
@@ -464,8 +464,8 @@ static bool process_holdint16_command(cJSON *root)
     
     int16_t val = (int16_t)value->valueint;
     int16_t cid_val = (int16_t)cid->valueint;
-    
-    esp_err_t err = master_write_holding_register_int16(cid_val, val);
+
+    esp_err_t err = master_write_holding_register(cid_val, (uint32_t)(uint16_t)val);
     
     if (err == ESP_OK) {
         write_response_int16(cid_val);
@@ -486,7 +486,7 @@ static bool process_holdfloat_command(cJSON *root)
     float val = value->valuedouble;
     int cid_val = cid->valueint;
     
-    esp_err_t err = master_write_holding_register_float(cid_val, val);
+    esp_err_t err = master_write_holding_register_float_LE(cid_val, val);
     
     if (err == ESP_OK) {
         write_response_float(cid_val);
@@ -594,8 +594,8 @@ static bool process_write_rpc_command(cJSON *root)
 }
 
 // Handle binary command received on command/tank_1
-// Binary payload: [field_offset(2B BE)][num_registers(2B BE)][register_data...]
-// field_offset = CID (device parameter index) to start writing at
+// Binary payload: [start_addr(2B BE)][num_registers(2B BE)][register_data...]
+// start_addr    = Modbus register address to start writing at
 // num_registers = count of 16-bit Modbus registers in data section
 void handle_tank_1_rpc(esp_mqtt_event_handle_t event)
 {
@@ -613,8 +613,8 @@ void handle_tank_1_rpc(esp_mqtt_event_handle_t event)
     }
     printf("\n");
 
-    uint16_t field_offset = (pld[0] << 8) | pld[1];
-    uint16_t num_regs     = (pld[2] << 8) | pld[3];
+    uint16_t start_addr = (pld[0] << 8) | pld[1];  // Modbus register address
+    uint16_t num_regs   = (pld[2] << 8) | pld[3];
 
     int expected_len = 4 + (num_regs * 2);
     if (event->data_len < expected_len) {
@@ -623,10 +623,9 @@ void handle_tank_1_rpc(esp_mqtt_event_handle_t event)
     }
 
     const uint8_t *reg_data = &pld[4];
+    ESP_LOGI(TAG, "Tank command: start_addr=%u, num_regs=%u", start_addr, num_regs);
 
-    ESP_LOGI(TAG, "Tank command: offset=%u, num_regs=%u, data_len=%d", field_offset, num_regs, event->data_len);
-
-    // CID type boundaries
+    // CID type boundaries (used to determine register width per CID)
     uint16_t hi_start = coils_num;
     uint16_t hi_end   = hi_start + holding_arr[0];
     uint16_t hf_start = hi_end;
@@ -634,53 +633,71 @@ void handle_tank_1_rpc(esp_mqtt_event_handle_t event)
     uint16_t hd_start = hf_end;
     uint16_t hd_end   = hd_start + holding_arr[2];
 
-    uint16_t cid = field_offset;
-    uint16_t pos = 0;  // current position in reg_data (register units)
+    uint16_t pos  = 0;    // index into reg_data (in 16-bit register units)
+    uint16_t addr = start_addr;  // current Modbus register address
 
-    // Register data is little-endian (ESP32 native byte order via memcpy on sender)
-    while (pos < num_regs && cid < num_device_parameters) {
-        if (cid < coils_num) {
-            // Coil: 1 register (LE)
+    while (pos < num_regs) {
+        // Map Modbus address → CID
+        int cid = find_cid_by_address(addr);
+        if (cid < 0) {
+            ESP_LOGW(TAG, "No CID for address %u, skipping", addr);
+            pos++;
+            addr++;
+            continue;
+        }
+
+        ESP_LOGI(TAG, "addr=%u -> CID=%d (%s)", addr, cid, device_parameters[cid].param_key);
+
+        if ((uint16_t)cid < coils_num) {
+            // Coil: 1 register
             uint16_t val = reg_data[pos * 2] | (reg_data[pos * 2 + 1] << 8);
-            ESP_LOGI(TAG, "Write COIL CID %u = %u", cid, val ? 1 : 0);
-            master_write_coil(cid, val ? 1 : 0);
-            pos++; cid++;
-        } else if (cid >= hi_start && cid < hi_end) {
-            // Holding int16: 1 register (LE)
+            ESP_LOGI(TAG, "  Write COIL = %u", val ? 1 : 0);
+            master_write_coil((uint16_t)cid, val ? 1 : 0);
+            pos++;
+            addr++;
+
+        } else if ((uint16_t)cid >= hi_start && (uint16_t)cid < hi_end) {
+            // Holding int16: 1 register
             uint16_t val = reg_data[pos * 2] | (reg_data[pos * 2 + 1] << 8);
-            ESP_LOGI(TAG, "Write HOLD_INT CID %u = %u", cid, val);
-            master_write_holding_register_int16(cid, val);
-            pos++; cid++;
-        } else if (cid >= hf_start && cid < hf_end) {
-            // Holding float: 2 registers (LE — 4 bytes native float)
-            if (pos + 1 >= num_regs) {
-                ESP_LOGW(TAG, "Incomplete float at CID %u", cid);
+            ESP_LOGI(TAG, "  Write HOLD_INT = %u (0x%04X)", val, val);
+            master_write_holding_register((uint16_t)cid, (uint32_t)val);
+            pos++;
+            addr++;
+
+        } else if ((uint16_t)cid >= hf_start && (uint16_t)cid < hf_end) {
+            // Holding float: 2 registers
+            if (pos + 2 > num_regs) {
+                ESP_LOGW(TAG, "  Incomplete float at addr %u", addr);
                 break;
             }
             float fval;
             memcpy(&fval, &reg_data[pos * 2], sizeof(float));
-            ESP_LOGI(TAG, "Write HOLD_FLOAT CID %u = %f", cid, fval);
-            master_write_holding_register_float(cid, fval);
-            pos += 2; cid++;
-        } else if (cid >= hd_start && cid < hd_end) {
-            // Holding dint: 2 registers (LE — 4 bytes native uint32)
-            if (pos + 1 >= num_regs) {
-                ESP_LOGW(TAG, "Incomplete dint at CID %u", cid);
+            ESP_LOGI(TAG, "  Write HOLD_FLOAT = %f", fval);
+            master_write_holding_register_float_LE((uint16_t)cid, fval);
+            pos  += 2;
+            addr += 2;  // float occupies 2 consecutive Modbus addresses
+
+        } else if ((uint16_t)cid >= hd_start && (uint16_t)cid < hd_end) {
+            // Holding dint: 2 registers
+            if (pos + 2 > num_regs) {
+                ESP_LOGW(TAG, "  Incomplete dint at addr %u", addr);
                 break;
             }
             uint32_t val;
             memcpy(&val, &reg_data[pos * 2], sizeof(uint32_t));
-            ESP_LOGI(TAG, "Write HOLD_DINT CID %u = %" PRIu32, cid, val);
-            master_write_holding_register_int(cid, val);
-            pos += 2; cid++;
+            ESP_LOGI(TAG, "  Write HOLD_DINT = %" PRIu32, val);
+            master_write_holding_register((uint16_t)cid, val);
+            pos  += 2;
+            addr += 2;
+
         } else {
-            // Input register or out of range — read-only, skip
-            ESP_LOGW(TAG, "CID %u not writable, skipping", cid);
-            pos++; cid++;
+            ESP_LOGW(TAG, "  CID %d at addr %u is read-only, skipping", cid, addr);
+            pos++;
+            addr++;
         }
     }
 
-    ESP_LOGI(TAG, "Tank command done: %u regs processed from CID %u", pos, field_offset);
+    ESP_LOGI(TAG, "Tank command done: %u regs processed from addr %u", pos, start_addr);
 }
 
 // Error handler

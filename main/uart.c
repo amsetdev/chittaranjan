@@ -463,6 +463,16 @@ void uart_deinit(void) {
     }
 }
 
+// Returns CID (index into device_parameters) for a given Modbus register address, or -1 if not found
+int find_cid_by_address(uint16_t address) {
+    for (uint16_t i = 0; i < num_device_parameters; i++) {
+        if (device_parameters[i].mb_reg_start == address) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
 // Rebuild full device_parameters array from compact NVS entries + counts
 // Position order: coils, then holding (int/float/dint), then input (int/float/dint)
 void rebuild_params_from_nvs(nvs_param_entry_t *entries, uint16_t count) {

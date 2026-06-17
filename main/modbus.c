@@ -265,7 +265,7 @@ float master_read_holding_register_float_test(uint16_t cid) {
     return value;
 }   
 
-void master_write_holding_register(uint16_t cid, uint32_t value) {
+esp_err_t master_write_holding_register(uint16_t cid, uint32_t value) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
 
@@ -280,7 +280,11 @@ void master_write_holding_register(uint16_t cid, uint32_t value) {
         uint8_t type = 0;
 
         ESP_LOGI(TAG, "Writing holding register for CID #%u.", param_descriptor->cid);
-        
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
+
         if (*(uint32_t*)temp_data_ptr != value) {
             // Initialize the data memory space
             memset((void*)temp_data_ptr, 0xAA, param_descriptor->param_size);  // Initialize with 0xAA
@@ -309,7 +313,8 @@ void master_write_holding_register(uint16_t cid, uint32_t value) {
         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
     }
 
-    vTaskDelay(POLL_TIMEOUT_TICS);  // Timeout between polls
+    vTaskDelay(POLL_TIMEOUT_TICS);
+    return err;
 }
 
 void master_write_coil(uint16_t cid, uint8_t value) {
@@ -322,7 +327,11 @@ void master_write_coil(uint16_t cid, uint8_t value) {
 
     if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL)) {
         if (param_descriptor->mb_param_type == MB_PARAM_COIL) {
-            uint8_t coil_value = value; // Ensure that the value is stored as a uint8_t
+            uint8_t coil_value = value;
+            ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                     param_descriptor->mb_slave_addr,
+                     param_descriptor->mb_reg_start,
+                     param_descriptor->mb_reg_start);
 
             // Write the value to the coil
             err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key, &coil_value, &type);
@@ -409,6 +418,10 @@ esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
         assert(temp_data_ptr);
 
         ESP_LOGI(TAG, "Writing to holding register for CID #%u.", param_descriptor->cid);
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
 
         // Clear buffer, then write value in native LE byte order
         memset(temp_data_ptr, 0, param_descriptor->param_size);
@@ -440,6 +453,81 @@ esp_err_t master_write_holding_register_int16(uint16_t cid, uint16_t value) {
     vTaskDelay(POLL_TIMEOUT_TICS);
     return err;
 }
+
+esp_err_t master_write_holding_register_int16_LE(uint16_t cid, uint16_t value) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+
+    ESP_LOGI(TAG, "Write INT16 LE CID: %u value: 0x%04X", cid, value);
+
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        void* temp_data_ptr = master_get_param_data(param_descriptor);
+        assert(temp_data_ptr);
+
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
+
+        memset(temp_data_ptr, 0, param_descriptor->param_size);
+        uint8_t *buf = (uint8_t *)temp_data_ptr;
+        buf[0] = (uint8_t)(value & 0xFF);         // LSB first
+        buf[1] = (uint8_t)((value >> 8) & 0xFF);  // MSB second
+
+        uint8_t type = 0;
+        err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "  CID #%u %s write LE 0x%04X successful.", param_descriptor->cid, param_descriptor->param_key, value);
+        } else {
+            ESP_LOGE(TAG, "  CID #%u write LE failed, err = 0x%x (%s).", param_descriptor->cid, (int)err, esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid descriptor or not holding type for CID: %u", cid);
+    }
+
+    vTaskDelay(POLL_TIMEOUT_TICS);
+    return err;
+}
+
+esp_err_t master_write_holding_register_int16_BE(uint16_t cid, uint16_t value) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+
+    ESP_LOGI(TAG, "Write INT16 BE CID: %u value: 0x%04X", cid, value);
+
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        void* temp_data_ptr = master_get_param_data(param_descriptor);
+        assert(temp_data_ptr);
+
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
+
+        memset(temp_data_ptr, 0, param_descriptor->param_size);
+        uint8_t *buf = (uint8_t *)temp_data_ptr;
+        buf[0] = (uint8_t)((value >> 8) & 0xFF);  // MSB first
+        buf[1] = (uint8_t)(value & 0xFF);          // LSB second
+
+        uint8_t type = 0;
+        err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "  CID #%u %s write BE 0x%04X successful.", param_descriptor->cid, param_descriptor->param_key, value);
+        } else {
+            ESP_LOGE(TAG, "  CID #%u write BE failed, err = 0x%x (%s).", param_descriptor->cid, (int)err, esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid descriptor or not holding type for CID: %u", cid);
+    }
+
+    vTaskDelay(POLL_TIMEOUT_TICS);
+    return err;
+}
+
 uint32_t master_read_holding_register_32U(uint16_t cid) {
     esp_err_t err = ESP_OK;
     const mb_parameter_descriptor_t* param_descriptor = NULL;
@@ -552,6 +640,10 @@ esp_err_t master_write_holding_register_float(uint16_t cid, float value) {
         uint8_t type = 0;
 
         ESP_LOGI(TAG, "Writing holding register for CID #%u.", param_descriptor->cid);
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
 
         // Store float in native format — mbc_master_set_parameter handles wire byte order
         memset(temp_data_ptr, 0, param_descriptor->param_size);
@@ -577,7 +669,93 @@ esp_err_t master_write_holding_register_float(uint16_t cid, float value) {
         ESP_LOGE(TAG, "Parameter descriptor not found or invalid type for CID: %u", cid);
     }
 
-    vTaskDelay(POLL_TIMEOUT_TICS);  // Timeout between polls
+    vTaskDelay(POLL_TIMEOUT_TICS);
+    return err;
+}
+
+esp_err_t master_write_holding_register_float_LE(uint16_t cid, float value) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+
+    ESP_LOGI(TAG, "Write FLOAT LE CID: %u value: %f", cid, value);
+    
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        void* temp_data_ptr = master_get_param_data(param_descriptor);
+        assert(temp_data_ptr);
+
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
+
+        // LE: copy float bytes as-is from ESP32 native memory [B0, B1, B2, B3]
+        // Wire: Word1=[B0,B1], Word2=[B2,B3]  (LSB word first)
+        memset(temp_data_ptr, 0, param_descriptor->param_size);
+        uint8_t raw[4];
+        memcpy(raw, &value, sizeof(float));
+        uint8_t *buf = (uint8_t *)temp_data_ptr;
+        buf[0] = raw[2];
+        buf[1] = raw[3];
+        buf[2] = raw[0];
+        buf[3] = raw[1];
+
+        uint8_t type = 0;
+        err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "  CID #%u %s write FLOAT LE %f successful.", param_descriptor->cid, param_descriptor->param_key, value);
+        } else {
+            ESP_LOGE(TAG, "  CID #%u write FLOAT LE failed, err = 0x%x (%s).", param_descriptor->cid, (int)err, esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid descriptor or not holding type for CID: %u", cid);
+    }
+
+    vTaskDelay(POLL_TIMEOUT_TICS);
+    return err;
+}
+
+esp_err_t master_write_holding_register_float_BE(uint16_t cid, float value) {
+    esp_err_t err = ESP_OK;
+    const mb_parameter_descriptor_t* param_descriptor = NULL;
+
+    ESP_LOGI(TAG, "Write FLOAT BE CID: %u value: %f", cid, value);
+
+    err = mbc_master_get_cid_info(cid, &param_descriptor);
+    if ((err != ESP_ERR_NOT_FOUND) && (param_descriptor != NULL) && param_descriptor->mb_param_type == MB_PARAM_HOLDING) {
+        void* temp_data_ptr = master_get_param_data(param_descriptor);
+        assert(temp_data_ptr);
+
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
+
+        // BE: reverse all 4 bytes [B3, B2, B1, B0]
+        // Wire: Word1=[B3,B2], Word2=[B1,B0]  (MSB word first — standard Modbus)
+        memset(temp_data_ptr, 0, param_descriptor->param_size);
+        uint8_t raw[4];
+        memcpy(raw, &value, sizeof(float));
+        uint8_t *buf = (uint8_t *)temp_data_ptr;
+        buf[0] = raw[3];
+        buf[1] = raw[2];
+        buf[2] = raw[1];
+        buf[3] = raw[0];
+
+        uint8_t type = 0;
+        err = mbc_master_set_parameter(cid, (char*)param_descriptor->param_key,
+                                       (uint8_t*)temp_data_ptr, &type);
+        if (err == ESP_OK) {
+            ESP_LOGI(TAG, "  CID #%u %s write FLOAT BE %f successful.", param_descriptor->cid, param_descriptor->param_key, value);
+        } else {
+            ESP_LOGE(TAG, "  CID #%u write FLOAT BE failed, err = 0x%x (%s).", param_descriptor->cid, (int)err, esp_err_to_name(err));
+        }
+    } else {
+        ESP_LOGE(TAG, "Invalid descriptor or not holding type for CID: %u", cid);
+    }
+
+    vTaskDelay(POLL_TIMEOUT_TICS);
     return err;
 }
 
@@ -596,7 +774,11 @@ esp_err_t master_write_holding_register_int(uint16_t cid, uint32_t value) {
         uint8_t type = 0;
 
         ESP_LOGI(TAG, "Writing holding register for CID #%u.", param_descriptor->cid);
-        
+        ESP_LOGI(TAG, "  -> slave_addr=%u, mb_reg_start=0x%04X (%u)",
+                 param_descriptor->mb_slave_addr,
+                 param_descriptor->mb_reg_start,
+                 param_descriptor->mb_reg_start);
+
         // if (*(uint32_t*)temp_data_ptr != value) {
             // Initialize the data memory space
             memset((void*)temp_data_ptr, 0xAA, param_descriptor->param_size);  // Initialize with 0xAA

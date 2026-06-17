@@ -32,6 +32,7 @@ typedef struct {
 
 
 bool is_data_stored();
+int find_cid_by_address(uint16_t address);
 void uart_init(void);
 void erase_nvs_flash();
 void send_uart(char* data, int len);
