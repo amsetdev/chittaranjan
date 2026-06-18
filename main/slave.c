@@ -85,8 +85,41 @@ static bool get_float(const cJSON *vals, const char *key, float *out)
 // ═════════════════════════════════════════════════════════════════════════════
 
 #define BINARY_HEADER_SIZE  8     // 8-byte timestamp header
-#define BINARY_DATA_SIZE    172   // 46*2 + 20*4
-#define BINARY_PAYLOAD_SIZE (BINARY_HEADER_SIZE + BINARY_DATA_SIZE)  // 180
+#define BINARY_DATA_SIZE    174   // 47*2 + 20*4
+#define BINARY_PAYLOAD_SIZE (BINARY_HEADER_SIZE + BINARY_DATA_SIZE)  // 182
+
+#define BINARY_ALERT_SIZE   18    // 9*2 
+#define BINARY_ALERT_PAYLOAD_SIZE (BINARY_HEADER_SIZE + BINARY_ALERT_SIZE)  // 26
+
+static void update_alert_from_binary(int tank_idx, const uint8_t *bin, int len)
+{
+    if (len < BINARY_ALERT_PAYLOAD_SIZE) {
+        ESP_LOGE(TAG, "Alert binary payload too short: %d (expected %d)", len, BINARY_ALERT_PAYLOAD_SIZE);
+        return;
+    }
+
+    tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
+    const uint8_t *p = bin + BINARY_HEADER_SIZE;  // skip 8-byte timestamp header
+
+    portENTER_CRITICAL(&param_lock);
+
+    // ── Alert status registers (9 × uint16) ─────────────────────────────────
+    #define RD_ALERT_U16(dst) do { memcpy(&(dst), p, 2); p += 2; } while(0)
+    RD_ALERT_U16(t->REG_1);
+    // push dst by 4 bytes to skip REG_2 and REG_3 (not included in alert payload)
+    p += 4;
+    RD_ALERT_U16(t->bmA1A_LOD_VLV_STS);
+    RD_ALERT_U16(t->bmA1A_SUP_VLV_STS);
+    RD_ALERT_U16(t->bmA1B_LOD_VLV_STS);
+    RD_ALERT_U16(t->bmA1B_SUP_VLV_STS);
+    RD_ALERT_U16(t->A1_almAI1_LVL_STS);
+    RD_ALERT_U16(t->A1_almAI2_LVL_STS);
+    RD_ALERT_U16(t->A1_almAI3_LVL_STS);
+    RD_ALERT_U16(t->A1_almAI4_LVL_STS);
+
+    portEXIT_CRITICAL(&param_lock);
+    #undef RD_ALERT_U16
+}
 
 static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
 {
@@ -120,6 +153,7 @@ static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
     RD_U16(t->A1_almAI3_LVL_STS);
     RD_U16(t->A1_almAI4_LVL_STS);
     RD_U16(t->REG_4);
+    RD_U16(t->A1_RW_SWAP3);
     RD_U16(t->A1_almDELAY_TIME_S);
     RD_U16(t->A1_lvl_DELAY_TIME_S);
     RD_U16(t->A1A_SUP_H_START1);
@@ -223,6 +257,7 @@ static void update_tank_registers(int tank_idx, const cJSON *values)
     get_u16(values, "A1_almAI3_LVL_STS",   &t->A1_almAI3_LVL_STS);
     get_u16(values, "A1_almAI4_LVL_STS",   &t->A1_almAI4_LVL_STS);
     get_u16(values, "REG_4",               &t->REG_4);
+    get_u16(values, "A1_RW_SWAP3",         &t->A1_RW_SWAP3);
     get_u16(values, "A1_almDELAY_TIME_S",  &t->A1_almDELAY_TIME_S);
     get_u16(values, "A1_lvl_DELAY_TIME_S", &t->A1_lvl_DELAY_TIME_S);
     get_u16(values, "A1A_SUP_H_START1",    &t->A1A_SUP_H_START1);
@@ -300,27 +335,43 @@ static void setup_reg_data(void)
 
 
 // ═════════════════════════════════════════════════════════════════════════════
-//  Topic → tank index resolver
-//  "telemetry/tank_1" → 0,  "telemetry/tank_2" → 1, etc.
+//  Topic parser — resolves topic type and tank index
+//  "telemetry/tank_1" → TOPIC_TELEMETRY, idx 0
+//  "alerts/tank_1"    → TOPIC_ALERT,     idx 0
 // ═════════════════════════════════════════════════════════════════════════════
 
-static int topic_to_tank_index(const char *topic, int topic_len)
+typedef enum { TOPIC_UNKNOWN, TOPIC_TELEMETRY, TOPIC_ALERT } topic_type_t;
+
+static topic_type_t parse_topic(const char *topic, int topic_len, int *tank_idx)
 {
-    // Expected format: telemetry/tank_N  (N = 1..10)
-    const char prefix[] = "telemetry/tank_";
-    int prefix_len = (int)sizeof(prefix) - 1;
+    const char tele_prefix[]  = "telemetry/tank_";
+    const char alert_prefix[] = "alerts/tank_";
+    const char *num_start = NULL;
+    int num_len = 0;
+    topic_type_t type = TOPIC_UNKNOWN;
 
-    if (topic_len <= prefix_len) return -1;
-    if (memcmp(topic, prefix, prefix_len) != 0) return -1;
+    int tele_len  = (int)sizeof(tele_prefix) - 1;
+    int alert_len = (int)sizeof(alert_prefix) - 1;
 
-    // Parse the number after the prefix
+    if (topic_len > tele_len && memcmp(topic, tele_prefix, tele_len) == 0) {
+        num_start = topic + tele_len;
+        num_len   = topic_len - tele_len;
+        type      = TOPIC_TELEMETRY;
+    } else if (topic_len > alert_len && memcmp(topic, alert_prefix, alert_len) == 0) {
+        num_start = topic + alert_len;
+        num_len   = topic_len - alert_len;
+        type      = TOPIC_ALERT;
+    } else {
+        return TOPIC_UNKNOWN;
+    }
+
+    if (num_len > 2) return TOPIC_UNKNOWN;   // >10 tanks not supported
     char num_buf[4] = {0};
-    int  num_len    = topic_len - prefix_len;
-    if (num_len > 2) return -1;                  // >10 tanks not supported
-    memcpy(num_buf, topic + prefix_len, num_len);
+    memcpy(num_buf, num_start, num_len);
     int n = atoi(num_buf);
-    if (n < 1 || n > NUM_TANKS) return -1;
-    return n - 1;   // zero-based
+    if (n < 1 || n > NUM_TANKS) return TOPIC_UNKNOWN;
+    *tank_idx = n - 1;   // zero-based
+    return type;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -332,14 +383,21 @@ void mqtt_data_received(const char *topic, int topic_len,
 {
     ESP_LOGI(TAG, "MQTT RX topic:%.*s  len=%d", topic_len, topic, data_len);
 
-    // ── Resolve tank index from topic ─────────────────────────────────────────
-    int tank_idx = topic_to_tank_index(topic, topic_len);
-    if (tank_idx < 0) {
+    // ── Resolve topic type and tank index ────────────────────────────────────
+    int tank_idx = -1;
+    topic_type_t ttype = parse_topic(topic, topic_len, &tank_idx);
+    if (ttype == TOPIC_UNKNOWN) {
         ESP_LOGW(TAG, "Unknown topic — ignoring");
         return;
     }
 
-    // ── Detect format: JSON starts with '{', otherwise treat as binary ──────
+    // ── Alert topic → update alert registers only ────────────────────────────
+    if (ttype == TOPIC_ALERT) {
+        update_alert_from_binary(tank_idx, (const uint8_t *)data, data_len);
+        return;
+    }
+
+    // ── Telemetry: detect format — JSON starts with '{', otherwise binary ────
     if (data_len > 0 && data[0] == '{') {
         // ── JSON path ────────────────────────────────────────────────────────
         cJSON *root = cJSON_ParseWithLength(data, (size_t)data_len);

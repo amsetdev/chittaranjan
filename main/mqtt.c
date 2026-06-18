@@ -106,6 +106,36 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         
         msg_id = esp_mqtt_client_subscribe(client, "telemetry/tank_10", 0);
         ESP_LOGI(TAG, "Subscribed to telemetry/tank_10, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_1", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_1, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_2", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_2, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_3", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_3, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_4", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_4, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_5", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_5, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_6", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_6, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_7", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_7, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_8", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_8, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_9", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_9, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "alerts/tank_10", 0);
+        ESP_LOGI(TAG, "Subscribed to alerts/tank_10, msg_id=%d", msg_id);
         break;
 
     case MQTT_EVENT_DISCONNECTED:

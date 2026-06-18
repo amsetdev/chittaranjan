@@ -10,92 +10,92 @@
 
 #pragma pack(push, 1)
 typedef struct {
-    /* Address 1001-1003 */
-    uint16_t    REG_1;                  // addr 1001  (holding_data0)
-    uint16_t    REG_2;                  // addr 1002  (holding_data1)
-    uint16_t    REG_3;                  // addr 1003  (holding_data2)
-    /* gap 1004-1007 */
+    /* Address 1000-1002 */
+    uint16_t    REG_1;                  // addr 1000  (offset 0)
+    uint16_t    REG_2;                  // addr 1001  (offset 1)
+    uint16_t    REG_3;                  // addr 1002  (offset 2)
+    /* gap 1003-1006 */
     uint16_t    _pad1[4];
-    /* Address 1008-1015 */
-    uint16_t    bmA1A_LOD_VLV_STS;      // addr 1008  (holding_data3)
-    uint16_t    bmA1A_SUP_VLV_STS;      // addr 1009  (holding_data4)
-    uint16_t    bmA1B_LOD_VLV_STS;      // addr 1010  (holding_data5)
-    uint16_t    bmA1B_SUP_VLV_STS;      // addr 1011  (holding_data6)
-    uint16_t    A1_almAI1_LVL_STS;      // addr 1012  (holding_data7)
-    uint16_t    A1_almAI2_LVL_STS;      // addr 1013  (holding_data8)
-    uint16_t    A1_almAI3_LVL_STS;      // addr 1014  (holding_data9)
-    uint16_t    A1_almAI4_LVL_STS;      // addr 1015  (holding_data10)
-    /* Address 1016-1023 (floats = 2 regs each) */
-    float       AI0_A1A_LVL;            // addr 1016-1017  (holding_data63)
-    float       AI1_A1B_LVL;            // addr 1018-1019  (holding_data64)
-    float       AI2_SCALED_A1;          // addr 1020-1021  (holding_data65)
-    float       AI3_SCALED_A1;          // addr 1022-1023  (holding_data66)
-    /* gap 1024-1025 */
+    /* Address 1007-1014 */
+    uint16_t    bmA1A_LOD_VLV_STS;      // addr 1007  (offset 7)
+    uint16_t    bmA1A_SUP_VLV_STS;      // addr 1008  (offset 8)
+    uint16_t    bmA1B_LOD_VLV_STS;      // addr 1009  (offset 9)
+    uint16_t    bmA1B_SUP_VLV_STS;      // addr 1010  (offset 10)
+    uint16_t    A1_almAI1_LVL_STS;      // addr 1011  (offset 11)
+    uint16_t    A1_almAI2_LVL_STS;      // addr 1012  (offset 12)
+    uint16_t    A1_almAI3_LVL_STS;      // addr 1013  (offset 13)
+    uint16_t    A1_almAI4_LVL_STS;      // addr 1014  (offset 14)
+    /* Address 1015-1022 (floats = 2 regs each) */
+    float       AI0_A1A_LVL;            // addr 1015-1016  (offset 15)
+    float       AI1_A1B_LVL;            // addr 1017-1018  (offset 17)
+    float       AI2_SCALED_A1;          // addr 1019-1020  (offset 19)
+    float       AI3_SCALED_A1;          // addr 1021-1022  (offset 21)
+    /* gap 1023-1024 */
     uint16_t    _pad2[2];
+    /* Address 1025 */
+    uint16_t    REG_4;                  // addr 1025  (offset 25)
     /* Address 1026 */
-    uint16_t    REG_4;                  // addr 1026  (holding_data11)
-    /* gap 1027 */
-    uint16_t    _pad3;
-    /* Address 1028-1029 */
-    uint16_t    A1_almDELAY_TIME_S;     // addr 1028  (holding_data12)
-    uint16_t    A1_lvl_DELAY_TIME_S;    // addr 1029  (holding_data13)
-    /* Address 1030-1037 (A1A SUP START) */
-    uint16_t    A1A_SUP_H_START1;       // addr 1030  (holding_data14)
-    uint16_t    A1A_SUP_M_START1;       // addr 1031  (holding_data15)
-    uint16_t    A1A_SUP_H_START2;       // addr 1032  (holding_data16)
-    uint16_t    A1A_SUP_M_START2;       // addr 1033  (holding_data17)
-    uint16_t    A1A_SUP_H_START3;       // addr 1034  (holding_data18)
-    uint16_t    A1A_SUP_M_START3;       // addr 1035  (holding_data19)
-    uint16_t    A1A_SUP_H_START4;       // addr 1036  (holding_data20)
-    uint16_t    A1A_SUP_M_START4;       // addr 1037  (holding_data21)
-    /* Address 1038-1045 (A1B SUP START) */
-    uint16_t    A1B_SUP_H_START1;       // addr 1038  (holding_data22)
-    uint16_t    A1B_SUP_M_START1;       // addr 1039  (holding_data23)
-    uint16_t    A1B_SUP_H_START2;       // addr 1040  (holding_data24)
-    uint16_t    A1B_SUP_M_START2;       // addr 1041  (holding_data25)
-    uint16_t    A1B_SUP_H_START3;       // addr 1042  (holding_data26)
-    uint16_t    A1B_SUP_M_START3;       // addr 1043  (holding_data27)
-    uint16_t    A1B_SUP_H_START4;       // addr 1044  (holding_data28)
-    uint16_t    A1B_SUP_M_START4;       // addr 1045  (holding_data29)
-    /* Address 1046-1053 (A1A SUP STOP) */
-    uint16_t    A1A_SUP_H_STOP1;        // addr 1046  (holding_data30)
-    uint16_t    A1A_SUP_M_STOP1;        // addr 1047  (holding_data31)
-    uint16_t    A1A_SUP_H_STOP2;        // addr 1048  (holding_data32)
-    uint16_t    A1A_SUP_M_STOP2;        // addr 1049  (holding_data33)
-    uint16_t    A1A_SUP_H_STOP3;        // addr 1050  (holding_data34)
-    uint16_t    A1A_SUP_M_STOP3;        // addr 1051  (holding_data35)
-    uint16_t    A1A_SUP_H_STOP4;        // addr 1052  (holding_data36)
-    uint16_t    A1A_SUP_M_STOP4;        // addr 1053  (holding_data37)
-    /* Address 1054-1061 (A1B SUP STOP) */
-    uint16_t    A1B_SUP_H_STOP1;        // addr 1054  (holding_data38)
-    uint16_t    A1B_SUP_M_STOP1;        // addr 1055  (holding_data39)
-    uint16_t    A1B_SUP_H_STOP2;        // addr 1056  (holding_data40)
-    uint16_t    A1B_SUP_M_STOP2;        // addr 1057  (holding_data41)
-    uint16_t    A1B_SUP_H_STOP3;        // addr 1058  (holding_data42)
-    uint16_t    A1B_SUP_M_STOP3;        // addr 1059  (holding_data43)
-    uint16_t    A1B_SUP_H_STOP4;        // addr 1060  (holding_data44)
-    uint16_t    A1B_SUP_M_STOP4;        // addr 1061  (holding_data45)
-    /* gap 1062 */
+    uint16_t    A1_RW_SWAP3;            // addr 1026  (offset 26)
+    /* Address 1027-1028 */
+    uint16_t    A1_almDELAY_TIME_S;     // addr 1027  (offset 27)
+    uint16_t    A1_lvl_DELAY_TIME_S;    // addr 1028  (offset 28)
+    /* Address 1029-1036 (A1A SUP START) */
+    uint16_t    A1A_SUP_H_START1;       // addr 1029  (offset 29)
+    uint16_t    A1A_SUP_M_START1;       // addr 1030  (offset 30)
+    uint16_t    A1A_SUP_H_START2;       // addr 1031  (offset 31)
+    uint16_t    A1A_SUP_M_START2;       // addr 1032  (offset 32)
+    uint16_t    A1A_SUP_H_START3;       // addr 1033  (offset 33)
+    uint16_t    A1A_SUP_M_START3;       // addr 1034  (offset 34)
+    uint16_t    A1A_SUP_H_START4;       // addr 1035  (offset 35)
+    uint16_t    A1A_SUP_M_START4;       // addr 1036  (offset 36)
+    /* Address 1037-1044 (A1B SUP START) */
+    uint16_t    A1B_SUP_H_START1;       // addr 1037  (offset 37)
+    uint16_t    A1B_SUP_M_START1;       // addr 1038  (offset 38)
+    uint16_t    A1B_SUP_H_START2;       // addr 1039  (offset 39)
+    uint16_t    A1B_SUP_M_START2;       // addr 1040  (offset 40)
+    uint16_t    A1B_SUP_H_START3;       // addr 1041  (offset 41)
+    uint16_t    A1B_SUP_M_START3;       // addr 1042  (offset 42)
+    uint16_t    A1B_SUP_H_START4;       // addr 1043  (offset 43)
+    uint16_t    A1B_SUP_M_START4;       // addr 1044  (offset 44)
+    /* Address 1045-1052 (A1A SUP STOP) */
+    uint16_t    A1A_SUP_H_STOP1;        // addr 1045  (offset 45)
+    uint16_t    A1A_SUP_M_STOP1;        // addr 1046  (offset 46)
+    uint16_t    A1A_SUP_H_STOP2;        // addr 1047  (offset 47)
+    uint16_t    A1A_SUP_M_STOP2;        // addr 1048  (offset 48)
+    uint16_t    A1A_SUP_H_STOP3;        // addr 1049  (offset 49)
+    uint16_t    A1A_SUP_M_STOP3;        // addr 1050  (offset 50)
+    uint16_t    A1A_SUP_H_STOP4;        // addr 1051  (offset 51)
+    uint16_t    A1A_SUP_M_STOP4;        // addr 1052  (offset 52)
+    /* Address 1053-1060 (A1B SUP STOP) */
+    uint16_t    A1B_SUP_H_STOP1;        // addr 1053  (offset 53)
+    uint16_t    A1B_SUP_M_STOP1;        // addr 1054  (offset 54)
+    uint16_t    A1B_SUP_H_STOP2;        // addr 1055  (offset 55)
+    uint16_t    A1B_SUP_M_STOP2;        // addr 1056  (offset 56)
+    uint16_t    A1B_SUP_H_STOP3;        // addr 1057  (offset 57)
+    uint16_t    A1B_SUP_M_STOP3;        // addr 1058  (offset 58)
+    uint16_t    A1B_SUP_H_STOP4;        // addr 1059  (offset 59)
+    uint16_t    A1B_SUP_M_STOP4;        // addr 1060  (offset 60)
+    /* gap 1061 */
     uint16_t    _pad4;
-    /* Address 1063-1094 (float alarm thresholds, 2 regs each) */
-    float       AI0_A1A_HH;             // addr 1063-1064  (holding_data47)
-    float       AI0_A1A_HL;             // addr 1065-1066  (holding_data48)
-    float       AI0_A1A_LH;             // addr 1067-1068  (holding_data49)
-    float       AI0_A1A_LL;             // addr 1069-1070  (holding_data50)
-    float       AI1_A1B_HH;             // addr 1071-1072  (holding_data51)
-    float       AI1_A1B_HL;             // addr 1073-1074  (holding_data52)
-    float       AI1_A1B_LH;             // addr 1075-1076  (holding_data53)
-    float       AI1_A1B_LL;             // addr 1077-1078  (holding_data54)
-    float       AI2_A1_HH;              // addr 1079-1080  (holding_data55)
-    float       AI2_A1_HL;              // addr 1081-1082  (holding_data56)
-    float       AI2_A1_LH;              // addr 1083-1084  (holding_data57)
-    float       AI2_A1_LL;              // addr 1085-1086  (holding_data58)
-    float       AI3_A1_HH;              // addr 1087-1088  (holding_data59)
-    float       AI3_A1_HL;              // addr 1089-1090  (holding_data60)
-    float       AI3_A1_LH;              // addr 1091-1092  (holding_data61)
-    float       AI3_A1_LL;              // addr 1093-1094  (holding_data62)
+    /* Address 1062-1093 (float alarm thresholds, 2 regs each) */
+    float       AI0_A1A_HH;             // addr 1062-1063  (offset 62)
+    float       AI0_A1A_HL;             // addr 1064-1065  (offset 64)
+    float       AI0_A1A_LH;             // addr 1066-1067  (offset 66)
+    float       AI0_A1A_LL;             // addr 1068-1069  (offset 68)
+    float       AI1_A1B_HH;             // addr 1070-1071  (offset 70)
+    float       AI1_A1B_HL;             // addr 1072-1073  (offset 72)
+    float       AI1_A1B_LH;             // addr 1074-1075  (offset 74)
+    float       AI1_A1B_LL;             // addr 1076-1077  (offset 76)
+    float       AI2_A1_HH;              // addr 1078-1079  (offset 78)
+    float       AI2_A1_HL;              // addr 1080-1081  (offset 80)
+    float       AI2_A1_LH;              // addr 1082-1083  (offset 82)
+    float       AI2_A1_LL;              // addr 1084-1085  (offset 84)
+    float       AI3_A1_HH;              // addr 1086-1087  (offset 86)
+    float       AI3_A1_HL;              // addr 1088-1089  (offset 88)
+    float       AI3_A1_LH;              // addr 1090-1091  (offset 90)
+    float       AI3_A1_LL;              // addr 1092-1093  (offset 92)
     /* pad to 100 registers per tank (master uses tank offset of 100) */
-    uint16_t    _pad_end[6];            // addr 1095-1100
+    uint16_t    _pad_end[6];            // addr 1094-1099
 } tank_registers_t;
 
 
