@@ -10,10 +10,12 @@
 #define OPTS_NO_LIMIT OPTS(0, 65535, 1)
 
 
+#pragma pack(push, 1)
 typedef struct {
-    uint16_t holding_data[46];
+    uint16_t holding_data[47];
     float holding_data_float[20];
 } payload_t;
+#pragma pack(pop)
 
 extern payload_t payload;  // Declared here, defined in modbus.c
 

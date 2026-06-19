@@ -412,7 +412,7 @@ void modbus_call_struct(uint64_t timestamp)
     printf("Modbus struct call at timestamp: %llu\n", timestamp);
 
     // Read holding register ints (CID 0..45)
-    for (int i = 0; i < 46; i++) {
+    for (int i = 0; i < 47; i++) {
         payload.holding_data[i] = (uint16_t)master_read_holding_register(device_parameters[i].cid);
         vTaskDelay(pdMS_TO_TICKS(100));
     }
@@ -420,7 +420,7 @@ void modbus_call_struct(uint64_t timestamp)
     // Read holding register floats (CID 46..65)
     for (int i = 0; i < 20; i++) {
         payload.holding_data_float[i] =
-            master_read_holding_register_float_test(device_parameters[46 + i].cid);
+            master_read_holding_register_float_test(device_parameters[47 + i].cid);
         vTaskDelay(pdMS_TO_TICKS(100));
     }
 
