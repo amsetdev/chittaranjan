@@ -106,8 +106,7 @@ static void update_alert_from_binary(int tank_idx, const uint8_t *bin, int len)
     // ── Alert status registers (9 × uint16) ─────────────────────────────────
     #define RD_ALERT_U16(dst) do { memcpy(&(dst), p, 2); p += 2; } while(0)
     RD_ALERT_U16(t->REG_1);
-    // push dst by 4 bytes to skip REG_2 and REG_3 (not included in alert payload)
-    p += 4;
+
     RD_ALERT_U16(t->bmA1A_LOD_VLV_STS);
     RD_ALERT_U16(t->bmA1A_SUP_VLV_STS);
     RD_ALERT_U16(t->bmA1B_LOD_VLV_STS);
@@ -119,6 +118,16 @@ static void update_alert_from_binary(int tank_idx, const uint8_t *bin, int len)
 
     portEXIT_CRITICAL(&param_lock);
     #undef RD_ALERT_U16
+
+    ESP_LOGI(TAG, "Tank[%d] updated from binary (%d bytes)", tank_idx, len);
+    ESP_LOGI(TAG, "  REG_1=%u REG_2=%u REG_3=%u REG_4=%u RW_SWAP3=%u",
+             t->REG_1, t->REG_2, t->REG_3, t->REG_4, t->A1_RW_SWAP3);
+    ESP_LOGI(TAG, "  bmA1A_LOD=%u bmA1A_SUP=%u bmA1B_LOD=%u bmA1B_SUP=%u",
+             t->bmA1A_LOD_VLV_STS, t->bmA1A_SUP_VLV_STS,
+             t->bmA1B_LOD_VLV_STS, t->bmA1B_SUP_VLV_STS);
+    ESP_LOGI(TAG, "  almAI1=%u almAI2=%u almAI3=%u almAI4=%u",
+             t->A1_almAI1_LVL_STS, t->A1_almAI2_LVL_STS,
+             t->A1_almAI3_LVL_STS, t->A1_almAI4_LVL_STS);
 }
 
 static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
@@ -218,20 +227,27 @@ static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
     #undef RD_U16
     #undef RD_F32
 
-    // ESP_LOGI(TAG, "Tank[%d] registers updated from binary (%d bytes, %d header + %d data)",
-    //          tank_idx, len, BINARY_HEADER_SIZE, (int)(p - bin - BINARY_HEADER_SIZE));
-    // ESP_LOGI(TAG, "  REG_1=%u REG_2=%u REG_3=%u REG_4=%u",
-    //          t->REG_1, t->REG_2, t->REG_3, t->REG_4);
-    // ESP_LOGI(TAG, "  bmA1A_LOD=%u bmA1A_SUP=%u bmA1B_LOD=%u bmA1B_SUP=%u",
-    //          t->bmA1A_LOD_VLV_STS, t->bmA1A_SUP_VLV_STS,
-    //          t->bmA1B_LOD_VLV_STS, t->bmA1B_SUP_VLV_STS);
-    // ESP_LOGI(TAG, "  almAI1=%u almAI2=%u almAI3=%u almAI4=%u",
-    //          t->A1_almAI1_LVL_STS, t->A1_almAI2_LVL_STS,
-    //          t->A1_almAI3_LVL_STS, t->A1_almAI4_LVL_STS);
-    // ESP_LOGI(TAG, "  AI0_LVL=%.2f AI1_LVL=%.2f AI2=%.2f AI3=%.2f",
-    //          t->AI0_A1A_LVL, t->AI1_A1B_LVL, t->AI2_SCALED_A1, t->AI3_SCALED_A1);
-    // ESP_LOGI(TAG, "  AI0_HH=%.2f AI0_HL=%.2f AI0_LH=%.2f AI0_LL=%.2f",
-    //          t->AI0_A1A_HH, t->AI0_A1A_HL, t->AI0_A1A_LH, t->AI0_A1A_LL);
+    ESP_LOGI(TAG, "Tank[%d] updated from binary (%d bytes)", tank_idx, len);
+    ESP_LOGI(TAG, "  REG_1=%u REG_2=%u REG_3=%u REG_4=%u RW_SWAP3=%u",
+             t->REG_1, t->REG_2, t->REG_3, t->REG_4, t->A1_RW_SWAP3);
+    ESP_LOGI(TAG, "  bmA1A_LOD=%u bmA1A_SUP=%u bmA1B_LOD=%u bmA1B_SUP=%u",
+             t->bmA1A_LOD_VLV_STS, t->bmA1A_SUP_VLV_STS,
+             t->bmA1B_LOD_VLV_STS, t->bmA1B_SUP_VLV_STS);
+    ESP_LOGI(TAG, "  almAI1=%u almAI2=%u almAI3=%u almAI4=%u",
+             t->A1_almAI1_LVL_STS, t->A1_almAI2_LVL_STS,
+             t->A1_almAI3_LVL_STS, t->A1_almAI4_LVL_STS);
+    ESP_LOGI(TAG, "  almDELAY=%u lvlDELAY=%u",
+             t->A1_almDELAY_TIME_S, t->A1_lvl_DELAY_TIME_S);
+    ESP_LOGI(TAG, "  AI0_LVL=%.2f AI1_LVL=%.2f AI2=%.2f AI3=%.2f",
+             t->AI0_A1A_LVL, t->AI1_A1B_LVL, t->AI2_SCALED_A1, t->AI3_SCALED_A1);
+    ESP_LOGI(TAG, "  AI0_HH=%.2f AI0_HL=%.2f AI0_LH=%.2f AI0_LL=%.2f",
+             t->AI0_A1A_HH, t->AI0_A1A_HL, t->AI0_A1A_LH, t->AI0_A1A_LL);
+    ESP_LOGI(TAG, "  AI1_HH=%.2f AI1_HL=%.2f AI1_LH=%.2f AI1_LL=%.2f",
+             t->AI1_A1B_HH, t->AI1_A1B_HL, t->AI1_A1B_LH, t->AI1_A1B_LL);
+    ESP_LOGI(TAG, "  AI2_HH=%.2f AI2_HL=%.2f AI2_LH=%.2f AI2_LL=%.2f",
+             t->AI2_A1_HH, t->AI2_A1_HL, t->AI2_A1_LH, t->AI2_A1_LL);
+    ESP_LOGI(TAG, "  AI3_HH=%.2f AI3_HL=%.2f AI3_LH=%.2f AI3_LL=%.2f",
+             t->AI3_A1_HH, t->AI3_A1_HL, t->AI3_A1_LH, t->AI3_A1_LL);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
