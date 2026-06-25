@@ -115,14 +115,19 @@ extern holding_reg_params_t  holding_reg_params;
 #define HOLD_OFFSET(field)  ((uint16_t)(offsetof(holding_reg_params_t, field) >> 1))
 
 // ════════════════════════════════════════════════════════════════════════════
+//  NVS-persisted "settable" region: A1_almDELAY_TIME_S → AI3_A1_LL
+// ════════════════════════════════════════════════════════════════════════════
+
+// Byte offset of the settable region within tank_registers_t
+#define TANK_NVS_OFFSET  offsetof(tank_registers_t, A1_almDELAY_TIME_S)
+// Size in bytes: from A1_almDELAY_TIME_S through AI3_A1_LL (inclusive)
+#define TANK_NVS_SIZE    (offsetof(tank_registers_t, _pad_end) - TANK_NVS_OFFSET)
+
+// ════════════════════════════════════════════════════════════════════════════
 //  Public API — implemented in slave.c
 // ════════════════════════════════════════════════════════════════════════════
 
-/**
- * @brief  FreeRTOS task — runs the Modbus slave service loop.
- *         Holding registers are updated live by mqtt_data_received()
- *         so the Modbus master always reads the latest cloud values.
- */
 void slave_task(void *pvParameters);
+void debug_dump_tank(int tank_idx);
 
 #endif // SLAVE_H

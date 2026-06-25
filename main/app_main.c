@@ -53,5 +53,6 @@ void app_main(void)
 //    ESP_ERROR_CHECK(nvs_flash_erase());
     wifi_init();
     xTaskCreate(slave_task, "slave_task", 4096, NULL, 5, NULL);
-    
+    debug_dump_tank(0);
+    debug_dump_tank(1);
 }

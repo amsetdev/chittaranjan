@@ -7,6 +7,8 @@
 #include "driver/uart.h"
 #include "esp_log.h"
 #include "cJSON.h"
+#include "nvs_flash.h"
+#include "nvs.h"
 #include "mbcontroller.h"
 
 #include "slave.h"
@@ -41,6 +43,164 @@ static portMUX_TYPE param_lock = portMUX_INITIALIZER_UNLOCKED;
 
 static TickType_t tank_last_rx[NUM_TANKS] = {0};  // last telemetry tick per tank
 
+// ── NVS namespace for persisted settable registers ─────────────────────────
+#define NVS_NAMESPACE   "tank_cfg"
+
+static void nvs_save_tank_settings(int tank_idx)
+{
+    tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
+    const void *src = (const uint8_t *)t + TANK_NVS_OFFSET;
+
+    char key[12];
+    snprintf(key, sizeof(key), "tank_%d", tank_idx);
+
+    nvs_handle_t h;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &h);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "NVS open failed: %s", esp_err_to_name(err));
+        return;
+    }
+
+    err = nvs_set_blob(h, key, src, TANK_NVS_SIZE);
+    if (err == ESP_OK) {
+        err = nvs_commit(h);
+    }
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "NVS save tank[%d] failed: %s", tank_idx, esp_err_to_name(err));
+    } else {
+        ESP_LOGI(TAG, "NVS saved tank[%d] settings (%u bytes)", tank_idx, (unsigned)TANK_NVS_SIZE);
+    }
+    nvs_close(h);
+}
+
+static void nvs_load_tank_settings(int tank_idx)
+{
+    tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
+    void *dst = (uint8_t *)t + TANK_NVS_OFFSET;
+
+    char key[12];
+    snprintf(key, sizeof(key), "tank_%d", tank_idx);
+
+    nvs_handle_t h;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READONLY, &h);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "NVS open for tank[%d]: %s (using defaults)", tank_idx, esp_err_to_name(err));
+        return;
+    }
+
+    size_t len = TANK_NVS_SIZE;
+    err = nvs_get_blob(h, key, dst, &len);
+    if (err == ESP_OK && len == TANK_NVS_SIZE) {
+        ESP_LOGI(TAG, "NVS loaded tank[%d] settings (%u bytes)", tank_idx, (unsigned)len);
+    } else if (err == ESP_ERR_NVS_NOT_FOUND) {
+        ESP_LOGW(TAG, "NVS no saved data for tank[%d] (using defaults)", tank_idx);
+    } else {
+        ESP_LOGE(TAG, "NVS load tank[%d] failed: %s", tank_idx, esp_err_to_name(err));
+    }
+    nvs_close(h);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Debug: dump current register values vs NVS-stored values for a tank
+// ═════════════════════════════════════════════════════════════════════════════
+
+void debug_dump_tank(int tank_idx)
+{
+    if (tank_idx < 0 || tank_idx >= NUM_TANKS) {
+        ESP_LOGE(TAG, "Invalid tank index: %d", tank_idx);
+        return;
+    }
+
+    tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
+
+    ESP_LOGI(TAG, "════════ TANK[%d] CURRENT REGISTER VALUES ════════", tank_idx);
+
+    // Non-settable (live / telemetry)
+    ESP_LOGI(TAG, "  [LIVE] REG_1=%u  REG_2=%u  REG_3=%u  REG_4=%u",
+             t->REG_1, t->REG_2, t->REG_3, t->REG_4);
+    ESP_LOGI(TAG, "  [LIVE] RW_SWAP3=%u", t->A1_RW_SWAP3);
+    ESP_LOGI(TAG, "  [LIVE] bmA1A_LOD=%u  bmA1A_SUP=%u  bmA1B_LOD=%u  bmA1B_SUP=%u",
+             t->bmA1A_LOD_VLV_STS, t->bmA1A_SUP_VLV_STS,
+             t->bmA1B_LOD_VLV_STS, t->bmA1B_SUP_VLV_STS);
+    ESP_LOGI(TAG, "  [LIVE] almAI1=%u  almAI2=%u  almAI3=%u  almAI4=%u",
+             t->A1_almAI1_LVL_STS, t->A1_almAI2_LVL_STS,
+             t->A1_almAI3_LVL_STS, t->A1_almAI4_LVL_STS);
+    ESP_LOGI(TAG, "  [LIVE] AI0_LVL=%.2f  AI1_LVL=%.2f  AI2=%.2f  AI3=%.2f",
+             t->AI0_A1A_LVL, t->AI1_A1B_LVL, t->AI2_SCALED_A1, t->AI3_SCALED_A1);
+
+    // Settable (NVS-persisted)
+    ESP_LOGI(TAG, "  [NVS] almDELAY=%u  lvlDELAY=%u",
+             t->A1_almDELAY_TIME_S, t->A1_lvl_DELAY_TIME_S);
+    ESP_LOGI(TAG, "  [NVS] A1A_SUP START: %u:%u  %u:%u  %u:%u  %u:%u",
+             t->A1A_SUP_H_START1, t->A1A_SUP_M_START1,
+             t->A1A_SUP_H_START2, t->A1A_SUP_M_START2,
+             t->A1A_SUP_H_START3, t->A1A_SUP_M_START3,
+             t->A1A_SUP_H_START4, t->A1A_SUP_M_START4);
+    ESP_LOGI(TAG, "  [NVS] A1B_SUP START: %u:%u  %u:%u  %u:%u  %u:%u",
+             t->A1B_SUP_H_START1, t->A1B_SUP_M_START1,
+             t->A1B_SUP_H_START2, t->A1B_SUP_M_START2,
+             t->A1B_SUP_H_START3, t->A1B_SUP_M_START3,
+             t->A1B_SUP_H_START4, t->A1B_SUP_M_START4);
+    ESP_LOGI(TAG, "  [NVS] A1A_SUP STOP:  %u:%u  %u:%u  %u:%u  %u:%u",
+             t->A1A_SUP_H_STOP1, t->A1A_SUP_M_STOP1,
+             t->A1A_SUP_H_STOP2, t->A1A_SUP_M_STOP2,
+             t->A1A_SUP_H_STOP3, t->A1A_SUP_M_STOP3,
+             t->A1A_SUP_H_STOP4, t->A1A_SUP_M_STOP4);
+    ESP_LOGI(TAG, "  [NVS] A1B_SUP STOP:  %u:%u  %u:%u  %u:%u  %u:%u",
+             t->A1B_SUP_H_STOP1, t->A1B_SUP_M_STOP1,
+             t->A1B_SUP_H_STOP2, t->A1B_SUP_M_STOP2,
+             t->A1B_SUP_H_STOP3, t->A1B_SUP_M_STOP3,
+             t->A1B_SUP_H_STOP4, t->A1B_SUP_M_STOP4);
+    ESP_LOGI(TAG, "  [NVS] AI0 HH=%.2f HL=%.2f LH=%.2f LL=%.2f",
+             t->AI0_A1A_HH, t->AI0_A1A_HL, t->AI0_A1A_LH, t->AI0_A1A_LL);
+    ESP_LOGI(TAG, "  [NVS] AI1 HH=%.2f HL=%.2f LH=%.2f LL=%.2f",
+             t->AI1_A1B_HH, t->AI1_A1B_HL, t->AI1_A1B_LH, t->AI1_A1B_LL);
+    ESP_LOGI(TAG, "  [NVS] AI2 HH=%.2f HL=%.2f LH=%.2f LL=%.2f",
+             t->AI2_A1_HH, t->AI2_A1_HL, t->AI2_A1_LH, t->AI2_A1_LL);
+    ESP_LOGI(TAG, "  [NVS] AI3 HH=%.2f HL=%.2f LH=%.2f LL=%.2f",
+             t->AI3_A1_HH, t->AI3_A1_HL, t->AI3_A1_LH, t->AI3_A1_LL);
+
+    // Now read NVS blob separately and compare
+    uint8_t nvs_buf[TANK_NVS_SIZE] = {0};
+    char key[12];
+    snprintf(key, sizeof(key), "tank_%d", tank_idx);
+
+    nvs_handle_t h;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READONLY, &h);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "  [NVS RAW] No NVS data (namespace not found)");
+        return;
+    }
+
+    size_t len = TANK_NVS_SIZE;
+    err = nvs_get_blob(h, key, nvs_buf, &len);
+    nvs_close(h);
+
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        ESP_LOGW(TAG, "  [NVS RAW] No saved blob for tank[%d]", tank_idx);
+        return;
+    }
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "  [NVS RAW] Read error: %s", esp_err_to_name(err));
+        return;
+    }
+
+    // Compare NVS blob with current in-memory settable region
+    const uint8_t *mem = (const uint8_t *)t + TANK_NVS_OFFSET;
+    if (memcmp(mem, nvs_buf, TANK_NVS_SIZE) == 0) {
+        ESP_LOGI(TAG, "  [NVS RAW] NVS matches current registers ✓");
+    } else {
+        ESP_LOGW(TAG, "  [NVS RAW] NVS DIFFERS from current registers!");
+        // Show first differing byte offset
+        for (size_t i = 0; i < TANK_NVS_SIZE; i++) {
+            if (mem[i] != nvs_buf[i]) {
+                ESP_LOGW(TAG, "  [NVS RAW] First diff at byte %u: mem=0x%02X nvs=0x%02X",
+                         (unsigned)i, mem[i], nvs_buf[i]);
+                break;
+            }
+        }
+    }
+}
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  Float word-swap: store float as big-endian word order for Modbus
@@ -346,7 +506,12 @@ static void update_tank_registers(int tank_idx, const cJSON *values)
 static void setup_reg_data(void)
 {
     memset(&holding_reg_params, 0, sizeof(holding_reg_params));
-    ESP_LOGI(TAG, "Holding registers zeroed — waiting for MQTT data");
+
+    // Restore persisted settable values from NVS for each tank
+    for (int i = 0; i < NUM_TANKS; i++) {
+        nvs_load_tank_settings(i);
+    }
+    ESP_LOGI(TAG, "Holding registers initialized (settable values restored from NVS)");
 }
 
 
@@ -441,6 +606,9 @@ void mqtt_data_received(const char *topic, int topic_len,
         // ── Binary path ──────────────────────────────────────────────────────
         update_tank_from_binary(tank_idx, (const uint8_t *)data, data_len);
     }
+
+    // ── Persist settable values to NVS ─────────────────────────────────────
+    nvs_save_tank_settings(tank_idx);
 
     // ── Record telemetry reception time & clear heartbeat timeout bit ─────
     tank_last_rx[tank_idx] = xTaskGetTickCount();
@@ -540,6 +708,14 @@ void slave_task(void *pvParameters)
                          tank_idx, field_off, (unsigned)reg_info.size, num_bytes);
                 publish_command(tank_idx, (uint16_t)field_off,
                                reg_info.address, num_bytes);
+
+                // If the write touches the settable region, persist to NVS
+                int nvs_start_reg = (int)(TANK_NVS_OFFSET / 2);
+                int nvs_end_reg   = (int)((TANK_NVS_OFFSET + TANK_NVS_SIZE) / 2);
+                int write_end     = field_off + (int)reg_info.size;
+                if (field_off < nvs_end_reg && write_end > nvs_start_reg) {
+                    nvs_save_tank_settings(tank_idx);
+                }
             }
 
         } else if (reg_info.type & MB_EVENT_HOLDING_REG_RD) {
