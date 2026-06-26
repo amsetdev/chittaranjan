@@ -1,3 +1,11 @@
+/**
+ * @file slave.h
+ * @brief Modbus slave register definitions and public API.
+ *
+ * Defines the per-tank register layout (tank_registers_t), the global
+ * holding register block, and NVS persistence macros for settable values.
+ */
+
 #ifndef SLAVE_H
 #define SLAVE_H
 
@@ -6,9 +14,19 @@
 #include <stdbool.h>   // bool — used by get_u16/get_float helpers in slave.c
 #include <stdlib.h>    // atoi — used by topic_to_tank_index in slave.c
 
+/** @brief Number of OH tanks supported by this slave. */
 #define NUM_TANKS               10
 
 #pragma pack(push, 1)
+/**
+ * @brief Per-tank Modbus holding register layout.
+ *
+ * Each tank occupies 100 consecutive 16-bit Modbus registers starting at
+ * address 1000 + (tank_index * 100). Fields include live telemetry values,
+ * valve/alarm status bitmaps, supply schedule times, and float alarm thresholds.
+ *
+ * @note Floats are stored in big-endian word order for Modbus compatibility.
+ */
 typedef struct {
     /* Address 1000-1002 */
     uint16_t    REG_1;                  // addr 1000  (offset 0)
@@ -99,35 +117,48 @@ typedef struct {
 } tank_registers_t;
 
 
-// ════════════════════════════════════════════════════════════════════════════
-//  Register struct definitions
-// ════════════════════════════════════════════════════════════════════════════
-
-// Holding registers — written by cloud MQTT → cJSON parser
+/**
+ * @brief Global holding register block containing all tank register arrays.
+ *
+ * Written by the MQTT/cJSON parser and read by the Modbus master via
+ * the esp-modbus slave stack.
+ */
 typedef struct {
-    tank_registers_t tanks[NUM_TANKS];   // 10 tanks × 94 regs each
+    tank_registers_t tanks[NUM_TANKS];   /**< 10 tanks x 100 regs each */
 } holding_reg_params_t;
 #pragma pack(pop)
 
+/** @brief Global instance of holding registers shared between MQTT and Modbus. */
 extern holding_reg_params_t  holding_reg_params;
 
-// Byte-offset helper used by mbc_slave_set_descriptor
+/** @brief Convert a struct field to its Modbus register offset (in 16-bit words). */
 #define HOLD_OFFSET(field)  ((uint16_t)(offsetof(holding_reg_params_t, field) >> 1))
 
-// ════════════════════════════════════════════════════════════════════════════
-//  NVS-persisted "settable" region: A1_almDELAY_TIME_S → AI3_A1_LL
-// ════════════════════════════════════════════════════════════════════════════
-
-// Byte offset of the settable region within tank_registers_t
+/** @brief Byte offset of the NVS-persisted settable region within tank_registers_t. */
 #define TANK_NVS_OFFSET  offsetof(tank_registers_t, A1_almDELAY_TIME_S)
-// Size in bytes: from A1_almDELAY_TIME_S through AI3_A1_LL (inclusive)
+/** @brief Size in bytes of the NVS-persisted region (A1_almDELAY_TIME_S through AI3_A1_LL). */
 #define TANK_NVS_SIZE    (offsetof(tank_registers_t, _pad_end) - TANK_NVS_OFFSET)
 
-// ════════════════════════════════════════════════════════════════════════════
-//  Public API — implemented in slave.c
-// ════════════════════════════════════════════════════════════════════════════
-
+/**
+ * @brief Modbus slave main task.
+ *
+ * Initializes the esp-modbus slave stack, configures UART in RS485 half-duplex
+ * mode, and enters an infinite loop processing Modbus read/write events.
+ * On holding register writes, publishes a write-back command via MQTT and
+ * persists settable values to NVS.
+ *
+ * @param[in] pvParameters Unused (pass NULL).
+ */
 void slave_task(void *pvParameters);
+
+/**
+ * @brief Dump current register values and NVS-stored values for a tank.
+ *
+ * Logs all live telemetry and NVS-persisted settable registers, then
+ * reads the NVS blob separately and compares it with the in-memory state.
+ *
+ * @param[in] tank_idx Zero-based tank index (0 to NUM_TANKS-1).
+ */
 void debug_dump_tank(int tank_idx);
 
 #endif // SLAVE_H

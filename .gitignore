@@ -1,3 +1,10 @@
 /build
 /managed_components
 dependencies.lock
+
+# Doxygen
+/html
+/latex
+Doxyfile
+.claude
+.vscode

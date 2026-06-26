@@ -1,3 +1,11 @@
+/**
+ * @file app_main.c
+ * @brief Application entry point for the Chittaranjan Modbus Slave Gateway.
+ *
+ * Initializes NVS, WiFi, the Modbus slave task, and dumps initial tank
+ * register state for debugging.
+ */
+
 #include <stdio.h>
 #include <stdint.h>
 #include <stddef.h>
@@ -26,6 +34,16 @@
 
 static const char *TAG = "main";
 
+/**
+ * @brief Application entry point.
+ *
+ * Performs the following initialization sequence:
+ * -# Configures ESP log levels for MQTT and transport modules.
+ * -# Initializes NVS flash (erases and re-inits on corruption).
+ * -# Starts WiFi (STA or AP provisioning mode).
+ * -# Creates the Modbus slave FreeRTOS task.
+ * -# Dumps the initial register state of tank 0 and tank 1.
+ */
 void app_main(void)
 {
     ESP_LOGI(TAG, "[APP] Startup..");

@@ -1,3 +1,8 @@
+/**
+ * @file mqtt.h
+ * @brief MQTT client interface for publishing and receiving tank data.
+ */
+
 #ifndef MQTT_H
 #define MQTT_H
 

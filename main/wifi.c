@@ -1,3 +1,13 @@
+/**
+ * @file wifi.c
+ * @brief WiFi STA/AP management, captive portal provisioning, and mDNS service.
+ *
+ * Provides WiFi initialization in STA mode (using NVS-stored credentials) or
+ * AP mode with a captive portal HTTP server for first-time provisioning.
+ * Includes automatic reconnection, mDNS advertisement, and NVS credential
+ * management functions.
+ */
+
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -96,7 +106,17 @@ static const char PROVISIONING_OK_HTML[] =
     "<style>body{font-family:sans-serif;text-align:center;padding:60px 20px}h2{color:#4CAF50}</style>"
     "</head><body><h2>Credentials Saved</h2><p>Device is restarting...</p></body></html>";
 
-// ── URL-decode helper ─────────────────────────────────────────────────────────
+/**
+ * @brief Decode a URL-encoded string in place.
+ *
+ * Converts percent-encoded characters (%XX) and '+' (space) back to their
+ * original characters.
+ *
+ * @param[in]  src     URL-encoded source string.
+ * @param[out] dst     Destination buffer for decoded output.
+ * @param[in]  dst_len Size of the destination buffer.
+ * @return Number of characters written to dst (excluding null terminator).
+ */
 static int url_decode(const char *src, char *dst, size_t dst_len)
 {
     size_t si = 0, di = 0;
@@ -116,7 +136,17 @@ static int url_decode(const char *src, char *dst, size_t dst_len)
     return (int)di;
 }
 
-// ── Extract a form field value from URL-encoded body ──────────────────────────
+/**
+ * @brief Extract a named field value from a URL-encoded form body.
+ *
+ * Searches for "key=value" pairs separated by '&' and URL-decodes the result.
+ *
+ * @param[in]  body    URL-encoded POST body string.
+ * @param[in]  key     Field name to search for.
+ * @param[out] out     Buffer to receive the decoded field value.
+ * @param[in]  out_len Size of the output buffer.
+ * @return true if the field was found and extracted, false otherwise.
+ */
 static bool extract_form_field(const char *body, const char *key, char *out, size_t out_len)
 {
     size_t klen = strlen(key);
@@ -137,14 +167,28 @@ static bool extract_form_field(const char *body, const char *key, char *out, siz
     return false;
 }
 
-// ── GET / — serve provisioning form ──────────────────────────────────────────
+/**
+ * @brief HTTP GET handler for "/" — serves the WiFi provisioning HTML form.
+ *
+ * @param[in] req HTTP request handle.
+ * @return ESP_OK on success.
+ */
 static esp_err_t root_get_handler(httpd_req_t *req)
 {
     httpd_resp_set_type(req, "text/html");
     return httpd_resp_send(req, PROVISIONING_HTML, HTTPD_RESP_USE_STRLEN);
 }
 
-// ── POST /save — receive credentials, save, reboot ──────────────────────────
+/**
+ * @brief HTTP POST handler for "/save" — receives WiFi credentials and reboots.
+ *
+ * Parses the URL-encoded form body for "ssid" and "password" fields,
+ * saves them to NVS via set_wifi_credentials_manually(), sends a
+ * confirmation page, and restarts the ESP32 after 1 second.
+ *
+ * @param[in] req HTTP request handle.
+ * @return ESP_OK on success, ESP_FAIL on invalid input or NVS error.
+ */
 static esp_err_t save_post_handler(httpd_req_t *req)
 {
     char buf[256] = {0};
@@ -179,7 +223,15 @@ static esp_err_t save_post_handler(httpd_req_t *req)
     return ESP_OK;
 }
 
-// ── Catch-all redirect for captive portal ────────────────────────────────────
+/**
+ * @brief Catch-all HTTP GET handler — redirects all unknown URIs to the root.
+ *
+ * Returns a 302 redirect to http://192.168.4.1/ to implement captive portal
+ * behavior on mobile/desktop clients.
+ *
+ * @param[in] req HTTP request handle.
+ * @return ESP_OK.
+ */
 static esp_err_t redirect_handler(httpd_req_t *req)
 {
     httpd_resp_set_status(req, "302 Found");
@@ -187,7 +239,14 @@ static esp_err_t redirect_handler(httpd_req_t *req)
     return httpd_resp_send(req, NULL, 0);
 }
 
-// ── Start provisioning HTTP server ───────────────────────────────────────────
+/**
+ * @brief Start the captive portal HTTP server for WiFi provisioning.
+ *
+ * Registers three URI handlers:
+ * - GET  "/"     — provisioning form
+ * - POST "/save" — credential submission
+ * - GET  "/*"    — catch-all redirect to "/"
+ */
 static void start_provisioning_httpd(void)
 {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
@@ -212,7 +271,12 @@ static void start_provisioning_httpd(void)
     ESP_LOGI(TAG, "Provisioning server started at http://192.168.4.1/");
 }
 
-// ── Start WiFi in AP mode for provisioning ───────────────────────────────────
+/**
+ * @brief Initialize WiFi in AP mode for first-time provisioning.
+ *
+ * Creates an open AP named "ESP32_Setup" on channel 1 and starts
+ * the captive portal HTTP server.
+ */
 static void wifi_init_ap(void)
 {
     esp_netif_create_default_wifi_ap();
@@ -236,6 +300,12 @@ static void wifi_init_ap(void)
     start_provisioning_httpd();
 }
 
+/**
+ * @brief Create the WiFi reconnection FreeRTOS task if not already running.
+ *
+ * The task periodically calls esp_wifi_connect() until the connection
+ * is re-established.
+ */
 static void start_wifi_reconnect_task(void)
 {
     if (wifi_reconnect_task_handle == NULL) {
@@ -246,6 +316,9 @@ static void start_wifi_reconnect_task(void)
     }
 }
 
+/**
+ * @brief Stop and delete the WiFi reconnection task.
+ */
 static void stop_wifi_reconnect_task(void)
 {
     wifi_reconnect_enabled = false;
@@ -256,10 +329,18 @@ static void stop_wifi_reconnect_task(void)
     }
 }
 
+/**
+ * @brief FreeRTOS task that periodically attempts WiFi reconnection.
+ *
+ * Runs in a loop calling esp_wifi_connect() every RECONNECT_INTERVAL_MS
+ * while wifi_reconnect_enabled is true and wifi_connected is false.
+ *
+ * @param[in] pvParameters Unused.
+ */
 static void wifi_reconnect_task(void *pvParameters)
 {
     ESP_LOGI(TAG, "WiFi reconnect task started");
-    
+
     while (wifi_reconnect_enabled) {
         if (!wifi_connected) {
             ESP_LOGI(TAG, "WiFi disconnected. Attempting to reconnect...");
@@ -273,6 +354,21 @@ static void wifi_reconnect_task(void *pvParameters)
     vTaskDelete(NULL);
 }
 
+/**
+ * @brief Unified WiFi/IP event handler.
+ *
+ * Handles three events:
+ * - WIFI_EVENT_STA_DISCONNECTED: marks WiFi as disconnected and starts
+ *   the reconnect task.
+ * - WIFI_EVENT_STA_START: initiates the first connection attempt.
+ * - IP_EVENT_STA_GOT_IP: logs the assigned IP, stops the reconnect task,
+ *   sets WIFI_CONNECTED_BIT, starts mDNS, and launches the MQTT client.
+ *
+ * @param[in] arg        Unused user argument.
+ * @param[in] event_base WIFI_EVENT or IP_EVENT.
+ * @param[in] event_id   Specific event within the base.
+ * @param[in] event_data Event-specific data pointer.
+ */
 static void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data)
 {
@@ -431,6 +527,13 @@ void start_mdns_service(void)
     ESP_LOGI(TAG, "mDNS service started: esp32-device.local");
 }
 
+/**
+ * @brief Initialize WiFi in STA mode using NVS-stored credentials.
+ *
+ * Loads SSID and password from NVS, configures the WiFi driver, starts
+ * connection, and waits up to 15 seconds for WIFI_CONNECTED_BIT or
+ * WIFI_FAIL_BIT.
+ */
 static void wifi_init_sta(void)
 {
     ESP_LOGI(TAG, "Initializing Wi-Fi Station mode");

@@ -1,3 +1,12 @@
+/**
+ * @file slave.c
+ * @brief Modbus RTU slave implementation with MQTT-to-register bridging.
+ *
+ * Implements the Modbus slave FreeRTOS task, MQTT telemetry/alert payload
+ * parsing (both JSON and binary formats), NVS persistence of settable
+ * registers, per-tank telemetry watchdog, and Modbus write-back publishing.
+ */
+
 #include <string.h>
 #include <stdio.h>
 
@@ -46,6 +55,14 @@ static TickType_t tank_last_rx[NUM_TANKS] = {0};  // last telemetry tick per tan
 // ── NVS namespace for persisted settable registers ─────────────────────────
 #define NVS_NAMESPACE   "tank_cfg"
 
+/**
+ * @brief Persist the settable register region of a tank to NVS.
+ *
+ * Saves the memory region from A1_almDELAY_TIME_S through AI3_A1_LL
+ * as a binary blob under the key "tank_N" in the "tank_cfg" NVS namespace.
+ *
+ * @param[in] tank_idx Zero-based tank index (0 to NUM_TANKS-1).
+ */
 static void nvs_save_tank_settings(int tank_idx)
 {
     tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
@@ -73,6 +90,15 @@ static void nvs_save_tank_settings(int tank_idx)
     nvs_close(h);
 }
 
+/**
+ * @brief Load the settable register region of a tank from NVS.
+ *
+ * Reads the "tank_N" blob from the "tank_cfg" NVS namespace and copies it
+ * into the in-memory tank register struct. If no blob is found, the
+ * existing (zeroed) defaults are retained.
+ *
+ * @param[in] tank_idx Zero-based tank index (0 to NUM_TANKS-1).
+ */
 static void nvs_load_tank_settings(int tank_idx)
 {
     tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
@@ -100,10 +126,16 @@ static void nvs_load_tank_settings(int tank_idx)
     nvs_close(h);
 }
 
-// ═════════════════════════════════════════════════════════════════════════════
-//  Debug: dump current register values vs NVS-stored values for a tank
-// ═════════════════════════════════════════════════════════════════════════════
-
+/**
+ * @brief Dump current register values and compare with NVS-stored values for a tank.
+ *
+ * Logs all live telemetry registers (REG_1..4, valve/alarm statuses, float levels)
+ * and all NVS-persisted settable registers (delay times, supply schedules, alarm
+ * thresholds). Then reads the raw NVS blob and reports whether it matches the
+ * in-memory state, including the byte offset of the first mismatch if any.
+ *
+ * @param[in] tank_idx Zero-based tank index (0 to NUM_TANKS-1).
+ */
 void debug_dump_tank(int tank_idx)
 {
     if (tank_idx < 0 || tank_idx >= NUM_TANKS) {
@@ -207,6 +239,15 @@ void debug_dump_tank(int tank_idx)
 //  ESP32 (LE): [LO_word] [HI_word]  →  Modbus (BE): [HI_word] [LO_word]
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * @brief Store a float in big-endian word order for Modbus compatibility.
+ *
+ * ESP32 stores floats as [LO_word][HI_word] (little-endian). Modbus expects
+ * [HI_word][LO_word]. This function swaps the two 16-bit words.
+ *
+ * @param[out] dst Pointer to the destination float (will contain swapped words).
+ * @param[in]  val The native float value to store.
+ */
 static void store_float_be(float *dst, float val)
 {
     uint16_t words[2];
@@ -221,6 +262,14 @@ static void store_float_be(float *dst, float val)
 //  JSON → register helpers
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * @brief Extract a uint16 value from a cJSON object by key.
+ *
+ * @param[in]  vals cJSON object containing numeric fields.
+ * @param[in]  key  JSON key name to look up.
+ * @param[out] out  Pointer to store the extracted uint16 value.
+ * @return true if the key was found and is a number, false otherwise.
+ */
 static bool get_u16(const cJSON *vals, const char *key, uint16_t *out)
 {
     const cJSON *item = cJSON_GetObjectItemCaseSensitive(vals, key);
@@ -229,6 +278,14 @@ static bool get_u16(const cJSON *vals, const char *key, uint16_t *out)
     return true;
 }
 
+/**
+ * @brief Extract a float value from a cJSON object and store in BE word order.
+ *
+ * @param[in]  vals cJSON object containing numeric fields.
+ * @param[in]  key  JSON key name to look up.
+ * @param[out] out  Pointer to store the float in Modbus BE word order.
+ * @return true if the key was found and is a number, false otherwise.
+ */
 static bool get_float(const cJSON *vals, const char *key, float *out)
 {
     const cJSON *item = cJSON_GetObjectItemCaseSensitive(vals, key);
@@ -251,6 +308,17 @@ static bool get_float(const cJSON *vals, const char *key, float *out)
 #define BINARY_ALERT_SIZE   18    // 9*2 
 #define BINARY_ALERT_PAYLOAD_SIZE (BINARY_HEADER_SIZE + BINARY_ALERT_SIZE)  // 26
 
+/**
+ * @brief Update alert status registers for a tank from a binary MQTT payload.
+ *
+ * Expects an 8-byte timestamp header followed by 9 x uint16 alert registers
+ * (REG_1, valve statuses, and alarm level statuses). Updates are performed
+ * inside a critical section to avoid races with the Modbus slave task.
+ *
+ * @param[in] tank_idx Zero-based tank index.
+ * @param[in] bin      Pointer to the raw binary payload.
+ * @param[in] len      Length of the payload in bytes.
+ */
 static void update_alert_from_binary(int tank_idx, const uint8_t *bin, int len)
 {
     if (len < BINARY_ALERT_PAYLOAD_SIZE) {
@@ -290,6 +358,18 @@ static void update_alert_from_binary(int tank_idx, const uint8_t *bin, int len)
              t->A1_almAI3_LVL_STS, t->A1_almAI4_LVL_STS);
 }
 
+/**
+ * @brief Update all tank registers from a binary MQTT telemetry payload.
+ *
+ * Expects an 8-byte timestamp header followed by 47 x uint16 integer registers
+ * and 20 x float values (16 alarm thresholds + 4 live levels). Floats are
+ * word-swapped to big-endian order for Modbus. Updates are performed inside
+ * a critical section.
+ *
+ * @param[in] tank_idx Zero-based tank index.
+ * @param[in] bin      Pointer to the raw binary payload (min 182 bytes).
+ * @param[in] len      Length of the payload in bytes.
+ */
 static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
 {
     if (len < BINARY_PAYLOAD_SIZE) {
@@ -414,6 +494,16 @@ static void update_tank_from_binary(int tank_idx, const uint8_t *bin, int len)
 //  Map JSON "values" object → tank_registers_t fields
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * @brief Update tank registers from a parsed JSON "values" object.
+ *
+ * Maps each JSON key to its corresponding tank_registers_t field.
+ * Integer fields use get_u16(), float fields use get_float() which
+ * stores in BE word order. Updates are performed inside a critical section.
+ *
+ * @param[in] tank_idx Zero-based tank index.
+ * @param[in] values   cJSON object containing register key-value pairs.
+ */
 static void update_tank_registers(int tank_idx, const cJSON *values)
 {
     tank_registers_t *t = &holding_reg_params.tanks[tank_idx];
@@ -503,6 +593,12 @@ static void update_tank_registers(int tank_idx, const cJSON *values)
 //  Initial register setup (called once before mbc_slave_start)
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * @brief Initialize the holding register block and restore NVS-persisted settings.
+ *
+ * Zeros all registers, then loads saved settable values from NVS for each tank.
+ * Called once during slave_task() before mbc_slave_start().
+ */
 static void setup_reg_data(void)
 {
     memset(&holding_reg_params, 0, sizeof(holding_reg_params));
@@ -523,6 +619,18 @@ static void setup_reg_data(void)
 
 typedef enum { TOPIC_UNKNOWN, TOPIC_TELEMETRY, TOPIC_ALERT } topic_type_t;
 
+/**
+ * @brief Parse an MQTT topic string to determine type and tank index.
+ *
+ * Recognizes topics of the form "telemetry/tank_N" and "alerts/tank_N"
+ * where N is 1..NUM_TANKS. Returns the topic type and sets tank_idx
+ * to the zero-based index.
+ *
+ * @param[in]  topic     Topic string (not necessarily null-terminated).
+ * @param[in]  topic_len Length of the topic string.
+ * @param[out] tank_idx  Receives the zero-based tank index on success.
+ * @return TOPIC_TELEMETRY, TOPIC_ALERT, or TOPIC_UNKNOWN.
+ */
 static topic_type_t parse_topic(const char *topic, int topic_len, int *tank_idx)
 {
     const char tele_prefix[]  = "telemetry/tank_";
@@ -559,6 +667,22 @@ static topic_type_t parse_topic(const char *topic, int topic_len, int *tank_idx)
 //  mqtt_data_received  (overrides weak default in mqtt.c)
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * @brief MQTT data received callback (overrides weak default in mqtt.c).
+ *
+ * Dispatches incoming MQTT messages based on topic type:
+ * - Alert topics: updates alert status registers via binary parser.
+ * - Telemetry topics: auto-detects JSON (starts with '{') or binary format
+ *   and updates all tank registers accordingly.
+ *
+ * After a telemetry update, persists settable values to NVS and records
+ * the reception timestamp for the per-tank watchdog.
+ *
+ * @param[in] topic     Topic string (not null-terminated).
+ * @param[in] topic_len Length of the topic string.
+ * @param[in] data      Null-terminated payload buffer.
+ * @param[in] data_len  Payload length in bytes.
+ */
 void mqtt_data_received(const char *topic, int topic_len,
                         const char *data,  int data_len)
 {
@@ -620,6 +744,15 @@ void mqtt_data_received(const char *topic, int topic_len,
 //  Checks every 30 s — if a tank hasn't received data in 5 min, set REG_3 bit 8
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * @brief Per-tank telemetry watchdog FreeRTOS task.
+ *
+ * Runs indefinitely, checking every WATCHDOG_CHECK_MS (30 s). If a tank
+ * has not received telemetry data within TANK_TIMEOUT_MS (5 min), sets
+ * bit 8 of that tank's REG_3 to indicate a communication timeout.
+ *
+ * @param[in] pvParameters Unused.
+ */
 static void tank_watchdog_task(void *pvParameters)
 {
     const TickType_t timeout_ticks = pdMS_TO_TICKS(TANK_TIMEOUT_MS);
@@ -639,9 +772,23 @@ static void tank_watchdog_task(void *pvParameters)
     }
 }
 
-// ═════════════════════════════════════════════════════════════════════════════
-//  slave_task  — Modbus slave main loop
-// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * @brief Modbus slave main FreeRTOS task.
+ *
+ * Performs the following initialization:
+ * -# Initializes the esp-modbus serial slave controller.
+ * -# Configures communication parameters (RTU/ASCII, address, baud rate).
+ * -# Registers the holding register area (10 tanks x 100 regs at addr 1000).
+ * -# Restores NVS-persisted settings and starts the Modbus stack.
+ * -# Configures UART pins for RS485 half-duplex operation.
+ * -# Starts the per-tank telemetry watchdog task.
+ *
+ * Then enters an infinite loop waiting for Modbus events. On holding register
+ * writes from the master, publishes a write-back command via MQTT and persists
+ * the settable region to NVS if affected.
+ *
+ * @param[in] pvParameters Unused (pass NULL).
+ */
 void slave_task(void *pvParameters)
 {
     mb_param_info_t reg_info;

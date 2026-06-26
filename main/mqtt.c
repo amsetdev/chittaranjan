@@ -1,3 +1,14 @@
+/**
+ * @file mqtt.c
+ * @brief MQTT client implementation with TLS, chunked payload reassembly, and write-back publishing.
+ *
+ * Connects to HiveMQ Cloud broker over TLS (port 8883). Subscribes to
+ * telemetry and alert topics for all tanks. Incoming payloads are
+ * reassembled from chunks and forwarded to mqtt_data_received().
+ * Provides publish_data() for generic publishing and publish_command()
+ * for Modbus write-back commands with byte-order correction.
+ */
+
 #include <stdio.h>
 #include <sys/param.h>
 #include <string.h>
@@ -10,10 +21,12 @@
 
 static const char *TAG = "mqtt";
 
+/** @brief Global MQTT client handle. */
 esp_mqtt_client_handle_t client;
 
-// ── Chunked payload reassembly ────────────────────────────────────────────────
+/** @brief Maximum reassembled MQTT payload size in bytes. */
 #define MQTT_MAX_PAYLOAD 4096
+/** @brief Maximum MQTT topic length saved during chunked reassembly. */
 #define MQTT_MAX_TOPIC   64
 static char s_payload_buf[MQTT_MAX_PAYLOAD + 1];
 static int s_payload_len = 0;
@@ -55,13 +68,40 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 -----END CERTIFICATE-----
 )EOF";
 
-// ── Weak default callback — override in slave.c ───────────────────────────────
+/**
+ * @brief Weak default MQTT data received callback (logs the message).
+ *
+ * Override this function in slave.c (or another translation unit) to
+ * process incoming MQTT payloads. The payload is null-terminated.
+ * The topic is NOT null-terminated — use topic_len.
+ *
+ * @param[in] topic     Topic string (not null-terminated).
+ * @param[in] topic_len Length of the topic string.
+ * @param[in] data      Null-terminated payload buffer.
+ * @param[in] data_len  Payload length in bytes.
+ */
 __attribute__((weak)) void mqtt_data_received(const char *topic, int topic_len,
                                               const char *data, int data_len)
 {
     ESP_LOGI(TAG, "Received on topic [%.*s]: %.*s", topic_len, topic, data_len, data);
 }
 
+/**
+ * @brief MQTT event handler registered with esp_mqtt_client.
+ *
+ * Processes MQTT lifecycle events:
+ * - CONNECTED: subscribes to telemetry/tank_N and alerts/tank_N (N=1..10),
+ *   clears heartbeat bit 8 on all tanks.
+ * - DISCONNECTED: sets heartbeat bit 8 on all tanks.
+ * - DATA: reassembles chunked payloads and fires mqtt_data_received()
+ *   when the full message is received.
+ * - ERROR: logs TLS transport, connection refused, or unknown errors.
+ *
+ * @param[in] handler_args Unused user argument.
+ * @param[in] base         Event base (always MQTT).
+ * @param[in] event_id     MQTT event ID.
+ * @param[in] event_data   Pointer to esp_mqtt_event_t with event details.
+ */
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
                                int32_t event_id, void *event_data)
 {
