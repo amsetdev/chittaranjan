@@ -580,7 +580,13 @@ static void wifi_init_sta(void)
         ESP_LOGE(TAG, "No WiFi credentials found in NVS");
     }
 }
-
+/**
+ * @brief Initialize WiFi at starting.
+ *
+ * Initialize wifi and check if there are credentials stored in NVS. If yes, start STA mode, else start AP mode for provisioning.
+ * If STA mode is started, it will attempt to connect to the AP using the stored credentials. If the connection fails, it will start a reconnect task to periodically attempt reconnection.
+ * If AP mode is started, it will create an open AP and start a captive portal HTTP server.
+ */
 void wifi_init(void)
 {
     ESP_LOGI(TAG, "Initializing WiFi...");
